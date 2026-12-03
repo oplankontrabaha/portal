@@ -7,9 +7,21 @@ One app for every Oplan Kontra Baha report. Regional Offices and District Engine
 - **Register Waterway**: trace a new waterway or an extension. It goes to an administrator for approval.
 - Open the **24/7 Flood Report**, which is linked for now and not yet merged into the app.
 
-**Administrators** (the OKB Secretariat, the **OKB Task Force** and the **Bureau of Equipment**) see every region and can enter targets, correct or delete entries, see the photos uploaded each day, and approve registrations.
+**Administrators** (the OKB Secretariat, the **OKB Task Force** and the **Bureau of Equipment**) see every region and can enter targets, correct or delete entries, see the photos uploaded each day, and approve registrations. They also see, and can decide on, the requests that still wait in the **Registration Portal**.
 
 The app uses **the same data** as your current tools: the OKB SSOT, the OKB Photo Uploading List and the Philippine Geographic Database.
+
+---
+
+## What is new in version 1.2
+
+| New | What it does |
+|---|---|
+| **Requests from the Registration Portal** | Regions still send new waterways through the Registration Portal (`oplankontrabaha.github.io/registration`). Those requests wait in that portal's own list. **Admin console ▸ Waterway requests** now shows that list under "From the Registration Portal", with the map, the duplicate check, and **Approve** and **Reject**. |
+| **One decision, one place** | The decision is made by the Registration Portal's own server, the one behind its approval page. So the receipts, the rules and the copy into the SSOT are the same, and a request decided in one place is gone from the other. |
+| **Linked once** | An administrator types the Secretariat passcode of the approval page one time. After that every administrator of this portal sees the list. |
+
+Details are in **Requests from the Registration Portal** below.
 
 ---
 
@@ -38,10 +50,11 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 | `Data.gs` | Reads offices and places (PGD), waterways, volumes and photos (SSOT) |
 | `Submit.gs` | Output & Sketch, photos, waterway requests |
 | `Admin.gs` | Approvals, and copying approved waterways into the SSOT |
-| `Manage.gs` | **New.** Targets, corrections and deletes, daily photos |
+| `Manage.gs` | Targets, corrections and deletes, daily photos |
+| `RegPortal.gs` | **New in 1.2.** The link to the Registration Portal's waiting list. Its three settings are at the top of the file |
 | `index.html` | The whole app page. It works on Apps Script and on GitHub Pages |
 | `appsscript.json` | Project settings: Manila time, web app access |
-| `sw.js` | **New, optional, GitHub Pages only.** Lets the page open with no signal. Not used inside Apps Script |
+| `sw.js` | **Optional, GitHub Pages only.** Lets the page open with no signal. Not used inside Apps Script |
 | `START-HERE.html` | **In the setup kit.** The setup steps with a Copy button for each file. A helper only: it is not pasted into Apps Script and not uploaded to GitHub |
 
 ---
@@ -52,7 +65,7 @@ The same steps are in **`START-HERE.html`**, with a Copy button for each file an
 
 1. Go to **script.google.com**, choose **New project**, and name it **OKB Portal**.
 2. Replace the content of the default `Code.gs` with this `Code.gs`.
-3. Click **＋ ▸ Script** six times. Name the new files `Config`, `Auth`, `Data`, `Submit`, `Admin` and `Manage`, then paste each file's content.
+3. Click **＋ ▸ Script** seven times. Name the new files `Config`, `Auth`, `Data`, `Submit`, `Admin`, `Manage` and `RegPortal`, then paste each file's content.
 4. Click **＋ ▸ HTML**, name it **`index`**, and paste `index.html`.
 5. Go to **Project Settings ⚙** and set the time zone to **(GMT+08:00) Manila**. You can also tick **Show "appsscript.json"** and paste the file.
 6. In **`Config.gs`**:
@@ -68,12 +81,23 @@ The same steps are in **`START-HERE.html`**, with a Copy button for each file an
 8. Go to **Deploy ▸ New deployment ▸ Web app**, set **Execute as: Me** and **Who has access: Anyone**, and click **Deploy**. Copy the `/exec` link.
 9. Open the link, choose **Secretariat · sign in by e-mail**, and enter your admin e-mail. The 6-digit code arrives by e-mail.
 
+### Already pasted version 1.1?
+
+1. Replace the content of `Code`, `Admin` and `index` with the new files.
+2. Add one new script file named **`RegPortal`** and paste `RegPortal.gs`.
+3. `Config.gs`: keep yours. Only one line is new, and it is optional: change `APP_VERSION` from `1.1.0` to `1.2.0`.
+4. Save. Choose **`checkRegistrationPortal`** in the function list, click **Run**, and allow the new permission. It lets the portal reach the Registration Portal. The Execution log should say **OK**. Do this **before** step 5: a new version that was never allowed can make the whole portal ask for authorization.
+5. **Redeploy New Version.**
+6. If the page is on GitHub Pages, upload the new `index.html` there too, with your `API_URL` line kept.
+7. In the portal: **Admin console ▸ Waterway requests**, type the Secretariat passcode of the approval page, click **Link**.
+
 ### Already pasted version 1.0?
 
 1. Replace the content of `Code`, `Auth`, `Data`, `Submit`, `Admin` and `index` with the new files.
-2. Add one new script file named **`Manage`** and paste `Manage.gs`.
+2. Add two new script files named **`Manage`** and **`RegPortal`**, and paste `Manage.gs` and `RegPortal.gs`.
 3. `Config.gs`: either paste the new file and redo your own edits, or keep yours and add the `CENTRAL_OFFICES` block from the new file. Without that block, Bureau of Equipment and OKB Task Force do not appear.
-4. **Deploy ▸ Manage deployments ▸ ✏️ Edit ▸ Version: New version ▸ Deploy.**
+4. Run **`checkRegistrationPortal`** once and allow the new permission, before the next step.
+5. **Deploy ▸ Manage deployments ▸ ✏️ Edit ▸ Version: New version ▸ Deploy.**
 
 You do not need to run `setup` again. The new "Deleted Items" tab is made the first time something is deleted.
 
@@ -97,6 +121,7 @@ You do not need to run `setup` again. The new "Deleted Items" tab is made the fi
 | Delete a photo | No | Yes, with a reason |
 | Daily photos | No | Yes |
 | Approve offices and waterway requests | No | Yes |
+| See and decide on requests waiting in the Registration Portal | No | Yes |
 
 Administrators are: e-mails in `ADMIN_EMAILS` (the Secretariat), and accounts of the offices in `CENTRAL_OFFICES`.
 
@@ -157,6 +182,35 @@ A plan-tab name that is the waterway's name followed by its site, like `RIZAL CR
 - Photos are grouped by the day they were **uploaded** (Manila time).
 - The strip shows the last 14 days and how many photos each day has.
 - Open a photo to see its details or delete it.
+
+### Requests from the Registration Portal
+
+Regions that still use the Registration Portal send their requests to **that portal's own list**. This portal keeps its own, separate list ("Waterway Requests" in the Accounts & Requests sheet). The two lists only meet in the SSOT, when a request is approved.
+
+So that nothing is missed, **Admin console ▸ Waterway requests ▸ Waiting** shows both:
+
+- **Sent through this portal**: this portal's own list, as before.
+- **From the Registration Portal**: what waits in the Registration Portal right now.
+
+**Linking (once).** In "From the Registration Portal", type the **Secretariat passcode** of the approval page (`oplankontrabaha.github.io/registrationapprovals`) and click **Link**. The passcode is kept in this project's Script Properties, never in the page or on the device. After that every administrator sees the list. **Unlink** at the bottom of the list removes the passcode.
+
+**Reviewing.** Each card shows the name, region, site, type, length, who sent it, how long it has waited, and the duplicate check. **Review on the map** opens the line. A line already in the main file that it overlaps is drawn as a blue band under it.
+
+**Deciding.** **Approve**, **Reject**, or approve under a corrected name (new registrations only). Remarks are optional, as on the approval page. The decision is passed to the Registration Portal's server and saved there, so:
+
+- the receipts go out the same way, and an approved line is copied into the SSOT by the same bridge;
+- a request decided here disappears from the approval page too, and the other way round;
+- a request someone else decided a moment ago is reported as "already decided" and is not decided twice.
+
+Each decision made from here is also written to this portal's **Activity** tab, with the administrator's e-mail.
+
+**Good to know.**
+
+- The first load can take up to a minute: the Registration Portal checks every request for duplicates before it answers. This portal's own list does not wait for it.
+- The count beside "Admin console" and the "Waterway requests" figure include these requests once the list has been loaded.
+- If the passcode is changed (`OKB_QUEUE_NEW_PASSCODE` in the Registration Portal's project), the list asks for the new one. The old one is not tried again.
+- If the Registration Portal's web app gets a new `/exec` link, put it in `API_URL` at the top of `RegPortal.gs`. `ENABLED: false` there hides the list.
+- Only requests that are still **waiting** are shown. Approved and rejected ones stay on the approval page.
 
 ---
 

@@ -336,6 +336,27 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:18px;height:5px;border-radius:5px;display:inline-block}
+/* requests from the Registration Portal (Admin console ▸ Waterway requests) */
+.rp-label{margin:2px 2px 8px}
+.rp-box{margin-top:18px}
+.rp-box:empty{display:none}
+.rp-card .list{gap:10px}
+.rp-card .rp-item{box-shadow:none;background:#FAFCFF;padding:16px;transition:border-color .35s var(--ease),background .35s var(--ease)}
+.rp-card .rp-item:hover{border-color:#C6D3EA;background:#fff}
+.rp-row{align-items:flex-start}
+.rp-act{flex:0 0 auto;align-self:center}
+.rp-mail .ico{width:14px;height:14px;vertical-align:-2px;color:var(--soft)}
+.rp-sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:15px}
+.rp-sum b{color:var(--navy-900)}
+.rp-form{display:flex;gap:8px;align-items:center;max-width:560px}
+.rp-form .input-wrap{flex:1;min-width:0}
+.rp-foot{align-items:center;gap:12px;border-top:1px solid var(--line-2);padding-top:10px}
+.rp-chk p{margin:6px 0 0;font-size:13.5px;line-height:1.5}
+.rp-chk .tiny{margin-top:8px}
+.rp-pct{font-family:var(--head);font-size:24px;line-height:1;color:#B45309;margin-right:2px}
+.pill .ico{width:13px;height:13px}
+@media(max-width:760px){.rp-row{flex-wrap:wrap}.rp-act{flex:1 1 100%;display:flex;justify-content:flex-end}}
+@media(max-width:600px){.rp-form{flex-wrap:wrap}.rp-form .input-wrap{flex:1 1 100%}.rp-form .btn.primary{flex:1}.rp-card .card-head{flex-wrap:wrap}.rp-card .card-head>.row{width:100%}}
 .prog{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--line-2)}
 .prog:last-child{border-bottom:0}
 .prog .row b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -752,6 +773,19 @@ body.classic .callout.ok{background:#F2FFF0;border-color:#6BA368}
 body.classic .callout .ico{margin-top:1px;color:#333}
 body.classic .pending-note{border-radius:0;background:#FFFFE1;border:1px solid #C9C28A;color:#000;padding:4px 8px;font-size:12px;margin-bottom:8px}
 body.classic .legend{font-size:11px;color:#333;gap:10px;margin-top:6px}
+body.classic .rp-label{font:bold 11px Tahoma,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#000;margin:2px 0 4px}
+body.classic .rp-box{margin-top:10px}
+body.classic .rp-card .rp-item{background:#fff;padding:6px 8px;border-color:#C8C8C8}
+body.classic .rp-card .rp-item:hover{background:#F3F8FD;border-color:#7DA2CE}
+body.classic .rp-card .list{gap:4px}
+body.classic .rp-mail .ico{width:12px;height:12px;color:#555}
+body.classic .rp-sum{font-size:12px;gap:8px;margin-bottom:6px}
+body.classic .rp-sum b{color:#000}
+body.classic .rp-form{gap:4px;max-width:420px}
+body.classic .rp-foot{border-top:1px solid #D0D0D0;padding-top:5px}
+body.classic .rp-chk p{font-size:12px;margin-top:3px}
+body.classic .rp-pct{font:bold 14px Tahoma,Arial,sans-serif;color:#8A4A00}
+body.classic .pill .ico{width:11px;height:11px}
 body.classic .legend i{border-radius:0}
 
 /* splash and sign-in */
@@ -1220,11 +1254,13 @@ function tile(name, kind, size) {
 
 /* ---------------- server calls ---------------- */
 const API_READS = new Set(['ping', 'bootstrap', 'me', 'regionData', 'regionMap', 'waterway', 'places', 'myRequests', 'activity',
-  'adminOverview', 'adminRegistrations', 'adminRequests', 'adminRequest', 'adminMemo', 'adminTargets', 'adminDailyPhotos']);
-const API_ONCE = new Set(['submitWaterwayRequest']);
+  'adminOverview', 'adminRegistrations', 'adminRequests', 'adminRequest', 'adminMemo', 'adminTargets', 'adminDailyPhotos', 'adminRegPortalList']);
+const API_ONCE = new Set(['submitWaterwayRequest', 'adminRegPortalDecide']);
 const API_TIMEOUT = { uploadPhoto: 240000, submitOutput: 240000, regionMap: 200000, adminDecideRequest: 240000,
   submitRegistration: 180000, adminMemo: 120000, submitWaterwayRequest: 120000, regionData: 120000,
-  adminTargets: 120000, adminSetTargets: 180000, adminChangeEntry: 120000, adminDailyPhotos: 120000, adminDeletePhoto: 90000 };
+  adminTargets: 120000, adminSetTargets: 180000, adminChangeEntry: 120000, adminDailyPhotos: 120000, adminDeletePhoto: 90000,
+  /* these wait for the Registration Portal's own server */
+  adminRegPortalList: 150000, adminRegPortalDecide: 180000, adminRegPortalConnect: 90000 };
 
 function api(fn, args) {
   return new Promise((resolve, reject) => {
@@ -3185,7 +3221,8 @@ async function askSignOut() {
 /* The count beside "Admin console". Asked for at most once a minute unless forced. */
 function refreshAdminBadge(force) {
   const paint = ov => {
-    const n = ov.pending.registrations + ov.pending.requests;
+    /* plus what waits in the Registration Portal, once that count is known */
+    const n = ov.pending.registrations + ov.pending.requests + (rpKnownCount() || 0);
     const b = $('#adminBadge');
     if (b) { b.hidden = !n; b.textContent = n; }
   };
@@ -3194,7 +3231,7 @@ function refreshAdminBadge(force) {
   if (!force && have && Date.now() - (have._at || 0) < 60000) return;
   if (S.badgeBusy) return;
   S.badgeBusy = true;
-  api('adminOverview').then(ov => { ov._at = Date.now(); S.cache.adminOverview = ov; paint(ov); }).catch(() => {})
+  api('adminOverview').then(ov => { ov._at = Date.now(); S.cache.adminOverview = ov; paint(ov); rpPeek(); }).catch(() => {})
     .then(() => { S.badgeBusy = false; });
 }
 
@@ -4788,6 +4825,7 @@ ROUTES.register = async (el, args) => {
    Office registrations (with the scanned memorandum), office accounts,
    and waterway requests. For the Secretariat, the OKB Task Force and the
    Bureau of Equipment. Targets and Daily photos have their own pages.
+   Requests still waiting in the Registration Portal are in 07z-regportal.js.
    ===================================================================== */
 
 ROUTES.admin = async (el, args) => {
@@ -4820,7 +4858,7 @@ async function adminOverview(body) {
       '<a class="card kpi orange" href="#/admin/registrations"><div class="top">' + tile('building', '', 'sm') + '<div class="label">Registrations to check</div></div>' +
       '<div class="num"><span data-count="' + ov.pending.registrations + '">0</span></div><div class="sub">Memoranda waiting</div></a>' +
       '<a class="card kpi navy" href="#/admin/requests"><div class="top">' + tile('route', 'orange', 'sm') + '<div class="label">Waterway requests</div></div>' +
-      '<div class="num"><span data-count="' + ov.pending.requests + '">0</span></div><div class="sub">New waterways and extensions</div></a>' +
+      '<div class="num"><span id="ovReq" data-count="' + (ov.pending.requests + (rpKnownCount() || 0)) + '">0</span></div><div class="sub" id="ovReqSub">' + reqSub(ov) + '</div></a>' +
       '<div class="card kpi"><div class="top">' + tile('users', 'soft', 'sm') + '<div class="label">Offices on the portal</div></div>' +
       '<div class="num"><span data-count="' + onPortal + '">0</span><small>/ ' + ov.offices.total + '</small></div><div class="sub">' + ov.offices.ro + ' Regional Offices and ' + (ov.offices.total - ov.offices.ro) + ' DEOs in the PGD</div></div>' +
       '<div class="card kpi"><div class="top">' + tile('mail', 'soft', 'sm') + '<div class="label">E-mails left today</div></div>' +
@@ -4845,8 +4883,31 @@ async function adminOverview(body) {
     ov.accounts.rejected + ' rejected, ' + ov.accounts.revoked + ' revoked</p>';
   countUp(body);
   animateBars(body);
-  setStatus('Admin console.', [['Registrations waiting', String(ov.pending.registrations), ov.pending.registrations ? 'warn' : ''],
-    ['Requests waiting', String(ov.pending.requests), ov.pending.requests ? 'warn' : ''], ['E-mails left', String(ov.mailQuota), ov.mailQuota < 20 ? 'warn' : '']]);
+  const status = () => {
+    const req = ov.pending.requests + (rpKnownCount() || 0);
+    setStatus('Admin console.', [['Registrations waiting', String(ov.pending.registrations), ov.pending.registrations ? 'warn' : ''],
+      ['Requests waiting', String(req), req ? 'warn' : ''], ['E-mails left', String(ov.mailQuota), ov.mailQuota < 20 ? 'warn' : '']]);
+  };
+  status();
+  /* The Registration Portal's count arrives a little later, when nobody has looked recently. */
+  rpPeek(() => {
+    const num = $('#ovReq', body);
+    if (!num) return;
+    num.dataset.count = ov.pending.requests + (rpKnownCount() || 0);
+    $('#ovReqSub', body).innerHTML = reqSub(ov);
+    countUp(num.parentNode);
+    status();
+  });
+}
+
+/* The line under the "Waterway requests" figure: where the waiting requests are. */
+function reqSub(ov) {
+  const rp = ov.regPortal;
+  if (!rp || !rp.enabled) return 'New waterways and extensions';
+  if (!rp.connected) return 'Registration Portal not linked yet';
+  const n = rpKnownCount();
+  if (n === null) return ov.pending.requests + ' here · checking the Registration Portal…';
+  return ov.pending.requests + ' here · ' + n + ' in the Registration Portal';
 }
 
 /* ---------------- registrations ---------------- */
@@ -4976,13 +5037,18 @@ async function viewMemo(a) {
 /* ---------------- waterway requests ---------------- */
 async function adminRequests(body, status) {
   const filters = [['PENDING', 'Waiting'], ['APPROVED', 'Approved'], ['REJECTED', 'Rejected'], ['ALL', 'All']];
+  /* Under "Waiting", the requests still in the Registration Portal's own list come second.
+     They load by themselves, so this app's own list never waits for the other server. */
+  const waiting = status === 'PENDING';
   body.innerHTML = '<div class="filters"><div class="chips">' + filters.map(f => '<button class="chip' + (status === f[0] ? ' on' : '') + '" data-s="' + f[0] + '">' + f[1] + '</button>').join('') + '</div></div>' +
-    '<div class="list" id="aqList"><div class="skel" style="height:200px"></div></div>';
+    (waiting ? '<div class="label rp-label">Sent through this portal</div>' : '') +
+    '<div class="list" id="aqList"><div class="skel" style="height:' + (waiting ? 110 : 200) + 'px"></div></div>' + (waiting ? '<div id="rpBox" class="rp-box"></div>' : '');
   $$('.chip', body).forEach(c => { c.onclick = () => go('/admin/requests/' + c.dataset.s); });
+  if (waiting) regPortalSection($('#rpBox', body));
   const list = await api('adminRequests', { status });
   $('#aqList', body).innerHTML = list.length ? list.map(r => requestCard(r).replace(/<\/div><\/div><\/div>$/,
     '</div></div>' + (r.status === 'PENDING' ? '<div class="row mt-12" style="justify-content:flex-end"><button class="btn primary sm" data-rev="' + esc(r.id) + '">' + ic('eye') + 'Review on the map</button></div>' : '') + '</div>')).join('')
-    : '<div class="card"><div class="empty">' + tile('route', 'soft', 'lg') + (status === 'PENDING' ? 'No waterway requests are waiting.' : 'Nothing here.') + '</div></div>';
+    : '<div class="card"><div class="empty"' + (waiting ? ' style="padding:22px 16px"' : '') + '>' + tile('route', 'soft', 'lg') + (waiting ? 'No waterway requests are waiting here.' : 'Nothing here.') + '</div></div>';
   $$('[data-rev]', body).forEach(b => { b.onclick = () => reviewRequest(b.dataset.rev); });
 }
 
@@ -5041,6 +5107,366 @@ async function reviewRequest(id) {
     if (bounds.isValid()) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 18 });
     setTimeout(() => map.invalidateSize(), 350);
   }, 150);
+}
+
+/* =====================================================================
+   ADMIN CONSOLE · REQUESTS FROM THE REGISTRATION PORTAL
+   Regions still send new waterways through the Registration Portal.
+   Those requests wait in that portal's own list. This part shows the list
+   under Admin console ▸ Waterway requests and lets an administrator
+   approve or reject from here. The decision itself is made by the
+   Registration Portal's server (RegPortal.gs passes it on), so receipts,
+   the duplicate check and the copy into the main file stay the same.
+   ===================================================================== */
+
+const RP = { busy: false, askedAt: 0 };
+
+function rpPlural(n, one) { return fmtNum(n, 0) + ' ' + one + (n === 1 ? '' : 's'); }
+function rpChk(it) { return (it && it.check) || { level: 'none' }; }
+function rpDays(it) { return it.appliedMs ? Math.max(0, Math.floor((Date.now() - it.appliedMs) / 86400000)) : 0; }
+function rpWaiting(it) {
+  if (!it.appliedMs) return 'Waiting';
+  const d = rpDays(it);
+  if (d >= 1) return 'Waiting ' + rpPlural(d, 'day');
+  const h = Math.floor((Date.now() - it.appliedMs) / 3600000);
+  return h >= 1 ? 'Waiting ' + rpPlural(h, 'hour') : 'Sent just now';
+}
+function rpLength(g) {
+  const m = (g && g.lengthM) || 0;
+  return m >= 1000 ? fmtNum(m / 1000, 2) + ' km' : fmtNum(m, 0) + ' m';
+}
+function rpCoord(p) {
+  if (!p) return '';
+  return Math.abs(p[0]).toFixed(5) + '° ' + (p[0] >= 0 ? 'N' : 'S') + ', ' + Math.abs(p[1]).toFixed(5) + '° ' + (p[1] >= 0 ? 'E' : 'W');
+}
+
+/* One short label of the duplicate check, the same wording the approval page uses. */
+function rpCheckShort(it) {
+  const c = rpChk(it);
+  if (c.level === 'unavailable') return 'Check unavailable';
+  if (c.level === 'warn') {
+    if (c.overlap) return c.overlap.percent + '% overlap with ' + c.overlap.name + (c.overlap.otherRegion ? ' (' + c.overlap.otherRegion + ')' : '');
+    if (c.registryDuplicate) return 'Same name already mapped';
+    if (c.extension && c.extension.far) return 'Starts ' + c.extension.gapMetres + ' m from the line it extends';
+    return 'Possible duplicate';
+  }
+  if (c.unmapped) return 'Maps an existing entry';
+  if (c.extension) return 'Meets the line it extends';
+  return 'No overlap found';
+}
+
+/* The full verdict, for the review window. */
+function rpCheckPanel(it) {
+  const c = rpChk(it);
+  if (c.level === 'unavailable') {
+    return '<div class="callout">' + ic('alert') + '<div><b>Duplicate check unavailable</b><div class="small">The check could not be run for this request' +
+      (c.error ? ': ' + esc(c.error) : '.') + ' The approval e-mail still carries its own result.</div></div></div>';
+  }
+  let body = '';
+  if (c.extension) {
+    const e = c.extension;
+    body += '<p><b>' + esc(e.name) + '</b> in ' + esc(e.site) + ' already holds <b>' + rpPlural(e.points, 'point') + '</b> across <b>' + rpPlural(e.segments, 'stretch').replace(/stretchs$/, 'stretches') +
+      '</b>. If approved, this line is added to it as new stretches. Nothing already registered changes.</p>';
+    if (e.gapMetres >= 0) {
+      body += '<p>The nearest end of the new line is about <b>' + fmtNum(e.gapMetres, 0) + ' m</b> from the registered line' +
+        (e.far ? ', further than ' + c.connectMetres + ' m. Check on the map that this really is the same waterway.' : '. It meets the registered line.') + '</p>';
+    }
+  }
+  if (c.unmapped) {
+    body += '<p><b>' + esc(c.unmapped.name) + '</b> is already listed under <b>' + esc(c.unmapped.site) + '</b> in the main file but has no line yet. ' +
+      'Approval adds this line to that entry. It is not a duplicate.</p>';
+  }
+  if (c.registryDuplicate) {
+    body += '<p>The same site and name, <b>' + esc(c.registryDuplicate.name) + '</b> in ' + esc(c.registryDuplicate.site) +
+      (c.registryDuplicate.region ? ' (' + esc(c.registryDuplicate.region) + ')' : '') + ', <b>already has a line in the main file</b>. Approving would register it twice.</p>';
+  }
+  if (c.overlap) {
+    const o = c.overlap;
+    body += '<p><b class="rp-pct">' + esc(o.percent) + '%</b> of the submitted line runs within ' + esc(c.distanceMetres) + ' m of <b>' + esc(o.name) + '</b>' +
+      (o.sites && o.sites.length ? ' in ' + esc(o.sites.join(', ')) : '') + (o.regions && o.regions.length ? ' (' + esc(o.regions.join(', ')) + ')' : '') +
+      ', which is already in the main file' + (o.nearCount !== null && o.nearCount !== undefined ? ' (' + esc(o.nearCount) + ' of ' + esc(o.sampleCount) + ' sampled points)' : '') + '.</p>';
+    if (o.otherRegion) {
+      body += '<p><b>That existing line belongs to ' + esc(o.otherRegion) + ', not to ' + esc(it.region) + '.</b> This request may be registering another region\'s waterway again.</p>';
+    }
+  }
+  if (c.level === 'warn') {
+    return '<div class="callout warn rp-chk">' + ic('alert') + '<div><b>Possible duplicate or overlap</b>' + body +
+      '<div class="tiny muted">The same check as the approval e-mail. It is a warning only and does not block approval. Look at the map before deciding.</div></div></div>';
+  }
+  if (c.level === 'info') {
+    return '<div class="callout rp-chk">' + ic('layers') + '<div><b>' + (c.extension ? 'Extends an existing waterway' : 'Existing entry, not yet mapped') + '</b>' + body + '</div></div>';
+  }
+  return '<div class="callout ok rp-chk">' + ic('shield') + '<div><b>Duplicate check: clear</b><p>No strong duplicate or overlap with the main file was found automatically.</p></div></div>';
+}
+
+/* ---------------- the count, for the badge and the overview ---------------- */
+
+/* How many wait in the Registration Portal, or null when not known. */
+function rpKnownCount() {
+  const d = S.cache.regPortal;
+  if (d && d.connected && Date.now() - (d._at || 0) < 900000) return d.pending.length;
+  const ov = S.cache.adminOverview;
+  if (ov && ov.regPortal && ov.regPortal.connected && typeof ov.regPortal.pending === 'number') return ov.regPortal.pending;
+  return null;
+}
+
+/* Finds the count in the background when the overview does not carry it.
+   The list is slow to fetch, so this is asked at most once every 5 minutes. */
+function rpPeek(then) {
+  const ov = S.cache.adminOverview;
+  if (!ov || !ov.regPortal || !ov.regPortal.connected) return;
+  if (rpKnownCount() !== null) { if (then) then(rpKnownCount()); return; }
+  if (RP.busy || Date.now() - RP.askedAt < 300000) return;
+  RP.busy = true; RP.askedAt = Date.now();
+  api('adminRegPortalList').then(d => {
+    d._at = Date.now(); S.cache.regPortal = d;
+    refreshAdminBadge();
+    if (then && d.connected) then(d.pending.length);
+  }).catch(() => {}).then(() => { RP.busy = false; });
+}
+
+/* ---------------- the section under Waterway requests ---------------- */
+
+function rpHead(right) {
+  return '<div class="card-head">' + tile('inbox', 'orange', 'sm') + '<div class="grow"><div class="h3">From the Registration <em>Portal</em></div>' +
+    '<div class="small muted">Requests the regions sent through the Registration Portal. They wait in its own list.</div></div>' + (right || '') + '</div>';
+}
+
+async function regPortalSection(el) {
+  if (!el) return;
+  el.innerHTML = '<div class="card rp-card">' + rpHead() + '<div class="skel" style="height:150px"></div>' +
+    '<div class="tiny muted mt-8" id="rpWait">Asking the Registration Portal for its waiting list…</div></div>';
+  const slow = setTimeout(() => { const w = $('#rpWait', el); if (w) w.textContent = 'Still asking. The Registration Portal checks every request for duplicates, so this can take up to a minute.'; }, 9000);
+  let d;
+  try {
+    d = await api('adminRegPortalList');
+  } catch (err) {
+    clearTimeout(slow);
+    /* An Apps Script that is older than this page has no such list: show nothing. */
+    if (/Unknown request/i.test(err.message)) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="card rp-card">' + rpHead() + '<div class="callout bad" style="margin-bottom:0">' + ic('alert') + '<div class="grow"><b>The list could not be loaded.</b><div class="small">' + esc(err.message) +
+      '</div></div><button class="btn ghost sm" id="rpRetry">' + ic('refresh') + 'Try again</button></div></div>';
+    $('#rpRetry', el).onclick = () => regPortalSection(el);
+    return;
+  }
+  clearTimeout(slow);
+  if (!d || !d.enabled) { el.innerHTML = ''; return; }
+  d._at = Date.now();
+  S.cache.regPortal = d;
+  if (S.cache.adminOverview && S.cache.adminOverview.regPortal) {
+    S.cache.adminOverview.regPortal.connected = d.connected;
+    S.cache.adminOverview.regPortal.pending = d.connected ? d.pending.length : null;
+  }
+  refreshAdminBadge();
+  if (!d.connected) return rpDrawLink(el, d);
+  rpDrawList(el, d);
+}
+
+/* Not linked yet (or the saved passcode stopped working): ask for the passcode. */
+function rpDrawLink(el, d) {
+  el.innerHTML = '<div class="card rp-card">' + rpHead() +
+    (d.problem ? '<div class="callout warn">' + ic('alert') + '<div>' + esc(d.problem) + '</div></div>' : '') +
+    '<div class="rp-link"><div class="grow"><p class="small" style="margin:0 0 10px">Enter the <b>Secretariat passcode</b> of the Registration Portal\'s approval page once. ' +
+    'After that, every administrator sees its waiting list here and can approve or reject without leaving this page.</p>' +
+    '<form class="rp-form" id="rpForm" autocomplete="off"><div class="input-wrap grow">' + ic('key') +
+    '<input class="input" id="rpPass" type="password" inputmode="text" placeholder="XXXX-XXXX-XXXX" aria-label="Secretariat passcode" autocomplete="off" spellcheck="false" maxlength="80"></div>' +
+    '<button class="btn ghost icon" type="button" id="rpPeekBtn" aria-label="Show the passcode">' + ic('eye') + '</button>' +
+    '<button class="btn primary" type="submit" id="rpLinkBtn">' + ic('check') + '<span>Link</span></button></form>' +
+    '<div class="tiny muted mt-8">The passcode is kept in the Apps Script project, not on this device. ' +
+    '<a target="_blank" rel="noopener" href="' + esc(d.queuePage) + '">Open the approval page</a></div></div></div></div>';
+  const pass = $('#rpPass', el);
+  $('#rpPeekBtn', el).onclick = () => { pass.type = pass.type === 'password' ? 'text' : 'password'; pass.focus(); };
+  $('#rpForm', el).onsubmit = async e => {
+    e.preventDefault();
+    const code = pass.value.trim();
+    if (!code) { toast('Enter the passcode.', 'bad'); pass.focus(); return; }
+    const btn = $('#rpLinkBtn', el);
+    btn.disabled = true;
+    $('span', btn).textContent = 'Checking…';
+    try {
+      await api('adminRegPortalConnect', { passcode: code });
+      pass.value = '';
+      toast('Linked. The Registration Portal\'s waiting list now shows here.', 'ok');
+      S.cache.adminOverview = null;
+      regPortalSection(el);
+    } catch (err) {
+      btn.disabled = false;
+      $('span', btn).textContent = 'Link';
+      toast(err.message, 'bad');
+      pass.select();
+    }
+  };
+}
+
+function rpCard(it) {
+  const c = rpChk(it);
+  const isNew = it.mode !== 'EXTENSION';
+  const chk = c.level === 'warn' ? '<span class="pill bad">' + ic('alert') + 'Flagged</span>'
+    : c.level === 'info' ? '<span class="pill no">' + esc(rpCheckShort(it)) + '</span>'
+    : c.level === 'unavailable' ? '<span class="pill no">Check unavailable</span>'
+    : '<span class="pill ok">No overlap found</span>';
+  const g = it.geometry || {};
+  return '<div class="card rp-item" data-key="' + esc(it.requestId) + '"><div class="row rp-row">' + tile(isNew ? 'route' : 'spline', isNew ? 'orange' : '') +
+    '<div class="grow"><div class="row wrap"><b>' + esc(titleCase(it.name)) + '</b><span class="pill wait">' + esc(rpWaiting(it)) + '</span>' +
+    '<span class="pill navy">' + (isNew ? 'New waterway' : 'Extension') + '</span>' + (it.regionAbbr ? '<span class="pill navy">' + esc(it.regionAbbr) + '</span>' : '') + chk + '</div>' +
+    '<div class="small muted mt-8">' + esc(it.site) + ' · ' + esc(it.type) + ' · ' + rpLength(g) + ' · ' + rpPlural(g.points || 0, 'point') + '</div>' +
+    (it.submitterEmail ? '<div class="small rp-mail">' + ic('mail') + ' ' + esc(it.submitterEmail) + (it.submitterPhone ? ' · ' + esc(it.submitterPhone) : '') + '</div>' : '') +
+    '<div class="tiny soft">Ref ' + esc(it.ref || '—') + (it.appliedLabel ? ' · sent ' + esc(it.appliedLabel) : '') + '</div>' +
+    (c.level === 'warn' ? '<div class="callout warn mt-8" style="margin-bottom:0">' + ic('alert') + '<div class="small">' + esc(rpCheckShort(it)) + '</div></div>' : '') +
+    '</div><div class="rp-act"><button class="btn primary sm" data-rp="' + esc(it.requestId) + '">' + ic('eye') + 'Review on the map</button></div></div></div>';
+}
+
+function rpDrawList(el, d) {
+  const items = d.pending.slice().sort((a, b) => (a.appliedMs || 0) - (b.appliedMs || 0));
+  const flagged = items.filter(i => rpChk(i).level === 'warn').length;
+  const stuck = d.attention || [];
+  el.innerHTML = '<div class="card rp-card">' +
+    rpHead('<div class="row"><button class="btn ghost sm" id="rpRefresh">' + ic('refresh') + 'Refresh</button>' +
+      '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(d.queuePage) + '">' + ic('ext') + 'Approval page</a></div>') +
+    '<div class="rp-sum"><b>' + (items.length ? rpPlural(items.length, 'request') + ' waiting' : 'Nothing is waiting') + '</b>' +
+    (flagged ? '<span class="pill bad">' + ic('alert') + flagged + ' flagged by the duplicate check</span>' : '') +
+    (d.generatedLabel ? '<span class="tiny muted">As of ' + esc(d.generatedLabel) + '</span>' : '') + '</div>' +
+    (items.length ? '<div class="list">' + items.map(rpCard).join('') + '</div>'
+      : '<div class="empty" style="padding:22px 16px">' + tile('check', 'soft', 'lg') + 'No request is waiting in the Registration Portal.</div>') +
+    (stuck.length ? '<div class="callout mt-12" style="margin-bottom:0">' + ic('info') + '<div class="small"><b>' + rpPlural(stuck.length, 'approved request') + (stuck.length === 1 ? ' is' : ' are') +
+      ' not in the main file yet.</b> ' + esc(stuck.slice(0, 3).map(a => titleCase(a.name)).join(', ')) + (stuck.length > 3 ? ' and ' + (stuck.length - 3) + ' more' : '') +
+      '. <a target="_blank" rel="noopener" href="' + esc(d.queuePage) + '">See them on the approval page</a></div></div>' : '') +
+    '<div class="row mt-12 rp-foot"><span class="tiny muted grow">Decisions made here are saved by the Registration Portal: the receipts and the copy into the main file work the same as on its approval page.</span>' +
+    '<button class="link tiny" id="rpUnlink">Unlink</button></div></div>';
+  $('#rpRefresh', el).onclick = () => regPortalSection(el);
+  $('#rpUnlink', el).onclick = async () => {
+    const yes = await confirmBox({
+      title: 'Unlink the Registration Portal?', icon: 'key',
+      sub: 'Its waiting list stops showing here until the passcode is entered again. Nothing in the Registration Portal changes.', ok: 'Unlink'
+    });
+    if (!yes) return;
+    try { await api('adminRegPortalDisconnect'); S.cache.regPortal = null; S.cache.adminOverview = null; toast('Unlinked.', 'ok'); regPortalSection(el); }
+    catch (err) { toast(err.message, 'bad'); }
+  };
+  $$('[data-rp]', el).forEach(b => {
+    b.onclick = () => { const it = items.find(x => x.requestId === b.dataset.rp); if (it) rpReview(it, el); };
+  });
+}
+
+/* ---------------- review on the map, then decide ---------------- */
+
+function rpReview(it, sectionEl) {
+  const g = it.geometry || {};
+  const c = rpChk(it);
+  const isNew = it.mode !== 'EXTENSION';
+  const existing = c.existing && c.existing.segments && c.existing.segments.length ? c.existing : null;
+  const m = openModal({
+    title: esc(titleCase(it.name)),
+    sub: (isNew ? 'New waterway' : 'Extension') + ' · ' + esc(it.site) + ' · ' + esc(it.region) + ' · from the Registration Portal',
+    icon: isNew ? 'route' : 'spline', iconKind: 'orange', wide: true,
+    body: '<div class="map" id="rpMap" style="height:46vh"></div>' +
+      '<div class="legend"><span><i style="background:#F26522"></i>Sent by the region</span>' +
+      (existing ? '<span><i style="background:#2F80FF;height:9px"></i>Already in the main file: ' + esc(titleCase(existing.name)) + '</span>' : '') + '</div>' +
+      '<div class="mt-12">' + rpCheckPanel(it) + '</div>' +
+      '<div class="review">' + rv('Region', it.region) + rv('Site', it.site) + rv('Type', it.type) + rv('Submission', isNew ? 'New registration' : 'Extension') +
+      rv('Line', rpLength(g) + ' · ' + rpPlural(g.points || 0, 'point') + ' · ' + (g.segmentsCount || 1) + (g.segmentsCount === 1 ? ' stretch' : ' stretches') +
+        (g.closed ? ' · closed shape' + (g.areaHa ? ', ' + fmtNum(g.areaHa, 2) + ' ha' : '') : '')) +
+      (g.start ? rv('Start (A)', rpCoord(g.start)) : '') + (g.end ? rv('End (B)', rpCoord(g.end)) : '') +
+      rv('Sent by', (it.submitterEmail || 'No e-mail given') + (it.submitterPhone ? ' · ' + it.submitterPhone : '')) +
+      rv('Applied', (it.appliedLabel || '—') + ' · ' + rpWaiting(it).toLowerCase()) +
+      rv('Approval e-mail', it.approverEmailed ? 'Sent' + (it.approverEmailedAt ? ', ' + it.approverEmailedAt : '') : 'Not sent yet') +
+      rv('Reference', (it.ref || '—') + ' · row ' + it.row + ' of the Registration Portal\'s list') + '</div>' +
+      (isNew ? '<div class="field"><label for="rpName">Name to save in the main file</label><input class="input" id="rpName" value="' + esc(it.name) + '" maxlength="160" style="text-transform:uppercase">' +
+        '<div class="hint">Change it only to correct the name. The line, site, type and region stay as sent.</div></div>' : '') +
+      '<div class="field"><label for="rpRem">Remarks (optional)</label><textarea class="input" id="rpRem" maxlength="500" placeholder="Saved beside the decision in the Registration Portal\'s sheet"></textarea></div>' +
+      '<div class="tiny muted" id="rpNote">The decision is saved by the Registration Portal. Receipts go out the same way as from its approval page.</div>',
+    actions: [
+      { label: 'Reject', kind: 'danger', icon: 'x', close: false, onClick: (mm, btn) => rpDecide(it, 'reject', mm, btn, sectionEl) },
+      { label: 'Approve', kind: 'ok', icon: 'check', close: false, onClick: (mm, btn) => rpDecide(it, 'approve', mm, btn, sectionEl) }
+    ]
+  });
+  setTimeout(async () => {
+    let map;
+    try { map = await makeMap($('#rpMap', m.el), { maxZoom: 21 }); } catch (e) { return; }
+    const grp = L.featureGroup().addTo(map);
+    /* The line already in the main file is a wide blue band under the sent line,
+       so it still shows on both sides where the two run together. */
+    if (existing) existing.segments.forEach(s => {
+      if (s.length < 2) return;
+      L.polyline(s, { color: '#fff', weight: 16, opacity: .55 }).addTo(grp);
+      L.polyline(s, { color: '#2F80FF', weight: 12, opacity: .95 }).addTo(grp);
+    });
+    (g.segments || []).forEach(s => {
+      if (s.length < 2) return;
+      if (!existing) L.polyline(s, { color: '#071B45', weight: 10, opacity: .5 }).addTo(grp);
+      L.polyline(s, { color: '#F26522', weight: existing ? 4 : 5 }).addTo(grp);
+    });
+    const dot = (p, label) => { if (p) L.circleMarker(p, { radius: 7, color: '#fff', weight: 2, fillColor: '#F26522', fillOpacity: 1 }).bindTooltip(label).addTo(grp); };
+    dot(g.start, 'Start (A)'); dot(g.end, 'End (B)');
+    const bounds = grp.getBounds();
+    if (bounds.isValid()) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 18 });
+    setTimeout(() => map.invalidateSize(), 350);
+  }, 150);
+}
+
+async function rpDecide(it, action, m, btn, sectionEl) {
+  const approve = action === 'approve';
+  const remarks = $('#rpRem', m.el).value.trim();
+  const nameBox = $('#rpName', m.el);
+  const typed = nameBox ? norm(nameBox.value).replace(/\s+/g, ' ') : '';
+  if (approve && nameBox && !typed) { toast('The name cannot be empty.', 'bad'); nameBox.focus(); return false; }
+  const newName = approve && nameBox && typed !== norm(it.name).replace(/\s+/g, ' ') ? typed : '';
+  const flagged = rpChk(it).level === 'warn';
+  const yes = await confirmBox(approve ? {
+    title: 'Approve <em>' + esc(titleCase(newName || it.name)) + '</em>?', icon: 'check', iconKind: 'orange', ok: 'Approve', okKind: 'ok', okIcon: 'check',
+    sub: (newName ? 'It is saved under the corrected name. ' : '') + 'The Registration Portal sends the receipts and copies the line into the main file.',
+    body: flagged ? '<div class="callout warn" style="margin-bottom:0">' + ic('alert') + '<div class="small"><b>The duplicate check flagged this request:</b> ' + esc(rpCheckShort(it)) + '.</div></div>' : ''
+  } : {
+    title: 'Reject <em>' + esc(titleCase(it.name)) + '</em>?', icon: 'x', ok: 'Reject', okKind: 'danger', okIcon: 'x',
+    sub: 'The Registration Portal tells the region by e-mail.' + (remarks ? '' : ' No remarks were written.')
+  });
+  if (!yes || m.closed) return false;
+
+  const buttons = $$('.modal-foot .btn', m.el);
+  const note = $('#rpNote', m.el);
+  const say = t => { if (note) note.textContent = t; };
+  buttons.forEach(b => { b.disabled = true; });
+  say(approve ? 'Saving the approval in the Registration Portal…' : 'Saving the rejection in the Registration Portal…');
+  let r, tried = false;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      r = await api('adminRegPortalDecide', { cid: newId('q'), row: it.row, requestId: it.requestId, action: action, remarks: remarks, newName: newName,
+        name: it.name, ref: it.ref, regionAbbr: it.regionAbbr });
+    } catch (err) {
+      r = { ok: false, error: err.message, failed: true };
+    }
+    /* The other server was busy with someone else's save: nothing was saved, so wait and try again. */
+    if (r && !r.ok && r.busy && attempt < 4) {
+      tried = true;
+      for (let s = attempt * 3; s > 0; s--) { say('The Registration Portal is busy. Trying again in ' + s + ' s (try ' + (attempt + 1) + ' of 4)'); await sleep(1000); }
+      if (m.closed) return false;
+      say(approve ? 'Saving the approval in the Registration Portal…' : 'Saving the rejection in the Registration Portal…');
+      continue;
+    }
+    break;
+  }
+  const reload = () => { S.cache.regPortal = null; if (sectionEl && document.body.contains(sectionEl)) regPortalSection(sectionEl); else refreshAdminBadge(true); };
+  if (r && r.ok) {
+    toast(approve ? 'Approved' + (r.renamed ? ' as ' + titleCase(r.newName) : '') + ': ' + titleCase(r.renamed ? r.oldName : it.name) + '. Saved by the Registration Portal.'
+      : 'Rejected: ' + titleCase(it.name) + '. Saved by the Registration Portal.', 'ok', 5200);
+    if (approve) { S.region = null; S.maps = {}; dropSaved(); }
+    m.close();
+    reload();
+    return false;
+  }
+  const error = (r && r.error) || 'The decision was not saved.';
+  if (r && (r.alreadyDecided || r.changed)) {
+    toast(tried ? 'The Registration Portal says this request is already decided, most likely by the try just before. The list was refreshed.' : error + ' The list was refreshed.', tried ? 'ok' : 'bad', 7000);
+    m.close();
+    reload();
+    return false;
+  }
+  buttons.forEach(b => { b.disabled = false; });
+  say(r && r.duplicate ? 'Not saved. Choose another name, or approve under the name as sent.' : r && r.failed
+    ? 'It is not certain that this was saved. Press Refresh on the list to see whether the request is still waiting.' : 'Not saved. Nothing changed in the Registration Portal.');
+  toast(error, 'bad', 8000);
+  if (r && r.duplicate && nameBox) nameBox.focus();
+  return false;
 }
 
 /* =====================================================================
