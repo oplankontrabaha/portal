@@ -199,7 +199,7 @@ A plan-tab name that is the waterway's name followed by its site, like `RIZAL CR
 - Photos are grouped by the day they were **uploaded** (Manila time).
 - The top bar holds the title, the four counts (photos, waterways, regions, offices), **Pictures / List** and **PDF**.
 - The strip shows the last 14 days and how many photos each day has (7 days on a phone or in a narrow window). The arrows beside it go to the earlier or later day that has photos.
-- Each waterway's photos are a collage: the layouts take turns, so rows do not look the same.
+- Each waterway is its own card: the name as a section heading with its region, place, number of photos and office, then its photos as a collage. The layouts take turns, so rows do not look the same. On a computer each card takes 80% of the page width, with 10% left and right; on a phone or tablet it takes the full width. There is a clear gap between waterways.
 - The small tag on a picture is the **photo's own date**, as `mm/dd/yyyy`. A photo with no date has no tag. Pointing at a picture also gives the time it was uploaded.
 - Open a photo to see its details or delete it.
 - **PDF report.** Choose **This day**, **This week** (Monday to Sunday, up to today) or **This month**. The report has the counts, a table by waterway, photos-per-day bars for a week or month, and the photos with their dates. It follows the region filter. A day shows every photo; a week shows up to 12 photos of each waterway for each day and a month up to 6, and the report says so; the counts are always complete. File names: `OKB-Photo-Report_2026-12-03.pdf`, `OKB-Photo-Report_Week_2026-11-30_to_2026-12-03.pdf`, `OKB-Photo-Report_2026-12.pdf`, with the region added at the end when one is chosen.

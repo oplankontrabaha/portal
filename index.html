@@ -590,13 +590,21 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .dp-pick #dpDate{min-width:148px}
 .dp-pick .btn{height:auto}
 .dp{container:dp/inline-size}
-.dp .pgroup{margin-bottom:16px}
-.dp .pgroup-head{margin-bottom:6px;gap:8px;flex-wrap:nowrap}
-.dp .pgroup-head b{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dp .pgroup-head .pill{flex:0 0 auto}
-.dp .pg-sub{flex:1 1 0;order:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dp .pgroup-head b{max-width:62%}
-.dp .pg-open{flex:0 0 auto;margin-left:auto}
+/* one waterway = one card: a section heading, then its collage, then a clear break before the next */
+.dp #dpBody{padding-top:8px}
+.dp .pgroup{width:80%;margin:0 auto 34px;padding:20px 22px 18px;background:#fff;border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 2px 6px rgba(10,42,102,.05),0 16px 34px rgba(10,42,102,.10)}
+.dp .pgroup:last-of-type{margin-bottom:18px}
+.pg-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.pg-title{flex:1 1 0;min-width:0}
+.pg-title h3{margin:0;font:700 28px/1.05 var(--head);letter-spacing:.3px;text-transform:uppercase;color:var(--navy-900);overflow-wrap:anywhere}
+.pg-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;margin-top:7px;font-size:14px;font-weight:500;color:#44536F}
+.pg-meta>span:not(.pill){display:inline-flex;align-items:center;gap:5px;min-width:0}
+.pg-meta .ico{width:15px;height:15px;flex:0 0 auto;color:var(--orange)}
+.dp .pg-open{flex:0 0 auto;align-self:flex-start;gap:4px;padding:0 10px 0 12px}
+.dp .pg-open .ico{width:15px;height:15px}
+.pg-pics .mos:last-child{margin-bottom:0}
+.dp #dpBody>.empty{width:80%;margin-left:auto;margin-right:auto}
 /* less room (a smaller window, or a panel open beside the page): icons for the two views, seven days */
 @container dp (max-width:1040px){
   .dp-tools .seg span{display:none}
@@ -809,8 +817,14 @@ body:has(.savebar:not([hidden])) .toasts,body:has(.upload-bar:not([hidden])) .to
   .dp-pick .input{flex:1 1 0;min-width:0;padding-left:10px;font-size:13.5px}
   .dp-pick select.input{padding-right:30px}
   .dp-pick #dpDate{min-width:0;flex:1.2 1 0}
-  .dp .pg-open{font-size:0;gap:0;padding:4px}
-  .dp .pg-open .ico{width:18px;height:18px}
+  .dp .pgroup{width:100%;margin-bottom:22px;padding:14px 12px 12px;border-radius:18px}
+  .dp #dpBody>.empty{width:100%}
+  .pg-head{gap:10px;margin-bottom:12px}
+  .pg-head .tile{display:none}
+  .pg-title h3{font-size:22px}
+  .pg-meta{font-size:12.5px;gap:4px 10px;margin-top:5px}
+  .dp .pg-open{padding:0 8px}
+  .dp .pg-open span{display:none}
   .auth-foot{padding:10px 18px 14px}
   .tgt{width:120px}
   .xgrid{font-size:13px}
@@ -1158,6 +1172,12 @@ body.classic .mos{gap:3px;margin-bottom:3px}
 body.classic .mos .ph{border-radius:0}
 body.classic .stamp{left:0;bottom:0;border-radius:0;background:rgba(0,0,0,.5);text-shadow:none;font-weight:normal;font-family:Tahoma,Arial,sans-serif}
 body.classic .ph:hover .stamp,body.classic .ph:focus-visible .stamp{background:rgba(0,0,0,.75)}
+body.classic .dp .pgroup{margin:0 auto 18px;padding:8px 10px 10px;border:1px solid #A0A0A0;border-radius:0;box-shadow:none;background:#fff}
+body.classic .pg-head{gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #C8C8C8}
+body.classic .pg-head .tile{display:none}
+body.classic .pg-title h3{font:bold 15px Tahoma,Arial,sans-serif;letter-spacing:0;color:#000}
+body.classic .pg-meta{font-size:12px;gap:2px 10px;margin-top:3px;color:#333}
+body.classic .pg-meta .ico{color:#555;width:12px;height:12px}
 body.classic .pgroup{margin-bottom:8px}
 body.classic .pgroup-head{gap:8px;margin-bottom:6px}
 body.classic .pgroup-head b{font:bold 12px Tahoma,Arial,sans-serif;color:#000}
@@ -6268,9 +6288,15 @@ function dpDraw(el, key, d) {
     });
     body.innerHTML = groups.map(g => {
       const offices = Array.from(new Set(g.items.map(x => x.p.office).filter(Boolean)));
-      return '<section class="pgroup"><div class="pgroup-head"><b>' + esc(titleCase(g.name)) + '</b><span class="pill navy">' + esc(g.abbr || '—') + '</span>' +
-        '<span class="small muted pg-sub">' + esc(g.site) + ' · ' + g.items.length + ' photo' + (g.items.length === 1 ? '' : 's') + (offices.length ? ' · ' + esc(offices.join(', ')) : '') + '</span>' +
-        '<a class="link small pg-open" href="#/waterway/' + encodePath(g.name, g.site) + '" title="Open this waterway">Open waterway ' + ic('chev') + '</a></div>' + dpCollage(g.items) + '</section>';
+      const n = g.items.length;
+      return '<section class="pgroup"><header class="pg-head">' + tile('waves', 'navy') +
+        '<div class="pg-title"><h3>' + esc(g.name) + '</h3>' +
+        '<div class="pg-meta"><span class="pill navy">' + esc(g.abbr ? regionShort(g.abbr) : '—') + '</span>' +
+        (g.site ? '<span>' + ic('pin') + esc(g.site) + '</span>' : '') +
+        '<span>' + ic('image') + n + ' photo' + (n === 1 ? '' : 's') + '</span>' +
+        (offices.length ? '<span>' + ic('building') + esc(offices.join(', ')) + '</span>' : '') + '</div></div>' +
+        '<a class="btn sm pg-open" href="#/waterway/' + encodePath(g.name, g.site) + '" title="Open this waterway"><span>Open waterway</span>' + ic('chev') + '</a></header>' +
+        '<div class="pg-pics">' + dpCollage(g.items) + '</div></section>';
     }).join('') + (d.more ? '<div class="empty small">' + d.more + ' more photos were uploaded this day. Choose a region to narrow the list.</div>' : '');
     bindPhotoGrid(body, shown, afterDelete);
   };
@@ -6658,11 +6684,11 @@ function prPdf(m, jpegs) {
       room(16 + rowH);
     }
     sec.groups.forEach(g => {
-      room(16 + rowH);
-      const nw = pdf.text(pdf.fit(titleCase(g.name), 10, true, CW * 0.55), L, y + 9, { size: 10, bold: true, color: DEEP });
-      pdf.text(pdf.fit((g.abbr ? regionShort(g.abbr) + ' · ' : '') + (g.site || '') + ' · ' + g.all.length + (g.all.length === 1 ? ' photo' : ' photos'), 8, false, CW - nw - 14),
-        L + nw + 8, y + 9, { size: 8, color: MUTED });
-      y += 15;
+      room(20 + rowH);
+      const nw = pdf.text(pdf.fit(g.name.toUpperCase(), 12, true, CW * 0.55), L, y + 11, { size: 12, bold: true, color: DEEP });
+      pdf.text(pdf.fit((g.abbr ? regionShort(g.abbr) + ' · ' : '') + (g.site || '') + ' · ' + g.all.length + (g.all.length === 1 ? ' photo' : ' photos'), 8.5, false, CW - nw - 14),
+        L + nw + 9, y + 11, { size: 8.5, color: MUTED });
+      y += 18;
       g.shown.forEach((p, i) => {
         const col = i % 4;
         if (col === 0 && i) y += rowH;
@@ -6675,7 +6701,7 @@ function prPdf(m, jpegs) {
       });
       y += rowH;
       if (g.hidden) { pdf.text('+ ' + fmtNum(g.hidden, 0) + ' more ' + (g.hidden === 1 ? 'photo' : 'photos') + ' of this waterway that day', L, y + 2, { size: 7.2, color: MUTED }); y += 10; }
-      y += 6;
+      y += 16;      /* a clear break after each waterway's photos */
     });
     if (sec.more) { room(12); pdf.text(fmtNum(sec.more, 0) + ' more photos were uploaded this day than the portal lists at once.', L, y, { size: 7.5, color: MUTED }); y += 12; }
     y += 4;
