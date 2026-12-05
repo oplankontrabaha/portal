@@ -13,6 +13,23 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 3 December 2026: Daily photos and the header
+
+Only `index.html` changed. The version number stays 1.2.0 and nothing changes in Apps Script.
+
+| New | What it does |
+|---|---|
+| **White header** | A white, shadowed header runs across the top of every page: the DPWH, Bagong Pilipinas and Oplan Kontra Baha logos, "OPLAN KONTRA BAHA" and "Department of Public Works and Highways". The logos are inside the page, so they need no other file. |
+| **Daily photos comes first** | For administrators, Daily photos is the first item in the menu, above Home, and the page the portal opens on. Offices have no Daily photos page and still open on Home. |
+| **More room for photos** | Title, the four counts, Pictures / List and the PDF button share one slim bar. The dates are one row under it. The pictures follow, laid out as a collage. |
+| **Date on each picture** | The photo's own date as `mm/dd/yyyy`, without the word "Taken". It is 1/8 of the picture's width and under 1/16 of its height. |
+| **PDF report** | The **PDF** button downloads a report for **this day, this week or this month**. |
+| **No reloading** | Leaving Daily photos and coming back puts the same page back, pictures included. |
+
+Details are in **Daily photos** below.
+
+---
+
 ## What is new in version 1.2
 
 | New | What it does |
@@ -180,8 +197,14 @@ A plan-tab name that is the waterway's name followed by its site, like `RIZAL CR
 
 ### Daily photos
 - Photos are grouped by the day they were **uploaded** (Manila time).
-- The strip shows the last 14 days and how many photos each day has.
+- The top bar holds the title, the four counts (photos, waterways, regions, offices), **Pictures / List** and **PDF**.
+- The strip shows the last 14 days and how many photos each day has (7 days on a phone or in a narrow window). The arrows beside it go to the earlier or later day that has photos.
+- Each waterway's photos are a collage: the layouts take turns, so rows do not look the same.
+- The small tag on a picture is the **photo's own date**, as `mm/dd/yyyy`. A photo with no date has no tag. Pointing at a picture also gives the time it was uploaded.
 - Open a photo to see its details or delete it.
+- **PDF report.** Choose **This day**, **This week** (Monday to Sunday, up to today) or **This month**. The report has the counts, a table by waterway, photos-per-day bars for a week or month, and the photos with their dates. It follows the region filter. A day shows every photo; a week shows up to 12 photos of each waterway for each day and a month up to 6, and the report says so; the counts are always complete. File names: `OKB-Photo-Report_2026-12-03.pdf`, `OKB-Photo-Report_Week_2026-11-30_to_2026-12-03.pdf`, `OKB-Photo-Report_2026-12.pdf`, with the region added at the end when one is chosen.
+- The PDF is made in the browser. If the browser is not allowed to copy the pictures into a file, the print window opens with the same report, and "Save as PDF" there gives the file.
+- **Kept, not reloaded.** While another page of the portal is open, the Daily photos page is kept whole and put back as it was. After 20 seconds it asks the server quietly and redraws only when something changed. After the portal is closed and opened again, the list shows from the copy saved on the device. **Refresh**, and deleting a photo, fetch everything fresh.
 
 ### Requests from the Registration Portal
 
