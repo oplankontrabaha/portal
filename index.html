@@ -2136,6 +2136,7 @@ function openPhoto(p, onDeleted) {
         ['Location', esc(where)],
         ['Submission no.', esc(p.sid || '')],
         ['File', p.file ? esc(p.file) : ''],
+        ['Source', p.src === 'ssot' ? 'OKB SSOT · WaterwayvsPicture tab' + (S.me && S.me.role === 'ADMIN' ? ' <span class="soft">(remove it there)</span>' : '') : (p.row ? 'Photo Uploading List' : '')],
         ['Link', '<a target="_blank" rel="noopener" href="' + esc(p.url) + '">Open full size ' + ic('ext') + '</a>']
       ]) + '</div></div>',
     actions: admin ? [{ label: 'Delete photo', kind: 'danger', icon: 'trash', close: false,
@@ -3912,7 +3913,7 @@ ROUTES.waterway = async (el, args) => {
     entriesBlock(d.logs, admin) +
     '</div></div></div>' +
     '<div class="card mt-16"><div class="card-head">' + tile('camera', 'orange', 'sm') + '<div class="grow"><div class="h3">Field <em>photos</em></div>' +
-    '<div class="small muted">' + d.photos.length + ' latest from the OKB photo list' + (admin ? ' · open a photo to delete it' : '') + '</div></div><a class="btn ghost sm" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a></div>' +
+    '<div class="small muted">' + (d.photos.length === 1 ? '1 photo' : fmtNum(d.photos.length, 0) + ' photos') + ', latest first · from the Photo list and the SSOT' + (admin ? ' · open a photo to delete it' : '') + '</div></div><a class="btn ghost sm" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a></div>' +
     photoGrid(d.photos) + '</div>';
   bindPhotoGrid(el, d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p)), reload);
   if (admin) {
@@ -4506,7 +4507,7 @@ ROUTES.photos = async (el, args) => {
       '<div class="card"><div class="card-head">' + tile('pin', '', 'sm') + '<div class="grow"><div class="h3">Where the <em>photos</em> are</div>' +
       '<div class="small muted">Blue pins: camera location · orange: pinned by hand</div></div></div><div class="map" id="phMap" style="height:340px"></div></div>' +
       '<div class="card"><div class="card-head">' + tile('image', 'soft', 'sm') + '<div class="grow"><div class="h3">Already <em>uploaded</em></div>' +
-      '<div class="small muted">' + d.photos.length + ' latest</div></div></div>' + photoGrid(d.photos.slice(0, 12)) + '</div>' +
+      '<div class="small muted">' + Math.min(12, d.photos.length) + ' latest of ' + fmtNum(d.photos.length, 0) + '</div></div></div>' + photoGrid(d.photos.slice(0, 12)) + '</div>' +
     '</div></div>';
   bindPhotoGrid(el, d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p)), () => { dropWaterwayCache(w.name); route(); });
   /* when a batch of this waterway finishes uploading, show the new photos */
