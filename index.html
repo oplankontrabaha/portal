@@ -6424,7 +6424,7 @@ function dpDraw(el, key, d) {
   }
   /* One slim bar: the title, the four counts and the tools. Under it the dates, then the pictures. */
   page.innerHTML =
-    '<div class="dp-top"><div class="dp-title" title="Every photo the offices uploaded, day by day. Open a photo to see its details or delete it."><div class="label">OKB photo list</div>' +
+    '<div class="dp-top"><div class="dp-title" title="Every photo the offices uploaded, on the day it was taken. Open a photo to see its details or delete it."><div class="label">OKB photo list</div>' +
     '<h1 class="h1">Daily <em>photos</em></h1></div>' +
     '<div class="dp-stats" id="dpStats"></div>' +
     '<div class="dp-tools"><div class="dp-pick"><input class="input" type="date" id="dpDate" value="' + esc(d.date) + '" max="' + esc(d.today) + '" aria-label="Day to show">' +
@@ -6549,14 +6549,14 @@ function dpDraw(el, key, d) {
     const count = (n, label) => '<div class="dp-stat"><b>' + fmtNum(n, 0) + '</b><span>' + label + '</span></div>';
     $('#dpStats', page).innerHTML = count(shown.length, shown.length === 1 ? 'Photo' : 'Photos') + count(uniq(p => p.name), 'Waterways') +
       count(uniq(p => p.abbr), 'Regions') + count(uniq(p => p.office), 'Offices');
-    page._status = () => setStatus(shown.length + ' photo' + (shown.length === 1 ? '' : 's') + ' uploaded on ' + title + '.', [['Waterways', String(uniq(p => p.name))],
+    page._status = () => setStatus(shown.length + ' photo' + (shown.length === 1 ? '' : 's') + ' taken on ' + title + '.', [['Waterways', String(uniq(p => p.name))],
       ['Regions', String(uniq(p => p.abbr))], ['In the list', fmtNum(d.total, 0)]]);
     page._status();
     const body = $('#dpBody', page);
     if (!shown.length) {
       body.innerHTML = '<div class="card"><div class="empty">' + tile('image', 'soft', 'lg') + '<div class="h3">No photos ' + (isToday ? 'yet today' : 'on this day') + '</div>' +
-        '<p>' + (isToday ? 'Nothing has been uploaded today so far.' : 'Nothing was uploaded on ' + esc(title) + '.') +
-        (d.latest && d.latest !== d.date ? ' The latest uploads were on ' + esc(dateLabel(d.latest)) + '.' : '') + '</p>' +
+        '<p>' + (isToday ? 'No photo taken today has been uploaded so far.' : 'No uploaded photo was taken on ' + esc(title) + '.') +
+        (d.latest && d.latest !== d.date ? ' The latest photos were taken on ' + esc(dateLabel(d.latest)) + '.' : '') + '</p>' +
         (d.latest && d.latest !== d.date ? '<button class="btn primary" id="dpLatest">' + ic('image') + 'Show ' + esc(dateLabel(d.latest)) + '</button>' : '') + '</div></div>';
       const b = $('#dpLatest', page);
       if (b) b.onclick = () => go('/daily/' + d.latest);
@@ -6573,7 +6573,7 @@ function dpDraw(el, key, d) {
         { key: 'lat', label: 'Location', cls: 'nw', html: p => (p.lat ? fmtNum(p.lat, 5) + ', ' + fmtNum(p.lng, 5) : '<span class="soft">none</span>') },
         { key: 'file', label: 'File' },
         { key: 'sid', label: 'No.', cls: 'nw' }
-      ], { rows: shown, limit: 200, sortKey: 'uploaded', sortDir: -1, onRow: p => openPhoto(p, afterDelete) });
+      ], { rows: shown, limit: 200, sortKey: 'taken', sortDir: -1, onRow: p => openPhoto(p, afterDelete) });
       return;
     }
     /* pictures: one collage per waterway, newest upload first */
@@ -6593,7 +6593,7 @@ function dpDraw(el, key, d) {
         (place ? '<div class="pg-meta">' + esc(place) + '</div>' : '') + '</div>' +
         '<a class="btn sm pg-open" href="#/waterway/' + encodePath(g.name, g.site) + '" title="Open this waterway"><span>Open waterway</span>' + ic('chev') + '</a></header>' +
         '<div class="pg-pics" style="' + dpSizeStyle() + '">' + dpCollage(g.items, DP.layout, gi === 0) + '</div></section>';
-    }).join('') + (d.more ? '<div class="empty small">' + d.more + ' more photos were uploaded this day. Choose a region to narrow the list.</div>' : '');
+    }).join('') + (d.more ? '<div class="empty small">' + d.more + ' more photos were taken this day. Choose a region to narrow the list.</div>' : '');
     bindPhotoGrid(body, shown, afterDelete);
     page._sections = groups.map(g => g.items.map(x => x.i));
     page._focus = null;
@@ -7302,9 +7302,9 @@ function prPdf(m, jpegs, logos) {
       if (g.hidden) { pdf.text('+ ' + fmtNum(g.hidden, 0) + ' more ' + (g.hidden === 1 ? 'photo' : 'photos') + ' of this waterway that day', L, y + 6, { size: 7.2, color: MUTED }); y += 10; }
       y += 20;      /* a clear break after each waterway */
     });
-    if (sec.more) { room(12); pdf.text(fmtNum(sec.more, 0) + ' more photos were uploaded this day than the portal lists at once.', L, y, { size: 7.5, color: MUTED }); y += 12; }
+    if (sec.more) { room(12); pdf.text(fmtNum(sec.more, 0) + ' more photos were taken this day than the portal lists at once.', L, y, { size: 7.5, color: MUTED }); y += 12; }
   });
-  if (!m.sections.length) pdf.text('No photos were uploaded in this period.', L, y + 10, { size: 10, color: MUTED });
+  if (!m.sections.length) pdf.text('No photos were taken in this period.', L, y + 10, { size: 10, color: MUTED });
 
   /* ---- the foot of every page ---- */
   const count = pdf.pageCount();
@@ -7388,7 +7388,7 @@ function photoReportMenu(d, abbr) {
   let stop = false;
   const m = openModal({
     title: 'Download the <em>photo report</em>', icon: 'download', iconKind: 'orange',
-    sub: 'A PDF of the photos uploaded, with the counts by waterway. ' + (abbr ? esc(regionShort(abbr)) + ' only.' : 'All regions.') +
+    sub: 'A PDF of the photos taken in that time, with the counts by waterway. ' + (abbr ? esc(regionShort(abbr)) + ' only.' : 'All regions.') +
       ' Laid out as <b>' + esc((DP_LAYOUTS.find(x => x.id === DP.layout) || DP_LAYOUTS[0]).label) + ' · ' + DP.size + '%</b>, as set on this page.',
     body: '<div class="list" id="prPick">' + kinds.map(r => '<button type="button" class="qa pr-opt" data-kind="' + r.kind + '">' + tile(r.kind === 'day' ? 'image' : 'calendar', r.kind === 'day' ? 'orange' : '') +
       '<div class="grow"><b>This ' + r.kind + '</b><small>' + esc(sub(r)) + '</small></div>' + ic('download') + '</button>').join('') + '</div>' +
@@ -7421,7 +7421,7 @@ function photoReportMenu(d, abbr) {
         const gathered = await prGather(range, d, say, () => stop);
         if (!gathered || stop) return;
         const model = prModel(range, gathered, abbr, d, DP.layout, DP.size);
-        if (!model.total) { back('No photos were uploaded in ' + (range.kind === 'day' ? 'this day' : 'this ' + range.kind) + (abbr ? ' for ' + regionShort(abbr) : '') + '.'); return; }
+        if (!model.total) { back('No photos were taken in ' + (range.kind === 'day' ? 'this day' : 'this ' + range.kind) + (abbr ? ' for ' + regionShort(abbr) : '') + '.'); return; }
         /* the pictures, six at a time */
         /* each picture at the size of its biggest place in the collage (about 150 dots per inch) */
         const size = new Map();
