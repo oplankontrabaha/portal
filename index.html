@@ -1382,6 +1382,16 @@ body.classic #dpMap{border-radius:0}
   .dp-tools .btn.sm{padding:0 8px}
   .dp-tools .seg button{padding:0 6px}
 }
+/* a waterway taller than the screen keeps its heading at the top while its pictures scroll by */
+.dp .pgroup.tall .pg-head{position:sticky;top:var(--hdr-h,64px);z-index:6;background:#fff;
+  margin:-20px -22px 16px;padding:16px 22px 12px;border-radius:22px 22px 0 0;transition:box-shadow .3s var(--ease),border-radius .3s var(--ease)}
+.dp .pgroup.tall .pg-head.stuck{border-radius:0 0 16px 16px;box-shadow:0 10px 22px rgba(10,42,102,.13)}
+.dp-pin.sec{background:linear-gradient(150deg,#FF8A3D,#E0520F 75%);transform:scale(1.15)}
+@media(max-width:700px){
+  .dp .pgroup.tall .pg-head{margin:-14px -12px 12px;padding:12px 12px 10px;border-radius:18px 18px 0 0}
+}
+body.classic .dp .pgroup.tall .pg-head{margin:-8px -10px 8px;padding:8px 10px 6px;border-radius:0}
+body.classic .dp .pgroup.tall .pg-head.stuck{box-shadow:0 2px 0 #A0A0A0;border-radius:0}
 
 </style>
 </head>
@@ -3490,13 +3500,14 @@ function renderShell() {
     '<img alt="DPWH" src="' + HDR_LOGO.dpwh + '"><img alt="Bagong Pilipinas" src="' + HDR_LOGO.bp + '"><img class="okb" alt="Oplan Kontra Baha" src="' + HDR_LOGO.okb + '"></span>' +
     '<span class="hdr-name"><span class="t">Oplan <em>Kontra</em> Baha</span><span class="d">Department of Public Works and Highways</span></span></a>' +
     '<span class="right"></span>' +
-    '<div class="office-chip">' + tile(isAdmin() ? 'shield' : 'building', me.role === 'RO' || isAdmin() ? 'orange' : '') +
-    '<b>' + esc(me.office) + '</b><small>' + esc(roleLabel(me)) + (me.abbr ? ' · ' + esc(me.abbr) : '') + '</small></div>' +
     '<button class="sync-chip" id="syncChip" type="button" hidden></button>' +
-    '<span class="dp-hdr" id="topDaily" hidden><button class="btn ghost sm" id="topLayout" type="button" title="Collage: click for the next arrangement">' + ic('sliders') + '<span class="hide-sm" id="topLayoutName">Artistic mix</span></button>' +
+    '<span class="dp-hdr" id="topDaily" hidden><button class="btn ghost sm" id="topLayout" type="button" title="Collage: click for the next arrangement">' + ic('layout') + '<span class="hide-sm" id="topLayoutName">Artistic mix</span></button>' +
     '<span class="sizer" title="Size of the pictures"><button type="button" id="topSizeDown" aria-label="Smaller pictures">−</button><b id="topSizeVal">50%</b><button type="button" id="topSizeUp" aria-label="Bigger pictures">+</button></span></span>' +
-    '<button class="btn ghost sm" id="topView" type="button" title="Switch between the plain grey look and the modern look">' + ic('layout') + '<span class="hide-sm"></span></button>' +
-    '<button class="btn ghost sm" id="topRefresh" type="button" title="Reload data">' + ic('refresh') + '<span class="hide-sm">Refresh</span></button>';
+    '<button class="btn ghost sm" id="topView" type="button" title="Switch between the plain grey look and the modern look">' + ic('eye') + '<span class="hide-sm"></span></button>' +
+    '<button class="btn ghost sm icon" id="topRefresh" type="button" title="Reload data" aria-label="Reload data">' + ic('refresh') + '</button>' +
+    /* the signed-in office at the far right, the buttons to its left */
+    '<div class="office-chip">' + tile(isAdmin() ? 'shield' : 'building', me.role === 'RO' || isAdmin() ? 'orange' : '') +
+    '<b>' + esc(me.office) + '</b><small>' + esc(roleLabel(me)) + (me.abbr ? ' · ' + esc(me.abbr) : '') + '</small></div>';
   $('#topRefresh').onclick = () => { refreshData(); toast('Loading fresh data…'); };
   $('#topView').onclick = () => setSimple(!isSimple());
   $('#topLayout').onclick = () => dpLayoutNext();
@@ -6312,6 +6323,7 @@ ROUTES.daily = async (el, args) => {
     if ((kept.page._layout !== DP.layout || kept.page._size !== DP.size) && kept.page._draw) kept.page._draw();
     if (kept.page._remap) kept.page._remap();
     if (kept.page._arm) kept.page._arm();
+    if (kept.page._rescroll) kept.page._rescroll();
     try { window.scrollTo(0, kept.y || 0); } catch (e) { /* ignore */ }
     dpHold(el, key, kept.d, kept.page);
     kept.status();
@@ -6394,7 +6406,7 @@ function dpDraw(el, key, d) {
     '<div class="dp-tools"><div class="seg" id="dpView"><button data-v="pictures" class="' + (DP.view === 'pictures' ? 'on' : '') + '" title="Pictures">' + ic('image') + '<span>Pictures</span></button>' +
     '<button data-v="list" class="' + (DP.view === 'list' ? 'on' : '') + '" title="List">' + ic('table') + '<span>List</span></button></div>' +
     '<button class="btn ghost sm" id="dpMapBtn" title="Show or hide the map">' + ic('globe') + '<span>Map</span></button>' +
-    '<button class="btn ghost sm" id="dpLayBtn" title="Collage: click for the next arrangement">' + ic('sliders') + '<span>Collage</span></button>' +
+    '<button class="btn ghost sm" id="dpLayBtn" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
     '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + DP.size + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' +
     '<button class="btn primary sm" id="dpPdf" title="Download the photo report of this day, week or month">' + ic('download') + '<span>PDF</span></button></div></div>' +
     '<div class="dp-dates"><button class="btn ghost sm" id="dpPrev"' + (d.prevDay ? '' : ' disabled') + ' title="Earlier day with photos" aria-label="Earlier day with photos">' + ic('chevl') + '</button>' +
@@ -6428,7 +6440,9 @@ function dpDraw(el, key, d) {
 
   /* the map beside the pictures: one pin per place, the number of photos on it */
   const mapEl = $('#dpMap', page);
-  let map = null, pins = null, mapBusy = null, keyOf = [];
+  let map = null, pins = null, mapBusy = null, keyOf = [], secKeys = new Set();
+  const pinIcon = (k, n, sec) => L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13],
+    html: '<div class="dp-pin' + (n > 1 ? ' many' : '') + (sec ? ' sec' : '') + '" data-k="' + k + '">' + (n > 1 ? n : '') + '</div>' });
   const mapShown = () => { const b = $('#dpMapBox', page); return !!b && b.offsetParent !== null && document.body.contains(page); };
   const mapClasses = () => {
     page.classList.toggle('map-hide', !DP.mapWide);
@@ -6467,16 +6481,19 @@ function dpDraw(el, key, d) {
     pins.clearLayers();
     list.forEach(g => {
       const n = g.idx.length, p0 = shown[g.idx[0]];
-      L.marker([g.lat, g.lng], { icon: L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13],
-        html: '<div class="dp-pin' + (n > 1 ? ' many' : '') + '" data-k="' + g.k + '">' + (n > 1 ? n : '') + '</div>' }) })
+      const mk = L.marker([g.lat, g.lng], { icon: pinIcon(g.k, n, secKeys.has(g.k)) });
+      mk._k = g.k; mk._n = n; mk._sec = secKeys.has(g.k);
+      mk
         .bindTooltip(esc(titleCase(p0.name)) + ' · ' + n + ' photo' + (n === 1 ? '' : 's'), { direction: 'top', offset: [0, -14] })
         .on('click', () => focusPin(g)).addTo(pins);
     });
     const placed = list.reduce((a, g) => a + g.idx.length, 0);
-    $('#dpMapSay', page).textContent = shown.length ? placed + ' of ' + shown.length + ' photo' + (shown.length === 1 ? '' : 's') + ' have a location' : 'No photos';
+    page._mapSay = shown.length ? placed + ' of ' + shown.length + ' photo' + (shown.length === 1 ? '' : 's') + ' have a location' : 'No photos';
+    $('#dpMapSay', page).textContent = page._mapSay;
     try {
       if (list.length) map.fitBounds(pins.getBounds(), { padding: [34, 34], maxZoom: 15 });
       else map.setView([12.4, 122.4], 6);
+      if (page._focus !== null && page._focus !== undefined && page._focus >= 0) { const f = page._focus; page._focus = null; setTimeout(() => focusSection(f), 80); }
       setTimeout(() => { try { map.invalidateSize(); } catch (e) { /* ignore */ } }, 60);
     } catch (e) { /* ignore */ }
   };
@@ -6553,7 +6570,55 @@ function dpDraw(el, key, d) {
         '<div class="pg-pics" style="' + dpSizeStyle() + '">' + dpCollage(g.items, DP.layout, gi === 0) + '</div></section>';
     }).join('') + (d.more ? '<div class="empty small">' + d.more + ' more photos were uploaded this day. Choose a region to narrow the list.</div>' : '');
     bindPhotoGrid(body, shown, afterDelete);
+    page._sections = groups.map(g => g.items.map(x => x.i));
+    page._focus = null;
+    requestAnimationFrame(() => { markTall(); onScroll(); });
   };
+
+  /* Each waterway's heading stays at the top while its pictures scroll by, but only
+     for a waterway taller than the screen. The map follows the waterway in view. */
+  const hdrH = () => { const t = $('#topbar'); return t ? t.getBoundingClientRect().bottom : 64; };
+  const markTall = () => {
+    const room = innerHeight - hdrH() - 30;
+    $$('#dpBody .pgroup', page).forEach(g => g.classList.toggle('tall', g.offsetHeight > room));
+  };
+  const focusSection = i => {
+    if (i === page._focus) return;
+    page._focus = i;
+    if (!map || !pins) return;
+    const shown = page._shown || [];
+    const idx = i < 0 ? shown.map((p, k) => k) : (page._sections[i] || []);
+    const pts = idx.map(k => shown[k]).filter(p => p && +p.lat && +p.lng).map(p => [+p.lat, +p.lng]);
+    secKeys = new Set(i < 0 ? [] : idx.map(k => keyOf[k]).filter(Boolean));
+    pins.eachLayer(mk => { const on = secKeys.has(mk._k); if (on !== mk._sec) { mk._sec = on; mk.setIcon(pinIcon(mk._k, mk._n, on)); } });
+    const say = $('#dpMapSay', page);
+    if (say) say.textContent = i < 0 ? page._mapSay || '' : titleCase((shown[idx[0]] || {}).name || '') + (pts.length ? '' : ' · no location in its photos');
+    if (!pts.length) return;
+    try {
+      const b = L.latLngBounds(pts), o = { padding: [46, 46], maxZoom: 15, duration: 0.9 };
+      if (map.flyToBounds) map.flyToBounds(b, o); else map.fitBounds(b, o);
+    } catch (e) { /* ignore */ }
+  };
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking || !document.body.contains(page)) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const line = hdrH() + 4, groups = $$('#dpBody .pgroup', page);
+      let cur = -1;
+      if (groups.length && groups[0].getBoundingClientRect().top <= line + 2) {
+        cur = groups.findIndex(g => g.getBoundingClientRect().bottom > line + 60);
+        if (cur < 0) cur = groups.length - 1;
+      }
+      groups.forEach((g, k) => { const h = g.querySelector('.pg-head'); if (h) h.classList.toggle('stuck', k === cur && g.classList.contains('tall') && h.getBoundingClientRect().top <= line + 1 && g.getBoundingClientRect().top < line - 1); });
+      focusSection(cur);
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', markTall);
+  onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', markTall); });
+  page._rescroll = () => { window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', markTall); onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', markTall); }); page._focus = null; onScroll(); };
   page._draw = () => { draw(); paintMap(); };
   mapClasses();
   page._draw();
