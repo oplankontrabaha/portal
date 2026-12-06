@@ -583,9 +583,13 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .dp-dates{display:flex;align-items:stretch;gap:6px;margin-bottom:12px}
 .dp-dates .days{flex:1 1 auto;min-width:0;margin:0;gap:5px}
 .dp-dates>.btn{height:auto;padding:0 8px}
-.dp-dates .day{padding:5px 2px 8px;border-radius:12px;gap:1px}
-.dp-dates .day b{font-size:18px}
-.dp-pick{display:flex;align-items:stretch;gap:6px}
+.dp-dates .days{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:8px}
+.dp-dates .days .day{display:flex!important}
+.dp-dates .day{padding:7px 2px 10px;border-radius:14px;gap:2px}
+.dp-dates .day small{font-size:12px}
+.dp-dates .day b{font-size:30px}
+.dp-dates .day span{font-size:13px}
+.dp-pick{display:flex;align-items:stretch;gap:6px;align-self:stretch}
 .dp-pick .input{width:auto;height:auto;min-height:36px;border-radius:12px;padding-top:0;padding-bottom:0;font-size:14px}
 .dp-pick #dpDate{min-width:148px}
 .dp-pick .btn{height:auto}
@@ -1392,6 +1396,18 @@ body.classic #dpMap{border-radius:0}
 }
 body.classic .dp .pgroup.tall .pg-head{margin:-8px -10px 8px;padding:8px 10px 6px;border-radius:0}
 body.classic .dp .pgroup.tall .pg-head.stuck{box-shadow:0 2px 0 #A0A0A0;border-radius:0}
+
+/* the date, Today and region sit with the tools, left of Pictures / List / Map */
+.dp-tools{flex-wrap:wrap;justify-content:flex-end}
+@container dp (max-width:780px){
+  .dp-tools{flex:1 1 100%;justify-content:flex-start}
+  .dp-tools .dp-pick{flex:1 1 100%}
+  .dp-dates .days{gap:4px}
+  .dp-dates .day small{font-size:10px}
+  .dp-dates .day b{font-size:22px}
+  .dp-dates .day span{font-size:11px}
+}
+body.classic .dp-dates .day b{font-size:16px}
 
 </style>
 </head>
@@ -6398,26 +6414,35 @@ function dpDraw(el, key, d) {
   const page = document.createElement('div');
   page.className = 'dp';
 
+  /* seven days around the day shown (three before, three after, where there are) */
+  function dpWeek(d) {
+    const all = d.days.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+    let i = all.findIndex(x => x.date === d.date);
+    if (i < 0) i = all.length - 1;
+    const from = Math.max(0, Math.min(i - 3, all.length - 7));
+    return all.slice(from, from + 7);
+  }
   /* One slim bar: the title, the four counts and the tools. Under it the dates, then the pictures. */
   page.innerHTML =
     '<div class="dp-top"><div class="dp-title" title="Every photo the offices uploaded, day by day. Open a photo to see its details or delete it."><div class="label">OKB photo list</div>' +
     '<h1 class="h1">Daily <em>photos</em></h1></div>' +
     '<div class="dp-stats" id="dpStats"></div>' +
-    '<div class="dp-tools"><div class="seg" id="dpView"><button data-v="pictures" class="' + (DP.view === 'pictures' ? 'on' : '') + '" title="Pictures">' + ic('image') + '<span>Pictures</span></button>' +
+    '<div class="dp-tools"><div class="dp-pick"><input class="input" type="date" id="dpDate" value="' + esc(d.date) + '" max="' + esc(d.today) + '" aria-label="Day to show">' +
+    '<button class="btn ' + (isToday ? 'primary' : 'ghost') + ' sm" id="dpToday">' + ic('calendar') + 'Today</button>' +
+    '<select class="input" id="dpRegion" aria-label="Region"><option value="">All regions</option>' +
+    regions.map(r => '<option' + (r === DP.abbr ? ' selected' : '') + '>' + esc(r) + '</option>').join('') + '</select></div>' +
+    '<div class="seg" id="dpView"><button data-v="pictures" class="' + (DP.view === 'pictures' ? 'on' : '') + '" title="Pictures">' + ic('image') + '<span>Pictures</span></button>' +
     '<button data-v="list" class="' + (DP.view === 'list' ? 'on' : '') + '" title="List">' + ic('table') + '<span>List</span></button></div>' +
     '<button class="btn ghost sm" id="dpMapBtn" title="Show or hide the map">' + ic('globe') + '<span>Map</span></button>' +
     '<button class="btn ghost sm" id="dpLayBtn" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
     '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + DP.size + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' +
     '<button class="btn primary sm" id="dpPdf" title="Download the photo report of this day, week or month">' + ic('download') + '<span>PDF</span></button></div></div>' +
     '<div class="dp-dates"><button class="btn ghost sm" id="dpPrev"' + (d.prevDay ? '' : ' disabled') + ' title="Earlier day with photos" aria-label="Earlier day with photos">' + ic('chevl') + '</button>' +
-    '<div class="days">' + d.days.map(x => { const p = dayParts(x.date); return '<button type="button" class="day' + (x.date === d.date ? ' on' : '') + (x.n ? '' : ' zero') + (x.date === d.today ? ' today' : '') +
+    '<div class="days">' + dpWeek(d).map(x => { const p = dayParts(x.date); return '<button type="button" class="day' + (x.date === d.date ? ' on' : '') + (x.n ? '' : ' zero') + (x.date === d.today ? ' today' : '') +
       '" data-d="' + x.date + '" title="' + esc(dateLabel(x.date)) + ' · ' + x.n + ' photo' + (x.n === 1 ? '' : 's') + '"><small>' + p.wd + '</small><b>' + p.day + '</b><span>' + (x.n ? fmtNum(x.n, 0) : '–') + '</span>' +
       '<i style="transform:scaleX(' + (x.n ? Math.max(0.3, x.n / max) : 0).toFixed(3) + ')"></i></button>'; }).join('') + '</div>' +
     '<button class="btn ghost sm" id="dpNext"' + (d.nextDay ? '' : ' disabled') + ' title="Later day with photos" aria-label="Later day with photos">' + ic('chev') + '</button>' +
-    '<div class="dp-pick"><input class="input" type="date" id="dpDate" value="' + esc(d.date) + '" max="' + esc(d.today) + '" aria-label="Day to show">' +
-    '<button class="btn ' + (isToday ? 'primary' : 'ghost') + ' sm" id="dpToday">' + ic('calendar') + 'Today</button>' +
-    '<select class="input" id="dpRegion" aria-label="Region"><option value="">All regions</option>' +
-    regions.map(r => '<option' + (r === DP.abbr ? ' selected' : '') + '>' + esc(r) + '</option>').join('') + '</select></div></div>' +
+    '</div>' +
     '<div class="dp-split"><div id="dpBody"></div>' +
     '<aside class="dp-map" id="dpMapBox"><div class="dp-map-card"><div class="dp-map-head">' + tile('pin', 'navy', 'sm') +
     '<div class="grow"><b>Map</b><small id="dpMapSay">Where the photos were taken</small></div></div><div id="dpMap"></div></div></aside></div>';
@@ -6610,6 +6635,9 @@ function dpDraw(el, key, d) {
       if (groups.length && groups[0].getBoundingClientRect().top <= line + 2) {
         cur = groups.findIndex(g => g.getBoundingClientRect().bottom > line + 60);
         if (cur < 0) cur = groups.length - 1;
+        /* at the very bottom the last waterway can not climb to the top: it is the one in view */
+        const end = document.documentElement.scrollHeight - innerHeight - window.scrollY < 6;
+        if (end && groups[groups.length - 1].getBoundingClientRect().top < innerHeight) cur = groups.length - 1;
       }
       groups.forEach((g, k) => { const h = g.querySelector('.pg-head'); if (h) h.classList.toggle('stuck', k === cur && g.classList.contains('tall') && h.getBoundingClientRect().top <= line + 1 && g.getBoundingClientRect().top < line - 1); });
       focusSection(cur);
