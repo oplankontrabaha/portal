@@ -1440,6 +1440,9 @@ body.classic .hdr-pdf{animation:none}
 @keyframes prOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media(max-width:560px){ .pr-custom-body{grid-template-columns:1fr 1fr} .pr-custom-body .btn{grid-column:1/-1} }
 
+/* print fallback: the photos start on a new page, after the summary */
+#printReport .pr-photos{break-before:page;page-break-before:always}
+
 </style>
 </head>
 <body>
@@ -7252,15 +7255,31 @@ function prPdf(m, jpegs, logos) {
   });
   y += 44 + 16;
 
+  /* ---- page 1 is the summary: the chart and the table grow to fill it ----
+     Worked out from what is left of the page under the counts: first the chart
+     gets taller, then the table rows (up to 2.5× as tall), then the chart again. A table
+     too long for one page keeps the normal sizes and goes on to the next page. */
+  const multi = m.kind !== 'day';
+  const nRows = Math.max(1, m.rows.length);
+  const notesH = (m.cap ? 14 : 0) + 26;
+  const natural = (multi ? 14 + 46 + 24 : 0) + 12 + 16 + nRows * 13.5 + 24 + notesH;
+  let hh = 46, rowH = 13.5, spare = BOTTOM - y - natural - 4;
+  if (spare > 0) {
+    if (multi) { const g = Math.min(spare * 0.45, 160); hh += g; spare -= g; }
+    const r = Math.min(spare / nRows, 20.5); rowH += r; spare -= r * nRows;
+    if (multi && spare > 0) { const g = Math.min(spare, 300 - hh); if (g > 0) { hh += g; spare -= g; } }
+  }
+  const rowSize = rowH >= 28 ? 10.5 : rowH >= 22 ? 9.5 : rowH >= 17 ? 8.8 : 8;
+
   /* ---- photos per day (week and month) ---- */
-  if (m.kind !== 'day') {
+  if (multi) {
     label('Photos per day', L, y + 6);
-    const top = y + 14, hh = 46, max = Math.max(1, ...m.perDay.map(k => k.n)), slot = CW / m.perDay.length, bar = Math.min(34, slot * 0.62);
+    const top = y + 14, max = Math.max(1, ...m.perDay.map(k => k.n)), slot = CW / m.perDay.length, bar = Math.min(hh > 70 ? 52 : 34, slot * 0.62);
     pdf.line(L, top + hh, R, top + hh, LINE, 0.8);
     m.perDay.forEach((k, i) => {
       const cx = L + slot * (i + 0.5), h = k.n ? Math.max(2.5, hh * 0.86 * k.n / max) : 0;
       if (h) pdf.rect(cx - bar / 2, top + hh - h, bar, h, k.n === max ? ORANGE : NAVY, Math.min(3, bar / 3));
-      if (k.n) pdf.text(String(k.n), cx, top + hh - h - 3, { size: m.perDay.length > 16 ? 6 : 7.5, bold: true, color: INK, align: 'center' });
+      if (k.n) pdf.text(String(k.n), cx, top + hh - h - 3, { size: m.perDay.length > 16 ? 6.5 : hh > 70 ? 10 : 7.5, bold: true, color: INK, align: 'center' });
       const p = dayParts(k.date);
       const crosses = m.range.from.slice(0, 7) !== m.range.to.slice(0, 7);
       pdf.text(m.kind === 'week' || (m.kind === 'custom' && m.short) ? p.wd + ' ' + p.day : crosses && (i === 0 || p.day === 1) ? (+k.date.slice(5, 7)) + '/' + p.day : String(p.day), cx, top + hh + 9, { size: m.perDay.length > 16 ? 6 : 7.5, color: MUTED, align: 'center' });
@@ -7269,7 +7288,6 @@ function prPdf(m, jpegs, logos) {
   }
 
   /* ---- the table by waterway ---- */
-  const multi = m.kind !== 'day';
   const cols = [{ k: '#', w: 22 }, { k: 'Region', w: 44 }, { k: 'Name of waterway', w: 0 }, { k: 'Site', w: 150 }].concat(multi ? [{ k: 'Days', w: 34, right: true }] : []).concat([{ k: 'Photos', w: 44, right: true }]);
   cols[2].w = CW - cols.reduce((s, c) => s + c.w, 0);
   const head = () => {
@@ -7283,20 +7301,20 @@ function prPdf(m, jpegs, logos) {
   y += 12;
   head();
   m.rows.forEach((r, i) => {
-    if (y + 13.5 > BOTTOM) { fresh(); head(); }
-    if (i % 2) pdf.rect(L, y, CW, 13.5, PAPER);
+    if (y + rowH > BOTTOM) { fresh(); head(); }
+    if (i % 2) pdf.rect(L, y, CW, rowH, PAPER);
     const cells = [String(i + 1), r.abbr || '–', titleCase(r.name), r.site || ''].concat(multi ? [String(Object.keys(r.days).length)] : []).concat([fmtNum(r.n, 0)]);
     let cx = L;
     cols.forEach((c, j) => {
       const bold = j === 2 || j === cols.length - 1;
-      pdf.text(pdf.fit(cells[j], 8, bold, c.w - 12), c.right ? cx + c.w - 7 : cx + 7, y + 9.6, { size: 8, bold: bold, color: j === 3 || j === 0 ? MUTED : INK, align: c.right ? 'right' : 'left' });
+      pdf.text(pdf.fit(cells[j], rowSize, bold, c.w - 12), c.right ? cx + c.w - 7 : cx + 7, y + rowH / 2 + rowSize * 0.36, { size: rowSize, bold: bold, color: j === 3 || j === 0 ? MUTED : INK, align: c.right ? 'right' : 'left' });
       cx += c.w;
     });
-    y += 13.5;
+    y += rowH;
   });
   pdf.line(L, y, R, y, LINE, 0.8);
-  pdf.text('Total', L + cols[0].w + cols[1].w + 7, y + 11, { size: 8, bold: true, color: INK });
-  pdf.text(fmtNum(m.total, 0), R - 7, y + 11, { size: 8.5, bold: true, color: INK, align: 'right' });
+  pdf.text('Total', L + cols[0].w + cols[1].w + 7, y + 11, { size: rowSize, bold: true, color: INK });
+  pdf.text(fmtNum(m.total, 0), R - 7, y + 11, { size: rowSize + 0.5, bold: true, color: INK, align: 'right' });
   y += 24;
   if (m.cap) {
     room(12);
@@ -7304,12 +7322,13 @@ function prPdf(m, jpegs, logos) {
     y += 14;
   }
 
-  /* ---- the photos, in the collage chosen on the page ---- */
-  room(30);
-  pdf.text((m.kind === 'day' ? 'Every photo below was taken on ' + prLong(m.range.from) : 'Each photo below was taken on the day of its section') +
+  room(26);
+  pdf.text((m.kind === 'day' ? 'Every photo on the following pages was taken on ' + prLong(m.range.from) : 'Each photo on the following pages was taken on the day of its section') +
     ', unless another date is printed on the picture.', L, y, { size: 7.5, color: MUTED });
   pdf.text('The small number at the lower right of a picture is its submission number. Layout: ' + m.layoutLabel + ' · Size ' + m.size + '%.', L, y + 10, { size: 7.5, color: MUTED });
-  y += 24;
+
+  /* ---- the photos, in the collage chosen on the page: they start on a new page ---- */
+  fresh();
   const tag = (text, x0, y0, right, bold) => {
     const size = 5.2, w = pdf.width(text, size, bold) + 5, h = 7.4, bx = right ? x0 - w : x0;
     pdf.rect(bx, y0 - h, w, h, '#071B45', 3.7, 0.58);
@@ -7393,14 +7412,14 @@ function prPrint(m) {
     '<table><thead><tr><th>#</th><th>Region</th><th>Name of waterway</th><th>Site</th><th class="r">Photos</th></tr></thead><tbody>' +
     m.rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.abbr || '') + '</td><td><b>' + esc(titleCase(r.name)) + '</b></td><td>' + esc(r.site || '') + '</td><td class="r"><b>' + fmtNum(r.n, 0) + '</b></td></tr>').join('') +
     '</tbody></table>' +
-    (m.cap ? '<p class="pr-note">The pictures below show up to ' + m.cap + ' photos of each waterway for each day. The counts above are complete.</p>' : '') +
-    '<p class="pr-note">' + (m.kind === 'day' ? 'Every photo below was taken on ' + esc(prLong(m.range.from)) : 'Each photo below was taken on the day of its section') +
+    (m.cap ? '<p class="pr-note">The pages that follow show up to ' + m.cap + ' photos of each waterway for each day. The counts above are complete.</p>' : '') +
+    '<p class="pr-note">' + (m.kind === 'day' ? 'Every photo on the following pages was taken on ' + esc(prLong(m.range.from)) : 'Each photo on the following pages was taken on the day of its section') +
     ', unless another date is printed on the picture. The small number at the lower right of a picture is its submission number.</p>' +
-    m.sections.map(sec => (m.kind !== 'day' ? '<h2>' + esc(dayParts(sec.date).long + ', ' + prLong(sec.date)) + '<span>' + sec.n + (sec.n === 1 ? ' photo' : ' photos') + '</span></h2>' : '') +
+    '<div class="pr-photos">' + m.sections.map(sec => (m.kind !== 'day' ? '<h2>' + esc(dayParts(sec.date).long + ', ' + prLong(sec.date)) + '<span>' + sec.n + (sec.n === 1 ? ' photo' : ' photos') + '</span></h2>' : '') +
       sec.groups.map(g => '<section><h3>' + esc(g.name) + (g.abbr ? ' <em>' + esc(regionShort(g.abbr)) + '</em>' : '') + '</h3>' + (g.site ? '<div class="pr-site">' + esc(g.site) + '</div>' : '') +
         '<div class="prc" style="columns:' + m.cols + ';max-width:' + (m.cols === 1 && m.size === 75 ? '75%' : '100%') + '">' +
         g.rows.map(r => '<div class="prm prm-' + r.kind + '">' + r.tiles.map((t, j) => tile(t.p, r.kind, j)).join('') + '</div>').join('') + '</div>' +
-        (g.hidden ? '<p class="pr-note">+ ' + g.hidden + ' more of this waterway that day</p>' : '') + '</section>').join('')).join('');
+        (g.hidden ? '<p class="pr-note">+ ' + g.hidden + ' more of this waterway that day</p>' : '') + '</section>').join('')).join('') + '</div>';
   document.body.appendChild(box);
   const imgs = Array.from(box.querySelectorAll('img'));
   const loaded = Promise.all(imgs.map(im => (im.complete ? 0 : new Promise(res => { im.onload = im.onerror = res; }))));
