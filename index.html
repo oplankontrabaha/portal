@@ -1409,6 +1409,37 @@ body.classic .dp .pgroup.tall .pg-head.stuck{box-shadow:0 2px 0 #A0A0A0;border-r
 }
 body.classic .dp-dates .day b{font-size:16px}
 
+/* ---------- Daily photos: the PDF report button, orange, at the top in the middle ----------
+   It sits in the middle of the free space of the header, between the portal's name and
+   the buttons, so it never covers either. Below 1100px it stays at the end of the bar. */
+.hdr-gap{flex:1 1 0;min-width:8px}
+#topbar:has(#topPdf:not([hidden])) .right{flex:1 1 0;margin-left:0}
+.hdr-pdf{flex:0 0 auto;padding:0 16px;gap:8px;animation:pdfIn .45s var(--ease) both}
+.hdr-pdf[hidden]{display:none}
+@keyframes pdfIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* where room is short the button says just "PDF", so the portal's name is never cut */
+.hdr-pdf .wd{font-style:normal}
+@media(max-width:1399px){ .hdr-pdf .wd{display:none} .hdr-pdf{padding:0 13px} }
+@media(min-width:1100px){ .dp-tools #dpPdf{display:none} }
+@media(max-width:1099px){ .hdr-pdf{display:none!important} }
+body.classic .hdr-pdf{animation:none}
+
+/* ---------- the PDF chooser: custom dates ---------- */
+.pr-custom{display:block;padding:0;overflow:hidden}
+.pr-custom-head{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.pr-custom-head .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pr-custom-head small{color:var(--soft)}
+.pr-custom-head>.ico{color:var(--soft);flex:0 0 auto;transition:transform .35s var(--ease)}
+.pr-custom.open .pr-custom-head>.ico{transform:rotate(180deg)}
+.pr-custom-body{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;padding:2px 14px 14px;animation:prOpen .35s var(--ease) both}
+.pr-custom-body[hidden]{display:none}
+.pr-custom-body label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--soft);min-width:0}
+.pr-custom-body .input{height:38px}
+.pr-custom-say{grid-column:1/-1;min-height:16px}
+.pr-custom-say.bad{color:var(--bad)}
+@keyframes prOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(max-width:560px){ .pr-custom-body{grid-template-columns:1fr 1fr} .pr-custom-body .btn{grid-column:1/-1} }
+
 </style>
 </head>
 <body>
@@ -1593,6 +1624,7 @@ const IC = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/>',
   chevl: '<path d="M15 5l-7 7 7 7"/>',
+  chevd: '<path d="M5 9l7 7 7-7"/>',
   save: '<path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v6h8V3"/><rect x="7" y="13" width="10" height="7"/>',
   sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'
 };
@@ -3516,6 +3548,8 @@ function renderShell() {
     '<a class="hdr-brand" href="#' + startPath() + '" title="Oplan Kontra Baha · Department of Public Works and Highways"><span class="hdr-logos">' +
     '<img alt="DPWH" src="' + HDR_LOGO.dpwh + '"><img alt="Bagong Pilipinas" src="' + HDR_LOGO.bp + '"><img class="okb" alt="Oplan Kontra Baha" src="' + HDR_LOGO.okb + '"></span>' +
     '<span class="hdr-name"><span class="t">Oplan <em>Kontra</em> Baha</span><span class="d">Department of Public Works and Highways</span></span></a>' +
+    /* Daily photos: the report button, orange, in the middle of the header */
+    '<span class="hdr-gap"></span><button class="btn accent sm hdr-pdf" id="topPdf" type="button" hidden title="Download the photo report: a day, a week, last week, a month or your own dates">' + ic('download') + '<span>PDF<i class="wd"> report</i></span></button>' +
     '<span class="right"></span>' +
     '<button class="sync-chip" id="syncChip" type="button" hidden></button>' +
     '<span class="dp-hdr" id="topDaily" hidden><button class="btn ghost sm" id="topLayout" type="button" title="Collage: click for the next arrangement">' + ic('layout') + '<span class="hide-sm" id="topLayoutName">Artistic mix</span></button>' +
@@ -3528,6 +3562,7 @@ function renderShell() {
   $('#topRefresh').onclick = () => { refreshData(); toast('Loading fresh data…'); };
   $('#topView').onclick = () => setSimple(!isSimple());
   $('#topLayout').onclick = () => dpLayoutNext();
+  $('#topPdf').onclick = () => { const b = $('#dpPdf'); if (b) b.click(); };
   $('#topSizeDown').onclick = () => dpSizeStep(-1);
   $('#topSizeUp').onclick = () => dpSizeStep(1);
   $('#syncChip').onclick = () => openOutbox();
@@ -3551,6 +3586,8 @@ function refreshData() {
 function setActiveNav(name) {
   const lay = $('#topDaily');
   if (lay) lay.hidden = name !== 'daily';
+  const pdf = $('#topPdf');
+  if (pdf) pdf.hidden = name !== 'daily';
   const bottom = bottomItems().map(n => n.id);
   const alias = { waterway: 'waterways' }[name] || name;
   const inMore = bottom.indexOf(alias) < 0;
@@ -6437,7 +6474,7 @@ function dpDraw(el, key, d) {
     '<button class="btn ghost sm" id="dpMapBtn" title="Show or hide the map">' + ic('globe') + '<span>Map</span></button>' +
     '<button class="btn ghost sm" id="dpLayBtn" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
     '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + DP.size + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' +
-    '<button class="btn primary sm" id="dpPdf" title="Download the photo report of this day, week or month">' + ic('download') + '<span>PDF</span></button></div></div>' +
+    '<button class="btn accent sm" id="dpPdf" title="Download the photo report: a day, a week, last week, a month or your own dates">' + ic('download') + '<span>PDF</span></button></div></div>' +
     '<div class="dp-dates"><button class="btn ghost sm" id="dpPrev"' + (d.prevDay ? '' : ' disabled') + ' title="Earlier day with photos" aria-label="Earlier day with photos">' + ic('chevl') + '</button>' +
     '<div class="days">' + dpWeek(d).map(x => { const p = dayParts(x.date); return '<button type="button" class="day' + (x.date === d.date ? ' on' : '') + (x.n ? '' : ' zero') + (x.date === d.today ? ' today' : '') +
       '" data-d="' + x.date + '" title="' + esc(dateLabel(x.date)) + ' · ' + x.n + ' photo' + (x.n === 1 ? '' : 's') + '"><small>' + p.wd + '</small><b>' + p.day + '</b><span>' + (x.n ? fmtNum(x.n, 0) : '–') + '</span>' +
@@ -6918,21 +6955,38 @@ function prSpan(from, to) {
   const head = PR_MONTHS[+from.slice(5, 7) - 1] + ' ' + (+from.slice(8, 10)) + (sameYear ? '' : ', ' + from.slice(0, 4));
   return head + ' – ' + (sameMonth ? (+to.slice(8, 10)) + ', ' + to.slice(0, 4) : prLong(to));
 }
-/* The days a report covers. A week runs Monday to Sunday. Days after today are left out. */
-function prRange(kind, date, today) {
+/* The days a report covers. A week runs Monday to Sunday. Days after today are left out.
+   'lastweek' is the week before the one of the chosen day. 'custom' runs from date to till. */
+const PR_CUSTOM_MAX = 92;          // days in one custom report (about three months)
+function prRange(kind, date, today, till) {
   const cap = d => (d > today ? today : d);
+  if (kind === 'custom') {
+    let from = date, to = till || date;
+    if (to < from) { const t = from; from = to; to = t; }
+    to = cap(to);
+    if (from === to) return { kind: 'day', key: 'custom', from: from, to: to, full: to };
+    return { kind: 'custom', key: 'custom', from: from, to: to, full: to };
+  }
+  if (kind === 'lastweek') {
+    const r = prRange('week', prAdd(date, -7), today);
+    r.key = 'lastweek';
+    return r;
+  }
   if (kind === 'week') {
     const wd = (new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10))).getUTCDay() + 6) % 7;
     const from = prAdd(date, -wd);
-    return { kind: kind, from: from, to: cap(prAdd(from, 6)), full: prAdd(from, 6) };
+    return { kind: kind, key: kind, from: from, to: cap(prAdd(from, 6)), full: prAdd(from, 6) };
   }
   if (kind === 'month') {
     const from = date.slice(0, 8) + '01';
     const last = new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7), 0)).toISOString().slice(0, 10);
-    return { kind: kind, from: from, to: cap(last), full: last };
+    return { kind: kind, key: kind, from: from, to: cap(last), full: last };
   }
-  return { kind: 'day', from: date, to: date, full: date };
+  return { kind: 'day', key: 'day', from: date, to: date, full: date };
 }
+function prDays(r) { return Math.round((Date.parse(r.to) - Date.parse(r.from)) / 86400000) + 1; }
+/* how the report names itself: "Daily", "Weekly", "Monthly", or none for chosen dates */
+function prWord(r) { return r.kind === 'day' ? 'Daily' : r.kind === 'week' ? 'Weekly' : r.kind === 'month' ? 'Monthly' : ''; }
 function prPeriod(r) {
   if (r.kind === 'day') return dayParts(r.from).long + ', ' + prLong(r.from);
   if (r.kind === 'month') return PR_MONTHS[+r.from.slice(5, 7) - 1] + ' ' + r.from.slice(0, 4) + (r.to < r.full ? ' (up to ' + PR_MONTHS[+r.to.slice(5, 7) - 1] + ' ' + (+r.to.slice(8, 10)) + ')' : '');
@@ -6959,11 +7013,11 @@ async function prGather(range, d, say, stopped) {
   const all = [];
   for (let x = range.from; x <= range.to; x = prAdd(x, 1)) all.push(x);
   /* 1 · find the counts of every day */
-  for (let guard = 0; guard < 8; guard++) {
+  for (let guard = 0, most = Math.ceil(all.length / 7) + 4; guard < most; guard++) {
     const unknown = all.find(x => counts[x] === undefined);
     if (!unknown) break;
     if (stopped()) return null;
-    say('Looking for the days that have photos…', 0.02 + guard * 0.02);
+    say('Looking for the days that have photos…', Math.min(0.07, 0.02 + guard * 0.01));
     const probe = prAdd(unknown, 7) > range.to ? range.to : prAdd(unknown, 7);
     take(await ask(probe));
     if (counts[unknown] === undefined) counts[unknown] = 0;                 // the server did not cover it: nothing that day
@@ -7094,7 +7148,7 @@ function prModel(range, gathered, abbr, d, layout, size) {
   /* the size on the page: as on the screen, but at most three across on A4 */
   const cols = { 25: 3, 33: 3, 50: 2, 75: 1, 100: 1 }[size] || 1;
   const colW = cols > 1 ? (PR_W - (cols - 1) * PR_COLGAP) / cols : PR_W * (size === 75 ? 0.75 : 1);
-  const perWaterway = range.kind === 'day' ? 1e9 : range.kind === 'week' ? 12 : 6;
+  const perWaterway = range.kind === 'day' ? 1e9 : range.kind === 'week' || (range.kind === 'custom' && prDays(range) <= 7) ? 12 : 6;
   const days = gathered.days.map(x => ({ date: x.date, more: x.more, photos: x.photos.filter(p => !abbr || p.abbr === abbr) })).filter(x => x.photos.length);
   const all = [].concat.apply([], days.map(x => x.photos));
   const uniq = f => new Set(all.map(f).filter(Boolean)).size;
@@ -7132,14 +7186,15 @@ function prModel(range, gathered, abbr, d, layout, size) {
   for (let x = range.from; x <= range.to; x = prAdd(x, 1)) span.push({ date: x, n: (days.find(y => y.date === x) || { photos: [] }).photos.length });
   return {
     kind: range.kind, range: range, period: prPeriod(range),
-    word: range.kind === 'day' ? 'Daily' : range.kind === 'week' ? 'Weekly' : 'Monthly',
+    word: prWord(range), short: prDays(range) <= 10,
     region: abbr ? regionShort(abbr) : 'All regions', made: d.asOf || '', by: (S.me && S.me.office) || '',
     stats: [[all.length, all.length === 1 ? 'Photo' : 'Photos'], [uniq(p => p.abbr + '|' + norm(p.name)), 'Waterways'], [uniq(p => p.abbr), 'Regions'], [uniq(p => p.office), 'Offices']],
     perDay: span, cap: perWaterway < 1e9 ? perWaterway : 0, total: all.length,
     rows: Object.keys(rows).map(k => rows[k]).sort((a, b) => String(a.abbr).localeCompare(String(b.abbr), undefined, { numeric: true }) || b.n - a.n || a.name.localeCompare(b.name)),
     sections: sections, layout: layout, size: size, cols: cols, colW: colW,
     layoutLabel: (DP_LAYOUTS.find(x => x.id === layout) || DP_LAYOUTS[0]).label,
-    file: 'OKB-Photo-Report_' + (range.kind === 'day' ? range.from : range.kind === 'week' ? 'Week_' + range.from + '_to_' + range.to : range.from.slice(0, 7)) +
+    file: 'OKB-Photo-Report_' + (range.kind === 'day' ? range.from : range.kind === 'week' ? 'Week_' + range.from + '_to_' + range.to
+      : range.kind === 'custom' ? range.from + '_to_' + range.to : range.from.slice(0, 7)) +
       (abbr ? '_' + String(abbr).replace(/[^A-Za-z0-9-]/g, '') : '') + '.pdf'
   };
 }
@@ -7180,7 +7235,7 @@ function prPdf(m, jpegs, logos) {
   pdf.text('Department of Public Works and Highways', x, 69, { size: 9.5, color: MUTED });
   pdf.line(L, 90, R, 90, LINE, 0.8);
   pdf.line(L, 90, L + 150, 90, ORANGE, 2.4);
-  brand([[m.word.toUpperCase() + ' PHOTO ', DEEP], ['REPORT', ORANGE]], L, 128, 34);
+  brand([[(m.word ? m.word.toUpperCase() + ' ' : '') + 'PHOTO ', DEEP], ['REPORT', ORANGE]], L, 128, 34);
   pdf.text(m.period.toUpperCase(), L, 148, { size: 15, font: 'head', color: NAVY });
   pdf.text(m.region.toUpperCase(), R, 116, { size: 15, font: 'head', color: DEEP, align: 'right' });
   if (m.made) pdf.text('As of ' + m.made.replace(' · ', ', '), R, 131, { size: 8.5, color: MUTED, align: 'right' });
@@ -7207,7 +7262,8 @@ function prPdf(m, jpegs, logos) {
       if (h) pdf.rect(cx - bar / 2, top + hh - h, bar, h, k.n === max ? ORANGE : NAVY, Math.min(3, bar / 3));
       if (k.n) pdf.text(String(k.n), cx, top + hh - h - 3, { size: m.perDay.length > 16 ? 6 : 7.5, bold: true, color: INK, align: 'center' });
       const p = dayParts(k.date);
-      pdf.text(m.kind === 'week' ? p.wd + ' ' + p.day : String(p.day), cx, top + hh + 9, { size: m.perDay.length > 16 ? 6 : 7.5, color: MUTED, align: 'center' });
+      const crosses = m.range.from.slice(0, 7) !== m.range.to.slice(0, 7);
+      pdf.text(m.kind === 'week' || (m.kind === 'custom' && m.short) ? p.wd + ' ' + p.day : crosses && (i === 0 || p.day === 1) ? (+k.date.slice(5, 7)) + '/' + p.day : String(p.day), cx, top + hh + 9, { size: m.perDay.length > 16 ? 6 : 7.5, color: MUTED, align: 'center' });
     });
     y = top + hh + 24;
   }
@@ -7312,10 +7368,10 @@ function prPdf(m, jpegs, logos) {
   for (let i = 0; i < count; i++) {
     pdf.on(i);
     pdf.line(L, pdf.H - 32, R, pdf.H - 32, LINE, 0.6);
-    pdf.text('Oplan Kontra Baha · ' + m.word + ' photo report · ' + m.period + ' · ' + m.region, L, pdf.H - 21, { size: 7, color: MUTED });
+    pdf.text('Oplan Kontra Baha · ' + (m.word ? m.word + ' photo report' : 'Photo report') + ' · ' + m.period + ' · ' + m.region, L, pdf.H - 21, { size: 7, color: MUTED });
     pdf.text('Page ' + (i + 1) + ' of ' + count, R, pdf.H - 21, { size: 7, bold: true, color: MUTED, align: 'right' });
   }
-  return pdf.blob({ title: 'OKB ' + m.word + ' Photo Report · ' + m.period, author: m.by });
+  return pdf.blob({ title: 'OKB ' + (m.word ? m.word + ' ' : '') + 'Photo Report · ' + m.period, author: m.by });
 }
 
 /* ---------------- when pictures cannot be read: print instead ----------------
@@ -7332,7 +7388,7 @@ function prPrint(m) {
   box.innerHTML = '<header class="pr-hdr"><span class="pr-logos"><img alt="DPWH" src="' + HDR_LOGO.dpwh + '"><img alt="Bagong Pilipinas" src="' + HDR_LOGO.bp + '"><img alt="Oplan Kontra Baha" src="' + HDR_LOGO.okb + '"></span>' +
     '<span class="pr-name"><b>Oplan <em>Kontra</em> Baha</b><small>Department of Public Works and Highways</small></span>' +
     '<span class="pr-who"><b>' + esc(m.region) + '</b><small>' + esc(m.made ? 'As of ' + m.made.replace(' · ', ', ') : '') + '</small></span></header>' +
-    '<h1>' + esc(m.word) + ' photo <em>report</em></h1><div class="pr-period">' + esc(m.period) + '</div>' +
+    '<h1>' + (m.word ? esc(m.word) + ' photo' : 'Photo') + ' <em>report</em></h1><div class="pr-period">' + esc(m.period) + '</div>' +
     '<div class="pr-stats">' + m.stats.map(s => '<div><b>' + fmtNum(s[0], 0) + '</b><span>' + s[1] + '</span></div>').join('') + '</div>' +
     '<table><thead><tr><th>#</th><th>Region</th><th>Name of waterway</th><th>Site</th><th class="r">Photos</th></tr></thead><tbody>' +
     m.rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.abbr || '') + '</td><td><b>' + esc(titleCase(r.name)) + '</b></td><td>' + esc(r.site || '') + '</td><td class="r"><b>' + fmtNum(r.n, 0) + '</b></td></tr>').join('') +
@@ -7382,17 +7438,26 @@ function prShareable(blob, name) {
 
 /* ---------------- the chooser ---------------- */
 function photoReportMenu(d, abbr) {
-  const kinds = ['day', 'week', 'month'].map(k => prRange(k, d.date, d.today));
+  const kinds = ['day', 'week', 'lastweek', 'month'].map(k => prRange(k, d.date, d.today));
   const shownToday = d.photos.filter(p => !abbr || p.abbr === abbr).length;
   const sub = r => (r.kind === 'day' ? prPeriod(r) + ' · ' + shownToday + (shownToday === 1 ? ' photo' : ' photos')
     : r.kind === 'week' ? 'Monday to Sunday · ' + prSpan(r.from, r.to) : prPeriod(r));
+  const name = { day: 'This day', week: 'This week', lastweek: 'Last week', month: 'This month' };
+  /* custom dates: from the Monday of the chosen day's week to the chosen day, to start with */
+  const c0 = prRange('week', d.date, d.today).from;
   let stop = false;
   const m = openModal({
     title: 'Download the <em>photo report</em>', icon: 'download', iconKind: 'orange',
     sub: 'A PDF of the photos taken in that time, with the counts by waterway. ' + (abbr ? esc(regionShort(abbr)) + ' only.' : 'All regions.') +
       ' Laid out as <b>' + esc((DP_LAYOUTS.find(x => x.id === DP.layout) || DP_LAYOUTS[0]).label) + ' · ' + DP.size + '%</b>, as set on this page.',
-    body: '<div class="list" id="prPick">' + kinds.map(r => '<button type="button" class="qa pr-opt" data-kind="' + r.kind + '">' + tile(r.kind === 'day' ? 'image' : 'calendar', r.kind === 'day' ? 'orange' : '') +
-      '<div class="grow"><b>This ' + r.kind + '</b><small>' + esc(sub(r)) + '</small></div>' + ic('download') + '</button>').join('') + '</div>' +
+    body: '<div class="list" id="prPick">' + kinds.map(r => '<button type="button" class="qa pr-opt" data-kind="' + r.key + '">' + tile(r.kind === 'day' ? 'image' : 'calendar', r.kind === 'day' ? 'orange' : '') +
+      '<div class="grow"><b>' + name[r.key] + '</b><small>' + esc(sub(r)) + '</small></div>' + ic('download') + '</button>').join('') +
+      '<div class="qa pr-custom" id="prCustom"><button type="button" class="pr-custom-head" id="prCustomOpen">' + tile('calendar', 'orange') +
+      '<div class="grow"><b>Custom dates</b><small>Choose the first and last day (up to ' + PR_CUSTOM_MAX + ' days)</small></div>' + ic('chevd') + '</button>' +
+      '<div class="pr-custom-body" id="prCustomBody" hidden><label><span>From</span><input class="input" type="date" id="prFrom" value="' + esc(c0) + '" max="' + esc(d.today) + '"></label>' +
+      '<label><span>To</span><input class="input" type="date" id="prTo" value="' + esc(d.date) + '" max="' + esc(d.today) + '"></label>' +
+      '<button type="button" class="btn accent sm" id="prCustomGo">' + ic('download') + 'Make PDF</button>' +
+      '<div class="small muted pr-custom-say" id="prCustomSay"></div></div></div></div>' +
       '<div id="prWork" hidden><div class="bar mid" style="margin:6px 0 10px"><i id="prBar"></i></div><div class="small" id="prSay">Starting…</div>' +
       '<div class="row mt-12" style="justify-content:flex-end"><button class="btn ghost sm" id="prStop">' + ic('x') + 'Cancel</button></div></div>' +
       '<div id="prDone" hidden><div class="pr-ready">' + tile('check', 'orange') + '<div class="grow"><b>Your report is ready</b><small id="prDoneName"></small></div></div>' +
@@ -7411,9 +7476,33 @@ function photoReportMenu(d, abbr) {
     if (message) toast(message, 'bad', 7000);
   };
   $('#prStop', m.el).onclick = () => { stop = true; m.close(); };
-  $$('.pr-opt', m.el).forEach(b => {
-    b.onclick = async () => {
-      const range = kinds.find(r => r.kind === b.dataset.kind);
+  /* custom dates */
+  const cBox = $('#prCustom', m.el), cBody = $('#prCustomBody', m.el), cFrom = $('#prFrom', m.el), cTo = $('#prTo', m.el), cSay = $('#prCustomSay', m.el);
+  const customRange = () => {
+    const f = cFrom.value, t = cTo.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || !/^\d{4}-\d{2}-\d{2}$/.test(t)) return { error: 'Choose both days.' };
+    const r = prRange('custom', f, d.today, t);
+    if (r.from > d.today) return { error: 'The first day is after today.' };
+    const n = prDays(r);
+    if (n > PR_CUSTOM_MAX) return { error: n + ' days is too many for one report. Choose up to ' + PR_CUSTOM_MAX + ' days.' };
+    return r;
+  };
+  const sayCustom = () => {
+    const r = customRange();
+    cSay.textContent = r.error ? r.error : prSpan(r.from, r.to) + ' · ' + prDays(r) + (prDays(r) === 1 ? ' day' : ' days');
+    cSay.classList.toggle('bad', !!r.error);
+    $('#prCustomGo', m.el).disabled = !!r.error;
+  };
+  $('#prCustomOpen', m.el).onclick = () => {
+    cBody.hidden = !cBody.hidden;
+    cBox.classList.toggle('open', !cBody.hidden);
+    if (!cBody.hidden) { sayCustom(); cFrom.focus(); }
+  };
+  cFrom.oninput = cTo.oninput = sayCustom;
+  $('#prCustomGo', m.el).onclick = () => { const r = customRange(); if (!r.error) make(r); };
+  $$('.pr-opt', m.el).forEach(b => { b.onclick = () => make(kinds.find(r => r.key === b.dataset.kind)); });
+  const make = async range => {
+    {
       stop = false;
       $('#prPick', m.el).hidden = true;
       $('#prWork', m.el).hidden = false;
@@ -7422,7 +7511,11 @@ function photoReportMenu(d, abbr) {
         const gathered = await prGather(range, d, say, () => stop);
         if (!gathered || stop) return;
         const model = prModel(range, gathered, abbr, d, DP.layout, DP.size);
-        if (!model.total) { back('No photos were taken in ' + (range.kind === 'day' ? 'this day' : 'this ' + range.kind) + (abbr ? ' for ' + regionShort(abbr) : '') + '.'); return; }
+        if (!model.total) {
+          const when = range.key === 'custom' ? prSpan(range.from, range.to) : range.key === 'lastweek' ? 'last week' : range.kind === 'day' ? 'this day' : 'this ' + range.kind;
+          back('No photos were taken ' + (range.key === 'custom' ? 'on ' : 'in ') + when + (abbr ? ' for ' + regionShort(abbr) : '') + '.');
+          return;
+        }
         /* the pictures, six at a time */
         /* each picture at the size of its biggest place in the collage (about 150 dots per inch) */
         const size = new Map();
@@ -7478,8 +7571,8 @@ function photoReportMenu(d, abbr) {
       } catch (err) {
         back((err && err.message) || 'The report could not be made.');
       }
-    };
-  });
+    }
+  };
 }
 
 /* =====================================================================
