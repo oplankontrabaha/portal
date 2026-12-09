@@ -1443,6 +1443,9 @@ body.classic .hdr-pdf{animation:none}
 /* print fallback: the photos start on a new page, after the summary */
 #printReport .pr-photos{break-before:page;page-break-before:always}
 
+/* Daily photos: a group from the 24/7 Flood Monitoring Report */
+.pg-tag{flex:0 0 auto;align-self:center;padding:5px 10px;border-radius:999px;background:linear-gradient(135deg,#ff8c4f,#f26b1d);color:#fff;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 4px 12px rgba(242,107,29,.28)}
+
 </style>
 </head>
 <body>
@@ -2160,18 +2163,20 @@ function openPhoto(p, onDeleted) {
     sub: esc(dateLabel(p.taken || p.uploaded)) + (p.office ? ' · ' + esc(p.office) : ''),
     body: '<div class="photo-view"><div class="lightbox"><img alt="" src="' + esc(p.url) + '=w1600" onerror="this.alt=\'Photo could not load\'"></div>' +
       '<div>' + propTable([
-        ['Waterway', p.name ? esc(p.name) + (p.site ? ' · ' + esc(p.site) : '') : ''],
+        [p.src === '247' ? 'Place' : 'Waterway', p.name ? esc(p.name) + (p.site ? ' · ' + esc(p.src === '247' ? p.site.replace(/^24\/7 flood report · /, '') : p.site) : '') : ''],
+        ['24/7 report', p.src === '247' ? 'Report no. ' + esc(p.report) + (p.stage ? ' · <b>' + esc(p.stage.charAt(0) + p.stage.slice(1).toLowerCase()) + '</b> photo' : '') : ''],
         ['Region', esc(p.region || p.abbr || '')],
         ['Office', esc(p.office || '')],
-        ['Uploaded by', p.contact && p.contact.focal ? esc(p.contact.focal) + (p.contact.designation ? ' <span class="soft">· ' + esc(p.contact.designation) + '</span>' : '') : ''],
+        [p.src === '247' ? 'Prepared by' : 'Uploaded by', p.contact && p.contact.focal ? esc(p.contact.focal) + (p.contact.designation ? ' <span class="soft">· ' + esc(p.contact.designation) + '</span>' : '') : ''],
         ['E-mail', p.contact && p.contact.email ? '<a href="mailto:' + esc(p.contact.email) + '">' + esc(p.contact.email) + '</a>' : ''],
         ['Mobile', p.contact && p.contact.mobile ? '<a href="tel:' + esc(String(p.contact.mobile).replace(/[^\d+]/g, '')) + '">' + esc(p.contact.mobile) + '</a>' : ''],
         ['Taken', p.taken ? esc(dateLabel(p.taken)) + (p.takenSource ? ' <span class="soft">(' + esc(p.takenSource) + ')</span>' : '') : ''],
-        ['Uploaded', esc(dateLabel(p.uploaded))],
+        [p.src === '247' ? 'Filed' : 'Uploaded', esc(dateLabel(p.uploaded))],
         ['Location', esc(where)],
-        ['Submission no.', esc(p.sid || '')],
+        ['Submission no.', p.src === '247' ? '' : esc(p.sid || '')],
         ['File', p.file ? esc(p.file) : ''],
-        ['Source', p.src === 'ssot' ? 'OKB SSOT · WaterwayvsPicture tab' + (S.me && S.me.role === 'ADMIN' ? ' <span class="soft">(remove it there)</span>' : '') : (p.row ? 'Photo Uploading List' : '')],
+        ['Source', p.src === 'ssot' ? 'OKB SSOT · WaterwayvsPicture tab' + (S.me && S.me.role === 'ADMIN' ? ' <span class="soft">(remove it there)</span>' : '')
+          : p.src === '247' ? '24/7 Flood Monitoring Report' + (S.me && S.me.role === 'ADMIN' ? ' <span class="soft">(remove it there)</span>' : '') : (p.row ? 'Photo Uploading List' : '')],
         ['Link', '<a target="_blank" rel="noopener" href="' + esc(p.url) + '">Open full size ' + ic('ext') + '</a>']
       ]) + '</div></div>',
     actions: admin ? [{ label: 'Delete photo', kind: 'danger', icon: 'trash', close: false,
@@ -6621,18 +6626,19 @@ function dpDraw(el, key, d) {
     const groups = [];
     const at = {};
     shown.forEach((p, i) => {
-      const k = p.abbr + '|' + norm(p.name);
-      if (at[k] === undefined) { at[k] = groups.length; groups.push({ name: p.name, site: p.site, abbr: p.abbr, region: p.region, items: [] }); }
+      const k = (p.src === '247' ? '247|' : '') + p.abbr + '|' + norm(p.name);
+      if (at[k] === undefined) { at[k] = groups.length; groups.push({ name: p.name, site: p.site, abbr: p.abbr, region: p.region, fmr: p.src === '247', items: [] }); }
       groups[at[k]].items.push({ p: p, i: i });
     });
     body.innerHTML = groups.map((g, gi) => {
       const offices = Array.from(new Set(g.items.map(x => x.p.office).filter(Boolean)));
       /* as in the PDF report: the river in navy, its region in orange, the place and office in grey under it */
       const place = [g.site, offices.join(', ')].filter(Boolean).join(' · ');
-      return '<section class="pgroup"><header class="pg-head">' + tile('waves', 'navy') +
+      /* a 24/7 flood report: a road or place, not a registered waterway, so no "Open waterway" */
+      return '<section class="pgroup' + (g.fmr ? ' fmr' : '') + '"><header class="pg-head">' + tile(g.fmr ? 'alert' : 'waves', g.fmr ? 'orange' : 'navy') +
         '<div class="pg-title"><h3>' + esc(g.name) + (g.abbr ? ' <em class="pg-rg">' + esc(regionShort(g.abbr)) + '</em>' : '') + '</h3>' +
         (place ? '<div class="pg-meta">' + esc(place) + '</div>' : '') + '</div>' +
-        '<a class="btn sm pg-open" href="#/waterway/' + encodePath(g.name, g.site) + '" title="Open this waterway"><span>Open waterway</span>' + ic('chev') + '</a></header>' +
+        (g.fmr ? '<span class="pg-tag" title="Photos from the 24/7 Flood Monitoring Report">24/7 report</span>' : '<a class="btn sm pg-open" href="#/waterway/' + encodePath(g.name, g.site) + '" title="Open this waterway"><span>Open waterway</span>' + ic('chev') + '</a>') + '</header>' +
         '<div class="pg-pics" style="' + dpSizeStyle() + '">' + dpCollage(g.items, DP.layout, gi === 0) + '</div></section>';
     }).join('') + (d.more ? '<div class="empty small">' + d.more + ' more photos were taken this day. Choose a region to narrow the list.</div>' : '');
     bindPhotoGrid(body, shown, afterDelete);
@@ -7157,14 +7163,14 @@ function prModel(range, gathered, abbr, d, layout, size) {
   const uniq = f => new Set(all.map(f).filter(Boolean)).size;
   const rows = {};
   days.forEach(x => x.photos.forEach(p => {
-    const k = p.abbr + '|' + norm(p.name);
+    const k = (p.src === '247' ? '247|' : '') + p.abbr + '|' + norm(p.name);
     const r = rows[k] || (rows[k] = { abbr: p.abbr, name: p.name, site: p.site, n: 0, days: {} });
     r.n++; r.days[x.date] = 1;
   }));
   const sections = days.map(x => {
     const groups = [], at = {};
     x.photos.forEach(p => {
-      const k = p.abbr + '|' + norm(p.name);
+      const k = (p.src === '247' ? '247|' : '') + p.abbr + '|' + norm(p.name);
       if (at[k] === undefined) { at[k] = groups.length; groups.push({ name: p.name, site: p.site, abbr: p.abbr, all: [] }); }
       groups[at[k]].all.push(p);
     });
@@ -7191,7 +7197,7 @@ function prModel(range, gathered, abbr, d, layout, size) {
     kind: range.kind, range: range, period: prPeriod(range),
     word: prWord(range), short: prDays(range) <= 10,
     region: abbr ? regionShort(abbr) : 'All regions', made: d.asOf || '', by: (S.me && S.me.office) || '',
-    stats: [[all.length, all.length === 1 ? 'Photo' : 'Photos'], [uniq(p => p.abbr + '|' + norm(p.name)), 'Waterways'], [uniq(p => p.abbr), 'Regions'], [uniq(p => p.office), 'Offices']],
+    stats: [[all.length, all.length === 1 ? 'Photo' : 'Photos'], [uniq(p => (p.src === '247' ? '247|' : '') + p.abbr + '|' + norm(p.name)), 'Waterways'], [uniq(p => p.abbr), 'Regions'], [uniq(p => p.office), 'Offices']],
     perDay: span, cap: perWaterway < 1e9 ? perWaterway : 0, total: all.length,
     rows: Object.keys(rows).map(k => rows[k]).sort((a, b) => String(a.abbr).localeCompare(String(b.abbr), undefined, { numeric: true }) || b.n - a.n || a.name.localeCompare(b.name)),
     sections: sections, layout: layout, size: size, cols: cols, colW: colW,
