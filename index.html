@@ -737,7 +737,11 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 /* the date on a picture: mm/dd/yyyy, 1/8 of the picture's width and under 1/16 of its height */
 .stamp{position:absolute;left:1.5cqw;bottom:1.5cqw;box-sizing:border-box;width:12.5cqw;padding:.1em 0;border-radius:99px;text-align:center;white-space:nowrap;overflow:hidden;
   font:600 9px/1.25 var(--font);font-size:min(1.95cqw,4cqh);font-variant-numeric:tabular-nums;letter-spacing:0;color:rgba(255,255,255,.96);background:rgba(7,27,69,.5);
-  text-shadow:0 1px 2px rgba(7,27,69,.35);transition:background .4s var(--ease)}
+  text-shadow:0 1px 2px rgba(7,27,69,.35);transition:background .4s var(--ease),opacity .35s var(--ease),transform .35s var(--ease)}
+/* the "Dates" button turned off: the dates fade away */
+html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
+.dp-dates-btn.on{color:var(--navy,#0B2A6B);border-color:rgba(11,42,107,.35);background:rgba(11,42,107,.07)}
+.dp-dates-btn:not(.on) svg{opacity:.55}
 .ph:hover .stamp,.ph:focus-visible .stamp{background:rgba(7,27,69,.82)}
 .photo-view{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr);gap:16px;align-items:start}
 .photo-view .lightbox img{max-height:66vh}
@@ -1342,12 +1346,14 @@ body.classic .leaflet-tooltip.okb-tip::before{border-top-color:#707070}
 body.classic .dp-map-card{border-radius:0;box-shadow:none;padding:6px}
 body.classic #dpMap{border-radius:0}
 /* the Collage button lives in the header; on a small phone it moves into the Daily photos bar, so the name keeps its room */
-#dpLayBtn{display:none}
+#dpLayBtn,#dpDateBtn{display:none}
 @media(max-width:520px){
   #topDaily{display:none!important}
-  #dpLayBtn{display:inline-flex}
-  #dpLayBtn span{display:none}
+  #dpLayBtn,#dpDateBtn{display:inline-flex}
+  #dpLayBtn span,#dpDateBtn span{display:none}
 }
+/* the header has room for the Dates button only on wide screens; otherwise it sits in the Daily photos bar */
+@media(max-width:1440px){ #topDates{display:none} #dpDateBtn{display:inline-flex} }
 
 /* Collage button and the − / + of the picture size, in the header (Daily photos only) */
 .dp-hdr{display:inline-flex;align-items:center;gap:8px}
@@ -1508,6 +1514,34 @@ body.classic .mn-top b{font:bold 13px Tahoma,Arial,sans-serif;text-transform:non
 body.classic .memo-notice p,body.classic .mn-list li{font-size:12px;color:#000}
 body.classic .mn-list li .ico{border-radius:0;background:none;padding:2px;width:18px;height:18px}
 body.classic .mn-have{border-radius:0;background:#FFFBE6;border-color:#E0C97A;font-size:12px}
+
+/* ---------- Dashboard: unmapped waterways (no traced line on the map) ---------- */
+.um-card{margin-bottom:16px}
+.um-top{display:flex;align-items:center;gap:22px;margin:2px 0 14px;flex-wrap:wrap}
+.um-fig{display:flex;align-items:center;gap:12px}
+.um-fig b{font-family:var(--head);font-weight:800;font-size:52px;line-height:.9;color:#E1521A;letter-spacing:.5px}
+.um-fig span{font:600 12px/1.3 var(--body);color:var(--muted,#5B6B85);text-transform:uppercase;letter-spacing:.5px}
+.um-bar{flex:1;min-width:200px;display:grid;gap:6px}
+.um-hot{color:#C2410C;font-weight:700}
+.um-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.um-chips button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 6px 0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;
+  font:600 12.5px/1 var(--body);color:var(--navy-900);cursor:pointer;box-shadow:var(--sh-1);transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease)}
+.um-chips button i{font-style:normal;min-width:22px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;background:#FFF1E8;color:#C2410C;font-size:11.5px;font-weight:700}
+.um-chips button:hover{border-color:#F7A072}
+.um-chips button.on{background:linear-gradient(135deg,#FF8A47,#E1521A);color:#fff;border-color:transparent}
+.um-chips button.on i{background:rgba(255,255,255,.25);color:#fff}
+.um-ok .h3 em{color:#16A34A}
+body.classic .um-chips button{border-radius:0;box-shadow:none}
+body.classic .um-chips button.on{background:#0A246A}
+body.classic .um-fig b{font-family:Tahoma,Arial,sans-serif;font-size:34px}
+@media(max-width:600px){ .um-fig b{font-size:40px} .um-top{gap:12px} #umCopy span{display:none} }
+
+.um-off{display:none}
+@media(max-width:600px){
+  .um-grid th[data-k="abbr"],.um-grid th[data-k="office"],.um-grid th[data-k="type"]{display:none}
+  .um-grid td.um-x{display:none}
+  .um-off{display:inline}
+}
 
 </style>
 </head>
@@ -3695,7 +3729,8 @@ function renderShell() {
     '<span class="hdr-gap"></span><button class="btn accent sm hdr-pdf" id="topPdf" type="button" hidden title="Download the photo report: a day, a week, last week, a month or your own dates">' + ic('download') + '<span>PDF<i class="wd"> report</i></span></button>' +
     '<span class="right"></span>' +
     '<button class="sync-chip" id="syncChip" type="button" hidden></button>' +
-    '<span class="dp-hdr" id="topDaily" hidden><button class="btn ghost sm" id="topLayout" type="button" title="Collage: click for the next arrangement">' + ic('layout') + '<span class="hide-sm" id="topLayoutName">Artistic mix</span></button>' +
+    '<span class="dp-hdr" id="topDaily" hidden><button class="btn ghost sm dp-dates-btn" id="topDates" type="button" aria-label="Dates on the pictures">' + ic('calendar') + '<span class="hide-sm">Dates</span></button>' +
+    '<button class="btn ghost sm" id="topLayout" type="button" title="Collage: click for the next arrangement">' + ic('layout') + '<span class="hide-sm" id="topLayoutName">Artistic mix</span></button>' +
     '<span class="sizer" title="Size of the pictures"><button type="button" id="topSizeDown" aria-label="Smaller pictures">−</button><b id="topSizeVal">50%</b><button type="button" id="topSizeUp" aria-label="Bigger pictures">+</button></span></span>' +
     '<button class="btn ghost sm" id="topView" type="button" title="Switch between the plain grey look and the modern look">' + ic('eye') + '<span class="hide-sm"></span></button>' +
     '<button class="btn ghost sm icon" id="topRefresh" type="button" title="Reload data" aria-label="Reload data">' + ic('refresh') + '</button>' +
@@ -3705,6 +3740,8 @@ function renderShell() {
   $('#topRefresh').onclick = () => { refreshData(); toast('Loading fresh data…'); };
   $('#topView').onclick = () => setSimple(!isSimple());
   $('#topLayout').onclick = () => dpLayoutNext();
+  $('#topDates').onclick = () => dpDatesToggle();
+  dpDatesPaint();
   $('#topPdf').onclick = () => { const b = $('#dpPdf'); if (b) b.click(); };
   $('#topSizeDown').onclick = () => dpSizeStep(-1);
   $('#topSizeUp').onclick = () => dpSizeStep(1);
@@ -3837,6 +3874,7 @@ ROUTES.home = async el => {
           qa('route', '', 'Register a waterway', 'New waterway or extension', '#/register') +
           (externalLinks()[0] ? '<a class="qa" target="_blank" rel="noopener" href="' + esc(externalLinks()[0].href) + '">' + tile('drop', 'orange') + '<div><b>24/7 Flood Report</b><small>Opens the flood report form</small></div></a>' : '') +
         '</div>') +
+    '<div class="card um-card" id="homeUnmapped"><div class="skel" style="height:92px"></div></div>' +
     (nation ? '<div class="card" style="margin-bottom:16px"><div class="card-head">' + tile('globe', '', 'sm') + '<div class="grow"><div class="h3">Accomplishment by <em>region</em></div>' +
       '<div class="small muted">Click a region to open it · click a column name to sort</div></div></div><div id="homeRegions"></div></div>' : '') +
     '<div class="split">' +
@@ -3875,7 +3913,85 @@ ROUTES.home = async el => {
     if (box) box.innerHTML = kept ? activityList(kept.d.slice(0, 5)) + '<div class="tiny soft mt-8">No signal: as last loaded on this device.</div>' : '<div class="small muted">' + esc(err.message) + '</div>';
   });
   drawRegionMap($('#homeMap', el), d, mapAsk);
+  /* the waterways with no line on the map, from the same map data */
+  const um = $('#homeUnmapped', el);
+  mapAsk.then(first => {
+    drawUnmapped(um, d, first.data);
+    if (first.fresh) first.fresh.then(x => { if (x) drawUnmapped(um, d, x); }).catch(() => {});
+  }).catch(() => { if (um) um.remove(); });
 };
+
+/* ---------------- UNMAPPED WATERWAYS ----------------
+   A waterway in the OKB list with no traced line on the map: it cannot be sketched,
+   its cleaned stretches cannot be marked, and it does not show on the map.
+   Shown on the dashboard so it can be followed up with the offices. */
+const UM = { pick: '' };
+function unmappedOf(d, data) {
+  const on = new Set();
+  (data && data.lines || []).forEach(l => { if ((l.r || []).some(r => r.length >= 2)) on.add(norm(l.n)); });
+  return d.waterways.filter(w => !on.has(norm(w.name)));
+}
+function drawUnmapped(card, d, data) {
+  if (!card || !document.body.contains(card)) return;
+  const nation = d.abbr === 'ALL';
+  const list = unmappedOf(d, data);
+  const total = d.waterways.length;
+  if (!list.length) {
+    card.className = 'card um-card um-ok';
+    card.innerHTML = '<div class="card-head">' + tile('check', 'navy', 'sm') + '<div class="grow"><div class="h3">Every waterway is on the <em>map</em></div>' +
+      '<div class="small muted">All ' + fmtNum(total, 0) + ' waterways' + (nation ? '' : ' in ' + esc(regionShort(d.abbr))) + ' have a traced line.</div></div></div>';
+    return;
+  }
+  card.className = 'card um-card';
+  /* nationwide: counted by region; one region: counted by office */
+  const keyOf = w => nation ? (w.abbr || '—') : (w.office || 'No office');
+  const label = k => nation ? regionShort(k) : k;
+  const tally = {};
+  list.forEach(w => { const k = keyOf(w); tally[k] = (tally[k] || 0) + 1; });
+  const keys = Object.keys(tally).sort((a, b) => tally[b] - tally[a] || a.localeCompare(b, 'en', { numeric: true }));
+  if (UM.pick && !tally[UM.pick]) UM.pick = '';
+  const share = total ? list.length / total * 100 : 0;
+  const withTarget = list.filter(w => (w.planned || 0) > 0).length;
+  card.innerHTML =
+    '<div class="card-head">' + tile('alert', 'orange', 'sm') + '<div class="grow"><div class="h3">Unmapped <em>waterways</em></div>' +
+    '<div class="small muted">No traced line on the map yet, so they cannot be sketched or shown. Trace them in Register a Waterway ▸ Extend.</div></div>' +
+    '<button class="btn ghost sm" id="umCopy" type="button" title="Copy the list, by ' + (nation ? 'region' : 'office') + ', to paste in a message or e-mail">' + ic('copy') + '<span>Copy list</span></button></div>' +
+    '<div class="um-top"><div class="um-fig"><b class="num" data-count="' + list.length + '">' + fmtNum(list.length, 0) + '</b><span>of ' + fmtNum(total, 0) + ' waterways<br>have no line</span></div>' +
+    '<div class="um-bar"><div class="bar mid"><i data-w="' + share.toFixed(1) + '"></i></div><div class="tiny muted">' + fmtPct(share) + ' unmapped' +
+    (withTarget ? ' · <b class="um-hot">' + fmtNum(withTarget, 0) + ' already have a target volume</b>' : '') + '</div></div></div>' +
+    '<div class="um-chips"><button type="button" data-k="" class="' + (UM.pick ? '' : 'on') + '">All<i>' + list.length + '</i></button>' +
+    keys.map(k => '<button type="button" data-k="' + esc(k) + '" class="' + (UM.pick === k ? 'on' : '') + '" title="' + esc(label(k)) + '">' + esc(nation ? k : shortOffice(k)) + '<i>' + tally[k] + '</i></button>').join('') + '</div>' +
+    '<div id="umGrid"></div>';
+  const grid = () => {
+    const rows = UM.pick ? list.filter(w => keyOf(w) === UM.pick) : list;
+    mountGrid($('#umGrid', card), [
+      { key: 'name', label: 'Name of waterway', cls: 'nm', html: w => esc(titleCase(w.name)) + '<small>' + esc(w.site || '') + '<span class="um-off"> · ' + esc(w.office || '') + '</span></small>' },
+      nation ? { key: 'abbr', label: 'Region', cls: 'nw um-x', html: w => esc(regionShort(w.abbr)) } : null,
+      { key: 'office', label: 'Office', cls: 'um-x', html: w => esc(w.office || '—') },
+      { key: 'type', label: 'Type', cls: 'nw um-x', html: w => esc(w.type || '—') },
+      { key: 'planned', label: 'Target m³', num: true, html: w => (w.planned > 0 ? '<b class="um-hot">' + fmtNum(w.planned, 0) + '</b>' : '<span class="soft">—</span>') }
+    ].filter(Boolean), { rows: rows, limit: 8, cls: 'um-grid', sortKey: 'planned', sortDir: -1, onRow: w => go('/waterway/' + encodePath(w.name, w.site)) });
+  };
+  grid();
+  $$('.um-chips button', card).forEach(b => {
+    b.onclick = () => { UM.pick = b.dataset.k; $$('.um-chips button', card).forEach(x => x.classList.toggle('on', x === b)); grid(); };
+  });
+  $('#umCopy', card).onclick = async () => {
+    const lines = ['UNMAPPED OKB WATERWAYS (no line on the OKB Portal map)', (nation ? 'All regions' : regionShort(d.abbr)) + ' · as of ' + d.asOf + ' · ' + list.length + ' of ' + total + ' waterways', ''];
+    keys.forEach(k => {
+      lines.push(label(k).toUpperCase() + ' (' + tally[k] + ')');
+      list.filter(w => keyOf(w) === k).forEach((w, i) => lines.push((i + 1) + '. ' + titleCase(w.name) + (w.site ? ', ' + w.site : '') + (nation && w.office ? ' (' + w.office + ')' : '')));
+      lines.push('');
+    });
+    lines.push('Please trace these in the OKB Portal: Register a Waterway ▸ Extend.');
+    const b = $('#umCopy', card);
+    try { await navigator.clipboard.writeText(lines.join('\n')); b.innerHTML = ic('check') + '<span>Copied</span>'; toast('List copied: ' + list.length + ' waterways'); }
+    catch (e) { toast('Could not copy here. Open the list on a computer.', 'bad'); }
+  };
+  countUp(card);
+  animateBars(card);
+}
+function shortOffice(o) { return String(o || '').replace(/District Engineering Office/i, 'DEO').replace(/Regional Office/i, 'RO'); }
 
 /* "National Capital Region (NCR)" → "National Capital Region": the short name is already shown above it. */
 function shortRegion(r) {
@@ -6406,11 +6522,29 @@ function deletePhotoModal(p, done) {
 }
 
 /* ---------------- DAILY PHOTOS ---------------- */
-const DP = { view: 'pictures', abbr: '', q: '', layout: dpLayoutSaved(), size: dpSizeSaved(), mapWide: true, mapNarrow: false };
+const DP = { view: 'pictures', abbr: '', q: '', layout: dpLayoutSaved(), size: dpSizeSaved(), dates: dpDatesSaved(), mapWide: true, mapNarrow: false };
 /* How big the pictures are drawn, as a share of the width (the − / + beside Collage). */
 var DP_SIZES = [25, 33, 50, 75, 100];
 function dpSizeSaved() {
   try { const v = +localStorage.getItem('okb-dp-size'); return [25, 33, 50, 75, 100].indexOf(v) >= 0 ? v : 50; } catch (e) { return 50; }
+}
+/* the date on each picture: shown or hidden (the "Dates" button), remembered on this device */
+function dpDatesSaved() {
+  try { return localStorage.getItem('okb-dp-dates') !== 'off'; } catch (e) { return true; }
+}
+function dpDatesPaint() {
+  document.documentElement.classList.toggle('dp-nodates', !DP.dates);
+  $$('#topDates, #dpDateBtn').forEach(b => {
+    b.classList.toggle('on', DP.dates);
+    b.setAttribute('aria-pressed', DP.dates ? 'true' : 'false');
+    b.title = DP.dates ? 'Dates are shown on the pictures. Click to hide them.' : 'Dates are hidden. Click to show them on the pictures.';
+  });
+}
+function dpDatesToggle() {
+  DP.dates = !DP.dates;
+  try { localStorage.setItem('okb-dp-dates', DP.dates ? 'on' : 'off'); } catch (e) { /* ignore */ }
+  dpDatesPaint();
+  toast(DP.dates ? 'Dates shown on the pictures' : 'Dates hidden');
 }
 function dpLayoutSaved() {
   try { const v = localStorage.getItem('okb-dp-layout'); return ['mix', 'hero', 'grid', 'pairs'].indexOf(v) >= 0 ? v : 'mix'; } catch (e) { return 'mix'; }
@@ -6643,6 +6777,7 @@ function dpDraw(el, key, d) {
     '<div class="seg" id="dpView"><button data-v="pictures" class="' + (DP.view === 'pictures' ? 'on' : '') + '" title="Pictures">' + ic('image') + '<span>Pictures</span></button>' +
     '<button data-v="list" class="' + (DP.view === 'list' ? 'on' : '') + '" title="List">' + ic('table') + '<span>List</span></button></div>' +
     '<button class="btn ghost sm" id="dpMapBtn" title="Show or hide the map">' + ic('globe') + '<span>Map</span></button>' +
+    '<button class="btn ghost sm dp-dates-btn" id="dpDateBtn" type="button">' + ic('calendar') + '<span>Dates</span></button>' +
     '<button class="btn ghost sm" id="dpLayBtn" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
     '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + DP.size + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' +
     '<button class="btn accent sm" id="dpPdf" title="Download the photo report: a day, a week, last week, a month or your own dates">' + ic('download') + '<span>PDF</span></button></div></div>' +
@@ -6667,6 +6802,8 @@ function dpDraw(el, key, d) {
   $('#dpRegion', page).onchange = e => { DP.abbr = e.target.value; draw(); };
   $('#dpPdf', page).onclick = () => photoReportMenu(d, DP.abbr);
   $('#dpLayBtn', page).onclick = () => dpLayoutNext();
+  $('#dpDateBtn', page).onclick = () => dpDatesToggle();
+  dpDatesPaint();
   $('#dpSizeDown', page).onclick = () => dpSizeStep(-1);
   $('#dpSizeUp', page).onclick = () => dpSizeStep(1);
 
@@ -6756,8 +6893,10 @@ function dpDraw(el, key, d) {
     page._size = DP.size;
     const uniq = f => new Set(shown.map(f).filter(Boolean)).size;
     const count = (n, label) => '<div class="dp-stat"><b>' + fmtNum(n, 0) + '</b><span>' + label + '</span></div>';
+    /* a count of 0 regions or offices says nothing (e.g. SSOT photos carry no office), so it is left out */
+    const nReg = uniq(p => p.abbr), nOff = uniq(p => p.office);
     $('#dpStats', page).innerHTML = count(shown.length, shown.length === 1 ? 'Photo' : 'Photos') + count(uniq(p => p.name), 'Waterways') +
-      count(uniq(p => p.abbr), 'Regions') + count(uniq(p => p.office), 'Offices');
+      (nReg ? count(nReg, nReg === 1 ? 'Region' : 'Regions') : '') + (nOff ? count(nOff, nOff === 1 ? 'Office' : 'Offices') : '');
     page._status = () => setStatus(shown.length + ' photo' + (shown.length === 1 ? '' : 's') + ' taken on ' + title + '.', [['Waterways', String(uniq(p => p.name))],
       ['Regions', String(uniq(p => p.abbr))], ['In the list', fmtNum(d.total, 0)]]);
     page._status();
@@ -7354,7 +7493,7 @@ function prModel(range, gathered, abbr, d, layout, size) {
       });
       /* the date is printed once (the day of the report or of its section); a picture
          gets its own small date only when it was taken on another day */
-      g.shown.forEach(p => { const t = String(p.taken || '').slice(0, 10); p._stamp = !t ? 'No date' : t === x.date ? '' : mdY(p.taken); });
+      g.shown.forEach(p => { const t = String(p.taken || '').slice(0, 10); p._stamp = !DP.dates ? '' : !t ? 'No date' : t === x.date ? '' : mdY(p.taken); });
     });
     return { date: x.date, n: x.photos.length, more: x.more, groups: groups };
   });
@@ -7364,7 +7503,8 @@ function prModel(range, gathered, abbr, d, layout, size) {
     kind: range.kind, range: range, period: prPeriod(range),
     word: prWord(range), short: prDays(range) <= 10,
     region: abbr ? regionShort(abbr) : 'All regions', made: d.asOf || '', by: (S.me && S.me.office) || '',
-    stats: [[all.length, all.length === 1 ? 'Photo' : 'Photos'], [uniq(p => (p.src === '247' ? '247|' : '') + p.abbr + '|' + norm(p.name)), 'Waterways'], [uniq(p => p.abbr), 'Regions'], [uniq(p => p.office), 'Offices']],
+    stats: [[all.length, all.length === 1 ? 'Photo' : 'Photos'], [uniq(p => (p.src === '247' ? '247|' : '') + p.abbr + '|' + norm(p.name)), 'Waterways'], [uniq(p => p.abbr), 'Regions'], [uniq(p => p.office), 'Offices']]
+      .filter((s, i) => i < 2 || s[0] > 0).map(s => (s[0] === 1 && /s$/.test(s[1]) && s[1] !== 'Photos' ? [s[0], s[1].slice(0, -1)] : s)),
     perDay: span, cap: perWaterway < 1e9 ? perWaterway : 0, total: all.length,
     rows: Object.keys(rows).map(k => rows[k]).sort((a, b) => String(a.abbr).localeCompare(String(b.abbr), undefined, { numeric: true }) || b.n - a.n || a.name.localeCompare(b.name)),
     sections: sections, layout: layout, size: size, cols: cols, colW: colW,
@@ -7417,9 +7557,9 @@ function prPdf(m, jpegs, logos) {
   if (m.made) pdf.text('As of ' + m.made.replace(' · ', ', '), R, 131, { size: 8.5, color: MUTED, align: 'right' });
   if (m.by) pdf.text(pdf.fit('Prepared from the OKB Portal · ' + m.by, 8.5, false, 230), R, 144, { size: 8.5, color: MUTED, align: 'right' });
 
-  /* ---- the four counts ---- */
+  /* ---- the counts (a 0 is left out) ---- */
   y = 162;
-  const bw = (CW - 3 * 8) / 4;
+  const bw = (CW - (m.stats.length - 1) * 8) / m.stats.length;
   m.stats.forEach((s, i) => {
     const bx = L + i * (bw + 8);
     if (i === 0) pdf.rect(bx, y, bw, 44, NAVY, 8); else { pdf.rect(bx, y, bw, 44, PAPER, 8); pdf.frame(bx, y, bw, 44, LINE, 8, 0.6); }
