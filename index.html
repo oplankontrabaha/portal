@@ -1025,7 +1025,8 @@ body.classic .gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1
 body.classic .hero{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 12px;padding:6px 10px;background:linear-gradient(#FFFFFF,#E3E3E3);color:#000;
   border-bottom:1px solid #A0A0A0;overflow:visible}
 body.classic .hero svg.flow,body.classic .hero .kicker,body.classic .hero p.lead,body.classic .feats{display:none}
-body.classic .hero .logo-tile{width:24px;height:24px}
+body.classic .hero .logo-tile{width:auto;height:24px}
+body.classic .hero .logo-tile img{width:auto;height:24px;max-width:none}
 body.classic .hero .brand{order:1;gap:5px}
 body.classic .hero .brand-name{font:11px Tahoma,Arial,sans-serif;font-weight:normal!important;color:#333;margin-left:4px}
 body.classic .hero-title{order:0}
@@ -1033,7 +1034,8 @@ body.classic .hero .big{font:bold 15px Tahoma,Arial,sans-serif;text-transform:no
 body.classic .hero .big em{color:#000;text-shadow:none}
 body.classic .hero .foot{order:2;margin-left:auto;font-size:12px;gap:12px}
 body.classic .hero .foot a{color:#0066CC;opacity:1}
-body.classic .gate-panel{margin:0;padding:18px 10px;align-items:flex-start}
+/* the sign-in box sits in the middle of the page, both ways */
+body.classic .gate-panel{margin:0;padding:18px 10px;align-items:center;justify-content:center}
 body.classic .auth{width:min(520px,100%);border-radius:0;border:1px solid #707070;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 body.classic .auth-tabs{display:flex;gap:0;padding:5px 6px 0;background:linear-gradient(#FFFFFF,#E3E3E3);border-bottom:1px solid #A0A0A0}
 body.classic .auth-tabs button{height:auto;padding:4px 12px;border:1px solid #A0A0A0;border-bottom:0;border-radius:3px 3px 0 0;background:linear-gradient(#F6F6F6,#E0E0E0);
@@ -2931,8 +2933,8 @@ function showGate(tab, preset) {
   const b = S.boot || { regions: [], offices: [], memo: {}, links: {}, app: {} };
   g.innerHTML =
     '<section class="hero">' + flowSvg() +
-      '<div class="brand"><span class="logo-tile"><img alt="OKB" src="' + OKB.LOGO_OKB + '"></span>' +
-      '<span class="logo-tile"><img alt="DPWH" src="' + OKB.LOGO_DPWH + '"></span>' +
+      '<div class="brand"><span class="logo-tile"><img alt="OKB" src="' + HDR_LOGO.okb + '"></span>' +
+      '<span class="logo-tile"><img alt="DPWH" src="' + HDR_LOGO.dpwh + '"></span>' +
       '<div><div class="kicker">Department of Public Works and Highways</div><div class="brand-name" style="font-weight:700">Oplan Kontra Baha Task Force</div></div></div>' +
       '<div class="hero-title"><div class="kicker">One app for every OKB report</div><div class="big">OKB <em>Portal</em></div>' +
       '<p class="lead">Regional Offices and District Engineering Offices sign in with their own official DPWH e-mail to report accomplishments, sketches, photos and new waterways.</p></div>' +
