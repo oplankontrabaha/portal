@@ -1448,6 +1448,60 @@ body.classic .hdr-pdf{animation:none}
 /* Daily photos: a group from the 24/7 Flood Monitoring Report */
 .pg-tag{flex:0 0 auto;align-self:center;padding:5px 10px;border-radius:999px;background:linear-gradient(135deg,#ff8c4f,#f26b1d);color:#fff;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 4px 12px rgba(242,107,29,.28)}
 
+/* ---------- sign-in / register: every region as a button, then its offices ---------- */
+.pk-find{margin-bottom:12px}
+.pk-label{margin:2px 0 10px}
+.rg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.rg-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px 11px;border:1px solid var(--line);border-radius:16px;background:#fff;
+  text-align:left;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 8px rgba(10,42,102,.06);min-width:0;
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease);animation:rgIn .45s var(--ease) both;animation-delay:calc(var(--i) * 18ms)}
+.rg-btn b{font-family:var(--head);font-weight:800;font-size:24px;line-height:1;color:var(--navy-900);letter-spacing:.3px}
+.rg-btn span{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rg-btn small{font-size:11px;color:var(--soft);margin-top:2px}
+.rg-btn:hover{transform:translateY(-2px);border-color:#C9D6EE;box-shadow:0 10px 24px rgba(10,42,102,.14)}
+.rg-btn:focus-visible{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(13,71,161,.14)}
+.rg-btn.co b{color:var(--orange)}
+@keyframes rgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pk-region{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:10px;border-radius:16px;
+  background:linear-gradient(135deg,var(--navy-950),var(--navy-700));color:#fff;box-shadow:0 10px 24px rgba(10,42,102,.22);animation:rgIn .4s var(--ease) both}
+.pk-abbr{flex:0 0 auto;min-width:46px;height:46px;padding:0 8px;border-radius:12px;background:#fff;color:var(--navy-900);display:grid;place-items:center;
+  font-family:var(--head);font-weight:800;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pk-region .grow{min-width:0;display:flex;flex-direction:column}
+.pk-region b{font-size:15px;line-height:1.2}
+.pk-region small{font-size:12px;color:#C5D6F5}
+.pk-region .btn{flex:0 0 auto;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;box-shadow:none}
+.pk-region .btn:hover{background:rgba(255,255,255,.22)}
+@media(max-width:560px){ .rg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .rg-btn{padding:10px 12px} .rg-btn b{font-size:21px} .pk-region .btn span{display:none} }
+
+/* the letter notice, shown before anything is typed when registering */
+.memo-notice{border:1px solid var(--line);border-radius:18px;background:#fff;padding:16px 16px 14px;box-shadow:0 8px 22px rgba(10,42,102,.08);margin-bottom:14px}
+.mn-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mn-top b{font-family:var(--head);font-weight:800;text-transform:uppercase;letter-spacing:.3px;font-size:18px;color:var(--navy-900)}
+.memo-notice p{margin:0 0 10px;color:var(--ink);font-size:14px;line-height:1.55}
+.mn-list{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.mn-list li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--muted);line-height:1.45}
+.mn-list li .ico{flex:0 0 auto;width:26px;height:26px;padding:5px;border-radius:8px;background:#EEF3FB;color:var(--navy)}
+.mn-have{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--orange-50);border:1px solid #FFD9C4;margin-bottom:12px;cursor:pointer;font-size:14px;color:var(--ink)}
+.mn-have input{width:18px;height:18px;margin-top:2px;accent-color:var(--orange)}
+
+/* the same in the Simple view */
+body.classic .rg-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px}
+body.classic .rg-btn{border-radius:0;border:1px solid #A0A0A0;background:linear-gradient(#FDFDFD,#E9E9E9);box-shadow:none;padding:5px 8px;animation:none;transition:none}
+body.classic .rg-btn:hover{transform:none;background:#E5F3FB;border-color:#3C7FB1;box-shadow:none}
+body.classic .rg-btn b{font:bold 13px Tahoma,Arial,sans-serif;color:#000}
+body.classic .rg-btn.co b{color:#000}
+body.classic .rg-btn span{font:11px Tahoma,Arial,sans-serif;color:#222}
+body.classic .rg-btn small{font-size:10px;color:#555}
+body.classic .pk-region{border-radius:0;background:#F0F0F0;color:#000;border:1px solid #A0A0A0;box-shadow:none;padding:5px 8px;animation:none}
+body.classic .pk-abbr{border-radius:0;box-shadow:none;border:1px solid #A0A0A0;height:28px;min-width:34px;font:bold 12px Tahoma,Arial,sans-serif;color:#000}
+body.classic .pk-region b{font:bold 12px Tahoma,Arial,sans-serif} body.classic .pk-region small{color:#444;font-size:11px}
+body.classic .pk-region .btn{background:linear-gradient(#FDFDFD,#E3E3E3);border-color:#A0A0A0;color:#000}
+body.classic .memo-notice{border-radius:0;border:1px solid #A0A0A0;box-shadow:none;padding:8px 10px}
+body.classic .mn-top b{font:bold 13px Tahoma,Arial,sans-serif;text-transform:none;color:#000}
+body.classic .memo-notice p,body.classic .mn-list li{font-size:12px;color:#000}
+body.classic .mn-list li .ico{border-radius:0;background:none;padding:2px;width:18px;height:18px}
+body.classic .mn-have{border-radius:0;background:#FFFBE6;border-color:#E0C97A;font-size:12px}
+
 </style>
 </head>
 <body>
@@ -3024,6 +3078,61 @@ function officeList(abbr, q, selected) {
 }
 function officeById(id) { return ((S.boot && S.boot.offices) || []).find(o => o.id === id) || null; }
 
+/* The office picker of the sign-in and register pages: every region as a
+   button first; a region opens its Regional Office and DEOs. Typing in the
+   search finds any office in any region. st holds { abbr, officeId }. */
+const MEMO_TEMPLATE = 'templates/OKB-Portal-Designation-Letter-Template.docx';
+function regionInfo(abbr) {
+  if (abbr === CENTRAL) return { abbr: CENTRAL, name: 'Central offices', sub: 'Administrators' };
+  const r = ((S.boot && S.boot.regions) || []).find(x => x.abbr === abbr) || { abbr: abbr, name: abbr };
+  return { abbr: r.abbr, name: r.name || r.abbr, sub: '' };
+}
+function regionCounts(abbr) {
+  const list = ((S.boot && S.boot.offices) || []).filter(o => officeGroup(o) === abbr);
+  return { all: list.length, on: list.filter(o => o.status === 'ACTIVE').length };
+}
+function regionShortLabel(abbr) {
+  if (abbr === CENTRAL) return 'CO';
+  return abbr;
+}
+function regionGrid() {
+  const regions = ((S.boot && S.boot.regions) || []).map(r => r.abbr).concat(hasCentral() ? [CENTRAL] : []);
+  if (!regions.length) return '<div class="empty small">The list of regions is still loading…</div>';
+  return '<div class="rg-grid">' + regions.map((abbr, i) => {
+    const r = regionInfo(abbr), c = regionCounts(abbr);
+    return '<button type="button" class="rg-btn' + (abbr === CENTRAL ? ' co' : '') + '" data-abbr="' + esc(abbr) + '" style="--i:' + i + '">' +
+      '<b>' + esc(regionShortLabel(abbr)) + '</b><span>' + esc(abbr === CENTRAL ? 'Central offices' : r.name) + '</span>' +
+      '<small>' + (c.all ? c.on + ' of ' + c.all + ' registered' : 'No offices') + '</small></button>';
+  }).join('') + '</div>';
+}
+function mountPicker(el, st, onChange) {
+  el.innerHTML = '<div class="field pk-find"><div class="input-wrap">' + ic('search') +
+    '<input class="input pk-q" placeholder="Search any office, or choose a region below" autocomplete="off"></div></div><div class="pk-body"></div>';
+  const q = $('.pk-q', el), body = $('.pk-body', el);
+  const draw = () => {
+    const text = q.value.trim();
+    if (!st.abbr && !text) {
+      body.innerHTML = '<div class="flabel pk-label">Choose your region</div>' + regionGrid();
+      $$('.rg-btn', body).forEach(b => { b.onclick = () => { st.abbr = b.dataset.abbr; st.officeId = ''; draw(); onChange(); }; });
+      return;
+    }
+    const r = st.abbr ? regionInfo(st.abbr) : null, c = st.abbr ? regionCounts(st.abbr) : null;
+    body.innerHTML = (r && !text
+      ? '<div class="pk-region">' + '<span class="pk-abbr">' + esc(regionShortLabel(r.abbr)) + '</span>' +
+        '<div class="grow"><b>' + esc(r.abbr === CENTRAL ? 'Central offices' : r.name) + '</b><small>' + (r.abbr === CENTRAL ? 'Administrators · ' : '') +
+        c.all + (c.all === 1 ? ' office' : ' offices') + ' · ' + c.on + ' registered</small></div>' +
+        '<button type="button" class="btn ghost sm pk-back">' + ic('back') + '<span>All regions</span></button></div>'
+      : text ? '<div class="flabel pk-label">Offices matching “' + esc(text) + '”</div>' : '') +
+      '<div class="office-list pk-list">' + officeList(text ? '' : st.abbr, text, st.officeId) + '</div>';
+    $$('.office', body).forEach(b => { b.onclick = () => { st.officeId = b.dataset.id; st.abbr = officeGroup(officeById(st.officeId)); if (q.value) q.value = ''; draw(); onChange(); }; });
+    const back = $('.pk-back', body);
+    if (back) back.onclick = () => { st.abbr = ''; st.officeId = ''; draw(); onChange(); };
+  };
+  q.oninput = draw;
+  draw();
+  return { redraw: draw };
+}
+
 /* 6 boxes that behave as one code field. Returns a getter. */
 function mountCode(el, onComplete) {
   el.innerHTML = '<div class="code">' + Array.from({ length: 6 }, (_, i) =>
@@ -3086,14 +3195,10 @@ function renderSignIn() {
     '<div class="auth-head">' + tile('key', '', 'lg') + '<div><div class="h2">Office <em>sign-in</em></div>' +
     '<p>Choose your office. A 6-digit code goes to its official DPWH e-mail.</p></div></div>' +
     (S.boot && S.boot.app && S.boot.app.ready === false ? '<div class="callout warn">' + ic('alert') + '<div>The portal is not set up yet. The Secretariat must run <b>setup()</b> in Apps Script once.</div></div>' : '') +
-    '<div class="field"><label for="siRegion">Region</label><select class="input" id="siRegion">' + regionOptions(SI.abbr, false, true) + '</select></div>' +
-    '<div class="field"><label>Office</label><div class="input-wrap">' + ic('search') + '<input class="input" id="siSearch" placeholder="Search Regional Office, DEO or central office"></div></div>' +
-    '<div class="office-list" id="siList"></div><div id="siNote"></div>' +
+    '<div id="siPick"></div><div id="siNote"></div>' +
     '<button class="btn primary block" id="siSend" disabled>' + ic('send') + '<span>Send code</span></button>' +
     '<div class="row mt-12"><button class="link" id="siAdmin">' + ic('shield') + ' Secretariat · sign in by e-mail</button></div>';
   const draw = () => {
-    $('#siList').innerHTML = officeList(SI.abbr, $('#siSearch').value, SI.officeId);
-    $$('#siList .office').forEach(b => { b.onclick = () => { SI.officeId = b.dataset.id; SI.abbr = officeGroup(officeById(SI.officeId)); $('#siRegion').value = SI.abbr; draw(); }; });
     const o = officeById(SI.officeId);
     const send = $('#siSend');
     const note = $('#siNote');
@@ -3123,8 +3228,7 @@ function renderSignIn() {
       $('#siReg').onclick = () => setGateTab('register', { officeId: o.id });
     } else note.innerHTML = '';
   };
-  $('#siRegion').onchange = e => { SI.abbr = e.target.value; SI.officeId = ''; draw(); };
-  $('#siSearch').oninput = draw;
+  mountPicker($('#siPick'), SI, draw);
   $('#siAdmin').onclick = () => { SI.mode = 'secretariat'; renderSignIn(); };
   $('#siSend').onclick = () => {
     const o = officeById(SI.officeId);
@@ -3198,7 +3302,7 @@ async function verifyLogin(value, code) {
 /* ---------------- register an office ---------------- */
 function resetRegistration(preset) {
   Object.keys(RG).forEach(k => delete RG[k]);
-  Object.assign(RG, { step: 1, abbr: '', officeId: '', email: '', proof: '', codeSent: false, sentTo: '', focal: '', designation: '',
+  Object.assign(RG, { step: 0, abbr: '', officeId: '', email: '', proof: '', codeSent: false, sentTo: '', focal: '', designation: '',
     mobile: '', memoDate: '', memoRef: '', file: null, confirm: { addressed: false, email: false, signed: false } });
   if (preset && preset.officeId) {
     const o = officeById(preset.officeId);
@@ -3217,17 +3321,39 @@ function renderRegister(preset) {
   const o = officeById(RG.officeId);
   const co = !!o && o.type === CENTRAL;      // central office: a personal administrator account
 
+  /* step 0: before anything is typed, the office must have its signed designation letter */
+  if (RG.step === 0) {
+    body.innerHTML =
+      '<div class="auth-head">' + tile('file', 'orange', 'lg') + '<div><div class="h2">Before you <em>register</em></div>' +
+      '<p>Have your office\'s signed letter ready. You will upload it at the end.</p></div></div>' +
+      '<div class="memo-notice">' +
+        '<div class="mn-top">' + tile('shield', '', 'sm') + '<b>An official letter is required</b></div>' +
+        '<p>Using this portal requires that your office submit an <b>official letter designating the person assigned to use this platform</b>. ' +
+        'This provides a level of responsibility and accountability for the submitted contents, similar to signing a document.</p>' +
+        '<ul class="mn-list">' +
+          '<li>' + ic('user') + '<span>Addressed to <b>' + esc(memo.addressee || 'the OKB Task Force Commander') + '</b>' + (memo.title ? ', ' + esc(memo.title) : '') + '</span></li>' +
+          '<li>' + ic('mail') + '<span>Names the <b>official DPWH e-mail</b> and the <b>focal person</b> who will use the portal</span></li>' +
+          '<li>' + ic('check') + '<span>Signed by the <b>Regional Director or District Engineer</b>, then scanned (PDF or photo)</span></li>' +
+        '</ul>' +
+        '<a class="btn accent block" id="rgTemplate" href="' + esc(memo.template || MEMO_TEMPLATE) + '" download target="_blank" rel="noopener">' + ic('download') + 'Download the letter template (Word)</a>' +
+      '</div>' +
+      '<label class="mn-have"><input type="checkbox" id="rgHave"' + (RG.haveLetter ? ' checked' : '') + '><span>My office has the <b>signed letter</b> (or will have it before I finish)</span></label>' +
+      '<button class="btn primary block" id="rgGo"' + (RG.haveLetter ? '' : ' disabled') + '>Continue ' + ic('chev') + '</button>' +
+      '<div class="row mt-12"><button class="link" id="rgToSignIn">' + ic('back') + ' Back to sign-in</button></div>';
+    $('#rgHave').onchange = e => { RG.haveLetter = e.target.checked; $('#rgGo').disabled = !RG.haveLetter; };
+    $('#rgGo').onclick = () => { RG.step = 1; renderRegister(); };
+    $('#rgToSignIn').onclick = () => setGateTab('signin');
+    return;
+  }
+
   if (RG.step === 1) {
     body.innerHTML = stepper +
       '<div class="auth-head">' + tile('building', 'orange', 'lg') + '<div><div class="h2">Register your <em>office</em></div>' +
       '<p>One official DPWH e-mail per Regional Office or DEO, named in a memorandum to ' + esc(memo.addressee || 'the Task Force') + '.</p></div></div>' +
-      '<div class="field"><label for="rgRegion">Region</label><select class="input" id="rgRegion">' + regionOptions(RG.abbr, false, true) + '</select></div>' +
-      '<div class="field"><label>Office</label><div class="input-wrap">' + ic('search') + '<input class="input" id="rgSearch" placeholder="Search Regional Office, DEO or central office"></div></div>' +
-      '<div class="office-list" id="rgList"></div><div id="rgNote"></div>' +
-      '<button class="btn primary block" id="rgNext" disabled>Next ' + ic('chev') + '</button>';
+      '<div id="rgPick"></div><div id="rgNote"></div>' +
+      '<div class="row mt-16"><button class="btn ghost" id="rgBack0">' + ic('back') + 'Back</button>' +
+      '<button class="btn primary right" id="rgNext" disabled>Next ' + ic('chev') + '</button></div>';
     const draw = () => {
-      $('#rgList').innerHTML = officeList(RG.abbr, $('#rgSearch').value, RG.officeId);
-      $$('#rgList .office').forEach(b => { b.onclick = () => { RG.officeId = b.dataset.id; RG.abbr = officeGroup(officeById(RG.officeId)); $('#rgRegion').value = RG.abbr; draw(); }; });
       const sel = officeById(RG.officeId);
       $('#rgNext').disabled = !sel;
       $('#rgNote').innerHTML = !sel ? '' : sel.type === CENTRAL
@@ -3238,8 +3364,8 @@ function renderRegister(preset) {
         : sel.status === 'PENDING'
           ? '<div class="callout warn">' + ic('clock') + '<div>A registration for ' + esc(sel.short) + ' is already waiting. Sending a new one replaces it.</div></div>' : '';
     };
-    $('#rgRegion').onchange = e => { RG.abbr = e.target.value; RG.officeId = ''; draw(); };
-    $('#rgSearch').oninput = draw;
+    mountPicker($('#rgPick'), RG, draw);
+    $('#rgBack0').onclick = () => { RG.step = 0; renderRegister(); };
     $('#rgNext').onclick = () => { RG.step = 2; renderRegister(); };
     draw();
     return;
