@@ -90,6 +90,10 @@ a{color:var(--navy);text-decoration:none}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:16px}
+/* dashboard: the map card is as tall as the cards beside it */
+.split-fill{align-items:stretch}
+.split-fill>.map-card{display:flex;flex-direction:column}
+.split-fill>.map-card>.map{flex:1 1 auto;height:auto;min-height:420px}
 .row{display:flex;align-items:center;gap:10px}
 .row.wrap{flex-wrap:wrap}
 .grow{flex:1;min-width:0}
@@ -186,7 +190,15 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .boot .msg{font-size:14px;opacity:.85;max-width:420px;text-align:center;padding:0 20px}
 
 /* ---------- gate ---------- */
-.gate{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.gate{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr}
+/* sign-in page header: white, like the app header, with roomy margins */
+.gate-top{grid-column:1/-1;position:relative;z-index:5;display:flex;align-items:center;min-height:92px;padding:16px 56px;background:#fff;
+  border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(10,42,102,.06),0 12px 30px rgba(10,42,102,.10)}
+.gate-top::after{content:"";position:absolute;left:56px;bottom:-1px;height:3px;width:150px;border-radius:3px;background:var(--orange);transform-origin:left center;animation:hdrLine 1s var(--ease) .25s both}
+.gate-top .hdr-logos img{height:46px}
+.gate-top .hdr-logos img.okb{height:50px}
+.gate-top .hdr-name .t{font-size:29px}
+.gate-top .hdr-name .d{font-size:13.5px}
 .hero{position:relative;overflow:hidden;min-width:0;color:#fff;padding:44px 56px;display:flex;flex-direction:column;gap:28px;justify-content:space-between;
   background:radial-gradient(1200px 600px at 20% 0%,#1A5FC7 0%,transparent 60%),linear-gradient(165deg,#0D47A1 0%,#0A2A66 55%,#071B45 100%)}
 .hero svg.flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -266,7 +278,7 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .review b{font-weight:600;min-width:0;word-break:break-word}
 
 /* ---------- app shell ---------- */
-.app{--hdr-h:64px;position:relative;z-index:1;display:grid;grid-template-columns:272px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+.app{--hdr-h:76px;position:relative;z-index:1;display:grid;grid-template-columns:272px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
 .side{position:sticky;top:var(--hdr-h);height:calc(100vh - var(--hdr-h));overflow:auto;padding:14px 14px 18px;color:#fff;display:flex;flex-direction:column;gap:4px;
   background:radial-gradient(500px 300px at 0% 0%,#1A5FC7 0%,transparent 70%),linear-gradient(180deg,#0B2E70,#071B45)}
 .side .brand{display:flex;align-items:center;gap:8px;padding:2px 8px 10px}
@@ -614,13 +626,13 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .dp-split{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,31%,500px);gap:18px;align-items:start}
 .dp.map-hide .dp-split{grid-template-columns:minmax(0,1fr)}
 .dp.map-hide .dp-map{display:none}
-.dp-map{position:sticky;top:calc(var(--hdr-h,64px) + 12px);padding-top:8px;min-width:0}
+.dp-map{position:sticky;top:calc(var(--hdr-h,76px) + 12px);padding-top:8px;min-width:0}
 .dp-map-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px;
   box-shadow:0 2px 6px rgba(10,42,102,.05),0 16px 34px rgba(10,42,102,.10)}
 .dp-map-head{display:flex;align-items:center;gap:10px;margin:2px 4px 10px}
 .dp-map-head b{display:block;font:700 20px/1 var(--head);letter-spacing:.3px;text-transform:uppercase;color:var(--navy-900)}
 .dp-map-head small{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)}
-#dpMap{height:calc(100vh - var(--hdr-h,64px) - 112px);min-height:340px;border-radius:14px;overflow:hidden;background:#E8EEF7}
+#dpMap{height:calc(100vh - var(--hdr-h,76px) - 112px);min-height:340px;border-radius:14px;overflow:hidden;background:#E8EEF7}
 .dp-pin{width:26px;height:26px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 11px/1 var(--body);
   background:linear-gradient(150deg,#1559C1,#0A2A66 75%);border:3px solid #fff;box-shadow:0 3px 9px rgba(0,0,0,.35);
   transform:scale(.8);transition:transform .3s var(--ease),background .3s var(--ease);cursor:pointer}
@@ -790,7 +802,16 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
   .auth-body{padding:20px 18px 22px}
   .app{grid-template-columns:minmax(0,1fr)}
   .side{display:none}
-  .app{--hdr-h:54px}
+  .app{--hdr-h:62px}
+  .gate-top{min-height:66px;padding:10px 16px}
+  .gate-top::after{left:16px;width:104px}
+  .gate-top .hdr-logos img{height:30px}
+  .gate-top .hdr-logos img.okb{height:32px}
+  .gate-top .hdr-name .t{font-size:20px}
+  .gate-top .hdr-name .d{display:block;font-size:11px;white-space:normal;line-height:1.25}
+  .gate-top .hdr-logos{gap:5px}
+  .gate-top .hdr-brand{gap:10px}
+  .gate-panel{position:relative;z-index:2}
   .main{padding:10px 14px calc(100px + var(--safe-b))}
   .topbar{padding:0 12px;gap:6px}
   .topbar::after{left:12px;width:104px}
@@ -823,6 +844,7 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
   .qa{padding:12px;gap:10px}.qa small{display:none}
   .sketch{grid-template-columns:minmax(0,1fr)}
   .map{height:340px}
+  .split-fill>.map-card>.map{flex:0 0 auto;height:340px;min-height:0}
   .map.tall{height:62vh;min-height:360px}
   .stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g2,.g3{grid-template-columns:minmax(0,1fr)}
@@ -1028,7 +1050,12 @@ body.classic .boot .title em{color:#000}
 body.classic .boot .msg{font-size:12px;opacity:1}
 body.classic .logo-tile{width:34px;height:34px;border-radius:0;box-shadow:none;background:none}
 body.classic .logo-tile img{width:100%;height:100%}
-body.classic .gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh;background:#F0F0F0}
+body.classic .gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;min-height:100vh;background:#F0F0F0}
+body.classic .gate-top{min-height:0;padding:4px 10px;background:linear-gradient(#FFFFFF,#E3E3E3);border-bottom:1px solid #A0A0A0;box-shadow:none}
+body.classic .gate-top::after{display:none}
+body.classic .gate-top .hdr-logos img,body.classic .gate-top .hdr-logos img.okb{height:22px}
+body.classic .gate-top .hdr-name .t{font-size:13px}
+body.classic .gate-top .hdr-name .d{font-size:11px}
 body.classic .hero{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 12px;padding:6px 10px;background:linear-gradient(#FFFFFF,#E3E3E3);color:#000;
   border-bottom:1px solid #A0A0A0;overflow:visible}
 body.classic .hero svg.flow,body.classic .hero .kicker,body.classic .hero p.lead,body.classic .feats{display:none}
@@ -1402,7 +1429,7 @@ body.classic #dpMap{border-radius:0}
   .dp-tools .seg button{padding:0 6px}
 }
 /* a waterway taller than the screen keeps its heading at the top while its pictures scroll by */
-.dp .pgroup.tall .pg-head{position:sticky;top:var(--hdr-h,64px);z-index:6;background:#fff;
+.dp .pgroup.tall .pg-head{position:sticky;top:var(--hdr-h,76px);z-index:6;background:#fff;
   margin:-20px -22px 16px;padding:16px 22px 12px;border-radius:22px 22px 0 0;transition:box-shadow .3s var(--ease),border-radius .3s var(--ease)}
 .dp .pgroup.tall .pg-head.stuck{border-radius:0 0 16px 16px;box-shadow:0 10px 22px rgba(10,42,102,.13)}
 .dp-pin.sec{background:linear-gradient(150deg,#FF8A3D,#E0520F 75%);transform:scale(1.15)}
@@ -1542,6 +1569,97 @@ body.classic .um-fig b{font-family:Tahoma,Arial,sans-serif;font-size:34px}
   .um-grid td.um-x{display:none}
   .um-off{display:inline}
 }
+
+/* ---------- region / office picker: glide between the region buttons and the office list ---------- */
+.pk-body{transition:opacity .17s var(--ease),transform .17s var(--ease),height .42s var(--ease)}
+.pk-body.pk-moving{overflow:hidden}
+.pk-body.pk-out{opacity:0;transform:translateX(-18px)}
+.pk-body.pk-out-back{opacity:0;transform:translateX(18px)}
+.pk-body.pk-enter .pk-a{animation:pkIn .44s var(--ease) both;animation-delay:calc(var(--i,0) * 30ms)}
+.pk-body.pk-enter.back .pk-a{animation-name:pkInBack}
+.pk-body.pk-enter .rg-btn.pk-a{animation-name:pkPop}
+@keyframes pkIn{from{opacity:0;transform:translate(22px,4px)}to{opacity:1;transform:none}}
+@keyframes pkInBack{from{opacity:0;transform:translate(-22px,4px)}to{opacity:1;transform:none}}
+@keyframes pkPop{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+
+/* ---------- designation memorandum: the two buttons, the sample picture, the template maker ---------- */
+.mn-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mn-btns .btn{width:100%;justify-content:center}
+@media(max-width:520px){ .mn-btns{grid-template-columns:1fr} }
+.memo-zoom{max-height:72vh;overflow:auto;border-radius:14px;background:#E9EEF6;padding:14px;cursor:zoom-in;text-align:center}
+.memo-zoom img{display:block;width:100%;max-width:640px;margin:0 auto;border-radius:4px;box-shadow:0 10px 30px rgba(10,42,102,.22);transition:max-width .35s var(--ease)}
+.memo-zoom.on{cursor:zoom-out}
+.memo-zoom.on img{max-width:1190px;width:1190px}
+.mt{display:flex;flex-direction:column;gap:14px;min-height:420px}
+.mt-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mt-steps .st{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#F3F6FC;color:var(--soft);font-size:12.5px;font-weight:700;transition:all .35s var(--ease)}
+.mt-steps .st i{flex:0 0 auto;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:#fff;font-style:normal;font-size:12px;color:var(--soft);box-shadow:var(--sh-1)}
+.mt-steps .st i .ico{width:14px;height:14px}
+.mt-steps .st.on{background:linear-gradient(135deg,#FF8A47,#E1521A);color:#fff}
+.mt-steps .st.on i{color:#E1521A}
+.mt-steps .st.done{background:#EAF1FC;color:var(--navy)}
+.mt-steps .st.done i{background:var(--navy);color:#fff}
+.mt-steps .st span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-body{min-width:0}
+.mt-body.mt-in.fwd>*{animation:pkIn .45s var(--ease) both}
+.mt-body.mt-in.back>*{animation:pkInBack .45s var(--ease) both}
+.mt-body.mt-in>*:nth-child(2){animation-delay:.05s} .mt-body.mt-in>*:nth-child(3){animation-delay:.1s} .mt-body.mt-in>*:nth-child(4){animation-delay:.15s} .mt-body.mt-in>*:nth-child(5){animation-delay:.2s}
+.mt-load{display:flex;align-items:center;gap:12px;justify-content:center;padding:60px 0;color:var(--muted)}
+.mt-h{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.mt-h b{display:block;font-size:16px;color:var(--navy-900)}
+.mt-h small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.mt-foot{display:flex;justify-content:space-between;gap:10px;padding:12px 0 2px;border-top:1px solid var(--line-2);position:sticky;bottom:-18px;z-index:3;background:#fff;padding-bottom:16px;margin-bottom:-18px}
+.mt-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px;box-shadow:0 8px 22px rgba(10,42,102,.07);margin-top:12px}
+.mt-card-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mt-card-h .ico{width:18px;height:18px;color:var(--orange)}
+.mt-card-h b{flex:1;font-size:14px;color:var(--navy-900)}
+.mt-pop{animation:pkPop .45s var(--ease) both}
+.mt-letter{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px;border-radius:12px;background:#F7F9FD;border:1px dashed #C9D6EC;margin-bottom:12px;font-family:Tahoma,Verdana,var(--font);text-align:center}
+.mt-letter span{font-size:12px;color:#333}
+.mt-letter b{font-size:13px;color:#000}
+.mt-sign{display:flex;flex-direction:column;gap:12px}
+.mt-sign-who{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:linear-gradient(135deg,#0D47A1,#0A2A66);color:#fff;box-shadow:0 14px 30px rgba(10,42,102,.25)}
+.mt-sign-who b{display:block;font-family:var(--head);font-size:24px;letter-spacing:.4px;line-height:1}
+.mt-sign-who span{display:block;font-size:14px;opacity:.9;margin-top:4px}
+.mt-sign-who small{display:block;font-size:12.5px;opacity:.75}
+.mt-q{font-size:15px;color:var(--ink)}
+.mt-yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt-choice{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:inherit;transition:all .3s var(--ease)}
+.mt-choice>.ico{flex:0 0 auto;width:34px;height:34px;padding:8px;border-radius:11px;background:#EEF3FB;color:var(--navy);transition:all .3s var(--ease)}
+.mt-choice b{display:block;font-size:15px;color:var(--navy-900)}
+.mt-choice small{display:block;font-size:12.5px;color:var(--muted)}
+.mt-choice:hover{border-color:#C9D6EC;transform:translateY(-1px)}
+.mt-choice.on{border-color:var(--orange);background:var(--orange-50);box-shadow:0 0 0 3px rgba(242,101,34,.12)}
+.mt-choice.on>.ico{background:linear-gradient(135deg,#FF8A47,#E1521A);color:#fff}
+.mt-grid3{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px}
+.mt-warn{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--orange-50);border:1px solid #FFD0B5;margin-bottom:12px}
+.mt-warn .mt-warn-t{display:block;color:#9A3412;font-size:14.5px;margin-bottom:4px}
+.mt-warn p{margin:0 0 6px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.mt-warn small{color:#9A3412;font-weight:600}
+.mt-err{color:var(--bad);font-size:13px;font-weight:600;min-height:18px}
+.mt-final{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.mt-paper{background:#E9EEF6;border-radius:16px;padding:14px;max-height:62vh;overflow:auto}
+.mt-paper canvas{display:block;width:100%;height:auto;border-radius:3px;box-shadow:0 10px 26px rgba(10,42,102,.2);background:#fff}
+.mt-opts .seg{display:flex}
+.mt-opts .seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.mt-opts .seg button .ico{width:16px;height:16px}
+.mt-fmtnote{margin-top:6px}
+.mt-sum{display:grid;gap:8px;margin:16px 0;padding:12px 14px;border-radius:14px;background:#F7F9FD;border:1px solid var(--line)}
+.mt-sum div{display:flex;flex-direction:column}
+.mt-sum span{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--soft)}
+.mt-sum b{font-size:13.5px;color:var(--navy-900);word-break:break-word}
+@media(max-width:760px){
+  .mt-steps .st span{display:none}
+  .mt-steps .st{justify-content:center}
+  .mt-final{grid-template-columns:1fr}
+  .mt-paper{max-height:46vh}
+  .mt-yn{grid-template-columns:1fr}
+  .mt-grid3{grid-template-columns:110px minmax(0,1fr)}
+  .mt-sign-who b{font-size:20px}
+}
+body.classic .mt-steps .st,body.classic .mt-choice,body.classic .mt-card,body.classic .mt-warn,body.classic .mt-sign-who,body.classic .mt-sum{border-radius:0;box-shadow:none}
+body.classic .mt-sign-who{background:#0A246A}
+body.classic .mt-steps .st.on{background:#0A246A}
 
 </style>
 </head>
@@ -3027,10 +3145,11 @@ function showGate(tab, preset) {
   g.hidden = false;
   const b = S.boot || { regions: [], offices: [], memo: {}, links: {}, app: {} };
   g.innerHTML =
+    /* the same white header as inside the app */
+    '<header class="gate-top"><div class="hdr-brand"><span class="hdr-logos">' +
+      '<img alt="DPWH" src="' + HDR_LOGO.dpwh + '"><img alt="Bagong Pilipinas" src="' + HDR_LOGO.bp + '"><img class="okb" alt="Oplan Kontra Baha" src="' + HDR_LOGO.okb + '"></span>' +
+      '<span class="hdr-name"><span class="t">Oplan <em>Kontra</em> Baha</span><span class="d">Department of Public Works and Highways</span></span></div></header>' +
     '<section class="hero">' + flowSvg() +
-      '<div class="brand"><span class="logo-tile"><img alt="OKB" src="' + HDR_LOGO.okb + '"></span>' +
-      '<span class="logo-tile"><img alt="DPWH" src="' + HDR_LOGO.dpwh + '"></span>' +
-      '<div><div class="kicker">Department of Public Works and Highways</div><div class="brand-name" style="font-weight:700">Oplan Kontra Baha Task Force</div></div></div>' +
       '<div class="hero-title"><div class="kicker">One app for every OKB report</div><div class="big">OKB <em>Portal</em></div>' +
       '<p class="lead">Regional Offices and District Engineering Offices sign in with their own official DPWH e-mail to report accomplishments, sketches, photos and new waterways.</p></div>' +
       '<div class="feats">' +
@@ -3150,11 +3269,42 @@ function mountPicker(el, st, onChange) {
   el.innerHTML = '<div class="field pk-find"><div class="input-wrap">' + ic('search') +
     '<input class="input pk-q" placeholder="Search any office, or choose a region below" autocomplete="off"></div></div><div class="pk-body"></div>';
   const q = $('.pk-q', el), body = $('.pk-body', el);
+  /* Which view is showing: the region buttons, one region's offices, or search results.
+     Going from one view to another glides: the old one slides away, the new one
+     comes in item by item, and the box grows or shrinks to its new height. */
+  let shown = '';
+  const keyOf = () => (q.value.trim() ? 'search' : st.abbr ? 'r:' + st.abbr : 'grid');
+  const stagger = () => {
+    $$('.rg-btn, .pk-region, .office, .pk-label, .pk-none', body).forEach((x, i) => { x.classList.add('pk-a'); x.style.setProperty('--i', Math.min(i, 16)); });
+  };
+  const go = (dir, after) => {
+    const k = keyOf();
+    if (REDUCED || isSimple() || !shown || k === shown || !body.isConnected) { draw(); if (after) after(); return; }
+    const h0 = body.offsetHeight;
+    body.style.height = h0 + 'px';
+    body.classList.add('pk-moving', dir < 0 ? 'pk-out-back' : 'pk-out');
+    setTimeout(() => {
+      body.classList.remove('pk-out', 'pk-out-back');
+      draw();
+      stagger();
+      body.classList.add('pk-enter');
+      body.classList.toggle('back', dir < 0);
+      body.style.height = 'auto';
+      const h1 = body.offsetHeight;
+      body.style.height = h0 + 'px';
+      void body.offsetHeight;
+      body.style.height = h1 + 'px';
+      if (after) after();
+      clearTimeout(body._t);
+      body._t = setTimeout(() => { body.style.height = ''; body.classList.remove('pk-moving', 'pk-enter', 'back'); }, 760);
+    }, 170);
+  };
   const draw = () => {
     const text = q.value.trim();
+    shown = keyOf();
     if (!st.abbr && !text) {
       body.innerHTML = '<div class="flabel pk-label">Choose your region</div>' + regionGrid();
-      $$('.rg-btn', body).forEach(b => { b.onclick = () => { st.abbr = b.dataset.abbr; st.officeId = ''; draw(); onChange(); }; });
+      $$('.rg-btn', body).forEach(b => { b.onclick = () => { st.abbr = b.dataset.abbr; st.officeId = ''; go(1, onChange); }; });
       return;
     }
     const r = st.abbr ? regionInfo(st.abbr) : null, c = st.abbr ? regionCounts(st.abbr) : null;
@@ -3165,9 +3315,15 @@ function mountPicker(el, st, onChange) {
         '<button type="button" class="btn ghost sm pk-back">' + ic('back') + '<span>All regions</span></button></div>'
       : text ? '<div class="flabel pk-label">Offices matching “' + esc(text) + '”</div>' : '') +
       '<div class="office-list pk-list">' + officeList(text ? '' : st.abbr, text, st.officeId) + '</div>';
-    $$('.office', body).forEach(b => { b.onclick = () => { st.officeId = b.dataset.id; st.abbr = officeGroup(officeById(st.officeId)); if (q.value) q.value = ''; draw(); onChange(); }; });
+    $$('.office', body).forEach(b => {
+      b.onclick = () => {
+        const fromSearch = !!q.value;
+        st.officeId = b.dataset.id; st.abbr = officeGroup(officeById(st.officeId)); if (q.value) q.value = '';
+        if (fromSearch) go(1, onChange); else { draw(); onChange(); }
+      };
+    });
     const back = $('.pk-back', body);
-    if (back) back.onclick = () => { st.abbr = ''; st.officeId = ''; draw(); onChange(); };
+    if (back) back.onclick = () => { st.abbr = ''; st.officeId = ''; go(-1, onChange); };
   };
   q.oninput = draw;
   draw();
@@ -3376,13 +3532,16 @@ function renderRegister(preset) {
           '<li>' + ic('mail') + '<span>Names the <b>official DPWH e-mail</b> and the <b>focal person</b> who will use the portal</span></li>' +
           '<li>' + ic('check') + '<span>Signed by the <b>Regional Director or District Engineer</b>, then scanned (PDF or photo)</span></li>' +
         '</ul>' +
-        '<a class="btn accent block" id="rgTemplate" href="' + esc(memo.template || MEMO_TEMPLATE) + '" download target="_blank" rel="noopener">' + ic('download') + 'Download the letter template (Word)</a>' +
+        '<div class="mn-btns"><button type="button" class="btn ghost" id="rgSampleMemo">' + ic('eye') + '<span>See sample memorandum</span></button>' +
+        '<button type="button" class="btn accent" id="rgTemplate">' + ic('download') + '<span>Download a template</span></button></div>' +
       '</div>' +
       '<label class="mn-have"><input type="checkbox" id="rgHave"' + (RG.haveLetter ? ' checked' : '') + '><span>My office has the <b>signed letter</b> (or will have it before I finish)</span></label>' +
       '<button class="btn primary block" id="rgGo"' + (RG.haveLetter ? '' : ' disabled') + '>Continue ' + ic('chev') + '</button>' +
       '<div class="row mt-12"><button class="link" id="rgToSignIn">' + ic('back') + ' Back to sign-in</button></div>';
     $('#rgHave').onchange = e => { RG.haveLetter = e.target.checked; $('#rgGo').disabled = !RG.haveLetter; };
     $('#rgGo').onclick = () => { RG.step = 1; renderRegister(); };
+    $('#rgSampleMemo').onclick = () => showMemoSample(() => openMemoMaker());
+    $('#rgTemplate').onclick = () => openMemoMaker();
     $('#rgToSignIn').onclick = () => setGateTab('signin');
     return;
   }
@@ -3508,7 +3667,8 @@ function renderRegister(preset) {
     $$('.check[data-k]', body).forEach(c => {
       c.onclick = e => { e.preventDefault(); RG.confirm[c.dataset.k] = !RG.confirm[c.dataset.k]; c.classList.toggle('on', RG.confirm[c.dataset.k]); };
     });
-    $('#rgSample').onclick = showSampleMemo;
+    /* central offices register an administrator account: their own sample wording */
+    $('#rgSample').onclick = co ? showSampleMemo : () => showMemoSample(() => openMemoMaker({ office: o, focal: RG.focal, designation: RG.designation, email: RG.email }));
     const save4 = () => { RG.memoDate = $('#rgDate').value; RG.memoRef = $('#rgRef').value.trim(); };
     $('#rgBack').onclick = () => { save4(); RG.step = 3; renderRegister(); };
     $('#rgNext').onclick = () => {
@@ -3636,6 +3796,786 @@ async function submitRegistration() {
 }
 
 /* =====================================================================
+   DESIGNATION MEMORANDUM · sample and template maker
+   On the "Register office" notice:
+     • "See sample memorandum" pops up a picture of the memo, with the parts
+       that change from office to office marked [Office], [HEAD OF OFFICE]…
+     • "Download a template" asks for the office (region, then the office),
+       checks the Regional Director / District Engineer on record, asks for the
+       Data Administrator, then makes the memo as a PDF or a Word file.
+   The memo copies the DPWH layout of the sample (Tahoma in Word; in the PDF a
+   look-alike free font, DejaVu Sans Condensed, carried inside the file).
+   Office names, addresses, phone numbers and heads come from the
+   Philippine Geographic Database ("DPWH Offices and Officers"), kept as
+   memo/offices.json beside the portal.
+   ===================================================================== */
+const MEMO_BASE = (/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? '' : 'https://oplankontrabaha.github.io/portal/') + 'memo/';
+const MEMO = { offices: null, fonts: null, imgs: {}, faces: false };
+const MEMO_TITLES = ['Engr.', 'Arch.', 'Atty.', 'Dr.', 'Mr.', 'Ms.', ''];
+const MEMO_FOR = {
+  name: 'Undersecretary CHARLES T. CALIMA, JR.',
+  lines: ['Office of the Undersecretary for Special Concerns and Bureau of Equipment', 'Oplan Kontra Baha Task Force Commander']
+};
+const MEMO_DUTIES = [
+  'Ensuring the accuracy, completeness, and integrity of all data encoded in the OKB Portal;',
+  'Submitting the accomplishment reports of this Office, with the required photo documentation and supporting documents, on or before the prescribed deadlines;',
+  'Keeping the account credentials secure and not sharing them with unauthorized persons; and',
+  'Coordinating with the OKB Task Force Secretariat on any concerns regarding the portal.'
+];
+
+/* ---------------- loading the parts (once) ---------------- */
+async function memoGet(path, kind) {
+  const r = await fetch(MEMO_BASE + path, { cache: 'force-cache' });
+  if (!r.ok) throw new Error('Could not load ' + path + ' (' + r.status + ')');
+  return kind === 'json' ? r.json() : new Uint8Array(await r.arrayBuffer());
+}
+async function memoOffices() {
+  if (!MEMO.offices) MEMO.offices = await memoGet('offices.json', 'json');
+  return MEMO.offices;
+}
+async function memoFonts() {
+  if (!MEMO.fonts) MEMO.fonts = await memoGet('memo-fonts.json', 'json');
+  if (!MEMO.faces && window.FontFace && document.fonts) {
+    /* the same font files draw the preview, so the preview matches the PDF */
+    for (const k of ['r', 'b']) {
+      const bytes = Uint8Array.from(atob(MEMO.fonts[k].ttf), c => c.charCodeAt(0));
+      const face = new FontFace('OKBMemo' + k.toUpperCase(), bytes.buffer);
+      await face.load();
+      document.fonts.add(face);
+    }
+    MEMO.faces = true;
+  }
+  return MEMO.fonts;
+}
+async function memoImage(key) {
+  if (MEMO.imgs[key]) return MEMO.imgs[key];
+  const bytes = await memoGet(key + '.jpg');
+  const el = new Image();
+  el.src = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+  await new Promise((ok, bad) => { el.onload = ok; el.onerror = () => bad(new Error('Could not load ' + key)); });
+  MEMO.imgs[key] = { bytes: bytes, el: el, w: el.naturalWidth, h: el.naturalHeight };
+  return MEMO.imgs[key];
+}
+async function memoParts(bw) {
+  const fonts = await memoFonts();
+  const sfx = bw ? '-bw' : '';
+  const [dpwh, bp, iso] = await Promise.all(['dpwh', 'bp', 'iso'].map(k => memoImage(k + sfx)));
+  return { fonts: fonts, img: { dpwh: dpwh, bp: bp, iso: iso } };
+}
+
+/* ---------------- what the memo says ----------------
+   v: office, short (letterhead line), address, tel, date, head, headPos,
+      title, admin, adminPos, email · sample: mark the changing parts */
+function memoToday() {
+  const d = new Date();
+  return PR_MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+}
+function memoModel(v, sample) {
+  const V = (text, ph) => (sample ? { t: ph, v: true } : { t: text || '' });
+  const B = r => Object.assign({ b: true }, r);
+  const who = sample ? [B(V('', '[Title]')), B({ t: ' ' }), B(V('', '[Name of Data Administrator]'))]
+    : [B({ t: (v.title ? v.title + ' ' : '') + (v.admin || '') })];
+  return {
+    letter: [
+      [{ t: 'Republic of the Philippines' }],
+      [{ t: 'DEPARTMENT OF PUBLIC WORKS AND HIGHWAYS' }],
+      [B(V(String(v.short || '').toUpperCase(), '[OFFICE]'))],
+      [V(v.address, '[Office Address]')]
+    ],
+    date: [V(v.date, '[Date]')],
+    subject: [{ t: 'OKB Portal Account Registration for ' }, V(v.office, '[Office]')],
+    paras: [
+      [{ t: 'This has reference to the use of the Oplan Kontra Baha (OKB) Application for the submission of reports under the OKB program.' }],
+      [{ t: 'Relative thereto, please be informed that ' }].concat(who, [{ t: ', ' }, V(v.adminPos, '[Position]'),
+        { t: ', is hereby designated as the Data Administrator of the OKB Portal account of this Office and is assigned to submit its accomplishments under the program. The Data Administrator shall use the official email address ' },
+        B(V(v.email, '[Email Address]')), { t: ' for the registration and use of the account.' }]),
+      [{ t: 'The Data Administrator shall be responsible for the following:' }]
+    ],
+    list: MEMO_DUTIES.map(d => [{ t: d }]),
+    after: [
+      [{ t: 'Any change in this designation shall be reported immediately to the OKB Task Force Secretariat for the updating of the account.' }],
+      [{ t: 'For the Undersecretary’s information, guidance, and consideration.' }]
+    ],
+    sign: [
+      [B(V(String(v.head || '').toUpperCase(), '[HEAD OF OFFICE]'))],
+      [V(v.headPos, '[Position]')],
+      [V(v.office, '[Office]')]
+    ],
+    foot: [[{ t: 'Website: https://www.dpwh.gov.ph' }], [{ t: 'Tel. No(s).: ' }, V(v.tel, '[Office Tel. No.]')]],
+    blankHead: !sample && !v.head
+  };
+}
+
+/* ---------------- laying out the page ----------------
+   Points from the top-left corner of an A4 page, as in the sample memo:
+   1-inch margins, 11 pt text, 14.2 pt lines, a blank line between paragraphs. */
+const MP = { W: 595.28, H: 841.89, L: 72, R: 523.28, size: 11, lh: 14.2, gap: 27, colon: 131.6, col: 145.8, num: 92, item: 111.8, bottom: 742 };
+const MEMO_CP = { '€': 128, '‚': 130, 'ƒ': 131, '„': 132, '…': 133, '†': 134, '‡': 135, 'ˆ': 136, '‰': 137, 'Š': 138, '‹': 139, 'Œ': 140, 'Ž': 142,
+  '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151, '˜': 152, '™': 153, 'š': 154, '›': 155, 'œ': 156, 'ž': 158, 'Ÿ': 159 };
+function memoCode(ch) {
+  const c = ch.charCodeAt(0);
+  if (c >= 32 && c < 127) return c;
+  if (MEMO_CP[ch]) return MEMO_CP[ch];
+  if (c >= 160 && c <= 255) return c;
+  const base = ch.normalize ? ch.normalize('NFD').charCodeAt(0) : 63;
+  return base >= 32 && base < 127 ? base : 63;
+}
+/* letters the memo font cannot print become their plain form (é stays, ł → l) */
+function memoClean(s) {
+  return Array.from(String(s || '').replace(/\s+/g, ' ')).map(ch => {
+    const c = memoCode(ch);
+    if (c === 63 && ch !== '?') return '';
+    return ch.charCodeAt(0) <= 255 || MEMO_CP[ch] ? ch : String.fromCharCode(c);
+  }).join('');
+}
+function memoWidth(fonts, s, f, size) {
+  const w = fonts[f].widths;
+  let sum = 0;
+  for (const ch of String(s)) sum += w[memoCode(ch) - 32] || 500;
+  return sum * size / 1000;
+}
+
+function memoLayout(m, fonts) {
+  const pages = [[]];
+  let page = pages[0];
+  const put = it => page.push(it);
+  const W = (s, f, size) => memoWidth(fonts, s, f, size || MP.size);
+  /* a list of runs → words with their style */
+  const words = runs => {
+    const out = [];
+    let cur = null;
+    runs.forEach(r => {
+      const f = r.b ? 'b' : 'r', v = !!r.v;
+      for (const ch of memoClean(r.t)) {
+        if (ch === ' ') { cur = null; continue; }
+        if (!cur) { cur = { parts: [] }; out.push(cur); }
+        const last = cur.parts[cur.parts.length - 1];
+        if (last && last.f === f && last.v === v) last.s += ch; else cur.parts.push({ s: ch, f: f, v: v });
+      }
+    });
+    out.forEach(w => { w.w = w.parts.reduce((a, p) => a + W(p.s, p.f), 0); w.f = w.parts[w.parts.length - 1].f; });
+    return out;
+  };
+  /* a paragraph from x to MP.R, justified except its last line. Returns the last baseline. */
+  const para = (runs, x, y, o) => {
+    o = o || {};
+    const ws = words(runs), max = (o.right || MP.R) - x;
+    let line = [], width = 0;
+    const flush = last => {
+      if (!line.length) return;
+      if (y > MP.bottom) { newPage(); y = page.top; }
+      const sp = line.slice(0, -1).reduce((a, w) => a + W(' ', w.f), 0);
+      const extra = !last && o.justify !== false && line.length > 1 ? (max - width - sp) / (line.length - 1) : 0;
+      let cx = x;
+      if (o.align === 'center') cx = x + (max - width - sp) / 2;
+      line.forEach((w, i) => {
+        let px = cx;
+        w.parts.forEach(p => { put({ k: 't', s: p.s, x: px, y: y, f: p.f, size: MP.size, v: p.v, w: W(p.s, p.f) }); px += W(p.s, p.f); });
+        if (i < line.length - 1) {
+          const next = line[i + 1], gapW = W(' ', w.f) + extra;
+          if (w.parts[w.parts.length - 1].v && next.parts[0].v) put({ k: 'hlgap', x: px, y: y, w: gapW });
+          cx = px + gapW;
+        }
+      });
+      line = []; width = 0;
+      y += MP.lh;
+    };
+    ws.forEach(w => {
+      const sp = line.length ? line.slice(0, -1).reduce((a, q) => a + W(' ', q.f), 0) + W(' ', line[line.length - 1].f) : 0;
+      if (line.length && width + w.w + sp > max) flush(false);
+      line.push(w); width += w.w;
+    });
+    flush(true);
+    return y - MP.lh;
+  };
+  const newPage = () => {
+    page = [];
+    pages.push(page);
+    page.top = 112;
+    /* pages 2 onward: the subject and the page number at the top */
+    page.push({ k: 'hdr', n: pages.length });
+  };
+  page.top = 0;
+
+  /* letterhead */
+  put({ k: 'img', key: 'dpwh', x: 50.6, y: 17.6, w: 71.3, h: 71.3 });
+  put({ k: 'img', key: 'bp', x: 467.8, y: 12.4, w: 76.5, h: 79.6 });
+  const CX = 294.9;
+  m.letter.forEach((runs, i) => {
+    const size = MP.size;
+    const ws = words(runs), sp = ws.slice(0, -1).reduce((a, w) => a + W(' ', w.f), 0), width = ws.reduce((a, w) => a + w.w, 0) + sp;
+    const fit = Math.min(1, 336 / Math.max(1, width));   // a long office name or address gets smaller, never under the logos
+    let px = CX - width * fit / 2;
+    const y = [35.2, 50.2, 64.5, 78.7][i];
+    ws.forEach((w, wi) => {
+      w.parts.forEach(p => { put({ k: 't', s: p.s, x: px, y: y, f: p.f, size: size * fit, v: p.v, w: W(p.s, p.f, size * fit) }); px += W(p.s, p.f, size * fit); });
+      if (wi < ws.length - 1) {
+        if (w.parts[w.parts.length - 1].v && ws[wi + 1].parts[0].v) put({ k: 'hlgap', x: px, y: y, w: W(' ', w.f, size * fit), size: size * fit });
+        px += W(' ', w.f, size * fit);
+      }
+    });
+  });
+
+  /* date, MEMORANDUM, FOR */
+  para(m.date, MP.L, 117.7, { justify: false });
+  put({ k: 't', s: 'MEMORANDUM', x: MP.L, y: 144.7, f: 'b', size: MP.size, w: W('MEMORANDUM', 'b') });
+  let y = 172.5;
+  put({ k: 't', s: 'FOR', x: MP.L, y: y, f: 'b', size: MP.size, w: W('FOR', 'b') });
+  put({ k: 't', s: ':', x: MP.colon, y: y, f: 'b', size: MP.size, w: W(':', 'b') });
+  y = para([{ t: MEMO_FOR.name, b: true }], MP.col, y, { justify: false });
+  MEMO_FOR.lines.forEach(l => { y = para([{ t: l }], MP.col, y + 14, { justify: false }); });
+
+  /* SUBJECT */
+  y += 40.5;
+  put({ k: 't', s: 'SUBJECT', x: MP.L, y: y, f: 'b', size: MP.size, w: W('SUBJECT', 'b') });
+  put({ k: 't', s: ':', x: MP.colon, y: y, f: 'b', size: MP.size, w: W(':', 'b') });
+  y = para(m.subject.map(r => Object.assign({ b: true }, r)), MP.col, y);
+  page.subject = m.subject.map(r => r.t).join('');
+
+  /* the body */
+  y += 40.5;
+  m.paras.forEach((p, i) => { y = para(p, MP.L, i ? y + MP.gap : y); });
+  m.list.forEach((p, i) => {
+    y += i ? 21 : MP.gap;
+    if (y > MP.bottom) { newPage(); y = page.top; }
+    put({ k: 't', s: (i + 1) + '.', x: MP.num, y: y, f: 'r', size: MP.size, w: W((i + 1) + '.', 'r') });
+    y = para(p, MP.item, y);
+  });
+  m.after.forEach((p, i) => { y = para(p, MP.L, y + (i ? 27.7 : 27.8)); });
+
+  /* the signatory: three lines, or a blank space to fill in */
+  y += 54;
+  if (y + 28 > MP.bottom + 30) { newPage(); y = page.top + 30; }
+  if (m.blankHead) {
+    put({ k: 'line', x1: MP.L, y1: y + 2, x2: MP.L + 200, y2: y + 2 });
+    put({ k: 'line', x1: MP.L, y1: y + 15.5, x2: MP.L + 140, y2: y + 15.5 });
+    y = para(m.sign[2], MP.L, y + 27, { justify: false });
+  } else {
+    y = para(m.sign[0], MP.L, y, { justify: false });
+    y = para(m.sign[1], MP.L, y + 13.5, { justify: false });
+    y = para(m.sign[2], MP.L, y + 13.5, { justify: false });
+  }
+
+  /* first page only: the footer and the ISO mark */
+  const p1 = pages[0];
+  p1.push({ k: 'img', key: 'iso', x: 463, y: 756.5, w: 60, h: 62.8 });
+  [782.2, 794.2].forEach((fy, i) => {
+    const ws = words(m.foot[i]);
+    const size = 9, sp = ws.slice(0, -1).reduce((a, w) => a + memoWidth(fonts, ' ', w.f, size), 0);
+    const width = ws.reduce((a, w) => a + w.parts.reduce((b, p) => b + memoWidth(fonts, p.s, p.f, size), 0), 0) + sp;
+    let px = 297.6 - width / 2;
+    ws.forEach((w, wi) => {
+      w.parts.forEach(p => { const pw = memoWidth(fonts, p.s, p.f, size); p1.push({ k: 't', s: p.s, x: px, y: fy, f: p.f, size: size, v: p.v, w: pw }); px += pw; });
+      if (wi < ws.length - 1) {
+        if (w.parts[w.parts.length - 1].v && ws[wi + 1].parts[0].v) p1.push({ k: 'hlgap', x: px, y: fy, w: memoWidth(fonts, ' ', w.f, size), size: size });
+        px += memoWidth(fonts, ' ', w.f, size);
+      }
+    });
+  });
+  pages.subject = memoClean(m.subject.map(r => r.t).join(''));
+  return pages;
+}
+
+/* ---------------- drawing: canvas (preview, sample picture) ---------------- */
+function memoDrawCanvas(cv, pages, parts, scale, pageNo) {
+  const items = pages[pageNo || 0];
+  cv.width = Math.round(MP.W * scale); cv.height = Math.round(MP.H * scale);
+  const g = cv.getContext('2d');
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, MP.W, MP.H);
+  /* the marks behind the changing parts (sample only) */
+  g.fillStyle = '#FFE36E';
+  items.forEach(it => {
+    const s = it.size || MP.size;
+    if (it.k === 't' && it.v) g.fillRect(it.x - 0.5, it.y - s * 0.95, it.w + 1, s * 1.25);
+    if (it.k === 'hlgap') g.fillRect(it.x - 0.5, it.y - s * 0.95, it.w + 1, s * 1.25);
+  });
+  items.forEach(it => {
+    if (it.k === 'img') { const im = parts.img[it.key]; if (im) g.drawImage(im.el, it.x, it.y, it.w, it.h); }
+    if (it.k === 't') { g.fillStyle = '#000'; g.font = it.size + 'px OKBMemo' + it.f.toUpperCase(); g.fillText(it.s, it.x, it.y); }
+    if (it.k === 'line') { g.strokeStyle = '#000'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(it.x1, it.y1); g.lineTo(it.x2, it.y2); g.stroke(); }
+    if (it.k === 'hdr') memoPageHead((s, x, y, o) => { g.font = (o.size) + 'px OKBMemo' + (o.b ? 'B' : 'R'); g.fillStyle = '#000'; g.textAlign = o.align || 'left'; g.fillText(s, x, y); g.textAlign = 'left'; },
+      (x1, y1, x2, y2) => { g.strokeStyle = '#000'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }, pages.subject, it.n);
+  });
+}
+function memoPageHead(text, line, subject, n) {
+  text('SUBJECT: ' + subject, MP.L, 62, { size: 9, b: true });
+  text('Page ' + n, MP.R, 62, { size: 9, align: 'right' });
+  line(MP.L, 68, MP.R, 68);
+}
+
+/* ---------------- drawing: PDF ---------------- */
+function memoPdf(pages, parts, title) {
+  const pdf = new MiniPdf();
+  pdf.addFont('r', parts.fonts.r);
+  pdf.addFont('b', parts.fonts.b);
+  const ids = {};
+  Object.keys(parts.img).forEach(k => { const im = parts.img[k]; ids[k] = pdf.addImage(im.bytes, im.w, im.h); });
+  pages.forEach((items, pi) => {
+    pdf.page();
+    /* words of one style on one line go out together, so the text copies with its spaces */
+    let run = null;
+    const out = () => { if (run) pdf.text(run.s, run.x, run.y, { font: run.f, size: run.size, color: '#000000', ws: run.ws }); run = null; };
+    items.forEach(it => {
+      if (it.k !== 't') { out(); }
+      if (it.k === 'img') pdf.image(ids[it.key], it.x, it.y, it.w, it.h);
+      if (it.k === 'line') pdf.line(it.x1, it.y1, it.x2, it.y2, '#000000', 0.6);
+      if (it.k === 'hdr') memoPageHead((s, x, y, o) => pdf.text(s, x, y, { font: o.b ? 'b' : 'r', size: o.size, color: '#000000', align: o.align }),
+        (x1, y1, x2, y2) => pdf.line(x1, y1, x2, y2, '#000000', 0.5), pages.subject, it.n);
+      if (it.k !== 't') return;
+      const sw = memoWidth(parts.fonts, ' ', it.f, it.size);
+      if (run && run.f === it.f && run.size === it.size && Math.abs(run.y - it.y) < 0.01) {
+        const extra = it.x - run.end - sw;       // more than a plain space: the justified lines
+        if (run.n === 1 && extra > -0.05 && extra < 60) run.ws = extra;
+        if (extra > -0.05 && Math.abs(extra - run.ws) < 0.05) { run.s += ' ' + it.s; run.end = it.x + it.w; run.n++; return; }
+      }
+      out();
+      run = { s: it.s, x: it.x, y: it.y, f: it.f, size: it.size, end: it.x + it.w, n: 1, ws: 0 };
+    });
+    out();
+  });
+  return pdf.blob({ title: title, author: 'OKB Portal' });
+}
+
+/* ---------------- drawing: Word (.docx) ----------------
+   Written by hand: a few XML files in a zip. Tahoma 11 pt, A4, 1-inch sides.
+   Page 1: the letterhead in its header and the footer with the ISO mark.
+   Pages 2 onward: the subject and the page number at the top, no footer. */
+function memoXml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function memoDocx(m, parts, v) {
+  const F = '<w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma" w:eastAsia="Tahoma"/>';
+  const run = (t, o) => {
+    o = o || {};
+    const pr = F + (o.b ? '<w:b/><w:bCs/>' : '') + (o.size ? '<w:sz w:val="' + o.size + '"/><w:szCs w:val="' + o.size + '"/>' : '');
+    return '<w:r><w:rPr>' + pr + '</w:rPr><w:t xml:space="preserve">' + memoXml(t) + '</w:t></w:r>';
+  };
+  const runs = (rs, o) => rs.map(r => run(r.t, Object.assign({}, o, { b: r.b || (o && o.b) }))).join('');
+  const p = (inner, o) => {
+    o = o || {};
+    /* the order inside w:pPr is fixed by Word */
+    const pr = '<w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.border ? '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="000000"/></w:pBdr>' : '') +
+      (o.tabs ? '<w:tabs>' + o.tabs + '</w:tabs>' : '') +
+      '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="240" w:lineRule="auto"/>' +
+      (o.ind ? '<w:ind ' + o.ind + '/>' : '') + '<w:jc w:val="' + (o.jc || 'left') + '"/></w:pPr>';
+    return '<w:p>' + pr + inner + '</w:p>';
+  };
+  const tiny = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>';
+  const EMU = 12700;
+  let pic = 0;
+  const image = (rid, wPt, hPt, name) => {
+    pic++;
+    const cx = Math.round(wPt * EMU), cy = Math.round(hPt * EMU);
+    return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + pic + '" name="' + name + '"/>' +
+      '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+      '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="' + pic + '" name="' + name + '"/><pic:cNvPicPr/></pic:nvPicPr>' +
+      '<pic:blipFill><a:blip r:embed="' + rid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+      '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>' +
+      '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+  };
+  const noBorders = '<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>';
+  const cell = (w, inner, o) => '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o && o.v ? '<w:vAlign w:val="' + o.v + '"/>' : '') + '</w:tcPr>' + inner + '</w:tc>';
+  const table = (widths, cells, o) => '<w:tbl><w:tblPr><w:tblW w:w="' + widths.reduce((a, b) => a + b, 0) + '" w:type="dxa"/>' + (o && o.ind ? '<w:tblInd w:w="' + o.ind + '" w:type="dxa"/>' : '') +
+    noBorders + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' +
+    widths.map(w => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid><w:tr>' + cells.join('') + '</w:tr></w:tbl>';
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+    'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+    'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+
+  /* page 1 header: logo · four centred lines · logo (the table reaches past the margins, as in the sample) */
+  const letterLines = m.letter.map((rs, i) => p(runs(rs, {}), { jc: 'center' })).join('');
+  const head1 = '<w:hdr ' + NS + '>' + table([1500, 7106, 1500], [
+    cell(1500, p(image('rIdDpwh', 71.3, 71.3, 'DPWH'), { jc: 'center' }), { v: 'center' }),
+    cell(7106, letterLines, { v: 'center' }),
+    cell(1500, p(image('rIdBp', 76.5, 79.6, 'Bagong Pilipinas'), { jc: 'center' }), { v: 'center' })
+  ], { ind: -540 }) + tiny + '</w:hdr>';
+  /* pages 2 onward */
+  const subjectText = m.subject.map(r => r.t).join('');
+  const head2 = '<w:hdr ' + NS + '>' + p(run('SUBJECT: ' + subjectText, { b: true, size: 18 }) + '<w:r><w:rPr>' + F + '<w:sz w:val="18"/></w:rPr><w:tab/><w:t xml:space="preserve">Page </w:t></w:r>' +
+    '<w:r><w:rPr>' + F + '<w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr>' + F + '<w:sz w:val="18"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>' +
+    '<w:r><w:rPr>' + F + '<w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr>' + F + '<w:sz w:val="18"/></w:rPr><w:t>2</w:t></w:r><w:r><w:rPr>' + F + '<w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>',
+  { tabs: '<w:tab w:val="right" w:pos="9026"/>', after: 120, border: true }) + '</w:hdr>';
+  /* page 1 footer: website and phone centred, the ISO mark on the right */
+  const footLines = m.foot.map(rs => p(runs(rs, { size: 18 }), { jc: 'center' })).join('');
+  const foot1 = '<w:ftr ' + NS + '>' + table([1800, 5426, 1800], [
+    cell(1800, p(''), { v: 'bottom' }), cell(5426, footLines, { v: 'bottom' }), cell(1800, p(image('rIdIso', 60, 62.8, 'ISO 9001'), { jc: 'right' }), { v: 'bottom' })
+  ]) + tiny + '</w:ftr>';
+  const foot2 = '<w:ftr ' + NS + '>' + p('') + '</w:ftr>';
+
+  /* the body */
+  const T = (w, inner) => cell(w, inner);
+  const labelRow = (label, inner) => table([1190, 284, 7552], [T(1190, p(run(label, { b: true }))), T(284, p(run(':', { b: true }))), T(7552, inner)]);
+  const body = [
+    p(runs(m.date), { after: 240 }),
+    p(run('MEMORANDUM', { b: true }), { after: 240 }),
+    labelRow('FOR', p(run(MEMO_FOR.name, { b: true })) + MEMO_FOR.lines.map(l => p(run(l))).join('')),
+    p('', { after: 240 }),
+    labelRow('SUBJECT', p(runs(m.subject, { b: true }), { jc: 'both' })),
+    p('', { after: 240 }),
+    m.paras.map((rs, i) => p(runs(rs), { jc: 'both', after: i === m.paras.length - 1 ? 240 : 260 })).join(''),
+    m.list.map((rs, i) => p(run((i + 1) + '.') + '<w:r><w:rPr>' + F + '</w:rPr><w:tab/></w:r>' + runs(rs),
+      { jc: 'both', ind: 'w:left="796" w:hanging="398"', tabs: '<w:tab w:val="left" w:pos="796"/>', after: i === m.list.length - 1 ? 280 : 140 })).join(''),
+    m.after.map(rs => p(runs(rs), { jc: 'both', after: 260 })).join(''),
+    p('', { before: 520 }),
+    m.blankHead ? p(run(' ', { b: true })) + p(run(' ')) : p(runs(m.sign[0]), { keep: true }) + p(runs(m.sign[1]), { keep: true }),
+    p(runs(m.sign[2]))
+  ].join('');
+  const bodyXml = body;
+  const sect = '<w:sectPr><w:headerReference w:type="default" r:id="rIdH2"/><w:headerReference w:type="first" r:id="rIdH1"/>' +
+    '<w:footerReference w:type="default" r:id="rIdF2"/><w:footerReference w:type="first" r:id="rIdF1"/>' +
+    '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="2080" w:right="1440" w:bottom="1720" w:left="1440" w:header="300" w:footer="300" w:gutter="0"/><w:titlePg/></w:sectPr>';
+  const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + '><w:body>' + bodyXml + sect + '</w:body></w:document>';
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+    '<w:docDefaults><w:rPrDefault><w:rPr>' + F + '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-PH"/></w:rPr></w:rPrDefault>' +
+    '<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+    '<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>' +
+    '</w:styles>';
+  const rel = (id, type, target) => '<Relationship Id="' + id + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/' + type + '" Target="' + target + '"/>';
+  const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    rel('rIdS', 'styles', 'styles.xml') + rel('rIdSet', 'settings', 'settings.xml') +
+    rel('rIdH1', 'header', 'header1.xml') + rel('rIdH2', 'header', 'header2.xml') + rel('rIdF1', 'footer', 'footer1.xml') + rel('rIdF2', 'footer', 'footer2.xml') + '</Relationships>';
+  const imgRels = list => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    list.map(x => rel(x[0], 'image', 'media/' + x[1])).join('') + '</Relationships>';
+  const settings = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>';
+  const types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+    '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>' +
+    ['header1', 'header2'].map(h => '<Override PartName="/word/' + h + '.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>').join('') +
+    ['footer1', 'footer2'].map(h => '<Override PartName="/word/' + h + '.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>').join('') +
+    '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+  const root = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
+  const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  const core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+    '<dc:title>' + memoXml(subjectText) + '</dc:title><dc:creator>' + memoXml(v.office || 'OKB Portal') + '</dc:creator><cp:lastModifiedBy>OKB Portal</cp:lastModifiedBy>' +
+    '<dcterms:created xsi:type="dcterms:W3CDTF">' + now + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + now + '</dcterms:modified></cp:coreProperties>';
+  const enc = s => new TextEncoder().encode(s);
+  return memoZip([
+    ['[Content_Types].xml', enc(types)], ['_rels/.rels', enc(root)], ['docProps/core.xml', enc(core)],
+    ['word/document.xml', enc(doc)], ['word/_rels/document.xml.rels', enc(rels)], ['word/styles.xml', enc(styles)], ['word/settings.xml', enc(settings)],
+    ['word/header1.xml', enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + head1)], ['word/_rels/header1.xml.rels', enc(imgRels([['rIdDpwh', 'dpwh.jpg'], ['rIdBp', 'bp.jpg']]))],
+    ['word/header2.xml', enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + head2)],
+    ['word/footer1.xml', enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + foot1)], ['word/_rels/footer1.xml.rels', enc(imgRels([['rIdIso', 'iso.jpg']]))],
+    ['word/footer2.xml', enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + foot2)],
+    ['word/media/dpwh.jpg', parts.img.dpwh.bytes], ['word/media/bp.jpg', parts.img.bp.bytes], ['word/media/iso.jpg', parts.img.iso.bytes]
+  ], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+
+/* a zip file with stored (uncompressed) entries — enough for a Word file */
+const MEMO_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function memoZip(files, type) {
+  const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = MEMO_CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  const parts = [], central = [];
+  let offset = 0;
+  files.forEach(([name, data]) => {
+    const nm = new TextEncoder().encode(name), c = crc(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+    h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, dt, true); ch.setUint16(14, dd, true);
+    ch.setUint32(16, c, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nm.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), nm);
+    offset += 30 + nm.length + data.length;
+  });
+  const size = central.reduce((a, b) => a + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, offset, true);
+  return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]), { type: type });
+}
+
+/* ---------------- the sample picture ---------------- */
+function showMemoSample(onTemplate) {
+  const m = openModal({
+    title: 'Sample <em>memorandum</em>', icon: 'file', wide: true,
+    sub: 'The highlighted parts change for each office. “Download a template” fills them in for you.',
+    body: '<div class="memo-zoom" id="memoZoom" title="Click to zoom"><img alt="Sample designation memorandum for the OKB Portal" src="' + MEMO_BASE + 'sample-memo.png"></div>',
+    actions: [{ label: 'Close', kind: 'ghost' }].concat(onTemplate ? [{ label: 'Download a template', kind: 'accent', icon: 'download', onClick: () => { setTimeout(onTemplate, 120); } }] : [])
+  });
+  const z = $('#memoZoom', m.el);
+  z.onclick = e => {
+    const r = z.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top + z.scrollTop) / z.scrollHeight;
+    z.classList.toggle('on');
+    if (z.classList.contains('on')) requestAnimationFrame(() => { z.scrollLeft = fx * z.scrollWidth - r.width / 2; z.scrollTop = fy * z.scrollHeight - r.height / 2; });
+  };
+  return m;
+}
+
+/* ---------------- the template maker ---------------- */
+const MT = { step: 1, abbr: '', id: -1, q: '', same: null, head: '', headPos: '', address: '', tel: '', title: 'Engr.', admin: '', adminPos: '', email: '', fmt: 'pdf', bw: false };
+function memoOfficeLabel(o) { return o.k === 'RO' ? 'DPWH ' + o.n : o.n; }
+function memoValues() {
+  const o = MEMO.offices.offices[MT.id];
+  const same = MT.same !== false;
+  return {
+    office: memoOfficeLabel(o), short: o.n, address: MT.address, tel: MT.tel, date: memoToday(),
+    head: same ? o.h : MT.head, headPos: same ? o.p : MT.headPos,
+    title: MT.title, admin: MT.admin, adminPos: MT.adminPos, email: MT.email
+  };
+}
+function memoIsDpwh(e) { return /@dpwh\.gov\.ph$/i.test(String(e || '').trim()); }
+
+async function openMemoMaker(pre) {
+  const box = document.createElement('div');
+  box.className = 'mt';
+  box.innerHTML = '<div class="mt-steps"></div><div class="mt-body"><div class="mt-load"><div class="spinner dark"></div><span>Loading the office list…</span></div></div><div class="mt-foot"></div>';
+  const m = openModal({ title: 'Memorandum <em>template</em>', icon: 'file', iconKind: 'orange', wide: true, sticky: true,
+    sub: 'Designation of the Data Administrator of your office’s OKB Portal account', body: box });
+  try {
+    await Promise.all([memoOffices(), memoFonts()]);
+  } catch (err) {
+    $('.mt-body', box).innerHTML = errorCard('The template maker could not load: ' + err.message);
+    return;
+  }
+  if (MT.id >= 0 && !MEMO.offices.offices[MT.id]) MT.id = -1;
+  /* opened from a registration already under way: start from what was typed there */
+  if (pre && pre.office) {
+    const list = MEMO.offices.offices, po = pre.office;
+    let i = list.findIndex(x => norm(x.n) === norm(po.name) || norm(x.n) === norm(po.short));
+    if (i < 0 && po.type === 'RO') i = list.findIndex(x => x.k === 'RO' && x.r === po.abbr);
+    if (i >= 0 && i !== MT.id) { MT.id = i; MT.abbr = list[i].r; MT.address = list[i].a; MT.tel = list[i].t; MT.same = null; }
+    if (pre.focal && !MT.admin) MT.admin = pre.focal;
+    if (pre.designation && !MT.adminPos) MT.adminPos = pre.designation;
+    if (pre.email && !MT.email) MT.email = pre.email;
+  }
+  memoStep(box, m, 0);
+}
+
+function memoStep(box, m, dir) {
+  const S4 = ['Office', 'Signatory', 'Data Administrator', 'Download'];
+  $('.mt-steps', box).innerHTML = S4.map((s, i) =>
+    '<div class="st ' + (MT.step > i + 1 ? 'done' : MT.step === i + 1 ? 'on' : '') + '"><i>' + (MT.step > i + 1 ? ic('check') : i + 1) + '</i><span>' + s + '</span></div>').join('');
+  const body = $('.mt-body', box), foot = $('.mt-foot', box);
+  body.classList.remove('mt-in', 'back'); void body.offsetWidth;
+  if (dir) body.classList.add('mt-in', dir < 0 ? 'back' : 'fwd');
+  const next = (ok, label, icon) => '<button class="btn primary" id="mtNext"' + (ok ? '' : '') + '>' + (label || 'Next') + ' ' + ic(icon || 'chev') + '</button>';
+  const backBtn = MT.step > 1 ? '<button class="btn ghost" id="mtBack">' + ic('back') + 'Back</button>' : '<span></span>';
+  const go = d => { MT.step += d; memoStep(box, m, d); };
+  const data = MEMO.offices;
+
+  if (MT.step === 1) {
+    body.innerHTML = '<div class="mt-h">' + tile('building', '', 'sm') + '<div><b>Which office is this memorandum for?</b><small>Choose the region, then your Regional Office or District Engineering Office.</small></div></div>' +
+      '<div class="field pk-find"><div class="input-wrap">' + ic('search') + '<input class="input" id="mtQ" placeholder="Search any office" autocomplete="off" value="' + esc(MT.q) + '"></div></div>' +
+      '<div class="pk-body" id="mtPick"></div><div id="mtLetter"></div>';
+    const pick = $('#mtPick', body), q = $('#mtQ', body);
+    let shown = '';
+    const keyOf = () => (MT.q ? 'search' : MT.abbr ? 'r:' + MT.abbr : 'grid');
+    const draw = () => {
+      shown = keyOf();
+      if (!MT.abbr && !MT.q) {
+        pick.innerHTML = '<div class="flabel pk-label">Choose your region</div><div class="rg-grid">' + data.regions.map(r => {
+          const n = data.offices.filter(o => o.r === r[0]).length;
+          return '<button type="button" class="rg-btn" data-abbr="' + esc(r[0]) + '"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span><small>' + n + ' offices</small></button>';
+        }).join('') + '</div>';
+        $$('.rg-btn', pick).forEach(b => { b.onclick = () => { MT.abbr = b.dataset.abbr; glide(1); }; });
+        return;
+      }
+      const text = MT.q.toLowerCase();
+      const list = data.offices.map((o, i) => [o, i]).filter(([o]) => MT.q ? (o.n + ' ' + o.a + ' ' + o.r).toLowerCase().includes(text) : o.r === MT.abbr);
+      const reg = data.regions.find(r => r[0] === MT.abbr);
+      pick.innerHTML = (MT.abbr && !MT.q
+        ? '<div class="pk-region"><span class="pk-abbr">' + esc(MT.abbr) + '</span><div class="grow"><b>' + esc(reg ? reg[1] : MT.abbr) + '</b><small>' + list.length + ' offices</small></div>' +
+          '<button type="button" class="btn ghost sm pk-back">' + ic('back') + '<span>All regions</span></button></div>'
+        : '<div class="flabel pk-label">' + list.length + ' offices matching “' + esc(MT.q) + '”</div>') +
+        '<div class="office-list pk-list">' + (list.length ? list.slice(0, 60).map(([o, i]) =>
+          '<button type="button" class="office' + (i === MT.id ? ' on' : '') + '" data-i="' + i + '">' + tile(o.k === 'RO' ? 'building' : 'users', o.k === 'RO' ? 'orange' : '', 'sm') +
+          '<span class="o-main"><b>' + esc(o.k === 'RO' ? 'Regional Office · ' + o.r : o.n.replace(/District Engineering Office/, 'DEO')) + '</b><small>' + esc(o.k === 'RO' ? o.n + ' · ' + o.a : o.a) + '</small></span>' +
+          (i === MT.id ? '<span class="pill ok">' + ic('check') + 'Chosen</span>' : '') + '</button>').join('')
+          : '<div class="pk-none muted small">No office matches. Check the spelling, or choose a region.</div>') + '</div>';
+      $$('.office', pick).forEach(b => {
+        b.onclick = () => {
+          const i = +b.dataset.i, o = data.offices[i];
+          if (MT.id !== i) { MT.same = null; MT.head = ''; MT.headPos = ''; MT.address = o.a; MT.tel = o.t; }
+          MT.id = i; MT.abbr = o.r;
+          const fromSearch = !!MT.q;
+          MT.q = ''; q.value = '';
+          if (fromSearch) glide(1); else draw();
+          letter(true);
+        };
+      });
+      const back = $('.pk-back', pick);
+      if (back) back.onclick = () => { MT.abbr = ''; glide(-1); };
+    };
+    const stagger = () => $$('.rg-btn, .pk-region, .office, .pk-label, .pk-none', pick).forEach((x, i) => { x.classList.add('pk-a'); x.style.setProperty('--i', Math.min(i, 16)); });
+    const glide = d => {
+      if (REDUCED || isSimple() || keyOf() === shown) { draw(); return; }
+      const h0 = pick.offsetHeight;
+      pick.style.height = h0 + 'px';
+      pick.classList.add('pk-moving', d < 0 ? 'pk-out-back' : 'pk-out');
+      setTimeout(() => {
+        pick.classList.remove('pk-out', 'pk-out-back');
+        draw(); stagger();
+        pick.classList.add('pk-enter'); pick.classList.toggle('back', d < 0);
+        pick.style.height = 'auto'; const h1 = pick.offsetHeight; pick.style.height = h0 + 'px'; void pick.offsetHeight; pick.style.height = h1 + 'px';
+        clearTimeout(pick._t);
+        pick._t = setTimeout(() => { pick.style.height = ''; pick.classList.remove('pk-moving', 'pk-enter', 'back'); }, 760);
+      }, 170);
+    };
+    /* the chosen office's letterhead details, which can be corrected */
+    const letter = scroll => {
+      const el = $('#mtLetter', body);
+      if (MT.id < 0) { el.innerHTML = ''; return; }
+      const o = data.offices[MT.id];
+      el.innerHTML = '<div class="mt-card mt-pop"><div class="mt-card-h">' + ic('file') + '<b>Letterhead of the memo</b><span class="tiny muted">Correct these if they changed</span></div>' +
+        '<div class="mt-letter"><span>DEPARTMENT OF PUBLIC WORKS AND HIGHWAYS</span><b>' + esc(o.n.toUpperCase()) + '</b><span id="mtAddrShow">' + esc(MT.address) + '</span></div>' +
+        '<div class="g2 grid" style="gap:10px"><div class="field"><label for="mtAddr">Office address</label><input class="input" id="mtAddr" value="' + esc(MT.address) + '"></div>' +
+        '<div class="field"><label for="mtTel">Telephone no(s). <span class="soft">(bottom of the page)</span></label><input class="input" id="mtTel" value="' + esc(MT.tel) + '" placeholder="(075) 662-1689"></div></div></div>';
+      $('#mtAddr', el).oninput = e => { MT.address = e.target.value; $('#mtAddrShow', el).textContent = MT.address; };
+      $('#mtTel', el).oninput = e => { MT.tel = e.target.value; };
+      if (scroll) setTimeout(() => el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'nearest' }), 120);
+    };
+    q.oninput = () => { MT.q = q.value.trim(); draw(); };
+    draw(); letter();
+    foot.innerHTML = backBtn + next();
+    $('#mtNext', foot).onclick = () => {
+      if (MT.id < 0) return toast('Choose your office first.', 'bad');
+      if (!MT.address.trim()) return toast('Enter the office address for the letterhead.', 'bad');
+      go(1);
+    };
+    return;
+  }
+
+  const o = data.offices[MT.id];
+  const headWord = o.k === 'RO' ? 'Regional Director' : 'District Engineer';
+
+  if (MT.step === 2) {
+    body.innerHTML = '<div class="mt-h">' + tile('user', 'orange', 'sm') + '<div><b>Who signs the memorandum?</b><small>The head of ' + esc(memoOfficeLabel(o)) + ', as listed in the DPWH directory.</small></div></div>' +
+      '<div class="mt-sign"><div class="mt-sign-who">' + tile('shield', 'orange', '') + '<div><b>' + esc(o.h.toUpperCase()) + '</b><span>' + esc(o.p) + '</span><small>' + esc(memoOfficeLabel(o)) + '</small></div></div>' +
+      '<div class="mt-q">Is <b>' + esc(o.h) + '</b> still your current ' + esc(headWord) + '?</div>' +
+      '<div class="mt-yn"><button type="button" class="mt-choice' + (MT.same === true ? ' on' : '') + '" data-v="1">' + ic('check') + '<span><b>Yes</b><small>Put this name as the signatory</small></span></button>' +
+      '<button type="button" class="mt-choice' + (MT.same === false ? ' on' : '') + '" data-v="0">' + ic('x') + '<span><b>No</b><small>Leave the signatory for us to fill in</small></span></button></div>' +
+      '<div id="mtNew"></div></div>';
+    const drawNew = () => {
+      const el = $('#mtNew', body);
+      if (MT.same !== false) { el.innerHTML = ''; return; }
+      el.innerHTML = '<div class="mt-card mt-pop"><div class="small muted" style="margin-bottom:8px">You may type the current head now, or leave both blank and type or write it on the memo.</div>' +
+        '<div class="g2 grid" style="gap:10px"><div class="field"><label for="mtHead">Name of the current head <span class="soft">(optional)</span></label><input class="input" id="mtHead" value="' + esc(MT.head) + '" placeholder="Juan A. Dela Cruz"></div>' +
+        '<div class="field"><label for="mtHeadPos">Position <span class="soft">(optional)</span></label><input class="input" id="mtHeadPos" value="' + esc(MT.headPos) + '" placeholder="OIC-' + esc(headWord) + '"></div></div></div>';
+      $('#mtHead', el).oninput = e => { MT.head = e.target.value; };
+      $('#mtHeadPos', el).oninput = e => { MT.headPos = e.target.value; };
+    };
+    $$('.mt-choice', body).forEach(b => {
+      b.onclick = () => { MT.same = b.dataset.v === '1'; $$('.mt-choice', body).forEach(x => x.classList.toggle('on', x === b)); drawNew(); };
+    });
+    drawNew();
+    foot.innerHTML = backBtn + next();
+    $('#mtBack', foot).onclick = () => go(-1);
+    $('#mtNext', foot).onclick = () => {
+      if (MT.same === null) return toast('Answer whether ' + o.h + ' is still your ' + headWord + '.', 'bad');
+      go(1);
+    };
+    return;
+  }
+
+  if (MT.step === 3) {
+    body.innerHTML = '<div class="mt-h">' + tile('user', '', 'sm') + '<div><b>Who is the Data Administrator?</b><small>The person who will use the OKB Portal account of your office.</small></div></div>' +
+      '<div class="mt-grid3"><div class="field"><label for="mtTitle">Title</label><select class="input" id="mtTitle">' +
+      MEMO_TITLES.map(t => '<option value="' + esc(t) + '"' + (t === MT.title ? ' selected' : '') + '>' + (t || 'None') + '</option>').join('') + '</select></div>' +
+      '<div class="field"><label for="mtAdmin">Full name</label><input class="input" id="mtAdmin" value="' + esc(MT.admin) + '" placeholder="Maria C. Santos" autocomplete="name"></div></div>' +
+      '<div class="field"><label for="mtAdminPos">Position</label><input class="input" id="mtAdminPos" value="' + esc(MT.adminPos) + '" placeholder="Engineer II"></div>' +
+      '<div class="field"><label for="mtEmail">Official e-mail</label><div class="input-wrap">' + ic('mail') + '<input class="input" id="mtEmail" type="email" value="' + esc(MT.email) + '" placeholder="santos.maria@dpwh.gov.ph" autocomplete="email"></div></div>' +
+      '<div id="mtWarn"></div><div class="mt-err" id="mtErr"></div>';
+    const warn = () => {
+      const e = MT.email.trim(), el = $('#mtWarn', body);
+      const show = /@/.test(e) && /\.[a-z]{2,}$/i.test(e) && !memoIsDpwh(e);
+      if (!show) { el.innerHTML = ''; return; }
+      if ($('.mt-warn', el)) return;
+      el.innerHTML = '<div class="mt-warn mt-pop">' + tile('alert', 'orange', 'sm') + '<div><b class="mt-warn-t">Please use the official DPWH e-mail</b>' +
+        '<p>Pursuant to existing Department policies, official acts must be done through the official DPWH e-mail address (<b>@dpwh.gov.ph</b>). ' +
+        'This establishes the identity, responsibility and accountability of the person for everything submitted through the portal, the same way a signature does on a document.</p>' +
+        '<small>You may still continue with this e-mail.</small></div></div>';
+    };
+    $('#mtTitle', body).onchange = e => { MT.title = e.target.value; };
+    $('#mtAdmin', body).oninput = e => { MT.admin = e.target.value; $('#mtErr', body).textContent = ''; };
+    $('#mtAdminPos', body).oninput = e => { MT.adminPos = e.target.value; $('#mtErr', body).textContent = ''; };
+    $('#mtEmail', body).oninput = e => { MT.email = e.target.value.trim(); $('#mtErr', body).textContent = ''; warn(); };
+    warn();
+    foot.innerHTML = backBtn + next(true, 'Preview');
+    $('#mtBack', foot).onclick = () => go(-1);
+    $('#mtNext', foot).onclick = () => {
+      const err = $('#mtErr', body);
+      if (!MT.admin.trim()) { err.textContent = 'Enter the name of the Data Administrator.'; $('#mtAdmin', body).focus(); return; }
+      if (!MT.adminPos.trim()) { err.textContent = 'Enter the position of the Data Administrator.'; $('#mtAdminPos', body).focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(MT.email)) { err.textContent = 'Enter a valid e-mail address.'; $('#mtEmail', body).focus(); return; }
+      go(1);
+    };
+    return;
+  }
+
+  /* step 4: preview and download */
+  body.innerHTML = '<div class="mt-h">' + tile('download', 'orange', 'sm') + '<div><b>Check the memorandum, then download it</b><small>Print it, have it signed, then attach the scan when you register.</small></div></div>' +
+    '<div class="mt-final"><div class="mt-paper"><canvas id="mtCanvas"></canvas></div>' +
+    '<div class="mt-opts"><div class="flabel">File type</div><div class="seg" id="mtFmt"><button type="button" data-v="pdf" class="' + (MT.fmt === 'pdf' ? 'on' : '') + '">' + ic('file') + 'PDF</button>' +
+    '<button type="button" data-v="docx" class="' + (MT.fmt === 'docx' ? 'on' : '') + '">' + ic('edit') + 'Word</button></div>' +
+    '<div class="tiny muted mt-fmtnote"></div>' +
+    '<div class="flabel" style="margin-top:14px">Logos</div><div class="seg" id="mtBw"><button type="button" data-v="0" class="' + (!MT.bw ? 'on' : '') + '">Color</button><button type="button" data-v="1" class="' + (MT.bw ? 'on' : '') + '">Black and white</button></div>' +
+    '<div class="mt-sum">' + rvm('Office', memoOfficeLabel(o)) + rvm('Signatory', MT.same === false ? (MT.head || 'Blank, to fill in') : o.h) +
+    rvm('Data Administrator', (MT.title ? MT.title + ' ' : '') + MT.admin + ', ' + MT.adminPos) + rvm('E-mail', MT.email + (memoIsDpwh(MT.email) ? '' : ' (not @dpwh.gov.ph)')) + '</div>' +
+    '<button class="btn accent block" id="mtGet">' + ic('download') + '<span>Download</span></button></div></div>';
+  const note = () => {
+    $('.mt-fmtnote', body).textContent = MT.fmt === 'pdf' ? 'Ready to print. Uses a font like Tahoma.' : 'Opens in Microsoft Word, in Tahoma. You can still edit it.';
+    $('#mtGet span', body).textContent = 'Download ' + (MT.fmt === 'pdf' ? 'PDF' : 'Word file');
+  };
+  const paint = async () => {
+    const parts = await memoParts(MT.bw);
+    const pages = memoLayout(memoModel(memoValues(), false), parts.fonts);
+    const cv = $('#mtCanvas', body);
+    if (cv) memoDrawCanvas(cv, pages, parts, 2);
+  };
+  $$('#mtFmt button', body).forEach(b => { b.onclick = () => { MT.fmt = b.dataset.v; $$('#mtFmt button', body).forEach(x => x.classList.toggle('on', x === b)); note(); }; });
+  $$('#mtBw button', body).forEach(b => { b.onclick = () => { MT.bw = b.dataset.v === '1'; $$('#mtBw button', body).forEach(x => x.classList.toggle('on', x === b)); paint(); }; });
+  note();
+  paint().catch(err => toast('Preview: ' + err.message, 'bad'));
+  $('#mtGet', body).onclick = async () => {
+    const b = $('#mtGet', body);
+    b.disabled = true;
+    try {
+      const blob = await memoFile(MT.fmt, MT.bw);
+      memoSave(blob, memoFileName(memoOfficeLabel(o)) + (MT.fmt === 'pdf' ? '.pdf' : '.docx'));
+      toast('Memorandum downloaded. Print it, sign it, then attach the scan.');
+    } catch (err) {
+      toast('Could not make the file: ' + err.message, 'bad');
+    }
+    b.disabled = false;
+  };
+  foot.innerHTML = backBtn + '<button class="btn ghost" id="mtDone">' + ic('check') + 'Done</button>';
+  $('#mtBack', foot).onclick = () => go(-1);
+  $('#mtDone', foot).onclick = () => m.close();
+}
+function rvm(k, v) { return '<div><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>'; }
+async function memoFile(fmt, bw) {
+  const parts = await memoParts(bw), v = memoValues(), model = memoModel(v, false);
+  if (fmt === 'docx') return memoDocx(model, parts, v);
+  return memoPdf(memoLayout(model, parts.fonts), parts, 'Memorandum: ' + memoClean(model.subject.map(r => r.t).join('')));
+}
+function memoFileName(office) {
+  return 'Memorandum_OKB_Portal_Account_' + String(office).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + '_to_Usec_Calima';
+}
+function memoSave(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+
+/* the sample picture, made from the same layout (used to build memo/sample-memo.png) */
+async function memoSamplePng(scale) {
+  const parts = await memoParts(false);
+  const pages = memoLayout(memoModel({}, true), parts.fonts);
+  const cv = document.createElement('canvas');
+  memoDrawCanvas(cv, pages, parts, scale || 2);
+  return cv.toDataURL('image/png');
+}
+
+/* =====================================================================
    APP SHELL · HOME · WATERWAYS · REQUESTS · ACTIVITY · ACCOUNT
    ===================================================================== */
 
@@ -3684,6 +4624,7 @@ function roleLabel(me) {
 function enterApp(fresh) {
   hideBoot();
   $('#gate').hidden = true;
+  $('#gate').innerHTML = '';          // the sign-in page is drawn again when it is needed
   $('#app').hidden = false;
   S.regionAbbr = S.me.role === 'ADMIN' ? (S.regionAbbr || 'ALL') : S.me.abbr;
   renderShell();
@@ -3877,8 +4818,8 @@ ROUTES.home = async el => {
     '<div class="card um-card" id="homeUnmapped"><div class="skel" style="height:92px"></div></div>' +
     (nation ? '<div class="card" style="margin-bottom:16px"><div class="card-head">' + tile('globe', '', 'sm') + '<div class="grow"><div class="h3">Accomplishment by <em>region</em></div>' +
       '<div class="small muted">Click a region to open it · click a column name to sort</div></div></div><div id="homeRegions"></div></div>' : '') +
-    '<div class="split">' +
-      '<div class="card"><div class="card-head">' + tile('layers', 'soft', 'sm') + '<div class="grow"><div class="h3">Waterways on the <em>map</em></div>' +
+    '<div class="split split-fill">' +
+      '<div class="card map-card"><div class="card-head">' + tile('layers', 'soft', 'sm') + '<div class="grow"><div class="h3">Waterways on the <em>map</em></div>' +
       '<div class="small muted">Colour shows progress against the target volume</div></div></div>' +
       '<div class="map" id="homeMap"><div class="map-msg"><div class="spinner"></div></div></div>' +
       '<div class="legend"><span><i style="background:#22C55E"></i>Completed</span><span><i style="background:#F26522"></i>Ongoing</span>' +
@@ -4070,11 +5011,34 @@ async function drawRegionMap(el, d, ask) {
         pl.on('click', () => go('/waterway/' + encodePath(line.n, line.s)));
       });
     });
-    if (fit) {
-      const b = group.getBounds();
-      if (b.isValid()) map.fitBounds(b, { padding: [24, 24], maxZoom: 15 });
-    }
+    if (fit) refit();
   };
+  /* Fit to the waterways in the Philippines. A stray point far away (a wrong
+     coordinate in the sheet) must not pull the view out to half the world. */
+  let moved = false;
+  const inPH = p => p && p.lat > 4.2 && p.lat < 21.4 && p.lng > 116.2 && p.lng < 127.2;
+  const refit = () => {
+    if (!group) return;
+    const pts = [];
+    group.eachLayer(l => { if (l.getLatLngs) l.getLatLngs().forEach(p => { if (inPH(p)) pts.push(p); }); });
+    const b = pts.length ? L.latLngBounds(pts) : L.latLngBounds([4.2, 116.2], [21.4, 127.2]);
+    map.fitBounds(b, { padding: [24, 24], maxZoom: 15, animate: false });
+  };
+  map.on('dragstart zoomstart', e => { if (e && e.originalEvent) moved = true; });
+  map.getContainer().addEventListener('wheel', () => { moved = true; }, { passive: true });
+  /* the map is as tall as the cards beside it, which fill in later: keep it sized */
+  if (window.ResizeObserver) {
+    let t = 0, last = '';
+    const ro = new ResizeObserver(() => {
+      if (!document.body.contains(el)) { ro.disconnect(); return; }
+      const k = el.clientWidth + 'x' + el.clientHeight;
+      if (k === last) return;
+      last = k;
+      clearTimeout(t);
+      t = setTimeout(() => { map.invalidateSize(false); if (!moved) refit(); }, 120);
+    });
+    ro.observe(el);
+  }
   try {
     const first = await (ask || regionMapData());
     paint(first.data, true);
@@ -7122,6 +8086,7 @@ const PDF_ANSI_W = { 0x96: 556, 0x97: 1000, 0x91: 222, 0x92: 222, 0x93: 333, 0x9
 function MiniPdf() {
   const W = 595.28, H = 841.89;
   const pages = [], images = [], alphas = {};
+  const fonts = {};                         // more TrueType fonts carried in the file: key → { widths, bbox, ascent, descent, cap, name, ttf }
   let ops = null, used = null;
   const n = v => String(Math.round(v * 100) / 100);
   const rgb = hex => { const v = parseInt(String(hex).slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => n(c / 255)).join(' '); };
@@ -7135,6 +8100,7 @@ function MiniPdf() {
   };
   const adv = (c, bold) => {
     if (bold === 'head') return (c >= 32 && c <= 255 && PDF_HEAD_FONT.widths[c - 32]) || 500;
+    if (typeof bold === 'string' && fonts[bold]) return (c >= 32 && c <= 255 && fonts[bold].widths[c - 32]) || 500;
     if (c >= 32 && c < 127) return (bold ? PDF_ADV.b : PDF_ADV.r)[c - 32];
     if (PDF_ANSI_W[c]) return PDF_ANSI_W[c];
     if (c >= 0xC0) {                                                        // accented letters are as wide as the plain ones
@@ -7154,10 +8120,11 @@ function MiniPdf() {
   const path = (x, y, w, h, r) => (r ? round(x, y, w, h, Math.min(r, w / 2, h / 2)) : n(x) + ' ' + n(H - y - h) + ' ' + n(w) + ' ' + n(h) + ' re');
 
   this.W = W; this.H = H;
-  this.width = (str, size, bold, track) => {
-    let sum = 0, count = 0;
-    for (const ch of String(str)) { sum += adv(code(ch), bold); count++; }
-    return sum * size / 1000 + (track || 0) * count;
+  this.addFont = (key, f) => { fonts[key] = f; };
+  this.width = (str, size, bold, track, ws) => {
+    let sum = 0, count = 0, spaces = 0;
+    for (const ch of String(str)) { sum += adv(code(ch), bold); count++; if (ch === ' ') spaces++; }
+    return sum * size / 1000 + (track || 0) * count + (ws || 0) * spaces;
   };
   /* the text, shortened with … when it is wider than max */
   this.fit = (str, size, bold, max) => {
@@ -7181,10 +8148,11 @@ function MiniPdf() {
   /* o: { size, bold, font: 'head' (Barlow Condensed Bold, as in the portal's header), color, align: 'left' | 'right' | 'center', track } · y is the baseline */
   this.text = (str, x, y, o) => {
     o = o || {};
-    const kind = o.font === 'head' ? 'head' : o.bold;
-    const size = o.size || 9, w = this.width(str, size, kind, o.track);
+    const kind = o.font === 'head' ? 'head' : fonts[o.font] ? o.font : o.bold;
+    const size = o.size || 9, w = this.width(str, size, kind, o.track, o.ws);
     const tx = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x;
-    ops.push('BT /F' + (o.font === 'head' ? 3 : o.bold ? 2 : 1) + ' ' + n(size) + ' Tf ' + rgb(o.color || '#0B1F44') + ' rg ' + n(o.track || 0) + ' Tc ' + n(tx) + ' ' + n(H - y) + ' Td ' + hex(str) + ' Tj ET');
+    const res = o.font === 'head' ? 'F3' : fonts[o.font] ? 'FX' + o.font : o.bold ? 'F2' : 'F1';
+    ops.push('BT /' + res + ' ' + n(size) + ' Tf ' + rgb(o.color || '#0B1F44') + ' rg ' + n(o.track || 0) + ' Tc ' + n(o.ws || 0) + ' Tw ' + n(tx) + ' ' + n(H - y) + ' Td ' + hex(str) + ' Tj ET');
     return w;
   };
   /* bytes: a JPEG file · w, h: its size in pixels */
@@ -7215,6 +8183,7 @@ function MiniPdf() {
     };
     const id = () => next++;
     const CAT = id(), PAGES = id(), F1 = id(), F2 = id(), F3 = id(), FD = id(), FF = id();
+    const fontIds = Object.keys(fonts).map(k => ({ key: k, font: id(), desc: id(), file: id() }));
     const imgIds = images.map(im => ({ main: id(), mask: im.alpha ? id() : 0 }));
     const pageIds = pages.map(() => ({ page: id(), body: id() }));
     const INFO = id();
@@ -7230,6 +8199,14 @@ function MiniPdf() {
     obj(FD, '<< /Type /FontDescriptor /FontName /OKBHDR+BarlowCondensed-Bold /Flags 32 /FontBBox [' + hf.bbox.join(' ') + '] /ItalicAngle 0 /Ascent ' + hf.ascent +
       ' /Descent ' + hf.descent + ' /CapHeight ' + hf.cap + ' /StemV 140 /FontFile2 ' + FF + ' 0 R >>');
     stream(FF, '/Length1 ' + ttf.length, ttf);
+    fontIds.forEach(fi => {
+      const f = fonts[fi.key], bytes = Uint8Array.from(atob(f.ttf), c => c.charCodeAt(0));
+      obj(fi.font, '<< /Type /Font /Subtype /TrueType /BaseFont /' + f.name + ' /FirstChar 32 /LastChar 255 /Widths [' + f.widths.join(' ') +
+        '] /Encoding /WinAnsiEncoding /FontDescriptor ' + fi.desc + ' 0 R >>');
+      obj(fi.desc, '<< /Type /FontDescriptor /FontName /' + f.name + ' /Flags 32 /FontBBox [' + f.bbox.join(' ') + '] /ItalicAngle 0 /Ascent ' + f.ascent +
+        ' /Descent ' + f.descent + ' /CapHeight ' + f.cap + ' /StemV 90 /FontFile2 ' + fi.file + ' 0 R >>');
+      stream(fi.file, '/Length1 ' + bytes.length, bytes);
+    });
     images.forEach((im, i) => {
       const head = '/Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /BitsPerComponent 8';
       if (im.bytes) { stream(imgIds[i].main, head + ' /ColorSpace /DeviceRGB /Filter /DCTDecode', im.bytes); return; }
@@ -7241,7 +8218,7 @@ function MiniPdf() {
     pages.forEach((p, i) => {
       const body = p.ops.join('\n');
       const xo = Object.keys(p.used).map(k => '/Im' + k + ' ' + imgIds[+k].main + ' 0 R').join(' ');
-      obj(pageIds[i].page, '<< /Type /Page /Parent ' + PAGES + ' 0 R /MediaBox [0 0 ' + n(W) + ' ' + n(H) + '] /Contents ' + pageIds[i].body + ' 0 R /Resources << /Font << /F1 ' + F1 + ' 0 R /F2 ' + F2 + ' 0 R /F3 ' + F3 + ' 0 R >>' +
+      obj(pageIds[i].page, '<< /Type /Page /Parent ' + PAGES + ' 0 R /MediaBox [0 0 ' + n(W) + ' ' + n(H) + '] /Contents ' + pageIds[i].body + ' 0 R /Resources << /Font << /F1 ' + F1 + ' 0 R /F2 ' + F2 + ' 0 R /F3 ' + F3 + ' 0 R' + fontIds.map(fi => ' /FX' + fi.key + ' ' + fi.font + ' 0 R').join('') + ' >>' +
         (xo ? ' /XObject << ' + xo + ' >>' : '') + (gs ? ' /ExtGState << ' + gs + ' >>' : '') + ' >> >>');
       stream(pageIds[i].body, '', Uint8Array.from(body, c => c.charCodeAt(0) & 255));
     });
