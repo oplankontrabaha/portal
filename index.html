@@ -1702,6 +1702,134 @@ body.classic .mt-steps .st.on{background:#0A246A}
 .btn.busy{opacity:.65;pointer-events:none}
 #mtGet{text-decoration:none}
 
+/* ================= the sign-in page fits one screen ================= */
+.gate{height:100vh;height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.gate-top{min-height:74px;padding:11px 48px}
+.gate-top::after{left:48px}
+.gate-top .hdr-logos img{height:40px}
+.gate-top .hdr-logos img.okb{height:44px}
+.gate-top .hdr-name .t{font-size:26px}
+.gate-top .hdr-name .d{font-size:13px}
+.hero{min-height:0;padding:30px 48px;gap:18px}
+.hero .big{font-size:clamp(46px,6vw,84px)}
+.gate-panel{min-height:0;padding:16px 24px}
+.auth{max-height:100%;display:flex;flex-direction:column}
+.auth-tabs,.auth-foot{flex:0 0 auto}
+.auth-tabs button{height:40px;border-radius:12px}
+.auth-body{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:16px 20px 16px}
+.auth-body>*{flex-shrink:0}
+.auth-head{margin-bottom:12px;gap:12px}
+.auth-head .tile.lg{width:46px;height:46px;border-radius:14px}
+.auth-head .tile.lg .ico{width:22px;height:22px}
+.auth-head .h2{font-size:23px}
+.auth-head p{font-size:13px;line-height:1.4}
+.auth-foot{padding:8px 20px 10px}
+/* the office picker takes the room that is left; only its list scrolls */
+.pk-fill{flex:1 1 auto!important;min-height:0;display:flex;flex-direction:column}
+.pk-fill .pk-find{flex:0 0 auto;margin-bottom:10px}
+.pk-fill .pk-find .input{height:42px}
+.pk-fill .pk-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.pk-fill .pk-body>*{flex-shrink:0}
+.pk-fill .office-list{flex:1 1 auto;flex-shrink:1;min-height:96px;max-height:none;margin-bottom:10px}
+.pk-label{margin:0 0 8px}
+/* region buttons: small tiles, still easy to tap (48 px tall) */
+.rg-grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin-bottom:10px}
+.rg-btn{height:48px;padding:4px 2px;align-items:center;justify-content:center;gap:2px;border-radius:12px;text-align:center}
+.rg-btn b{font-size:19px}
+.rg-btn b.long{font-size:13.5px;letter-spacing:0}
+.rg-btn span{display:none}
+.rg-btn small{font-size:10.5px;margin:0;line-height:1}
+.rg-btn:hover{transform:translateY(-1px)}
+.office{padding:8px 10px;border-radius:12px;gap:10px}
+.office b{font-size:14px}
+.office small{font-size:11.5px}
+.pk-region{padding:8px 10px;margin-bottom:8px;border-radius:14px}
+.pk-abbr{min-width:40px;height:40px;border-radius:10px}
+/* the letter notice, tighter */
+.memo-notice{padding:12px 14px 12px;margin-bottom:10px}
+.memo-notice p{font-size:13.5px;line-height:1.5;margin-bottom:8px}
+.mn-top{margin-bottom:6px}
+.mn-top b{font-size:16px}
+.mn-list{gap:6px;margin-bottom:10px}
+.mn-list li{font-size:13px;line-height:1.4}
+.mn-list li .ico{width:24px;height:24px;padding:4px}
+.mn-why{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:#EEF4FF;color:var(--navy-900)!important;font-weight:600}
+.mn-why .ico{flex:0 0 auto;width:18px;height:18px;margin-top:1px;color:var(--orange)}
+.mn-btns{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.mn-btns .btn{height:42px;padding:0 10px;min-width:0;font-size:13.5px}
+.mn-btns .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mn-have{padding:9px 12px;margin-bottom:10px;font-size:13.5px}
+.auth-body .btn.block{height:44px}
+.auth-body .mt-12{margin-top:8px}
+body.classic .mn-why{border-radius:0;background:#F4F4F4}
+
+@media(max-width:960px){
+  .gate{grid-template-rows:auto auto minmax(0,1fr)}
+  .gate-top{min-height:60px;padding:8px 14px}
+  .gate-top::after{left:14px}
+  .hero{padding:12px 18px 46px;gap:0;justify-content:flex-start}
+  .hero p.lead,.feats{display:none}
+  .hero .kicker{font-size:10.5px;letter-spacing:2px}
+  .hero .big{font-size:38px;margin:2px 0 0}
+  .gate-panel{margin-top:-36px;padding:0 10px 10px;align-items:stretch;justify-content:center}
+  .auth{width:min(540px,100%)}
+  .auth-tabs{padding:5px;gap:5px}
+  .auth-tabs button{height:38px;font-size:13.5px}
+  .auth-body{padding:12px 14px 12px}
+  .auth-head .tile.lg{width:40px;height:40px;border-radius:12px}
+  .auth-head .h2{font-size:21px}
+  .auth-head p{font-size:12.5px}
+  .rg-grid{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px}
+  .rg-btn{height:46px}
+  .rg-btn b{font-size:17px}
+  .rg-btn b.long{font-size:12.5px}
+  .auth-foot{padding:6px 14px 8px}
+}
+@media(max-width:520px){ .mn-btns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .mn-btns .btn{font-size:12.5px;padding:4px 8px;height:auto;min-height:44px;line-height:1.15} .mn-btns .btn span{white-space:normal;text-align:left} .mn-btns .btn .ico{width:16px;height:16px} }
+body.classic .gate{height:100vh;height:100dvh;min-height:0;grid-template-rows:auto auto minmax(0,1fr)}
+body.classic .gate-panel{min-height:0;padding:10px}
+body.classic .rg-btn{border-radius:0}
+/* the letter notice: no inner card, so it fits one screen */
+.memo-notice{border:0;box-shadow:none;background:transparent;padding:0;margin-bottom:10px;border-radius:0}
+.memo-notice p{font-size:13px}
+.mn-list li{font-size:12.5px}
+@media(max-width:960px){
+  .gate-top .hdr-name .t{font-size:18px;white-space:nowrap}
+  .gate-top .hdr-logos img{height:27px}
+  .gate-top .hdr-logos img.okb{height:30px}
+  .gate-top .hdr-name .d{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gate-top .hdr-name{min-width:0}
+  .hero .foot{display:none}
+}
+/* short screens: tighter still */
+@media(max-height:720px){
+  .gate-top{min-height:62px;padding-top:8px;padding-bottom:8px}
+  .gate-top .hdr-logos img{height:34px}
+  .gate-top .hdr-logos img.okb{height:38px}
+  .gate-panel{padding-top:10px;padding-bottom:10px}
+  .auth-head{margin-bottom:8px}
+  .auth-head .h2{font-size:21px}
+  .mn-why{padding:6px 10px}
+}
+/* phones: the white header already carries the name, so the blue band steps aside for the card */
+@media(max-width:960px) and (max-height:900px){
+  .hero{display:none}
+  .gate{grid-template-rows:auto minmax(0,1fr)}
+  .gate-panel{margin-top:0;padding:10px 10px 10px}
+  .memo-notice p{font-size:12.5px;line-height:1.45}
+  .mn-list li{font-size:12px}
+}
+
+/* password field with a show/hide eye */
+.pw-wrap{position:relative}
+.pw-wrap .input{padding-right:46px}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--soft);cursor:pointer;display:grid;place-items:center}
+.pw-eye .ico{width:18px;height:18px;position:static;transform:none}
+.pw-eye:hover,.pw-eye.on{color:var(--navy);background:#EEF3FB}
+.input-wrap.shake{animation:pwShake .45s var(--ease)}
+@keyframes pwShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+#siPwForm .btn.block{margin-top:2px}
+
 </style>
 </head>
 <body>
@@ -3398,14 +3526,16 @@ function regionGrid() {
   if (!regions.length) return '<div class="empty small">The list of regions is still loading…</div>';
   return '<div class="rg-grid">' + regions.map((abbr, i) => {
     const r = regionInfo(abbr), c = regionCounts(abbr);
-    return '<button type="button" class="rg-btn' + (abbr === CENTRAL ? ' co' : '') + '" data-abbr="' + esc(abbr) + '" style="--i:' + i + '">' +
-      '<b>' + esc(regionShortLabel(abbr)) + '</b><span>' + esc(abbr === CENTRAL ? 'Central offices' : r.name) + '</span>' +
-      '<small>' + (c.all ? c.on + ' of ' + c.all + ' registered' : 'No offices') + '</small></button>';
+    const label = regionShortLabel(abbr), name = abbr === CENTRAL ? 'Central offices' : r.name;
+    const say = name + ': ' + (c.all ? c.on + ' of ' + c.all + ' offices registered' : 'no offices');
+    return '<button type="button" class="rg-btn' + (abbr === CENTRAL ? ' co' : '') + '" data-abbr="' + esc(abbr) + '" style="--i:' + i + '" title="' + esc(say) + '" aria-label="' + esc(say) + '">' +
+      '<b' + (label.length > 4 ? ' class="long"' : '') + '>' + esc(label) + '</b><span>' + esc(name) + '</span>' +
+      '<small>' + (c.all ? c.on + '/' + c.all : '—') + '</small></button>';
   }).join('') + '</div>';
 }
 function mountPicker(el, st, onChange) {
   el.innerHTML = '<div class="field pk-find"><div class="input-wrap">' + ic('search') +
-    '<input class="input pk-q" placeholder="Search any office, or choose a region below" autocomplete="off"></div></div><div class="pk-body"></div>';
+    '<input class="input pk-q" placeholder="Search any office" autocomplete="off"></div></div><div class="pk-body"></div>';
   const q = $('.pk-q', el), body = $('.pk-body', el);
   /* Which view is showing: the region buttons, one region's offices, or search results.
      Going from one view to another glides: the old one slides away, the new one
@@ -3418,8 +3548,9 @@ function mountPicker(el, st, onChange) {
   const go = (dir, after) => {
     const k = keyOf();
     if (REDUCED || isSimple() || !shown || k === shown || !body.isConnected) { draw(); if (after) after(); return; }
+    const fill = !!body.closest('.pk-fill');            // fills the card: its height never changes
     const h0 = body.offsetHeight;
-    body.style.height = h0 + 'px';
+    if (!fill) body.style.height = h0 + 'px';
     body.classList.add('pk-moving', dir < 0 ? 'pk-out-back' : 'pk-out');
     setTimeout(() => {
       body.classList.remove('pk-out', 'pk-out-back');
@@ -3427,11 +3558,13 @@ function mountPicker(el, st, onChange) {
       stagger();
       body.classList.add('pk-enter');
       body.classList.toggle('back', dir < 0);
-      body.style.height = 'auto';
-      const h1 = body.offsetHeight;
-      body.style.height = h0 + 'px';
-      void body.offsetHeight;
-      body.style.height = h1 + 'px';
+      if (!fill) {
+        body.style.height = 'auto';
+        const h1 = body.offsetHeight;
+        body.style.height = h0 + 'px';
+        void body.offsetHeight;
+        body.style.height = h1 + 'px';
+      }
       if (after) after();
       clearTimeout(body._t);
       body._t = setTimeout(() => { body.style.height = ''; body.classList.remove('pk-moving', 'pk-enter', 'back'); }, 760);
@@ -3515,22 +3648,32 @@ function renderSignIn() {
   const body = $('#authBody');
   if (SI.step === 'code') return renderSignInCode(body);
   if (SI.mode === 'secretariat') {
+    /* administrators: e-mail and password; a code by e-mail is still there as a spare door */
+    let saved = '';
+    try { saved = localStorage.getItem('okb-admin-email') || ''; } catch (e) { /* ignore */ }
     body.innerHTML =
-      '<div class="auth-head">' + tile('shield', 'orange', 'lg') + '<div><div class="h2">Sign in by <em>e-mail</em></div><p>For the OKB Secretariat and other administrators. Type the e-mail your account uses.</p></div></div>' +
+      '<div class="auth-head">' + tile('shield', 'orange', 'lg') + '<div><div class="h2">Administrator <em>sign-in</em></div><p>For the OKB Secretariat and other administrators.</p></div></div>' +
+      '<form id="siPwForm" autocomplete="on" onsubmit="return false">' +
       '<div class="field"><label for="siEmail">E-mail</label><div class="input-wrap">' + ic('mail') +
-      '<input class="input" id="siEmail" type="email" autocomplete="email" placeholder="you@dpwh.gov.ph" value="' + esc(SI.email) + '"></div></div>' +
-      '<button class="btn primary block" id="siSend">' + ic('send') + 'Send code</button>' +
-      '<div class="row mt-12"><button class="link" id="siBack">' + ic('back') + ' Office sign-in</button></div>';
+      '<input class="input" id="siEmail" name="username" type="email" autocomplete="username" placeholder="you@dpwh.gov.ph" value="' + esc(SI.email || saved) + '"></div></div>' +
+      '<div class="field"><label for="siPw">Password</label><div class="input-wrap pw-wrap">' + ic('key') +
+      '<input class="input" id="siPw" name="password" type="password" autocomplete="current-password" placeholder="Your password">' +
+      '<button type="button" class="pw-eye" id="siEye" aria-label="Show the password">' + ic('eye') + '</button></div></div>' +
+      '<button type="submit" class="btn primary block" id="siPwGo">' + ic('key') + '<span>Sign in</span></button></form>' +
+      '<div class="row mt-12"><button class="link" id="siBack">' + ic('back') + ' Office sign-in</button>' +
+      '<button class="link right" id="siSend">' + ic('send') + ' Send a code instead</button></div>';
     $('#siBack').onclick = () => { SI.mode = 'office'; renderSignIn(); };
     $('#siSend').onclick = () => sendLoginCode({ email: $('#siEmail').value });
-    $('#siEmail').onkeydown = e => { if (e.key === 'Enter') $('#siSend').click(); };
+    $('#siEye').onclick = () => { const i = $('#siPw'); i.type = i.type === 'password' ? 'text' : 'password'; $('#siEye').classList.toggle('on', i.type === 'text'); i.focus(); };
+    $('#siPwForm').onsubmit = e => { e.preventDefault(); signInPassword(); return false; };
+    setTimeout(() => { const f = $('#siEmail'); if (f && f.value) $('#siPw').focus(); else if (f) f.focus(); }, 60);
     return;
   }
   body.innerHTML =
     '<div class="auth-head">' + tile('key', '', 'lg') + '<div><div class="h2">Office <em>sign-in</em></div>' +
     '<p>Choose your office. A 6-digit code goes to its official DPWH e-mail.</p></div></div>' +
     (S.boot && S.boot.app && S.boot.app.ready === false ? '<div class="callout warn">' + ic('alert') + '<div>The portal is not set up yet. The Secretariat must run <b>setup()</b> in Apps Script once.</div></div>' : '') +
-    '<div id="siPick"></div><div id="siNote"></div>' +
+    '<div id="siPick" class="pk-fill"></div><div id="siNote"></div>' +
     '<button class="btn primary block" id="siSend" disabled>' + ic('send') + '<span>Send code</span></button>' +
     '<div class="row mt-12"><button class="link" id="siAdmin">' + ic('shield') + ' Secretariat · sign in by e-mail</button></div>';
   const draw = () => {
@@ -3612,6 +3755,32 @@ function renderSignInCode(body) {
   $('#siResend').onclick = () => { SI.step = 'pick'; sendLoginCode(SI.target); };
 }
 
+async function signInPassword() {
+  const email = String($('#siEmail').value || '').trim(), pw = $('#siPw').value, btn = $('#siPwGo');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Enter a valid e-mail address.', 'bad'); $('#siEmail').focus(); return; }
+  if (!pw) { toast('Enter your password.', 'bad'); $('#siPw').focus(); return; }
+  if (!btn || btn.disabled) return;
+  SI.email = email;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px"></span><span>Checking…</span>';
+  try {
+    const res = await api('loginPassword', { email: email, password: pw });
+    try { localStorage.setItem('okb-admin-email', email); } catch (e) { /* ignore */ }
+    S.token = res.token; S.me = res.me; S.expires = res.expires;
+    saveSession();
+    SI.step = 'pick';
+    toast('Welcome, ' + res.me.officeShort + '!', 'ok');
+    enterApp(true);
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = ic('key') + '<span>Sign in</span>';
+    const pwEl = $('#siPw');
+    if (pwEl) { pwEl.value = ''; pwEl.focus(); pwEl.closest('.input-wrap').classList.add('shake'); setTimeout(() => pwEl.closest('.input-wrap').classList.remove('shake'), 500); }
+    /* a server not yet updated does not know this door */
+    toast(/unknown request/i.test(err.message) ? 'Password sign-in starts after the server update. Use “Send a code instead” for now.' : err.message, 'bad');
+  }
+}
+
 async function verifyLogin(value, code) {
   if (String(value).length !== 6) { toast('Enter all 6 digits.', 'bad'); return; }
   const btn = $('#siVerify');
@@ -3660,27 +3829,25 @@ function renderRegister(preset) {
   if (RG.step === 0) {
     body.innerHTML =
       '<div class="auth-head">' + tile('file', 'orange', 'lg') + '<div><div class="h2">Before you <em>register</em></div>' +
-      '<p>Have your office\'s signed letter ready. You will upload it at the end.</p></div></div>' +
+      '<p>An official letter is required. Have it signed first; you will upload it at the end.</p></div></div>' +
       '<div class="memo-notice">' +
-        '<div class="mn-top">' + tile('shield', '', 'sm') + '<b>An official letter is required</b></div>' +
         '<p>Using this portal requires that your office submit an <b>official letter designating the person assigned to use this platform</b>. ' +
         'This provides a level of responsibility and accountability for the submitted contents, similar to signing a document.</p>' +
+        '<p class="mn-why">' + ic('sparkle') + '<span>It may seem tedious, but this method will save all of us from repetitive signing and printing in the future.</span></p>' +
         '<ul class="mn-list">' +
           '<li>' + ic('user') + '<span>Addressed to <b>' + esc(memo.addressee || 'the OKB Task Force Commander') + '</b>' + (memo.title ? ', ' + esc(memo.title) : '') + '</span></li>' +
-          '<li>' + ic('mail') + '<span>Names the <b>official DPWH e-mail</b> and the <b>focal person</b> who will use the portal</span></li>' +
-          '<li>' + ic('check') + '<span>Signed by the <b>Regional Director or District Engineer</b>, then scanned (PDF or photo)</span></li>' +
+          '<li>' + ic('mail') + '<span>Names the <b>focal person</b> and the <b>official DPWH e-mail</b></span></li>' +
+          '<li>' + ic('check') + '<span>Signed by the <b>RD or DE</b>, then scanned (PDF or photo)</span></li>' +
         '</ul>' +
         '<div class="mn-btns"><button type="button" class="btn ghost" id="rgSampleMemo">' + ic('eye') + '<span>See sample memorandum</span></button>' +
         '<button type="button" class="btn accent" id="rgTemplate">' + ic('download') + '<span>Download a template</span></button></div>' +
       '</div>' +
       '<label class="mn-have"><input type="checkbox" id="rgHave"' + (RG.haveLetter ? ' checked' : '') + '><span>My office has the <b>signed letter</b> (or will have it before I finish)</span></label>' +
-      '<button class="btn primary block" id="rgGo"' + (RG.haveLetter ? '' : ' disabled') + '>Continue ' + ic('chev') + '</button>' +
-      '<div class="row mt-12"><button class="link" id="rgToSignIn">' + ic('back') + ' Back to sign-in</button></div>';
+      '<button class="btn primary block" id="rgGo"' + (RG.haveLetter ? '' : ' disabled') + '>Continue ' + ic('chev') + '</button>';
     $('#rgHave').onchange = e => { RG.haveLetter = e.target.checked; $('#rgGo').disabled = !RG.haveLetter; };
     $('#rgGo').onclick = () => { RG.step = 1; renderRegister(); };
     $('#rgSampleMemo').onclick = () => showMemoSample(() => openMemoMaker());
     $('#rgTemplate').onclick = () => openMemoMaker();
-    $('#rgToSignIn').onclick = () => setGateTab('signin');
     return;
   }
 
@@ -3688,7 +3855,7 @@ function renderRegister(preset) {
     body.innerHTML = stepper +
       '<div class="auth-head">' + tile('building', 'orange', 'lg') + '<div><div class="h2">Register your <em>office</em></div>' +
       '<p>One official DPWH e-mail per Regional Office or DEO, named in a memorandum to ' + esc(memo.addressee || 'the Task Force') + '.</p></div></div>' +
-      '<div id="rgPick"></div><div id="rgNote"></div>' +
+      '<div id="rgPick" class="pk-fill"></div><div id="rgNote"></div>' +
       '<div class="row mt-16"><button class="btn ghost" id="rgBack0">' + ic('back') + 'Back</button>' +
       '<button class="btn primary right" id="rgNext" disabled>Next ' + ic('chev') + '</button></div>';
     const draw = () => {
@@ -4509,7 +4676,7 @@ function memoStep(box, m, dir) {
       if (!MT.abbr && !MT.q) {
         pick.innerHTML = '<div class="flabel pk-label">Choose your region</div><div class="rg-grid">' + data.regions.map(r => {
           const n = data.offices.filter(o => o.r === r[0]).length;
-          return '<button type="button" class="rg-btn" data-abbr="' + esc(r[0]) + '"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span><small>' + n + ' offices</small></button>';
+          return '<button type="button" class="rg-btn" data-abbr="' + esc(r[0]) + '" title="' + esc(r[1] + ': ' + n + ' offices') + '"><b' + (r[0].length > 4 ? ' class="long"' : '') + '>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span><small>' + n + ' offices</small></button>';
         }).join('') + '</div>';
         $$('.rg-btn', pick).forEach(b => { b.onclick = () => { MT.abbr = b.dataset.abbr; glide(1); }; });
         return;
@@ -5451,12 +5618,37 @@ ROUTES.account = async el => {
     '<div class="card"><div class="card-head">' + tile('send', '', 'sm') + '<div class="grow"><div class="h3">Sending in the <em>background</em></div></div></div>' +
     '<p class="small muted">Outputs and photos are saved on this device first and sent to the OKB SSOT by themselves, even when the signal drops. ' +
     '<span id="accSync"></span></p><button class="btn ghost" id="accOutbox">' + ic('inbox') + 'Open the outbox</button></div>' +
+    (isAdmin() && !me.accountId ? '<div class="card"><div class="card-head">' + tile('key', 'orange', 'sm') + '<div class="grow"><div class="h3">Sign-in <em>password</em></div>' +
+      '<div class="small muted">' + (me.hasPassword ? 'You can sign in with a password. Change it here.' : 'Set a password to sign in without waiting for a code.') + '</div></div></div>' +
+      '<form id="accPwForm" onsubmit="return false"><input type="email" name="username" autocomplete="username" value="' + esc(me.email) + '" hidden>' +
+      '<div class="g2 grid" style="gap:10px"><div class="field"><label for="accPw">New password</label><input class="input" id="accPw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>' +
+      '<div class="field"><label for="accPw2">Type it again</label><input class="input" id="accPw2" type="password" autocomplete="new-password"></div></div>' +
+      '<p class="tiny muted" style="margin:0 0 10px">Use letters and numbers. Five wrong tries lock the password for 15 minutes; a code by e-mail still works.</p>' +
+      '<button type="submit" class="btn primary" id="accPwSave">' + ic('check') + '<span>Save password</span></button></form></div>' : '') +
     (!isAdmin() || me.accountId ? '<div class="card"><div class="card-head">' + tile('mail', '', 'sm') + '<div class="grow"><div class="h3">Changing the e-mail' + (central ? '' : ' or <em>focal person</em>') + '</div></div></div>' +
       '<p class="muted small">Send a new signed memorandum to ' + esc((S.boot && S.boot.memo && S.boot.memo.addressee) || 'the Task Force') +
       ' naming the new official e-mail. Once it is approved, ' + (central ? 'the new e-mail can sign in too.' : 'the new e-mail replaces this one.') + '</p>' +
       '<button class="btn primary" id="accNew">' + ic('file') + 'Send a new memorandum</button></div>' : '') +
     '</div></div>';
   $('#accOut', el).onclick = askSignOut;
+  const pwf = $('#accPwForm', el);
+  if (pwf) pwf.onsubmit = async e => {
+    e.preventDefault();
+    const a = $('#accPw', el).value, b = $('#accPw2', el).value, btn = $('#accPwSave', el);
+    if (a.length < 8 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) { toast('Use at least 8 characters, with letters and numbers.', 'bad'); return false; }
+    if (a !== b) { toast('The two passwords do not match.', 'bad'); return false; }
+    btn.disabled = true;
+    try {
+      await api('setPassword', { password: a });
+      S.me.hasPassword = true;
+      $('#accPw', el).value = ''; $('#accPw2', el).value = '';
+      toast('Password saved. Use it next time you sign in.', 'ok');
+    } catch (err) {
+      toast(/unknown request/i.test(err.message) ? 'Passwords start after the server update.' : err.message, 'bad');
+    }
+    btn.disabled = false;
+    return false;
+  };
   $('#accOutbox', el).onclick = () => openOutbox();
   $$('#accView button', el).forEach(b => { b.onclick = () => { if ((b.dataset.v === 'simple') !== isSimple()) setSimple(b.dataset.v === 'simple'); }; });
   const n0 = outboxCount();
