@@ -1830,6 +1830,61 @@ body.classic .rg-btn{border-radius:0}
 @keyframes pwShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 #siPwForm .btn.block{margin-top:2px}
 
+/* Daily photos: the red pin that drops on the spot of the photo under the mouse */
+.dp-hpin-wrap{background:none;border:0}
+.dp-hpin{position:relative;width:30px;height:42px;transform-origin:50% 100%;filter:drop-shadow(0 6px 8px rgba(120,10,20,.35));transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.dp-hpin svg{display:block;position:relative;z-index:1}
+.dp-hpin .ring{position:absolute;left:50%;bottom:-4px;width:22px;height:9px;margin-left:-11px;border-radius:50%;background:rgba(225,29,46,.45);animation:hpinRing 1.4s ease-out infinite}
+.dp-hpin-wrap.drop .dp-hpin{animation:hpinDrop .55s cubic-bezier(.2,.9,.3,1.25) both}
+.dp-hpin-wrap.gone .dp-hpin{opacity:0;transform:translateY(-8px) scale(.7)}
+@keyframes hpinDrop{0%{opacity:0;transform:translateY(-26px) scale(.8)}60%{opacity:1;transform:translateY(2px) scale(1.04,.94)}100%{opacity:1;transform:none}}
+@keyframes hpinRing{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+
+/* ---------- Daily photos on a tablet or phone: two slim rows ----------
+   row 1: the title, then the day, Today and the region on its right
+   row 2: the tools, then the counts on their right */
+@media(max-width:960px){
+  .dp-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .dp-top::before{content:"";order:3;flex:0 0 100%;height:0}
+  .dp-title{order:1;flex:0 0 auto}
+  .dp-tools{display:contents}
+  .dp-pick{order:2;flex:1 1 300px;min-width:0;margin-left:auto}
+  .dp-tools>*:not(.dp-pick){order:4}
+  .dp-stats{order:5;flex:0 1 auto;margin-left:auto;gap:6px;min-width:0}
+  .dp-stat{flex:0 0 auto;flex-direction:row;align-items:center;gap:5px;height:36px;padding:0 10px;border-radius:11px}
+  .dp-stat b{font-size:20px}
+  .dp-stat span{font-size:9px;letter-spacing:.6px}
+  #dpDateBtn span{display:none}
+}
+/* phones: the counts sit beside the title; the day, Today and region get their own row */
+@media(max-width:560px){
+  .dp-title{flex:0 0 auto!important}
+  .dp-stats{order:1;margin-left:auto;gap:5px}
+  .dp-title .h1{font-size:23px}
+  .dp-stat{height:32px;padding:0 8px;gap:4px}
+  .dp-stat b{font-size:17px}
+  .dp-stat span{font-size:8px;letter-spacing:.3px}
+  .dp-pick{flex:1 1 100%}
+  .dp-tools>*:not(.dp-pick){flex:0 0 auto}
+}
+@media(max-width:370px){ .dp-stat span{display:none} }
+
+/* ---------- the bottom bar: see-through until a finger or the mouse is on it ---------- */
+@media(max-width:960px){
+  .bottom-nav{opacity:.5;transition:opacity .35s var(--ease)}
+  .bottom-nav:hover,.bottom-nav:focus-within,.bottom-nav.touch{opacity:1}
+}
+/* very short windows (a laptop with the browser's bars, about 620px tall): a little tighter so Continue stays in view */
+@media(max-height:660px){
+  .mn-list{gap:2px;margin-bottom:8px}
+  .mn-list li .ico{width:20px;height:20px;padding:3px}
+  .mn-list li{line-height:1.3}
+  .memo-notice p{margin-bottom:6px;line-height:1.42}
+  .mn-why{padding:5px 10px}
+  .mn-btns .btn{height:38px}
+  .auth-head .h2{font-size:20px}
+}
+
 </style>
 </head>
 <body>
@@ -2067,7 +2122,7 @@ function api(fn, args) {
         return reject(e);
       }
       /* anything that changed data on the server: the lists read ahead are old now */
-      if (!API_READS.has(fn) && typeof dropPre === 'function') dropPre();
+      if (!API_READS.has(fn) && typeof dropPre === 'function') dropPre('saved');
       resolve(reply.result);
     };
     if (HAS_GAS) {
@@ -2690,23 +2745,25 @@ async function savedGet(key) {
     const r = await dbGet('cache', savedId(key));
     if (!r || !r.d) return null;
     if (key !== 'boot' && r.t <= (S.savedCut || 0)) return null;      // dropped a moment ago
+    if (key.indexOf('pre:') === 0 && r.t <= (S.preCut || 0)) return null;
     return { t: r.t, d: r.d };
   } catch (e) { return null; }
 }
 function savedPut(key, d) {
   const id = savedId(key);
-  return dbPut('cache', { id: id, t: Date.now(), d: d }).then(() => { if (key.indexOf('ww:') === 0) savedTrim(id); })
+  return dbPut('cache', { id: id, t: Date.now(), d: d }).then(() => { if (key.indexOf('ww:') === 0) savedTrim(id); else if (key.indexOf('daily:') === 0) savedTrim(id, 'okb-portal-days', 20); })
     .catch(() => { /* no room: the page simply asks the server next time */ });
 }
 /* Copies of single waterways add up: only the 40 opened most recently are kept. */
-function savedTrim(id) {
+function savedTrim(id, listKey, most) {
+  listKey = listKey || 'okb-portal-ww'; most = most || 40;
   let list = [];
-  try { list = JSON.parse(localStorage.getItem('okb-portal-ww') || '[]'); } catch (e) { list = []; }
+  try { list = JSON.parse(localStorage.getItem(listKey) || '[]'); } catch (e) { list = []; }
   if (!Array.isArray(list)) list = [];
   list = list.filter(x => x !== id);
   list.push(id);
-  const drop = list.length > 40 ? list.splice(0, list.length - 40) : [];
-  try { localStorage.setItem('okb-portal-ww', JSON.stringify(list)); } catch (e) { /* ignore */ }
+  const drop = list.length > most ? list.splice(0, list.length - most) : [];
+  try { localStorage.setItem(listKey, JSON.stringify(list)); } catch (e) { /* ignore */ }
   if (drop.length) dbDel('cache', drop).catch(() => {});
 }
 /* Forget this office's saved copies (after a change, or "Refresh"). */
@@ -2777,11 +2834,14 @@ async function getRegion(force) {
    server, and "Reload data", forget them all. */
 const PRE = {};
 function preKey(fn, args) { return fn + ':' + JSON.stringify(args || {}); }
+/* A list is also kept on the device, so after the browser reloads the page
+   (a phone or iPad does this when the app was in the background) every tab
+   opens at once from that copy while a fresh one is asked for. */
 function cachedApi(fn, args, maxAge) {
   const k = preKey(fn, args), hit = PRE[k], owner = ownerKey();
   const fetchNow = () => {
     const p = api(fn, args).then(d => {
-      if (ownerKey() === owner && PRE[k] && PRE[k].p === p) PRE[k] = { d: d, at: Date.now() };
+      if (ownerKey() === owner && PRE[k] && PRE[k].p === p) { PRE[k] = { d: d, at: Date.now() }; savedPut('pre:' + k, d); }
       return d;
     }, err => {
       if (PRE[k] && PRE[k].p === p) { if (PRE[k].d !== undefined) delete PRE[k].p; else delete PRE[k]; }
@@ -2790,15 +2850,42 @@ function cachedApi(fn, args, maxAge) {
     PRE[k] = Object.assign({}, PRE[k], { p: p });
     return p;
   };
-  if (hit && hit.d !== undefined && Date.now() - hit.at < (maxAge || 300000)) {
+  /* maxAge 0: a Refresh button — skip every kept copy and ask the server */
+  if (hit && hit.d !== undefined && maxAge !== 0 && Date.now() - hit.at < (maxAge || 300000)) {
     /* shown at once; past a minute old, a newer copy is asked for the next visit */
     if (!hit.p && Date.now() - hit.at > 60000) fetchNow().catch(() => {});
     return Promise.resolve(hit.d);
   }
-  if (hit && hit.p) return hit.p;
+  if (hit && hit.p) return hit.dev && maxAge !== 0 ? Promise.resolve(hit.d) : hit.p;
+  if (!hit && maxAge !== 0) {
+    /* nothing in this visit yet: the copy on the device (up to a day old) is shown
+       at once; when the newer one comes in and differs, the page quietly redraws */
+    const fresh = fetchNow(), seq = ROUTE_SEQ, bg = !!S.warming;
+    return savedGet('pre:' + k).then(sv => {
+      if (sv && sv.d !== undefined && Date.now() - sv.t < 86400000 && ownerKey() === owner) {
+        if (PRE[k] && PRE[k].d === undefined) Object.assign(PRE[k], { d: sv.d, at: sv.t, dev: true });
+        fresh.then(d => {
+          if (bg || seq !== ROUTE_SEQ || S.viewTouched || ownerKey() !== owner) return;
+          if (JSON.stringify(d) === JSON.stringify(sv.d)) return;
+          clearTimeout(S.freshT);
+          S.freshT = setTimeout(() => { if (seq === ROUTE_SEQ && !S.viewTouched && !MODALS.length) route(true); }, 300);
+        }, () => {});
+        return sv.d;
+      }
+      return fresh;
+    }, () => fresh);
+  }
   return fetchNow();
 }
-function dropPre() { Object.keys(PRE).forEach(k => { delete PRE[k]; }); }
+/* forget = 'saved' also throws away the device copies (after a change was made) */
+function dropPre(forget) {
+  Object.keys(PRE).forEach(k => { delete PRE[k]; });
+  if (forget === 'saved' && S.me) {
+    const mine = ownerKey() + '::pre:';
+    S.preCut = Date.now();
+    dbKeys('cache').then(keys => dbDel('cache', keys.filter(k => String(k).indexOf(mine) === 0))).catch(() => {});
+  }
+}
 
 /* After the first page is up: fetch, one at a time, what the other tabs need. */
 function warmUp() {
@@ -5013,6 +5100,17 @@ function renderShell() {
   $('#bottomNav').innerHTML = bottomItems().map(n => '<a href="#/' + n.id + '" data-nav="' + n.id + '">' + ic(n.icon) +
     '<span>' + ({ output: 'Output', photos: 'Photos', daily: 'Photos' }[n.id] || n.label) + '</span></a>').join('') +
     '<a href="javascript:void(0)" id="navMore" data-nav="more">' + ic('more') + '<span>More</span></a>';
+  /* see-through until touched: a touch makes it solid for a moment */
+  const bn = $('#bottomNav');
+  if (!bn._touch) {
+    bn._touch = true;
+    let t = 0;
+    const solid = () => { bn.classList.add('touch'); clearTimeout(t); };
+    const fade = () => { clearTimeout(t); t = setTimeout(() => bn.classList.remove('touch'), 1800); };
+    bn.addEventListener('touchstart', solid, { passive: true });
+    bn.addEventListener('touchend', fade, { passive: true });
+    bn.addEventListener('touchcancel', fade, { passive: true });
+  }
   $('#navMore').onclick = openMoreSheet;
   if (isAdmin()) refreshAdminBadge();
 }
@@ -7213,7 +7311,7 @@ async function regPortalSection(el, force) {
   let d;
   try {
     if (force) delete PRE[preKey('adminRegPortalList')];
-    d = await cachedApi('adminRegPortalList', null, 180000);
+    d = await cachedApi('adminRegPortalList', null, force ? 0 : 180000);
   } catch (err) {
     clearTimeout(slow);
     /* An Apps Script that is older than this page has no such list: show nothing. */
@@ -8002,8 +8100,8 @@ ROUTES.daily = async (el, args) => {
   /* 2 · the copy from earlier in this visit, or the one saved on this device */
   let d = S.cache['daily:' + key];
   if (!d) {
-    const saved = await savedGet('daily');
-    if (saved && saved.d && saved.d.key === key && (asked || saved.d.d.date === dpManilaToday())) { d = saved.d.d; S.cache['daily:' + key] = d; }
+    const saved = await savedGet('daily:' + key);
+    if (saved && saved.d && saved.d.date && (asked || saved.d.date === dpManilaToday())) { d = saved.d; S.cache['daily:' + key] = d; }
   }
   if (d) {
     if (!mine()) return;
@@ -8025,7 +8123,7 @@ function dpLoad(key, asked, quiet) {
       if (quiet && S.cache['daily:' + key]) return d;      // a day already in hand is not replaced from behind
       S.cache['daily:' + key] = d;
       if (!asked) S.cache['daily:' + d.date] = d;
-      if (!quiet) savedPut('daily', { key: key, d: d });
+      savedPut('daily:' + key, d); if (!asked && d.date) savedPut('daily:' + d.date, d);
     }
     return d;
   });
@@ -8055,7 +8153,8 @@ function dpHold(el, key, d, page) {
 }
 function dpForget() {
   Object.keys(S.cache).forEach(k => { if (k.indexOf('daily') === 0) delete S.cache[k]; });
-  savedPut('daily', null);
+  const mine = ownerKey() + '::daily:';
+  dbKeys('cache').then(keys => dbDel('cache', keys.filter(k => String(k).indexOf(mine) === 0))).catch(() => {});
 }
 
 function dpDraw(el, key, d) {
@@ -8179,21 +8278,56 @@ function dpDraw(el, key, d) {
     } catch (e) { /* ignore */ }
   };
   /* back from another page: the old map was taken down, so make it again */
-  page._remap = () => { map = null; pins = null; mapBusy = null; mapClasses(); paintMap(); };
+  page._remap = () => { map = null; pins = null; mapBusy = null; redPin = null; mapClasses(); paintMap(); };
   $('#dpMapBtn', page).onclick = () => {
     if (page.clientWidth > 1040) DP.mapWide = !DP.mapWide; else DP.mapNarrow = !DP.mapNarrow;
     mapClasses();
     paintMap();
   };
-  /* pointing at a picture lights up its pin */
+  /* pointing at a picture (mouse only): its pin lights up and a red pin drops on the
+     exact spot of its geotag; the map slides over if that spot is out of view */
+  const canHover = window.matchMedia ? matchMedia('(hover: hover) and (pointer: fine)').matches : true;
+  let redPin = null, redOff = 0, hotIdx = -1;
+  const RED_ICON = () => L.divIcon({ className: 'dp-hpin-wrap', iconSize: [30, 42], iconAnchor: [15, 41],
+    html: '<div class="dp-hpin"><i class="ring"></i><svg viewBox="0 0 30 42" width="30" height="42" aria-hidden="true">' +
+      '<path d="M15 40.5C13.6 33.5 3 25.6 3 15.4a12 12 0 1 1 24 0c0 10.2-10.6 18.1-12 25.1z" fill="#E11D2E" stroke="#fff" stroke-width="2.2"/>' +
+      '<circle cx="15" cy="15.4" r="4.6" fill="#fff"/></svg></div>' });
+  const dropRed = i => {
+    if (!map || !mapShown()) return;
+    const p = (page._shown || [])[i], lat = p && +p.lat, lng = p && +p.lng;
+    clearTimeout(redOff);
+    const say = $('#dpMapSay', page);
+    if (!lat || !lng) { liftRed(); if (say && p) say.textContent = 'This photo has no location'; return; }
+    if (say) say.textContent = titleCase(p.name) + (p.site ? ' · ' + p.site : '');
+    const ll = [lat, lng];
+    if (!redPin) redPin = L.marker(ll, { icon: RED_ICON(), interactive: false, keyboard: false, zIndexOffset: 2000 }).addTo(map);
+    else redPin.setLatLng(ll);
+    const el = redPin.getElement && redPin.getElement();
+    if (el) { el.classList.remove('drop', 'gone'); void el.offsetWidth; el.classList.add('drop'); }
+    try { if (!map.getBounds().pad(-0.12).contains(ll)) map.panTo(ll, { animate: true, duration: 0.6 }); } catch (e) { /* ignore */ }
+  };
+  const liftRed = () => {
+    if (!redPin) return;
+    const el = redPin.getElement && redPin.getElement();
+    if (el) el.classList.add('gone');
+    clearTimeout(redOff);
+    redOff = setTimeout(() => { if (redPin && map) { try { map.removeLayer(redPin); } catch (e) { /* ignore */ } } redPin = null; }, 260);
+  };
   $('#dpBody', page).addEventListener('mouseover', e => {
     const t = e.target.closest && e.target.closest('.ph[data-ph]');
     const k = t ? keyOf[+t.dataset.ph] : '';
+    if (canHover && t && +t.dataset.ph !== hotIdx) { hotIdx = +t.dataset.ph; dropRed(hotIdx); }
+    if (canHover && !t && hotIdx >= 0) { hotIdx = -1; liftRed(); const say = $('#dpMapSay', page); if (say && page._mapSay) say.textContent = page._mapSay; }
     if (k === page._hotKey) return;
     page._hotKey = k;
     $$('.dp-pin.hot', mapEl).forEach(x => x.classList.remove('hot'));
     const pin = k && mapEl.querySelector('.dp-pin[data-k="' + k + '"]');
     if (pin) pin.classList.add('hot');
+  });
+  $('#dpBody', page).addEventListener('mouseleave', () => {
+    hotIdx = -1; liftRed();
+    page._hotKey = ''; $$('.dp-pin.hot', mapEl).forEach(x => x.classList.remove('hot'));
+    const say = $('#dpMapSay', page); if (say && page._mapSay) say.textContent = page._mapSay;
   });
 
   const draw = () => {
@@ -8820,6 +8954,13 @@ function prModel(range, gathered, abbr, d, layout, size) {
     });
     return { date: x.date, n: x.photos.length, more: x.more, groups: groups };
   });
+  /* where the photos were taken: every geotag inside the Philippines, and the count by region */
+  const inPH = p => { const a = +p.lat, b = +p.lng; return a > PR_PH.s && a < PR_PH.n && b > PR_PH.w && b < PR_PH.e; };
+  const geo = all.filter(inPH).map(p => [+p.lat, +p.lng]);
+  const byReg = {};
+  all.forEach(p => { const r = byReg[p.abbr || '—'] || (byReg[p.abbr || '—'] = { abbr: p.abbr || '—', n: 0, on: 0 }); r.n++; if (inPH(p)) r.on++; });
+  const order = ((S.boot && S.boot.regions) || []).map(r => r.abbr);
+  const rank = a => { const i = order.indexOf(a); return i < 0 ? 99 : i; };
   const span = [];
   for (let x = range.from; x <= range.to; x = prAdd(x, 1)) span.push({ date: x, n: (days.find(y => y.date === x) || { photos: [] }).photos.length });
   return {
@@ -8829,6 +8970,7 @@ function prModel(range, gathered, abbr, d, layout, size) {
     stats: [[all.length, all.length === 1 ? 'Photo' : 'Photos'], [uniq(p => (p.src === '247' ? '247|' : '') + p.abbr + '|' + norm(p.name)), 'Waterways'], [uniq(p => p.abbr), 'Regions'], [uniq(p => p.office), 'Offices']]
       .filter((s, i) => i < 2 || s[0] > 0).map(s => (s[0] === 1 && /s$/.test(s[1]) && s[1] !== 'Photos' ? [s[0], s[1].slice(0, -1)] : s)),
     perDay: span, cap: perWaterway < 1e9 ? perWaterway : 0, total: all.length,
+    geo: geo, byRegion: Object.keys(byReg).map(k => byReg[k]).sort((a, b) => rank(a.abbr) - rank(b.abbr) || String(a.abbr).localeCompare(String(b.abbr))),
     rows: Object.keys(rows).map(k => rows[k]).sort((a, b) => String(a.abbr).localeCompare(String(b.abbr), undefined, { numeric: true }) || b.n - a.n || a.name.localeCompare(b.name)),
     sections: sections, layout: layout, size: size, cols: cols, colW: colW,
     layoutLabel: (DP_LAYOUTS.find(x => x.id === layout) || DP_LAYOUTS[0]).label,
@@ -8838,9 +8980,62 @@ function prModel(range, gathered, abbr, d, layout, size) {
   };
 }
 
+/* ---------------- the map page: the Philippines, from map tiles ----------------
+   The basemap is put together from Esri's light grey map tiles (with place
+   names), in the same Web Mercator grid as the portal's maps; the dots are
+   drawn on top in the PDF itself. If the tiles cannot be read, the page
+   still shows the dots on a plain latitude-longitude grid. */
+const PR_PH = { n: 21.25, s: 4.45, w: 116.3, e: 127.1 };
+function prMerc(lat, lng, z) {
+  const W = 256 * Math.pow(2, z), r = lat * Math.PI / 180;
+  return [(lng + 180) / 360 * W, (1 - Math.log(Math.tan(Math.PI / 4 + r / 2)) / Math.PI) / 2 * W];
+}
+function prTile(url) {
+  return new Promise(ok => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    const t = setTimeout(() => ok(null), 9000);
+    im.onload = () => { clearTimeout(t); ok(im); };
+    im.onerror = () => { clearTimeout(t); ok(null); };
+    im.src = url;
+  });
+}
+async function prMapImage() {
+  const Z = 7, [x0, y0] = prMerc(PR_PH.n, PR_PH.w, Z), [x1, y1] = prMerc(PR_PH.s, PR_PH.e, Z);
+  const w = Math.round(x1 - x0), h = Math.round(y1 - y0);
+  const sources = [
+    ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+     'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', 'Basemap © Esri, HERE, Garmin'],
+    ['https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', '', 'Basemap © OpenStreetMap contributors, © CARTO']
+  ];
+  for (const [base, labels, credit] of sources) {
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#E9EDF2'; g.fillRect(0, 0, w, h);
+    const jobs = [];
+    for (let tx = Math.floor(x0 / 256); tx <= Math.floor(x1 / 256); tx++) {
+      for (let ty = Math.floor(y0 / 256); ty <= Math.floor(y1 / 256); ty++) {
+        jobs.push({ tx: tx, ty: ty, url: base.replace('{z}', Z).replace('{x}', tx).replace('{y}', ty) });
+        if (labels) jobs.push({ tx: tx, ty: ty, url: labels.replace('{z}', Z).replace('{x}', tx).replace('{y}', ty), top: true });
+      }
+    }
+    const got = await Promise.all(jobs.map(j => prTile(j.url)));
+    const baseGot = jobs.filter((j, i) => !j.top && got[i]).length, baseAll = jobs.filter(j => !j.top).length;
+    if (baseGot < baseAll * 0.8) continue;                      // too many missing: try the next map
+    try {
+      [false, true].forEach(top => jobs.forEach((j, i) => { if (!!j.top === top && got[i]) g.drawImage(got[i], j.tx * 256 - x0, j.ty * 256 - y0); }));
+      const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.86));
+      if (!blob) continue;
+      return { bytes: new Uint8Array(await blob.arrayBuffer()), w: w, h: h, x0: x0, y0: y0, z: Z, credit: credit };
+    } catch (err) { /* the tiles did not allow being read back: try the next map */ }
+  }
+  return { bytes: null, w: w, h: h, x0: x0, y0: y0, z: Z, credit: '' };
+}
+
 /* ---------------- drawing the PDF ----------------
    jpegs: Map of photo address → { bytes, w, h } for the pictures that could be read */
-function prPdf(m, jpegs, logos) {
+function prPdf(m, jpegs, logos, mapImg) {
   const pdf = new MiniPdf();
   const placed = new Map();
   const picture = url => {
@@ -8962,6 +9157,75 @@ function prPdf(m, jpegs, logos) {
   pdf.text((m.kind === 'day' ? 'Every photo on the following pages was taken on ' + prLong(m.range.from) : 'Each photo on the following pages was taken on the day of its section') +
     ', unless another date is printed on the picture.', L, y, { size: 7.5, color: MUTED });
   pdf.text('The small number at the lower right of a picture is its submission number. Layout: ' + m.layoutLabel + ' · Size ' + m.size + '%.', L, y + 10, { size: 7.5, color: MUTED });
+
+  /* ---- page 2: the map of the Philippines with a dot where each photo was taken ---- */
+  if (m.total) {
+    fresh();
+    const t1 = 'WHERE THE PHOTOS WERE ';
+    pdf.text(t1, L, y + 16, { size: 20, font: 'head', color: DEEP });
+    pdf.text('TAKEN', L + pdf.width(t1, 20, 'head'), y + 16, { size: 20, font: 'head', color: ORANGE });
+    pdf.text(fmtNum(m.geo.length, 0) + ' of ' + fmtNum(m.total, 0) + ' photos carry a location (geotag) · ' + m.period + ' · ' + m.region, L, y + 31, { size: 9, color: MUTED });
+    y += 44;
+    const Z0 = 7, c0 = prMerc(PR_PH.n, PR_PH.w, Z0), c1 = prMerc(PR_PH.s, PR_PH.e, Z0);
+    const mi = mapImg || { w: c1[0] - c0[0], h: c1[1] - c0[1], x0: c0[0], y0: c0[1], z: Z0, bytes: null, credit: '' };
+    const sideW = 132, maxW = CW - sideW - 14, maxH = BOTTOM - y - 6;
+    const k = Math.min(maxW / mi.w, maxH / mi.h), mw = mi.w * k, mh = mi.h * k, mx = L, my = y;
+    if (mi.bytes) pdf.image(pdf.addImage(mi.bytes, mi.w, mi.h), mx, my, mw, mh);
+    else {
+      /* no map tiles: a plain grid of latitude and longitude */
+      pdf.rect(mx, my, mw, mh, '#EEF2F8', 0);
+      for (let lat = 6; lat <= 20; lat += 2) { const yy = my + (prMerc(lat, 120, mi.z)[1] - mi.y0) * k; pdf.line(mx, yy, mx + mw, yy, '#D5DDEA', 0.5); pdf.text(lat + '°N', mx + 3, yy - 2, { size: 6, color: MUTED }); }
+      for (let lng = 118; lng <= 126; lng += 2) { const xx = mx + (prMerc(12, lng, mi.z)[0] - mi.x0) * k; pdf.line(xx, my, xx, my + mh, '#D5DDEA', 0.5); pdf.text(lng + '°E', xx + 2, my + mh - 3, { size: 6, color: MUTED }); }
+    }
+    pdf.line(mx, my, mx + mw, my, LINE, 0.8); pdf.line(mx, my + mh, mx + mw, my + mh, LINE, 0.8);
+    pdf.line(mx, my, mx, my + mh, LINE, 0.8); pdf.line(mx + mw, my, mx + mw, my + mh, LINE, 0.8);
+    /* the dots: red with a white rim; several photos at one spot make one dot */
+    const seen = {};
+    m.geo.forEach(([lat, lng]) => {
+      const pt = prMerc(lat, lng, mi.z), dx = mx + (pt[0] - mi.x0) * k, dy = my + (pt[1] - mi.y0) * k;
+      const key = Math.round(dx * 2) + ',' + Math.round(dy * 2);
+      if (seen[key]) return;
+      seen[key] = 1;
+      pdf.rect(dx - 3.1, dy - 3.1, 6.2, 6.2, '#FFFFFF', 3.1, 0.95);
+      pdf.rect(dx - 2.2, dy - 2.2, 4.4, 4.4, '#E11D2E', 2.2, 0.9);
+    });
+    if (mi.credit) pdf.text(mi.credit, mx + mw - 3, my + mh - 3, { size: 5.5, color: MUTED, align: 'right' });
+    /* beside the map: the key and the count by region */
+    const sx = L + mw + 14, sw = R - sx;
+    let sy = my;
+    pdf.rect(sx, sy, 6.2, 6.2, '#E11D2E', 3.1);
+    pdf.text('Where a photo was taken', sx + 11, sy + 5.6, { size: 8, color: INK });
+    sy += 22;
+    label('By region', sx, sy + 4); sy += 10;
+    pdf.text('Photos', R - 36, sy + 7, { size: 6.8, bold: true, color: MUTED, align: 'right' });
+    pdf.text('On map', R - 4, sy + 7, { size: 6.8, bold: true, color: MUTED, align: 'right' });
+    sy += 12;
+    pdf.line(sx, sy, R, sy, LINE, 0.7);
+    m.byRegion.forEach((r, i) => {
+      const rh = 15.5;
+      if (i % 2) pdf.rect(sx, sy, sw, rh, PAPER, 0);
+      pdf.text(pdf.fit(r.abbr === '—' ? 'No region' : regionShort(r.abbr), 8.2, false, sw - 74), sx + 5, sy + 10.5, { size: 8.2, color: INK });
+      pdf.text(fmtNum(r.n, 0), R - 36, sy + 10.5, { size: 8.2, bold: true, color: INK, align: 'right' });
+      pdf.text(fmtNum(r.on, 0), R - 4, sy + 10.5, { size: 8.2, color: r.on < r.n ? ORANGE : INK, align: 'right' });
+      sy += rh;
+    });
+    pdf.line(sx, sy, R, sy, LINE, 0.7);
+    pdf.text('Total', sx + 5, sy + 11, { size: 8.2, bold: true, color: INK });
+    pdf.text(fmtNum(m.total, 0), R - 36, sy + 11, { size: 8.2, bold: true, color: INK, align: 'right' });
+    pdf.text(fmtNum(m.geo.length, 0), R - 4, sy + 11, { size: 8.2, bold: true, color: INK, align: 'right' });
+    sy += 28;
+    const off = m.total - m.geo.length;
+    if (off) {
+      const words = (fmtNum(off, 0) + (off === 1 ? ' photo has' : ' photos have') + ' no location, or one outside the Philippines, so ' +
+        (off === 1 ? 'it is' : 'they are') + ' not on the map. An orange number marks a region with such photos.').split(' ');
+      let line = '';
+      words.forEach(wd => {
+        const tryL = line ? line + ' ' + wd : wd;
+        if (pdf.width(tryL, 7.4) > sw && line) { pdf.text(line, sx, sy, { size: 7.4, color: MUTED }); sy += 10; line = wd; } else line = tryL;
+      });
+      if (line) pdf.text(line, sx, sy, { size: 7.4, color: MUTED });
+    }
+  }
 
   /* ---- the photos, in the collage chosen on the page: they start on a new page ---- */
   fresh();
@@ -9180,6 +9444,7 @@ function photoReportMenu(d, abbr) {
         }))));
         const want = Array.from(size.keys());
         const logos = prLogos();
+        const mapImg = prMapImage().catch(() => null);
         const jpegs = new Map();
         let done = 0, blocked = 0, at = 0;
         const worker = async () => {
@@ -9203,7 +9468,8 @@ function photoReportMenu(d, abbr) {
         if (stop) return;
         say('Building the PDF…', 0.94);
         await sleep(30);
-        const blob = prPdf(model, jpegs, await logos);
+        say('Drawing the map…', 0.93);
+        const blob = prPdf(model, jpegs, await logos, await mapImg);
         const missed = blocked ? ' · ' + blocked + ' ' + (blocked === 1 ? 'picture' : 'pictures') + ' could not be read' : '';
         const file = prShareable(blob, model.file);
         if (file && !m.closed) {
