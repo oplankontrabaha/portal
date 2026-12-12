@@ -1885,6 +1885,46 @@ body.classic .rg-btn{border-radius:0}
   .auth-head .h2{font-size:20px}
 }
 
+/* ---------- phones: the region buttons never slide under "Send code" ----------
+   While the region buttons show, the picker keeps their full height (the card
+   scrolls if the screen is too short); only an office list shrinks and scrolls.
+   On a phone the 18 buttons sit in 6 columns, so they take 3 rows, not 4. */
+.pk-fill:has(.rg-grid),.pk-fill .pk-body:has(.rg-grid){flex:0 0 auto!important;min-height:auto}
+.pk-fill .pk-body:has(.rg-grid){overflow:visible}
+@media(max-width:520px){
+  .rg-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  .rg-btn{height:44px;padding:3px 1px;min-width:0}
+  .rg-btn b{font-size:16px}
+  .rg-btn b.long{font-size:10.5px;letter-spacing:-.2px}
+  .rg-btn small{font-size:9.5px}
+}
+/* short phone screens (an iPhone with the browser bars showing) */
+@media(max-width:520px) and (max-height:700px){
+  .auth-head{margin-bottom:8px}
+  .auth-head p{font-size:12px;line-height:1.35}
+  .pk-fill .pk-find{margin-bottom:8px}
+  .pk-fill .pk-find .input{height:40px}
+  .pk-label{margin-bottom:6px}
+  .rg-btn{height:42px}
+  .auth-body .btn.block{height:42px}
+}
+/* on a phone or tablet the card is as tall as what it shows (no empty white
+   space under the buttons); an office list still stops at the screen's edge and scrolls */
+@media(max-width:960px){ .gate-panel{align-items:flex-start} }
+
+/* ---------- iPhone / iPad polish ----------
+   · Safari zooms the whole page when you tap a box whose text is under 16px,
+     so on touch screens the typing boxes use 16px.
+   · no grey flash on tap, no text blown up when the phone is turned sideways,
+     and the sign-in card keeps clear of the home bar. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,.btn,.rg-btn,.office,label{-webkit-tap-highlight-color:transparent}
+@media(pointer:coarse){
+  .input,select.input,textarea.input,.dp-pick .input,input.input,
+  body.classic .input,body.classic select.input,body.classic textarea.input,body.classic .dp-pick .input{font-size:16px}
+}
+@media(max-width:960px){ .gate-panel{padding-bottom:calc(10px + var(--safe-b))} }
+
 </style>
 </head>
 <body>
@@ -3474,11 +3514,16 @@ function refreshBoot(force) {
     S.boot = b;
     S.bootAt = Date.now();
     savedPut('boot', b);
+    /* the version under the card follows the server (the kept copy may be older) */
+    const ver = document.getElementById('gateVer');
+    if (ver) ver.textContent = gateVersion(b);
     /* the office lists on the sign-in page draw themselves again */
     ['siSearch', 'rgSearch'].forEach(id => { const x = document.getElementById(id); if (x && typeof x.oninput === 'function') x.oninput(); });
   }).catch(() => {}).then(() => { S.bootBusy = false; });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.token && !$('#gate').hidden) refreshBoot(); });
+
+function gateVersion(b) { return ((b.app && b.app.name) || 'OKB Portal') + (b.app && b.app.version ? ' ' + b.app.version : ''); }
 
 function hideBoot() {
   const b = $('#boot');
@@ -3520,7 +3565,7 @@ function showGate(tab, preset) {
       '<div class="auth-tabs"><button data-tab="signin">' + ic('key') + 'Sign in</button><button data-tab="register">' + ic('building') + 'Register office</button></div>' +
       '<div class="auth-body" id="authBody"></div>' +
       '<div class="auth-foot"><button type="button" class="link" id="gateView">' + ic('layout') + '<span></span></button>' +
-      '<span>' + esc((b.app && b.app.name) || 'OKB Portal') + (b.app && b.app.version ? ' ' + esc(b.app.version) : '') + '</span></div></div></section>';
+      '<span id="gateVer">' + esc(gateVersion(b)) + '</span></div></div></section>';
   $$('.auth-tabs button', g).forEach(btn => { btn.onclick = () => setGateTab(btn.dataset.tab); });
   $('#gateView').onclick = () => setSimple(!isSimple());
   paintViewLabels();
@@ -3635,7 +3680,10 @@ function mountPicker(el, st, onChange) {
   const go = (dir, after) => {
     const k = keyOf();
     if (REDUCED || isSimple() || !shown || k === shown || !body.isConnected) { draw(); if (after) after(); return; }
-    const fill = !!body.closest('.pk-fill');            // fills the card: its height never changes
+    /* the picker fills a stretched card (its height never changes); on a phone the
+       card fits its content, so the box glides to its new height */
+    const panel = body.closest('.gate-panel');
+    const fill = !!body.closest('.pk-fill') && !!panel && getComputedStyle(panel).alignItems === 'stretch';
     const h0 = body.offsetHeight;
     if (!fill) body.style.height = h0 + 'px';
     body.classList.add('pk-moving', dir < 0 ? 'pk-out-back' : 'pk-out');
