@@ -2083,7 +2083,7 @@ const OKB = {
   VIEW_KEY: 'okb-portal-view',      // 'simple' = the plain grey look, remembered per device
   LOGO_OKB: 'https://lh3.googleusercontent.com/d/10xNS0UasomLq_n0sWmRpd2ioaGwzB97j',
   LOGO_DPWH: 'https://lh3.googleusercontent.com/d/15r0-MS1qhh_cizTu42-x8KjHpsMvKzmu',
-  PIN_MAX_METERS: 600,      // a hand-placed photo pin must be this close to the waterway
+  PIN_MAX_METERS: 200,      // a hand-placed photo pin must be this close to the waterway
   TRACE_SPACING: 20,        // metres between saved points of a traced waterway
   PHOTO_MAX_EDGE: 1920,     // photos are shrunk to this long edge before sending
   PHOTO_QUALITY: 0.82
@@ -7294,7 +7294,7 @@ function drawStrip(canvas, segs) {
    PHOTO DESK
    Every photo needs a date taken and a location, like the Photo Desk:
    both are read from the camera data when present; otherwise the office
-   enters the date and pins the spot (within 600 m of the waterway).
+   enters the date and pins the spot (within 200 m of the waterway).
    ===================================================================== */
 
 ROUTES.photos = async (el, args) => {
@@ -7464,14 +7464,20 @@ ROUTES.photos = async (el, args) => {
         draw();
       } }]
     });
+    let guide = null;
     setTimeout(async () => {
       let pm;
       try { pm = await makeMap($('#pinMap', m.el), { maxZoom: 21 }); } catch (e) { return; }
       const renderer = L.canvas({ padding: 0.3 });
       const g = L.featureGroup().addTo(pm);
-      buildSegments(line, d.stats.gapThreshold).forEach(s => {
+      const segs = buildSegments(line, d.stats.gapThreshold);
+      segs.forEach(s => {
         L.polyline([[line[s.a].lat, line[s.a].lng], [line[s.b].lat, line[s.b].lng]], { renderer, color: WATER, weight: 5 }).addTo(g);
       });
+      /* The traced points plus a point every 20 m along each drawn section, so
+         a spot on the line between two far-apart points still counts. */
+      guide = line.slice();
+      segs.forEach(s => { densify([line[s.a], line[s.b]], 20).forEach(p => guide.push(p)); });
       /* The area a pin may go: one even, light tint with a thin edge, under the
          waterway line. The circles are drawn solid on their own layer and the
          whole layer is faded once, so where they overlap the colour does not
@@ -7480,9 +7486,21 @@ ROUTES.photos = async (el, args) => {
       const zp = pm.getPane('pinZone');
       zp.style.zIndex = 350; zp.style.opacity = '.32'; zp.style.pointerEvents = 'none';
       const zr = L.canvas({ pane: 'pinZone', padding: 0.3 });
-      const stride = Math.max(1, Math.ceil(line.length / 80));
-      const zone = line.filter((p, i) => i % stride === 0 || i === line.length - 1);
-      const zc = (p, o) => L.circle([p.lat, p.lng], Object.assign({ renderer: zr, pane: 'pinZone', radius: OKB.PIN_MAX_METERS, interactive: false }, o)).addTo(pm);
+      const R = OKB.PIN_MAX_METERS;
+      /* one circle per small square of the map (about half the radius wide),
+         at most 1,500, so the band has no gaps even along a long river */
+      let step = R / 2, zone = [];
+      for (let k = 0; k < 8; k++) {
+        const cells = {}, dLat = step / 111320;
+        zone = guide.filter(p => {
+          const key = Math.round(p.lat / dLat) + ':' + Math.round(p.lng / (dLat / Math.max(.2, Math.cos(p.lat * Math.PI / 180))));
+          if (cells[key]) return false;
+          return (cells[key] = true);
+        });
+        if (zone.length <= 1500) break;
+        step *= 1.5;
+      }
+      const zc = (p, o) => L.circle([p.lat, p.lng], Object.assign({ renderer: zr, pane: 'pinZone', radius: R, interactive: false }, o)).addTo(pm);
       zone.forEach(p => zc(p, { stroke: true, color: '#E65100', weight: 7, fill: false }));
       zone.forEach(p => zc(p, { stroke: false, fillColor: '#FFD2B0', fillOpacity: 1 }));
       let marker = null;
@@ -7495,7 +7513,7 @@ ROUTES.photos = async (el, args) => {
       if (b.isValid()) pm.fitBounds(b, { padding: [30, 30], maxZoom: 17 });
       pm.on('click', e => {
         const pt = { lat: e.latlng.lat, lng: e.latlng.lng };
-        const dist = line.length ? nearestDistance(pt, line) : 0;
+        const dist = line.length ? nearestDistance(pt, guide || line) : 0;
         if (line.length && dist > OKB.PIN_MAX_METERS) {
           $('#pinNote', m.el).innerHTML = '<span style="color:var(--bad)">That spot is ' + fmtNum(dist, 0) + ' m from the waterway. Pins must be within ' + OKB.PIN_MAX_METERS + ' m — try inside the shaded area.</span>';
           return;
