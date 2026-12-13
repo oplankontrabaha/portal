@@ -7472,8 +7472,19 @@ ROUTES.photos = async (el, args) => {
       buildSegments(line, d.stats.gapThreshold).forEach(s => {
         L.polyline([[line[s.a].lat, line[s.a].lng], [line[s.b].lat, line[s.b].lng]], { renderer, color: WATER, weight: 5 }).addTo(g);
       });
+      /* The area a pin may go: one even, light tint with a thin edge, under the
+         waterway line. The circles are drawn solid on their own layer and the
+         whole layer is faded once, so where they overlap the colour does not
+         pile up. Edges first, fills over them: only the outer edge stays. */
+      pm.createPane('pinZone');
+      const zp = pm.getPane('pinZone');
+      zp.style.zIndex = 350; zp.style.opacity = '.32'; zp.style.pointerEvents = 'none';
+      const zr = L.canvas({ pane: 'pinZone', padding: 0.3 });
       const stride = Math.max(1, Math.ceil(line.length / 80));
-      line.forEach((p, i) => { if (i % stride === 0) L.circle([p.lat, p.lng], { renderer, radius: OKB.PIN_MAX_METERS, stroke: false, fillColor: '#FFB27E', fillOpacity: .12, interactive: false }).addTo(pm); });
+      const zone = line.filter((p, i) => i % stride === 0 || i === line.length - 1);
+      const zc = (p, o) => L.circle([p.lat, p.lng], Object.assign({ renderer: zr, pane: 'pinZone', radius: OKB.PIN_MAX_METERS, interactive: false }, o)).addTo(pm);
+      zone.forEach(p => zc(p, { stroke: true, color: '#E65100', weight: 7, fill: false }));
+      zone.forEach(p => zc(p, { stroke: false, fillColor: '#FFD2B0', fillOpacity: 1 }));
       let marker = null;
       const place = ll => {
         if (marker) marker.remove();
