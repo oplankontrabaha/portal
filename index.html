@@ -10592,13 +10592,15 @@ function prPdf(m, jpegs, logos, mapImg) {
       pdf.text(fmtNum(sec.n, 0) + (sec.n === 1 ? ' PHOTO' : ' PHOTOS'), R - 10, y + 15.5, { size: 11, font: 'head', color: '#D3DFF7', align: 'right' });
       y += 32;
     }
+    /* a single column narrower than the page (size 75%) sits in the middle, with its heading */
+    const OX = m.cols === 1 && m.colW < CW - 1 ? (CW - m.colW) / 2 : 0, GL = L + OX, GW = CW - 2 * OX;
     sec.groups.forEach(g => {
       room(36 + (g.rows[0] ? g.rows[0].h + PR_GAP : 0));
       /* the waterway as a section heading, in the style of the portal's header */
-      const name = pdf.fit(g.name.toUpperCase(), 18, 'head', CW * 0.7);
-      let hx = L + pdf.text(name, L, y + 15, { size: 18, font: 'head', color: DEEP });
+      const name = pdf.fit(g.name.toUpperCase(), 18, 'head', GW * 0.7);
+      let hx = GL + pdf.text(name, GL, y + 15, { size: 18, font: 'head', color: DEEP });
       if (g.abbr) pdf.text('  ' + regionShort(g.abbr).toUpperCase(), hx, y + 15, { size: 18, font: 'head', color: ORANGE });
-      if (g.site) pdf.text(pdf.fit(g.site, 9, false, CW), L, y + 27, { size: 9, color: MUTED });
+      if (g.site) pdf.text(pdf.fit(g.site, 9, false, GW), GL, y + 27, { size: 9, color: MUTED });
       y += g.site ? 34 : 24;
       /* the collage, in as many columns as the size asks for; a long one continues on the next page */
       const tileAt = (t, ox, oy) => {
@@ -10616,7 +10618,7 @@ function prPdf(m, jpegs, logos, mapImg) {
         let tallest = 0;
         cols.forEach((col, ci) => {
           let cy = y;
-          const cx = L + ci * (m.colW + PR_COLGAP);
+          const cx = GL + ci * (m.colW + PR_COLGAP);
           col.forEach(row => { row.tiles.forEach(t => tileAt(t, cx, cy)); cy += row.h + PR_GAP; });
           tallest = Math.max(tallest, cy - y);
         });
@@ -10625,7 +10627,7 @@ function prPdf(m, jpegs, logos, mapImg) {
         y += tallest;
         if (left.length) fresh();
       }
-      if (g.hidden) { pdf.text('+ ' + fmtNum(g.hidden, 0) + ' more ' + (g.hidden === 1 ? 'photo' : 'photos') + ' of this waterway that day', L, y + 6, { size: 7.2, color: MUTED }); y += 10; }
+      if (g.hidden) { pdf.text('+ ' + fmtNum(g.hidden, 0) + ' more ' + (g.hidden === 1 ? 'photo' : 'photos') + ' of this waterway that day', GL, y + 6, { size: 7.2, color: MUTED }); y += 10; }
       y += 20;      /* a clear break after each waterway */
     });
     if (sec.more) { room(12); pdf.text(fmtNum(sec.more, 0) + ' more photos were taken this day than the portal lists at once.', L, y, { size: 7.5, color: MUTED }); y += 12; }
@@ -10666,8 +10668,8 @@ function prPrint(m) {
     '<p class="pr-note">' + (m.kind === 'day' ? 'Every photo on the following pages was taken on ' + esc(prLong(m.range.from)) : 'Each photo on the following pages was taken on the day of its section') +
     ', unless another date is printed on the picture. The small number at the lower right of a picture is its submission number.</p>' +
     '<div class="pr-photos">' + m.sections.map(sec => (m.kind !== 'day' ? '<h2>' + esc(dayParts(sec.date).long + ', ' + prLong(sec.date)) + '<span>' + sec.n + (sec.n === 1 ? ' photo' : ' photos') + '</span></h2>' : '') +
-      sec.groups.map(g => '<section><h3>' + esc(g.name) + (g.abbr ? ' <em>' + esc(regionShort(g.abbr)) + '</em>' : '') + '</h3>' + (g.site ? '<div class="pr-site">' + esc(g.site) + '</div>' : '') +
-        '<div class="prc" style="columns:' + m.cols + ';max-width:' + (m.cols === 1 && m.size === 75 ? '75%' : '100%') + '">' +
+      sec.groups.map(g => '<section' + (m.cols === 1 && m.size === 75 ? ' style="max-width:75%;margin-left:auto;margin-right:auto"' : '') + '><h3>' + esc(g.name) + (g.abbr ? ' <em>' + esc(regionShort(g.abbr)) + '</em>' : '') + '</h3>' + (g.site ? '<div class="pr-site">' + esc(g.site) + '</div>' : '') +
+        '<div class="prc" style="columns:' + m.cols + '">' +
         g.rows.map(r => '<div class="prm prm-' + r.kind + '">' + r.tiles.map((t, j) => tile(t.p, r.kind, j)).join('') + '</div>').join('') + '</div>' +
         (g.hidden ? '<p class="pr-note">+ ' + g.hidden + ' more of this waterway that day</p>' : '') + '</section>').join('')).join('') + '</div>';
   document.body.appendChild(box);
