@@ -2006,6 +2006,11 @@ body.okb-intro .gate-top .hp.in{opacity:1;transform:none;filter:none}
 /* phones: the ZIP button fits on the same row as the others (a little less space between them) */
 @media(max-width:430px){ .dp .dp-top{column-gap:5px} .dp-top .dp-tools .btn.sm{padding:0 6px} }
 
+/* ---------- sign-in dots (SignFx): while a sign-in is checked, the page's dots circle the card ---------- */
+#okbSignFx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+body::before{transition:opacity .7s cubic-bezier(.4,0,.2,1)}
+body.sfx::before{opacity:0;transition-duration:.35s}
+
 </style>
 </head>
 <body>
@@ -4024,6 +4029,7 @@ async function signInPassword() {
   SI.email = email;
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px"></span><span>Checking…</span>';
+  SignFx.begin();                      // the page's dots circle the card while the password is checked
   try {
     const res = await api('loginPassword', { email: email, password: pw });
     try { localStorage.setItem('okb-admin-email', email); } catch (e) { /* ignore */ }
@@ -4031,8 +4037,10 @@ async function signInPassword() {
     saveSession();
     SI.step = 'pick';
     toast('Welcome, ' + res.me.officeShort + '!', 'ok');
+    SignFx.end(true);                  // … and spread out behind the portal
     enterApp(true);
   } catch (err) {
+    SignFx.end(false);
     btn.disabled = false;
     btn.innerHTML = ic('key') + '<span>Sign in</span>';
     const pwEl = $('#siPw');
@@ -4048,6 +4056,7 @@ async function verifyLogin(value, code) {
   if (!btn || btn.disabled) return;
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px"></span>Checking…';
+  SignFx.begin();                      // the page's dots circle the card while the code is checked
   try {
     const res = await api('login', Object.assign({ code: value }, SI.target));
     S.token = res.token; S.me = res.me; S.expires = res.expires;
@@ -4055,8 +4064,10 @@ async function verifyLogin(value, code) {
     clearInterval(SI.timer);
     SI.step = 'pick';
     toast('Welcome, ' + res.me.officeShort + '!', 'ok');
+    SignFx.end(true);                  // … and spread out behind the portal
     enterApp(true);
   } catch (err) {
+    SignFx.end(false);
     btn.disabled = false;
     btn.innerHTML = ic('key') + 'Sign in';
     code.shake();
@@ -4360,6 +4371,243 @@ async function submitRegistration() {
     if (err.code === 'CODE') { RG.proof = ''; RG.codeSent = false; RG.step = 2; renderRegister(); }
   }
 }
+
+/* =====================================================================
+   SIGN-IN DOTS (Dec 2026)
+   While the portal checks a password or a sign-in code, the page's faint
+   background dots lift off and circle the sign-in card, as in the opening
+   animation. When the check is done they fly back and spread evenly over
+   the page again: behind the portal when the sign-in worked, behind the
+   card when it did not.
+   Every dot starts and ends exactly on a dot of the page's own pattern,
+   so the switch between the drawn dots and the page's dots is not seen.
+   Modern view only; skipped when the device asks for less motion or has
+   no 3D drawing.
+   ===================================================================== */
+const SignFx = (() => {
+  'use strict';
+  const GRID = 20, MAX = 6500;                  // the page's dots are 20 px apart, centred at 10, 30, 50 …
+  const DOT = [13 / 255, 71 / 255, 161 / 255, 0.24], DOT_S = 2.3;      // how a page dot looks when drawn
+  const ORB = [0.12, 0.3, 0.72, 0.62], ORB_S = 2.2;                    // a dot circling the card (as in the opening)
+  const IN_DUR = 0.95, OUT_DUR = 1.25, OUT_SPREAD = 0.75, FADE = 0.75, LONGEST = 60;
+  let st = null;
+
+  const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+  const inOut = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const now = () => performance.now() / 1000;
+
+  function allowed() {
+    if (document.body.classList.contains('classic')) return false;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (typeof OKBIntro !== 'undefined' && OKBIntro.running) return false;
+    return true;
+  }
+
+  /* a point on the outline of a rounded rectangle (half sizes hw, hh, corner rc), f = 0…1 clockwise from the top-left */
+  function rrPoint(hw, hh, rc, f, out) {
+    rc = Math.min(rc, hw, hh);
+    const sx = 2 * (hw - rc), sy = 2 * (hh - rc), q = Math.PI / 2 * rc, L = 2 * sx + 2 * sy + 4 * q;
+    let d = f * L;
+    const seg = [[sx, 0], [q, 1], [sy, 0], [q, 1], [sx, 0], [q, 1], [sy, 0], [q, 1]];
+    const s0 = [[-hw + rc, -hh, 1, 0], [hw - rc, -hh + rc, -Math.PI / 2], [hw, -hh + rc, 0, 1], [hw - rc, hh - rc, 0],
+                [hw - rc, hh, -1, 0], [-hw + rc, hh - rc, Math.PI / 2], [-hw, hh - rc, 0, -1], [-hw + rc, -hh + rc, Math.PI]];
+    for (let k = 0; k < 8; k++) {
+      const [len, curved] = seg[k];
+      if (d <= len || k === 7) {
+        const p = s0[k];
+        if (curved) { const a = p[2] + Math.min(d, len) / rc; out[0] = p[0] + Math.cos(a) * rc; out[1] = p[1] + Math.sin(a) * rc; }
+        else { out[0] = p[0] + p[2] * d; out[1] = p[1] + p[3] * d; }
+        return out;
+      }
+      d -= len;
+    }
+    return out;
+  }
+
+  /* round, soft points, a little bigger when nearer (the same look as the opening animation) */
+  const VS = `attribute vec3 aP; attribute vec4 aC; attribute float aS;
+uniform vec2 uV; uniform float uD, uDpr; varying vec4 vC;
+void main(){
+  float s = uD / (uD - aP.z);
+  vec2 c = uV * .5, p = (aP.xy - c) * s;
+  gl_Position = vec4(p.x / c.x, -p.y / c.y, 0., 1.);
+  gl_PointSize = aS * s * uDpr; vC = aC;
+}`;
+  const FS = `precision mediump float; varying vec4 vC;
+void main(){
+  float r = length(gl_PointCoord - .5) * 2.;
+  float a = (1. - smoothstep(.45, 1., r)) * vC.a;
+  if (a < .004) discard;
+  gl_FragColor = vec4(vC.rgb * a, a);
+}`;
+
+  function makeGL(canvas) {
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+    if (!gl) return null;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+    const loc = { p: gl.getAttribLocation(prog, 'aP'), c: gl.getAttribLocation(prog, 'aC'), s: gl.getAttribLocation(prog, 'aS'),
+      v: gl.getUniformLocation(prog, 'uV'), d: gl.getUniformLocation(prog, 'uD'), dpr: gl.getUniformLocation(prog, 'uDpr') };
+    gl.uniform1f(loc.d, 1400);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+    return { gl, loc, bP: gl.createBuffer(), bC: gl.createBuffer(), bS: gl.createBuffer() };
+  }
+
+  function cardBox(card) {
+    const r = card.getBoundingClientRect();
+    return r.width > 0 ? { cx: r.left + r.width / 2, cy: r.top + r.height / 2, hw: r.width / 2, hh: r.height / 2 } : null;
+  }
+
+  /* the portal starts checking: the dots lift off and circle the card */
+  function begin() {
+    if (st && st.phase === 'out') { toPhase('in'); return; }        // a quick second try: they turn back to the card
+    if (st || !allowed()) return;
+    const g = document.getElementById('gate'), card = g && !g.hidden && g.querySelector('.auth');
+    const box = card && cardBox(card);
+    if (!box) return;
+    const canvas = document.createElement('canvas');
+    canvas.id = 'okbSignFx'; canvas.setAttribute('aria-hidden', 'true');
+    const R = makeGL(canvas);
+    if (!R) return;
+
+    const W = innerWidth, H = innerHeight;
+    /* the page's dots on this screen; on a very large screen a share of them (the page's own dots fill the rest back in) */
+    let homes = [];
+    for (let y = GRID / 2; y < H; y += GRID) for (let x = GRID / 2; x < W; x += GRID) homes.push(x, y);
+    let n = homes.length / 2;
+    if (n > MAX) {
+      const keep = [];
+      for (let i = 0; i < n; i++) if (Math.random() < MAX / n) keep.push(homes[2 * i], homes[2 * i + 1]);
+      homes = keep; n = homes.length / 2;
+    }
+    st = {
+      phase: 'in', t0: now(), start: now(), n, W, H, DPR: Math.min(2, window.devicePixelRatio || 1), R, canvas, card, box,
+      rad: parseFloat(getComputedStyle(card).borderTopLeftRadius) || 20,
+      home: new Float32Array(homes), rnd: new Float32Array(n * 4).map(Math.random),
+      pos: new Float32Array(n * 3), col: new Float32Array(n * 4), size: new Float32Array(n),
+      fromP: new Float32Array(n * 3), fromC: new Float32Array(n * 4), fromS: new Float32Array(n),
+      delay: new Float32Array(n), ok: false, faded: false, raf: 0
+    };
+    for (let i = 0; i < n; i++) {
+      st.pos[3 * i] = st.home[2 * i]; st.pos[3 * i + 1] = st.home[2 * i + 1]; st.pos[3 * i + 2] = 0;
+      st.col.set(DOT, 4 * i); st.size[i] = DOT_S;
+    }
+    size();
+    document.body.appendChild(canvas);
+    toPhase('in');
+    document.body.classList.add('sfx');          // the page's own dots fade as the drawn ones lift off
+    st.raf = requestAnimationFrame(frame);
+  }
+
+  /* the check is done: the dots spread back over the page */
+  function end(ok) {
+    if (!st || st.phase === 'out') return;
+    st.ok = !!ok;
+    toPhase('out');
+  }
+
+  function toPhase(phase) {
+    const s = st;
+    s.phase = phase; s.t0 = now();
+    s.fromP.set(s.pos); s.fromC.set(s.col); s.fromS.set(s.size);
+    s.faded = false;
+    document.body.classList.add('sfx');
+    const { cx, cy } = s.box, far = Math.hypot(Math.max(cx, s.W - cx), Math.max(cy, s.H - cy)) || 1;
+    for (let i = 0; i < s.n; i++) {
+      const d = Math.hypot(s.home[2 * i] - cx, s.home[2 * i + 1] - cy) / far, r = s.rnd[4 * i + 2];
+      /* in: the dots nearest the card leave first, the far ones follow (an inward pull)
+         out: the ones that belong near the card land first, the wave spreads to the corners */
+      s.delay[i] = phase === 'in' ? 0.05 + 0.45 * d + 0.08 * r : (0.04 + OUT_SPREAD * d) * (0.9 + 0.2 * r);
+    }
+  }
+
+  function size() {
+    const s = st, { gl, loc } = s.R;
+    s.W = innerWidth; s.H = innerHeight;
+    s.canvas.width = Math.round(s.W * s.DPR); s.canvas.height = Math.round(s.H * s.DPR);
+    gl.viewport(0, 0, s.canvas.width, s.canvas.height);
+    gl.uniform2f(loc.v, s.W, s.H); gl.uniform1f(loc.dpr, s.DPR);
+  }
+
+  const RP = [0, 0];
+  function frame() {
+    const s = st;
+    if (!s) return;
+    if (innerWidth !== s.W || innerHeight !== s.H) size();
+    const t = now() - s.t0, clock = now() - s.start;
+    if (s.phase === 'in') {
+      const g = document.getElementById('gate');
+      if (!g || g.hidden || !s.card.isConnected) { end(false); }
+      else { const b = cardBox(s.card); if (b) s.box = b; }
+      if (s.phase === 'in' && t > LONGEST) end(false);              // nothing heard for a minute: give the page back its dots
+    }
+    const { cx, cy, hw, hh } = s.box, mn = Math.min(s.W, s.H), spin = clock * 0.012;
+    let landed = 0;
+    for (let i = 0; i < s.n; i++) {
+      const i2 = 2 * i, i3 = 3 * i, i4 = 4 * i, r0 = s.rnd[i4], r1 = s.rnd[i4 + 1], r2 = s.rnd[i4 + 2], r3 = s.rnd[i4 + 3];
+      let tx, ty, tz, tc, ts, bow, lift, e, arc;
+      if (s.phase === 'in') {
+        /* its place around the card: rings with the card's shape, most close to it, fewer farther out, slowly turning */
+        const off = 16 + mn * 0.2 * Math.pow(r1, 1.5);
+        rrPoint(hw + off, hh + off, s.rad + off, (r3 + spin) % 1, RP);
+        tx = cx + RP[0]; ty = cy + RP[1] + Math.sin(clock * 0.8 + r0 * 9) * 4; tz = (r2 * 2 - 1) * 30;
+        tc = ORB; ts = ORB_S; bow = 120; lift = 200 + r1 * 140;
+        e = inOut((t - s.delay[i]) / IN_DUR);
+      } else {
+        tx = s.home[i2]; ty = s.home[i2 + 1]; tz = 0; tc = DOT; ts = DOT_S; bow = 30; lift = 90;
+        e = inOut((t - s.delay[i]) / OUT_DUR);
+        if (e >= 1) landed++;
+      }
+      arc = Math.sin(Math.PI * e);
+      const fx = s.fromP[i3], fy = s.fromP[i3 + 1], fz = s.fromP[i3 + 2];
+      s.pos[i3] = fx + (tx - fx) * e + arc * (r0 * 2 - 1) * bow;
+      s.pos[i3 + 1] = fy + (ty - fy) * e + arc * (r3 * 2 - 1) * bow;
+      s.pos[i3 + 2] = fz + (tz - fz) * e + arc * lift;
+      for (let k = 0; k < 4; k++) s.col[i4 + k] = s.fromC[i4 + k] + (tc[k] - s.fromC[i4 + k]) * e;
+      if (s.phase === 'out') s.col[i4 + 3] += 0.14 * arc;            // a small glint in flight
+      s.size[i] = s.fromS[i] + (ts - s.fromS[i]) * e + arc * 1.3;
+    }
+    /* out: once most have landed the page's own dots come back under them and the drawn ones fade away */
+    let alpha = 1;
+    if (s.phase === 'out') {
+      const lastLand = OUT_SPREAD * 1.1 + 0.04 + OUT_DUR;
+      if (!s.faded && (landed / s.n > 0.92 || t > lastLand)) { s.faded = t; document.body.classList.remove('sfx'); }
+      if (s.faded) alpha = 1 - clamp((t - s.faded) / FADE);
+      if (s.faded && alpha <= 0) { stop(); return; }
+    }
+    draw(alpha);
+    s.raf = requestAnimationFrame(frame);
+  }
+
+  function draw(alpha) {
+    const s = st, { gl, loc, bP, bC, bS } = s.R;
+    let col = s.col;
+    if (alpha < 1) { col = s._c || (s._c = new Float32Array(s.col.length)); for (let i = 0; i < col.length; i++) col[i] = s.col[i] * (i % 4 === 3 ? alpha : 1); }
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, s.pos, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(loc.p); gl.vertexAttribPointer(loc.p, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bC); gl.bufferData(gl.ARRAY_BUFFER, col, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(loc.c); gl.vertexAttribPointer(loc.c, 4, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.bufferData(gl.ARRAY_BUFFER, s.size, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(loc.s); gl.vertexAttribPointer(loc.s, 1, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.POINTS, 0, s.n);
+  }
+
+  function stop() {
+    if (!st) return;
+    cancelAnimationFrame(st.raf);
+    const ext = st.R.gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
+    st.canvas.remove();
+    document.body.classList.remove('sfx');
+    st = null;
+  }
+
+  return { begin, end, stop, get running() { return !!st; }, get phase() { return st ? st.phase : ''; } };
+})();
 
 /* =====================================================================
    OPENING ANIMATION of the sign-in page (Dec 2026)
