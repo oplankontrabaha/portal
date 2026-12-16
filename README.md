@@ -1,6 +1,6 @@
 # OKB Portal
 
-One app for every Oplan Kontra Baha report. Regional Offices and District Engineering Offices sign in with **their own official DPWH e-mail** and can:
+One app for every Oplan Kontra Baha report. Regional Offices and District Engineering Offices sign in with **their office and its password** (version 1.4; the e-mailed code is switched off for now) and can:
 
 - **Output & Sketch**: report the volume dredged and paint the cleaned stretches on the map.
 - **Photo Desk**: upload field photos. The date and location come from the camera, or the office enters the date and pins the spot.
@@ -64,6 +64,7 @@ Details are in **Requests from the Registration Portal** below.
 | `Config.gs` | Settings. **The only file you normally edit.** |
 | `Code.gs` | The doors in and out (page, API, `setup()`) and shared helpers |
 | `Auth.gs` | Office accounts, e-mailed sign-in codes, registration with memorandum |
+| `OfficePw.gs` | **New in 1.4.** Office + password sign-in while the e-mailed code is off, and the switch between the two |
 | `Data.gs` | Reads offices and places (PGD), waterways, volumes and photos (SSOT) |
 | `Submit.gs` | Output & Sketch, photos, waterway requests |
 | `Admin.gs` | Approvals, and copying approved waterways into the SSOT |
@@ -146,20 +147,29 @@ Administrators are: e-mails in `ADMIN_EMAILS` (the Secretariat), and accounts of
 
 ## How offices get in
 
+**Since version 1.4 the e-mailed code is switched off.** Offices sign in with their office and a password. The e-mail is still registered (notices go there); checking it with a code comes back later.
+
 1. **Register office**: choose the region and then the Regional Office or DEO, from the PGD's "DPWH DEOs" tab.
-2. Confirm the **official @dpwh.gov.ph e-mail** with a 6-digit code.
+2. Type the **official @dpwh.gov.ph e-mail** and **create a password** (at least 8 characters, with letters and numbers).
 3. Enter the focal person, designation and mobile number.
 4. Attach the **scanned memorandum** to the Task Force Commander that names that e-mail (PDF, JPG or PNG, up to 10 MB). A sample text is in the app.
 5. An administrator opens the memo in **Admin console ▸ Registrations** and approves or rejects it. The office gets an e-mail either way.
-6. **Sign in**: choose the office. The code goes to its approved e-mail, and the device stays signed in for 7 days.
+6. **Sign in**: choose the region, then the office, then type the password. The device stays signed in for 7 days and opens at that office next time.
 
+- **Changing the password:** Account ▸ Sign-in password (the current password is asked first). The other devices of that office are signed out.
+- **Forgotten password:** an administrator sets a new one in **Admin console ▸ Registrations ▸ New password** and passes it on. The portal never e-mails a password. The password of an administrator account can be set by the Secretariat only.
+- **An account approved before version 1.4** has no password: it shows "No password yet" in Registrations until one is set there.
+- Five wrong passwords in a row lock that office for 15 minutes.
+- Only a scrambled check of each password is kept (in the script's own settings). The Accounts tab shows **when** a password was set ("Password Set"), never the password.
+- **To switch the e-mailed code back on:** in the Apps Script project, Project Settings ▸ Script Properties, add `OKB_EMAIL_CODES` with the value `on`. No new version is needed; remove it to go back to passwords.
 - One approved e-mail per RO or DEO. A newer approved memorandum replaces the older account.
 - Regional Offices and DEOs see **every waterway of their region**. Each submission is saved under the office that sent it.
 
 ### Bureau of Equipment and OKB Task Force
 
 - On the sign-in page, choose **Central offices (administrators)** in the region list.
-- They register the same way: official e-mail, then the scanned memorandum. An administrator approves them.
+- They register the same way: official e-mail and a password of their own, then the scanned memorandum. An administrator approves them.
+- They sign in with the office, **their own e-mail and their own password**.
 - **Several people** can each have their own account in the same central office.
 - To let someone in without registering, put the e-mail in `Config.gs`:
 

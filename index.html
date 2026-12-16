@@ -2172,6 +2172,26 @@ body.classic .acct-opt.on{background:#FFF3E0;box-shadow:none;border-color:#E6510
 @media(max-width:520px){ .sr-opt{flex-wrap:wrap} }
 body.classic .sr-opts{border-radius:0;background:#F0F0F0;border-color:#A0A0A0}
 
+/* ---------- office + password sign-in (e-mailed codes off) ---------- */
+/* the chosen office, above its password: a solid card with the Change button */
+.si-office{display:flex;align-items:center;gap:12px;padding:11px 12px;margin:0 0 14px;border:1.5px solid var(--navy);border-radius:16px;background:#F3F7FE;box-shadow:0 8px 22px -14px rgba(13,42,102,.45),0 0 0 3px rgba(13,71,161,.08);animation:siOfficeIn .5s var(--ease) both}
+.si-office .grow{flex:1;min-width:0}
+.si-office b{display:block;font-size:15px;color:var(--navy-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si-office small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si-office .btn{flex:none}
+@keyframes siOfficeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#siOfForm .field{animation:siOfficeIn .5s var(--ease) both;animation-delay:.06s}
+#siOfForm .si-forgot{margin:-6px 0 14px}
+#siOfForm .btn.block{margin-top:2px}
+#rgPwForm .rg-pwhint{margin:-6px 0 0}
+#rgPwForm .g2 .field{margin-bottom:10px}
+@media (max-width:520px){#rgPwForm .g2{grid-template-columns:1fr;gap:0!important}}
+@media (prefers-reduced-motion:reduce){.si-office,#siOfForm .field{animation:none}}
+body.classic .si-office{border-radius:0;border:1px solid #7A7A7A;background:#CCE8FF;box-shadow:none;padding:5px 8px;margin-bottom:8px;animation:none}
+body.classic .si-office b{font:bold 12px Tahoma,Arial,sans-serif;color:#000}
+body.classic .si-office small{font:11px Tahoma,Arial,sans-serif;color:#333}
+body.classic #siOfForm .field{animation:none}
+
 </style>
 </head>
 <body>
@@ -3769,6 +3789,7 @@ function refreshBoot(force) {
   if (S.bootBusy || (!force && Date.now() - (S.bootAt || 0) < 20000)) return Promise.resolve();
   S.bootBusy = true;
   return api('bootstrap').then(b => {
+    const was = codesOff();
     S.boot = b;
     S.bootAt = Date.now();
     savedPut('boot', b);
@@ -3777,6 +3798,14 @@ function refreshBoot(force) {
     if (ver) ver.textContent = gateVersion(b);
     /* the office lists on the sign-in page draw themselves again */
     ['siSearch', 'rgSearch'].forEach(id => { const x = document.getElementById(id); if (x && typeof x.oninput === 'function') x.oninput(); });
+    /* the way of signing in changed (e-mailed codes turned off or on): the card is drawn again */
+    if (codesOff() !== was && !S.token && !$('#gate').hidden && $('#authBody')) {
+      SI.step = 'pick';
+      if (SI.tab === 'register' && RG.step > 1 && !RG.done) { RG.step = 2; RG.proof = ''; RG.codeSent = false; }
+      setGateTab(SI.tab || 'signin');
+    } else if (codesOff() && !S.token && typeof SI.redraw === 'function') {
+      try { SI.redraw(); } catch (e) { /* the card is not on the page */ }
+    }
   }).catch(() => {}).then(() => { S.bootBusy = false; });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.token && !$('#gate').hidden) refreshBoot(); });
@@ -3947,6 +3976,27 @@ function setGateTab(tab, preset) {
 }
 
 /* ---------------- shared bits ---------------- */
+/* E-mailed codes are off for now: offices sign in with their office and a password.
+   (A server that says nothing about it is an older one, which still sends codes.) */
+function codesOff() { return !!(S.boot && S.boot.app && S.boot.app.codes === false); }
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+function pwProblem(pw, email) {
+  if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Use a password of at least 8 characters, with letters and numbers.';
+  if (pw.length > 100) return 'That password is too long.';
+  if (email && pw.toLowerCase() === String(email).trim().toLowerCase()) return 'The password must not be the same as the e-mail.';
+  return '';
+}
+/* A password box with the eye that shows what was typed. */
+function pwBox(id, label, auto, hint) {
+  return '<div class="field"><label for="' + id + '">' + label + '</label><div class="input-wrap pw-wrap">' + ic('key') +
+    '<input class="input" id="' + id + '" name="' + (auto === 'new-password' ? 'new-password' : 'password') + '" type="password" autocomplete="' + auto + '" maxlength="100" placeholder="' + (hint || '') + '">' +
+    '<button type="button" class="pw-eye" data-eye="' + id + '" aria-label="Show the password">' + ic('eye') + '</button></div></div>';
+}
+function bindEyes(root) {
+  $$('[data-eye]', root).forEach(b => {
+    b.onclick = () => { const i = $('#' + b.dataset.eye, root); i.type = i.type === 'password' ? 'text' : 'password'; b.classList.toggle('on', i.type === 'text'); i.focus(); };
+  });
+}
 /* 'CO' in the region list stands for the central offices (administrators). */
 const CENTRAL = 'CO';
 function hasCentral() { return ((S.boot && S.boot.offices) || []).some(o => o.type === CENTRAL); }
@@ -4139,9 +4189,9 @@ function renderSignIn() {
       '<button type="button" class="pw-eye" id="siEye" aria-label="Show the password">' + ic('eye') + '</button></div></div>' +
       '<button type="submit" class="btn primary block" id="siPwGo">' + ic('key') + '<span>Sign in</span></button></form>' +
       '<div class="row mt-12"><button class="link" id="siBack">' + ic('back') + ' Office sign-in</button>' +
-      '<button class="link right" id="siSend">' + ic('send') + ' Send a code instead</button></div>';
+      (codesOff() ? '' : '<button class="link right" id="siSend">' + ic('send') + ' Send a code instead</button>') + '</div>';
     $('#siBack').onclick = () => { SI.mode = 'office'; renderSignIn(); };
-    $('#siSend').onclick = () => {
+    if ($('#siSend')) $('#siSend').onclick = () => {
       /* a code goes to an e-mail address; an account with a username has its password only */
       const v = String($('#siEmail').value || '').trim();
       if (v && v.indexOf('@') < 0) { toast('A code is sent to an e-mail address. With a username, sign in with its password.', ''); $('#siPw').focus(); return; }
@@ -4152,6 +4202,7 @@ function renderSignIn() {
     setTimeout(() => { const f = $('#siEmail'); if (f && f.value) $('#siPw').focus(); else if (f) f.focus(); }, 60);
     return;
   }
+  if (codesOff()) return renderSignInPw(body);
   body.innerHTML =
     '<div class="auth-head">' + tile('key', '', 'lg') + '<div><div class="h2">Office <em>sign-in</em></div>' +
     '<p>Choose your office. A 6-digit code goes to its official DPWH e-mail.</p></div></div>' +
@@ -4198,6 +4249,133 @@ function renderSignIn() {
   draw();
 }
 
+/* ---------------- sign in with office + password (e-mailed codes off) ----------------
+   Region, then office, then the password. Once an approved office is chosen the list
+   steps aside: the card shows that office, the password box and Sign in. A central
+   office has several people, so each also types their own e-mail. The device remembers
+   the office it last signed in with and opens at its password. */
+function lastOffice() {
+  try { return JSON.parse(localStorage.getItem('okb-last-office') || 'null') || null; } catch (e) { return null; }
+}
+function renderSignInPw(body) {
+  if (!SI.lastTried) {
+    SI.lastTried = true;
+    const last = lastOffice(), lo = last && officeById(last.id);
+    if (!SI.officeId && !SI.abbr && lo && lo.status === 'ACTIVE') { SI.officeId = lo.id; SI.abbr = officeGroup(lo); if (last.email && !SI.coEmail) SI.coEmail = last.email; }
+  }
+  const domain = (S.boot && S.boot.app && S.boot.app.domain) || 'dpwh.gov.ph';
+  body.innerHTML =
+    '<div class="auth-head">' + tile('key', '', 'lg') + '<div><div class="h2">Office <em>sign-in</em></div>' +
+    '<p id="siLead"></p></div></div>' +
+    (S.boot && S.boot.app && S.boot.app.ready === false ? '<div class="callout warn">' + ic('alert') + '<div>The portal is not set up yet. The Secretariat must run <b>setup()</b> in Apps Script once.</div></div>' : '') +
+    '<div id="siPick" class="pk-fill"></div>' +
+    '<form id="siOfForm" autocomplete="on" onsubmit="return false"><div id="siNote"></div>' +
+    '<button type="submit" class="btn primary block" id="siGo" disabled>' + ic('key') + '<span>Sign in</span></button></form>' +
+    '<div class="row mt-12"><button class="link" id="siAdmin">' + ic('shield') + ' Secretariat or username · sign in with a password</button></div>';
+  let pk = null, shownFor = null, shownKey = null;
+  const paintGo = () => {
+    const o = officeById(SI.officeId), pw = $('#siOfPw');
+    $('#siGo').disabled = !(o && o.status === 'ACTIVE' && pw && pw.value && (o.type !== CENTRAL || EMAIL_RE.test(String(SI.coEmail || '').trim())));
+  };
+  const draw = () => {
+    const o = officeById(SI.officeId);
+    const note = $('#siNote'), go = $('#siGo');
+    const central = !!o && o.type === CENTRAL;
+    const ready = !!o && o.status === 'ACTIVE';
+    /* an approved office is chosen: the list steps aside for its password */
+    $('#siPick').hidden = ready;
+    go.hidden = !ready;
+    $('#siLead').textContent = ready ? (central ? 'Type your e-mail and your password.' : 'Type the password of your office.') : 'Choose your office, then type its password.';
+    /* drawn again for the same office in the same state (the list of offices was read again): what is typed stays */
+    const key = o ? o.id + ':' + o.status : '';
+    if (key && key === shownKey && note.firstChild) { paintGo(); return; }
+    shownKey = key;
+    if (!o) note.innerHTML = '';
+    else if (o.status === 'NONE') {
+      note.innerHTML = '<div class="callout warn">' + ic('info') + '<div><b>' + esc(o.short) + '</b> has no OKB Portal account yet.' +
+        '<div class="mt-8"><button type="button" class="btn accent sm" id="siReg">' + ic('building') + (central ? 'Register my account' : 'Register this office') + '</button></div></div></div>';
+      $('#siReg').onclick = () => setGateTab('register', { officeId: o.id });
+    } else if (o.status === 'PENDING') {
+      note.innerHTML = '<div class="callout">' + ic('clock') + '<div>The registration of <b>' + esc(o.short) + '</b> is waiting for approval. You will get an e-mail once it is approved.' +
+        '<div class="mt-8"><button type="button" class="btn ghost sm" id="siCheck">' + ic('refresh') + 'Check again</button></div></div></div>';
+      $('#siCheck').onclick = e => {
+        e.currentTarget.disabled = true;
+        refreshBoot(true).then(() => {
+          if (!$('#siOfForm')) return;
+          const now = officeById(SI.officeId);
+          if (now && now.status === 'PENDING') { if ($('#siCheck')) $('#siCheck').disabled = false; toast('Still waiting for approval.', ''); }
+          else { draw(); if (now && now.status === 'ACTIVE') toast(now.short + ' is approved. Type its password to sign in.', 'ok'); }
+        });
+      };
+    } else {
+      note.innerHTML =
+        '<div class="si-office">' + tile(central ? 'shield' : o.type === 'RO' ? 'building' : 'users', o.type === 'DEO' ? '' : 'orange', 'sm') +
+        '<div class="grow"><b>' + esc(o.type === 'RO' ? 'Regional Office · ' + o.abbr : o.short) + '</b><small>' +
+        esc(central ? 'Central office · administrator access' : o.name) + '</small></div>' +
+        '<button type="button" class="btn ghost sm" id="siOther">' + ic('back') + '<span>Change</span></button></div>' +
+        (central
+          ? '<div class="field"><label for="siCoEmail">Your official e-mail</label><div class="input-wrap">' + ic('mail') +
+            '<input class="input" id="siCoEmail" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@' + esc(domain) + '" value="' + esc(SI.coEmail || '') + '"></div></div>'
+          /* for the browser's password keeper: the office is the "username" of this password */
+          : '<input type="text" name="username" autocomplete="username" value="' + esc(o.short) + '" hidden>') +
+        pwBox('siOfPw', central ? 'Your password' : 'Password of ' + esc(o.type === 'RO' ? 'the Regional Office' : o.short), 'current-password', central ? 'Your password' : 'The office password') +
+        '<div class="hint si-forgot">Forgot it? Ask the OKB Secretariat to set a new one.' +
+        (central ? ' No account yet? <button type="button" class="link" id="siReg" style="padding:0;font-size:inherit">Register yours</button>' : '') + '</div>';
+      bindEyes(note);
+      $('#siOther').onclick = () => { SI.officeId = ''; if (pk) pk.redraw(); draw(); };
+      $('#siOfPw').oninput = paintGo;
+      if (central) {
+        $('#siCoEmail').oninput = e => { SI.coEmail = e.target.value; paintGo(); };
+        $('#siReg').onclick = () => setGateTab('register', { officeId: o.id });
+      }
+      if (shownFor !== o.id) setTimeout(() => { const f = central && !EMAIL_RE.test(String(SI.coEmail || '').trim()) ? $('#siCoEmail') : $('#siOfPw'); if (f) f.focus(); }, 80);
+    }
+    shownFor = o ? o.id : null;
+    paintGo();
+  };
+  pk = mountPicker($('#siPick'), SI, draw);
+  /* the list of offices was read again (an office approved a moment ago can now sign in) */
+  SI.redraw = () => {
+    if (!$('#siOfForm') || !body.contains($('#siOfForm'))) return;
+    const pb = $('#siPick .pk-body');
+    if (pb && !pb.classList.contains('pk-moving') && !$('#siPick').hidden && !$('#siPick .pk-q').value) pk.redraw();
+    draw();
+  };
+  $('#siAdmin').onclick = () => { SI.mode = 'secretariat'; renderSignIn(); };
+  $('#siOfForm').onsubmit = e => { e.preventDefault(); signInOffice(); return false; };
+  draw();
+}
+
+async function signInOffice() {
+  const o = officeById(SI.officeId), pwEl = $('#siOfPw'), btn = $('#siGo');
+  if (!o || !pwEl || !btn || btn.disabled) return;
+  const central = o.type === CENTRAL;
+  const email = central ? String(SI.coEmail || '').trim().toLowerCase() : '';
+  if (central && !EMAIL_RE.test(email)) { toast('Enter your official e-mail.', 'bad'); $('#siCoEmail').focus(); return; }
+  if (!pwEl.value) { toast('Enter the password.', 'bad'); pwEl.focus(); return; }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px"></span><span>Checking…</span>';
+  SignFx.begin();                      // the page's dots circle the card while the password is checked
+  try {
+    const res = await api('loginPassword', central ? { officeId: o.id, email: email, password: pwEl.value } : { officeId: o.id, password: pwEl.value });
+    try { localStorage.setItem('okb-last-office', JSON.stringify({ id: o.id, email: email })); } catch (e) { /* ignore */ }
+    if (central) SI.coEmail = email;
+    S.token = res.token; S.me = res.me; S.expires = res.expires;
+    saveSession();
+    SI.step = 'pick';
+    toast('Welcome, ' + res.me.officeShort + '!', 'ok');
+    leaveGate();                       // … scatter back over the page, then the portal comes in
+  } catch (err) {
+    SignFx.end(false);
+    btn.innerHTML = ic('key') + '<span>Sign in</span>';
+    const again = $('#siOfPw');
+    if (again) { again.value = ''; again.focus(); again.closest('.input-wrap').classList.add('shake'); setTimeout(() => { if (again.isConnected) again.closest('.input-wrap').classList.remove('shake'); }, 500); }
+    toast(err.message, 'bad');
+    /* approved a moment ago, revoked, or codes turned on again: the list is read again */
+    if (err.code === 'NOT_REGISTERED') refreshBoot(true).then(() => { if (SI.tab === 'signin' && $('#siOfForm')) renderSignIn(); });
+  }
+}
+
 async function sendLoginCode(target) {
   const btn = $('#siSend');
   if (target.email !== undefined && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(target.email).trim())) {
@@ -4218,6 +4396,7 @@ async function sendLoginCode(target) {
     btn.disabled = false;
     btn.innerHTML = label;
     toast(err.message, 'bad');
+    if (err.code === 'CODES_OFF') refreshBoot(true);      // the card is drawn again for office + password
   }
 }
 
@@ -4299,7 +4478,7 @@ async function verifyLogin(value, code) {
 /* ---------------- register an office ---------------- */
 function resetRegistration(preset) {
   Object.keys(RG).forEach(k => delete RG[k]);
-  Object.assign(RG, { step: 0, abbr: '', officeId: '', email: '', proof: '', codeSent: false, sentTo: '', focal: '', designation: '',
+  Object.assign(RG, { step: 0, abbr: '', officeId: '', email: '', proof: '', password: '', codeSent: false, sentTo: '', focal: '', designation: '',
     mobile: '', memoDate: '', memoRef: '', file: null, confirm: { addressed: false, email: false, signed: false } });
   if (preset && preset.officeId) {
     const o = officeById(preset.officeId);
@@ -4311,7 +4490,8 @@ function renderRegister(preset) {
   if (preset || !RG.step || RG.done) resetRegistration(preset);
   const body = $('#authBody');
   if (RG.done) return;
-  const steps = ['Office', 'E-mail', 'Focal person', 'Memorandum'];
+  const pwMode = codesOff();                 // e-mailed codes off: the e-mail is written down, and a password is chosen
+  const steps = ['Office', pwMode ? 'Account' : 'E-mail', 'Focal person', 'Memorandum'];
   const stepper = '<div class="stepper">' + steps.map((s, i) =>
     '<div class="st ' + (RG.step > i + 1 ? 'done' : RG.step === i + 1 ? 'on' : '') + '"><i></i><span>' + s + '</span></div>').join('') + '</div>';
   const memo = (S.boot && S.boot.memo) || {};
@@ -4360,12 +4540,47 @@ function renderRegister(preset) {
         : sel.status === 'ACTIVE'
         ? '<div class="callout">' + ic('info') + '<div>' + esc(sel.short) + ' already has an approved account (' + esc(sel.email) + '). A new memorandum replaces it once it is approved.</div></div>'
         : sel.status === 'PENDING'
-          ? '<div class="callout warn">' + ic('clock') + '<div>A registration for ' + esc(sel.short) + ' is already waiting. Sending a new one replaces it.</div></div>' : '';
+          ? '<div class="callout warn">' + ic('clock') + '<div>A registration for ' + esc(sel.short) + ' is already waiting' +
+            (pwMode ? ' for approval. Send another one only if something in it was wrong.' : '. Sending a new one replaces it.') + '</div></div>' : '';
     };
     mountPicker($('#rgPick'), RG, draw);
     $('#rgBack0').onclick = () => { RG.step = 0; renderRegister(); };
     $('#rgNext').onclick = () => { RG.step = 2; renderRegister(); };
     draw();
+    return;
+  }
+
+  if (RG.step === 2 && pwMode) {
+    const domain = (S.boot && S.boot.app && S.boot.app.domain) || 'dpwh.gov.ph';
+    body.innerHTML = stepper +
+      '<div class="auth-head">' + tile('mail', '', 'lg') + '<div><div class="h2">E-mail and <em>password</em></div>' +
+      '<p>' + (co ? 'Your own DPWH e-mail, and a password of your own. You will sign in with them as an administrator of the ' + esc(o.short) + '.'
+        : 'The official DPWH e-mail of ' + esc(o ? o.short : 'your office') + ', and the password it will sign in with.') + '</p></div></div>' +
+      '<form id="rgPwForm" autocomplete="on" onsubmit="return false">' +
+      '<div class="field"><label for="rgEmail">Official DPWH e-mail</label><div class="input-wrap">' + ic('mail') +
+      '<input class="input" id="rgEmail" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' + (co ? 'you' : 'office') + '@' + esc(domain) + '" value="' + esc(RG.email) + '"></div>' +
+      '<div class="hint">Must end with @' + esc(domain) + '. A personal Gmail cannot be used. Notices about this account are sent here.</div></div>' +
+      '<div class="g2 grid" style="gap:12px">' + pwBox('rgPw', 'Create a password', 'new-password', 'At least 8 characters') + pwBox('rgPw2', 'Type it again', 'new-password', '') + '</div>' +
+      '<div class="hint rg-pwhint">Letters and numbers, at least 8 characters. Keep it safe: once the registration is approved, ' +
+      (co ? 'you sign in with your e-mail and this password.' : esc(o ? o.short : 'your office') + ' signs in with it.') + '</div>' +
+      '<div class="row mt-16"><button type="button" class="btn ghost" id="rgBack">' + ic('back') + 'Back</button>' +
+      '<button type="submit" class="btn primary right" id="rgNext">Next ' + ic('chev') + '</button></div></form>';
+    bindEyes(body);
+    $('#rgPw').value = RG.password || ''; $('#rgPw2').value = RG.password || '';
+    const keep = () => { RG.email = $('#rgEmail').value.trim().toLowerCase(); };
+    $('#rgBack').onclick = () => { keep(); RG.step = 1; renderRegister(); };
+    $('#rgPwForm').onsubmit = e => {
+      e.preventDefault();
+      keep();
+      const bad = (msg, id) => { toast(msg, 'bad'); $('#' + id).focus(); return false; };
+      if (!new RegExp('@' + domain.replace(/\./g, '\\.') + '$').test(RG.email) || !EMAIL_RE.test(RG.email)) return bad('Use an official e-mail that ends with @' + domain + '.', 'rgEmail');
+      const pw = $('#rgPw').value, why = pwProblem(pw, RG.email);
+      if (why) return bad(why, 'rgPw');
+      if (pw !== $('#rgPw2').value) return bad('The two passwords do not match.', 'rgPw2');
+      RG.password = pw; RG.proof = '';
+      RG.step = 3; renderRegister();
+      return false;
+    };
     return;
   }
 
@@ -4404,7 +4619,10 @@ function renderRegister(preset) {
         RG.email = email; RG.codeSent = true; RG.sentTo = res.sentTo;
         renderRegister();
         startResendTimer($('#siResend'), res.resendIn);
-      } catch (err) { if (b) b.disabled = false; toast(err.message, 'bad'); }
+      } catch (err) {
+        if (b) b.disabled = false; toast(err.message, 'bad');
+        if (err.code === 'CODES_OFF') refreshBoot(true);  // the step is drawn again with a password to choose
+      }
     };
     if (!RG.codeSent) { $('#rgSendCode').onclick = sendCode; $('#rgEmail').onkeydown = e => { if (e.key === 'Enter') sendCode(); }; return; }
     $('#siResend').onclick = () => { RG.codeSent = false; sendCode(); };
@@ -4484,6 +4702,7 @@ function renderRegister(preset) {
       '<div class="auth-head">' + tile('check', 'orange', 'lg') + '<div><div class="h2">Review and <em>submit</em></div><p>An OKB administrator checks the memorandum before the account works.</p></div></div>' +
       '<div class="review">' +
       rv('Office', o ? o.name : '') + rv(co ? 'Access' : 'Region', co ? 'Administrator · all regions' : (o ? o.region : '')) + rv('Official e-mail', RG.email) +
+      (pwMode ? rv('Password', 'Set · hidden (' + String(RG.password || '').length + ' characters)') : '') +
       rv(co ? 'Account holder' : 'Focal person', RG.focal + ' · ' + RG.designation) + rv('Mobile', RG.mobile) +
       rv('Memorandum', (RG.memoRef ? RG.memoRef + ' · ' : '') + dateLabel(RG.memoDate) + ' · ' + (RG.file ? RG.file.name : '')) + '</div>' +
       '<div class="row"><button class="btn ghost" id="rgBack">' + ic('back') + 'Back</button><button class="btn accent right" id="rgSubmit">' + ic('send') + 'Submit registration</button></div>';
@@ -4571,7 +4790,7 @@ async function submitRegistration() {
   const b = busy('Sending your registration…', 'Uploading the scanned memorandum');
   try {
     const res = await api('submitRegistration', {
-      officeId: RG.officeId, email: RG.email, proof: RG.proof, focalPerson: RG.focal, designation: RG.designation,
+      officeId: RG.officeId, email: RG.email, proof: RG.proof, password: codesOff() ? RG.password : undefined, focalPerson: RG.focal, designation: RG.designation,
       mobile: RG.mobile, memoRef: RG.memoRef, memoDate: RG.memoDate,
       memo: { name: RG.file.name, base64: RG.file.base64 }, confirm: RG.confirm
     });
@@ -4579,17 +4798,21 @@ async function submitRegistration() {
     const o = officeById(RG.officeId);
     if (o && o.status !== 'ACTIVE') o.status = 'PENDING';
     RG.done = true;
+    const pwMode = codesOff();
+    RG.password = '';
     $('#authBody').innerHTML =
       '<div class="success"><div class="burst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>' +
       '<div class="h2">Registration <em>sent</em></div>' +
       '<p class="muted">An OKB administrator will check the memorandum of <b>' + esc(res.office) + '</b>. You will get an e-mail at <b>' + esc(res.email) +
-      '</b> once it is approved; then you can sign in.</p><p class="tiny soft">Reference no. ' + esc(res.accountId) + '</p>' +
+      '</b> once it is approved; then ' + (pwMode ? 'sign in with your ' + (o && o.type === CENTRAL ? 'e-mail' : 'office') + ' and the password you just set.' : 'you can sign in.') +
+      '</p><p class="tiny soft">Reference no. ' + esc(res.accountId) + '</p>' +
       '<button class="btn primary" id="rgDone">' + ic('key') + 'Back to sign in</button></div>';
     $('#rgDone').onclick = () => setGateTab('signin');
   } catch (err) {
     b.close();
     toast(err.message, 'bad');
     if (err.code === 'CODE') { RG.proof = ''; RG.codeSent = false; RG.step = 2; renderRegister(); }
+    else if (/password/i.test(err.message) && codesOff()) { RG.step = 2; renderRegister(); }
   }
 }
 
@@ -6829,7 +7052,9 @@ async function askSignOut() {
   const waiting = outboxCount();
   const yes = await confirmBox({
     title: 'Sign out?', icon: 'logout', ok: 'Sign out', okKind: 'accent',
-    sub: S.me.username ? 'You will need your username and password to sign in again on this device.' : 'You will need a new e-mailed code to sign in again on this device.',
+    sub: S.me.username ? 'You will need your username and password to sign in again on this device.'
+      : codesOff() ? 'You will need ' + (S.me.accountId && S.me.officeType !== 'CO' ? 'the password of your office' : 'your password') + ' to sign in again on this device.'
+      : 'You will need a new e-mailed code to sign in again on this device.',
     body: waiting ? '<div class="callout warn">' + ic('clock') + '<div><b>' + waiting + ' submission' + (waiting === 1 ? ' is' : 's are') +
       ' still waiting to be sent.</b> ' + (waiting === 1 ? 'It stays' : 'They stay') + ' on this device and ' + (waiting === 1 ? 'is' : 'are') +
       ' sent when ' + esc(S.me.officeShort) + ' signs in here again.</div></div>' : ''
@@ -7406,13 +7631,20 @@ ROUTES.account = async el => {
         ? 'This account sees the figures, the maps and the photos of every region, and can download the photo reports. It cannot send or change anything.'
         : 'This account sees every region and can change targets, correct entries, delete photos and approve requests, like the other administrator offices.') + '</p>' +
       '<p class="small muted" style="margin:0">The username and the password are set by the OKB Secretariat. Ask them when the password must change.</p></div>' : '') +
-    (isAdmin() && !me.accountId && !me.username ? '<div class="card"><div class="card-head">' + tile('key', 'orange', 'sm') + '<div class="grow"><div class="h3">Sign-in <em>password</em></div>' +
-      '<div class="small muted">' + (me.hasPassword ? 'You can sign in with a password. Change it here.' : 'Set a password to sign in without waiting for a code.') + '</div></div></div>' +
-      '<form id="accPwForm" onsubmit="return false"><input type="email" name="username" autocomplete="username" value="' + esc(me.email) + '" hidden>' +
+    /* the password: administrators who sign in with their e-mail, and (while e-mailed codes are
+       off, or once one is set) every office and every person of a central office */
+    (!me.username && ((isAdmin() && !me.accountId) || (me.accountId && (codesOff() || me.hasPassword))) ? '<div class="card" id="accPwCard"><div class="card-head">' + tile('key', 'orange', 'sm') + '<div class="grow"><div class="h3">Sign-in <em>password</em></div>' +
+      '<div class="small muted">' + (me.accountId
+        ? (me.hasPassword === false ? 'No password is set yet. Ask the OKB Secretariat to set the first one.' : central ? 'The password you sign in with. Change it here.' : 'The password ' + esc(me.officeShort) + ' signs in with. Change it here.')
+        : me.hasPassword ? 'You can sign in with a password. Change it here.' : 'Set a password to sign in without waiting for a code.') + '</div></div></div>' +
+      (me.accountId && me.hasPassword === false ? '' :
+      '<form id="accPwForm" onsubmit="return false"><input type="text" name="username" autocomplete="username" value="' + esc(me.accountId && !central ? me.officeShort : me.email) + '" hidden>' +
+      (codesOff() && me.hasPassword !== false ? '<div class="field"><label for="accPw0">Current password</label><input class="input" id="accPw0" type="password" autocomplete="current-password" placeholder="The password you signed in with"></div>' : '') +
       '<div class="g2 grid" style="gap:10px"><div class="field"><label for="accPw">New password</label><input class="input" id="accPw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>' +
       '<div class="field"><label for="accPw2">Type it again</label><input class="input" id="accPw2" type="password" autocomplete="new-password"></div></div>' +
-      '<p class="tiny muted" style="margin:0 0 10px">Use letters and numbers. Five wrong tries lock the password for 15 minutes; a code by e-mail still works.</p>' +
-      '<button type="submit" class="btn primary" id="accPwSave">' + ic('check') + '<span>Save password</span></button></form></div>' : '') +
+      '<p class="tiny muted" style="margin:0 0 10px">Use letters and numbers. Five wrong tries lock the password for 15 minutes' +
+      (codesOff() ? '. Other devices signed in with the old password are signed out. Forgot it? Ask the OKB Secretariat to set a new one.' : '; a code by e-mail still works.') + '</p>' +
+      '<button type="submit" class="btn primary" id="accPwSave">' + ic('check') + '<span>Save password</span></button></form>') + '</div>' : '') +
     ((!isAdmin() || me.accountId) && !me.username ? '<div class="card"><div class="card-head">' + tile('mail', '', 'sm') + '<div class="grow"><div class="h3">Changing the e-mail' + (central ? '' : ' or <em>focal person</em>') + '</div></div></div>' +
       '<p class="muted small">Send a new signed memorandum to ' + esc((S.boot && S.boot.memo && S.boot.memo.addressee) || 'the Task Force') +
       ' naming the new official e-mail. Once it is approved, ' + (central ? 'the new e-mail can sign in too.' : 'the new e-mail replaces this one.') + '</p>' +
@@ -7422,17 +7654,21 @@ ROUTES.account = async el => {
   const pwf = $('#accPwForm', el);
   if (pwf) pwf.onsubmit = async e => {
     e.preventDefault();
-    const a = $('#accPw', el).value, b = $('#accPw2', el).value, btn = $('#accPwSave', el);
-    if (a.length < 8 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) { toast('Use at least 8 characters, with letters and numbers.', 'bad'); return false; }
-    if (a !== b) { toast('The two passwords do not match.', 'bad'); return false; }
+    const a = $('#accPw', el).value, b = $('#accPw2', el).value, btn = $('#accPwSave', el), cur = $('#accPw0', el);
+    if (cur && !cur.value) { toast('Type the current password first.', 'bad'); cur.focus(); return false; }
+    if (a.length < 8 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) { toast('Use at least 8 characters, with letters and numbers.', 'bad'); $('#accPw', el).focus(); return false; }
+    if (a !== b) { toast('The two passwords do not match.', 'bad'); $('#accPw2', el).focus(); return false; }
     btn.disabled = true;
     try {
-      await api('setPassword', { password: a });
+      const res = await api('setPassword', cur ? { current: cur.value, password: a } : { password: a });
+      /* the other sessions of this account have ended; this device goes on with a new one */
+      if (res && res.token) { S.token = res.token; S.expires = res.expires; saveSession(); }
       S.me.hasPassword = true;
-      $('#accPw', el).value = ''; $('#accPw2', el).value = '';
+      $('#accPw', el).value = ''; $('#accPw2', el).value = ''; if (cur) cur.value = '';
       toast('Password saved. Use it next time you sign in.', 'ok');
     } catch (err) {
       toast(/unknown request/i.test(err.message) ? 'Passwords start after the server update.' : err.message, 'bad');
+      if (cur && /current password/i.test(err.message)) { cur.value = ''; cur.focus(); }
     }
     btn.disabled = false;
     return false;
@@ -8736,19 +8972,27 @@ function regCard(a) {
   if (a.status === 'ACTIVE') acts.push('<button class="btn danger sm" data-act="revoke" data-id="' + a.id + '">' + ic('x') + 'Revoke</button>');
   if (a.status === 'REVOKED') acts.push('<button class="btn primary sm" data-act="restore" data-id="' + a.id + '">' + ic('refresh') + 'Restore</button>');
   const co = a.officeType === 'CO';
+  /* the password an office signs in with (a server that knows passwords says whether one is set);
+     the one of an administrator account is the Secretariat's to set */
+  const pwKnown = a.hasPassword !== undefined && ['PENDING', 'ACTIVE', 'REVOKED'].indexOf(a.status) >= 0;
+  if (pwKnown && (!co || isSecretariat())) acts.unshift('<button class="btn ghost sm" data-act="password" data-id="' + a.id + '">' + ic('key') + (a.hasPassword ? 'New password' : 'Set password') + '</button>');
   return '<div class="card"><div class="row" style="align-items:flex-start">' + tile(co ? 'shield' : a.officeType === 'RO' ? 'building' : 'users', a.officeType === 'DEO' ? '' : 'orange') +
     '<div class="grow"><div class="row wrap"><b>' + esc(a.office) + '</b><span class="pill ' + pill + '">' + label + '</span>' +
     (co ? '<span class="pill dark">Administrator</span>' : '<span class="pill navy">' + esc(a.abbr) + '</span>') + '</div>' +
     '<div class="small mt-8">' + ic('mail') + ' <b>' + esc(a.email) + '</b></div>' +
     '<div class="small muted">' + esc(a.focal) + ' · ' + esc(a.designation) + ' · ' + esc(a.mobile) + '</div>' +
     '<div class="tiny soft">Memo ' + esc(a.memoRef || 'no reference') + ' · ' + esc(dateLabel(a.memoDate)) + ' · sent ' + esc(dateLabel(a.submitted)) +
-    (a.reviewed ? ' · reviewed ' + esc(dateLabel(a.reviewed)) + (a.reviewedBy ? ' by ' + esc(a.reviewedBy) : '') : '') + (a.lastSignIn ? ' · last sign-in ' + esc(dateLabel(a.lastSignIn)) : '') + '</div>' +
+    (a.reviewed ? ' · reviewed ' + esc(dateLabel(a.reviewed)) + (a.reviewedBy ? ' by ' + esc(a.reviewedBy) : '') : '') + (a.lastSignIn ? ' · last sign-in ' + esc(dateLabel(a.lastSignIn)) : '') +
+    (pwKnown && a.hasPassword ? ' · password set' + (a.pwSet ? ' ' + esc(dateLabel(a.pwSet)) : '') : '') + '</div>' +
+    (pwKnown && !a.hasPassword && codesOff() ? '<div class="callout warn mt-8" style="margin-bottom:0">' + ic('key') + '<div class="small"><b>No password yet.</b> ' +
+      (a.status === 'PENDING' ? 'Set one before or after approving, and pass it on.' : 'This account cannot sign in until one is set.') + '</div></div>' : '') +
     (a.remarks ? '<div class="callout mt-8" style="margin-bottom:0">' + ic('info') + '<div class="small">' + esc(a.remarks) + '</div></div>' : '') +
     '</div></div>' + (acts.length ? '<div class="row wrap mt-12" style="justify-content:flex-end">' + acts.join('') + '</div>' : '') + '</div>';
 }
 
 async function regAction(act, a) {
   if (act === 'memo') return viewMemo(a);
+  if (act === 'password') return regPassword(a);
   if (act === 'approve') {
     const co = a.officeType === 'CO';
     const m = openModal({
@@ -8796,6 +9040,55 @@ async function regAction(act, a) {
     try { await api('adminSetAccountStatus', { accountId: a.id, status: 'ACTIVE' }); toast('Access restored.', 'ok'); route(); }
     catch (err) { toast(err.message, 'bad'); }
   }
+}
+
+/* A new password for an office: forgotten, or an account approved before passwords.
+   The portal never e-mails a password, so the administrator passes it on. */
+function regPassword(a) {
+  const co = a.officeType === 'CO';
+  const who = co ? a.email : a.office;
+  const m = openModal({
+    title: (a.hasPassword ? 'New password' : 'Set a password') + ' for <em>' + esc(a.office) + '</em>', icon: 'key', iconKind: 'orange',
+    sub: esc(a.email) + (a.hasPassword ? ' · the devices signed in with the old password are signed out.' : ' · it cannot sign in until a password is set.'),
+    body: acctPwField('rpPw'),
+    actions: [{ label: 'Save password', kind: 'accent', icon: 'check', onClick: async (mm, b) => {
+      const password = $('#rpPw', mm.el).value, bad = acctPasswordProblem(password, '') || pwProblem(password, a.email);
+      if (bad) { toast(bad, 'bad'); $('#rpPw', mm.el).focus(); return false; }
+      b.disabled = true;
+      try {
+        await api('adminSetAccountPassword', { accountId: a.id, password: password });
+      } catch (err) {
+        b.disabled = false;
+        toast(/unknown request/i.test(err.message) ? 'Office passwords start after the server update.' : err.message, 'bad');
+        return false;
+      }
+      mm.close();
+      toast('Password saved for ' + who + '.', 'ok');
+      route();
+      const link = location.origin + location.pathname;
+      const text = ['OKB Portal sign-in for ' + a.office, 'Link: ' + link,
+        co ? 'On the sign-in page, choose "Central offices", then ' + a.office + '.' : 'On the sign-in page, choose your region, then ' + a.office + '.',
+        co ? 'E-mail: ' + a.email : '', 'Password: ' + password, 'You can change it under Account after signing in.'].filter(Boolean).join('\n');
+      openModal({
+        title: 'Password <em>saved</em>', icon: 'check', iconKind: 'orange', sticky: true,
+        sub: 'Pass it on to ' + esc(a.focal || a.office) + (a.mobile ? ' (' + esc(a.mobile) + ')' : '') + '.',
+        body: '<div class="review acct-review">' + rv('Office', a.office) + rv('E-mail', a.email) + rv('Password', password) + '</div>' +
+          '<div class="callout warn">' + ic('lock') + '<div class="small"><b>Copy the password now.</b> It is not shown again: the portal keeps only a scrambled check of it. ' +
+          'The office can change it under <b>Account</b> after signing in.</div></div>',
+        actions: [
+          { label: 'Copy sign-in details', kind: 'ghost', icon: 'copy', close: false, onClick: async (m2, b2) => {
+            try { await navigator.clipboard.writeText(text); b2.innerHTML = ic('check') + '<span>Copied</span>'; }
+            catch (e) { toast('Select the details and copy them by hand.', 'bad'); }
+            return false;
+          } },
+          { label: 'Done', kind: 'primary', icon: 'check' }
+        ]
+      });
+      return false;
+    } }]
+  });
+  acctBindSuggest(m.el);
+  setTimeout(() => { const f = $('#rpPw', m.el); if (f) f.focus(); }, 80);
 }
 
 async function viewMemo(a) {
