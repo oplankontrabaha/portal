@@ -659,9 +659,19 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .pg-pics .mos:last-child{margin-bottom:0}
 .dp #dpBody>.empty{width:100%}
 /* the pictures on the left, the map on the right (it stays in view while the pictures scroll) */
-.dp-split{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,31%,500px);gap:18px;align-items:start}
+.dp-split{display:grid;grid-template-columns:minmax(0,1fr) 18px var(--dp-mapw,clamp(300px,31%,500px));gap:0;align-items:start}
 .dp.map-hide .dp-split{grid-template-columns:minmax(0,1fr)}
-.dp.map-hide .dp-map{display:none}
+.dp.map-hide .dp-map,.dp.map-hide .dp-grip{display:none}
+/* the line between the pictures and the map: drag it to give the map more room (or the pictures) */
+.dp-grip{align-self:stretch;position:relative;min-height:120px;cursor:col-resize;touch-action:none;outline:0;-webkit-tap-highlight-color:transparent}
+.dp-grip::before{content:"";position:absolute;top:10px;bottom:2px;left:50%;width:2px;margin-left:-1px;border-radius:2px;background:transparent;transition:background .3s var(--ease)}
+.dp-grip i{position:sticky;top:calc(50vh + var(--hdr-h,76px)/2 - 30px);display:block;width:6px;height:60px;margin:0 auto;border-radius:6px;background:#C5D2E8;
+  box-shadow:0 1px 3px rgba(10,42,102,.2);transition:background .3s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease)}
+.dp-grip:hover::before,.dp-grip:focus-visible::before,.dp.grip-drag .dp-grip::before{background:rgba(242,101,34,.38)}
+.dp-grip:hover i,.dp-grip:focus-visible i,.dp.grip-drag .dp-grip i{background:var(--orange);transform:scaleX(1.34);box-shadow:0 4px 12px rgba(242,101,34,.42)}
+.dp.grip-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
+.dp.grip-drag #dpBody,.dp.grip-drag .dp-map{pointer-events:none}
+.dp.grip-drag .pg-cols,.dp.grip-drag .mos{transition:none}
 .dp-map{position:sticky;top:calc(var(--hdr-h,76px) + 12px);padding-top:8px;min-width:0}
 .dp-map-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px;
   box-shadow:0 2px 6px rgba(10,42,102,.05),0 16px 34px rgba(10,42,102,.10)}
@@ -681,6 +691,7 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 @container dp (max-width:1040px){
   .dp-tools #dpMapBtn span{display:none}
   .dp-split{grid-template-columns:minmax(0,1fr)}
+  .dp-grip{display:none}
   .dp-map{display:none;position:static;order:-1;padding-top:0}
   .dp.map-show .dp-map{display:block}
   #dpMap{height:320px;min-height:0}
@@ -781,6 +792,16 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
   #printReport .prm-one{aspect-ratio:4/3;width:56%}
   #printReport .prm-hero{aspect-ratio:2/1}
   #printReport .pr-note{font-size:7.5pt;color:#5B6B85;margin:3pt 0}
+  /* the site report: a waterway starts a page; its map, then its dates */
+  #printReport .sr-ww{break-before:page;page-break-before:always}
+  #printReport .sr-ww:first-child{break-before:auto;page-break-before:auto}
+  #printReport .srm{position:relative;width:100%;border-radius:6pt;overflow:hidden;background:#E6ECF4;margin:4pt 0;break-inside:avoid}
+  #printReport .srm img,#printReport .srm svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+  #printReport .sr-key i{display:inline-block;width:12pt;height:3pt;border-radius:2pt;vertical-align:middle;margin:0 3pt 0 6pt}
+  #printReport .sr-key i:first-child{margin-left:0}
+  #printReport .sr-key i.o{width:6pt;height:6pt;border-radius:50%;background:#0D47A1}
+  #printReport h3.sr-day{display:flex;justify-content:space-between;align-items:baseline;font-size:13pt;border-bottom:.8pt solid #DDE4EF;padding-bottom:3pt;margin:10pt 0 5pt}
+  #printReport h3.sr-day span{font-size:10pt;color:#F26522}
 }
 /* the date on a picture: mm/dd/yyyy, 1/8 of the picture's width and under 1/16 of its height */
 .stamp{position:absolute;left:1.5cqw;bottom:1.5cqw;box-sizing:border-box;width:12.5cqw;padding:.1em 0;border-radius:99px;text-align:center;white-space:nowrap;overflow:hidden;
@@ -2027,6 +2048,130 @@ body.app-in .side.ent{--ix:-36px;--iy:0;animation-duration:.8s}
 body.app-in .side .ent{--ix:-14px;--iy:0;animation-duration:.55s}
 body.app-in .bottom-nav.ent{--iy:28px}
 
+/* =====================================================================
+   SITES (the list, and the page of one site) · ACCOUNTS FOR OTHER OFFICES
+   ===================================================================== */
+.label-link{color:inherit;border-bottom:1px dashed #B5C2D8;transition:color .3s var(--ease),border-color .3s var(--ease)}
+.label-link:hover{color:var(--orange);border-color:var(--orange)}
+/* ---- the list of sites ---- */
+.sites-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.site-card{display:flex;flex-direction:column;gap:12px;padding:16px 16px 14px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1);
+  color:inherit;text-decoration:none;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease)}
+.site-card:hover,.site-card:focus-visible{transform:translateY(-3px);box-shadow:var(--sh-2);border-color:#C9D7EE;outline:0}
+.sc-top{display:flex;align-items:center;gap:12px;min-width:0}
+.sc-name{flex:1 1 0;min-width:0}
+.sc-name b{display:block;font:800 21px/1.05 var(--head);letter-spacing:.3px;text-transform:uppercase;color:var(--navy-900);overflow-wrap:anywhere}
+.sc-name small{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.sc-go{flex:0 0 auto;width:18px;height:18px;color:#B5C2D8;transition:transform .35s var(--ease),color .35s var(--ease)}
+.site-card:hover .sc-go{transform:translateX(4px);color:var(--orange)}
+.sc-pics{display:flex;align-items:baseline;gap:6px;min-height:30px}
+.sc-pics b{font:800 30px/1 var(--head);color:var(--navy-900)}
+.sc-pics span{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.sc-pics small{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.sc-pics .none{font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:#9AA7BD}
+.sc-bar{display:flex;align-items:center;gap:10px}
+.sc-bar b{min-width:48px;text-align:right;font:800 17px/1 var(--head);color:var(--navy-900)}
+.sc-vol{font-size:12.5px;color:var(--muted);margin-top:-6px}
+/* ---- one site ---- */
+.sp .back{text-decoration:none}
+.sp-top{display:flex;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;margin-bottom:12px}
+.sp-title{flex:1 1 300px;min-width:0}
+.sp-title .label{font-size:10.5px;letter-spacing:1.5px}
+.sp-title .h1{font-size:36px;line-height:.98;margin:3px 0 0;overflow-wrap:anywhere}
+.sp-sub{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.sp-top .sp-stats{flex:0 1 auto}
+.sp-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(min-width:1100px){ .sp-tools #dpPdf{display:none} }
+.sp-tools #dpPdf .wd{font-style:normal}
+.sp-jump{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.sp-jump .chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 6px 0 13px;max-width:100%}
+.sp-jump .chip b{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:#EEF3FB;color:var(--navy-900);font:800 12px/1 var(--font);transition:background .3s var(--ease),color .3s var(--ease)}
+.sp-jump .chip.on b{background:rgba(255,255,255,.2);color:#fff}
+.sp .pgroup{scroll-margin-top:calc(var(--hdr-h,76px) + 10px)}
+.sp .pg-meta span b{font-weight:700;color:var(--navy-900)}
+.sp-days{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:20px 16px;align-items:start}
+.sp-day{min-width:0}
+.sp-day-head{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line-2,#EDF1F7)}
+.sp-day-head .grow{min-width:0}
+.sp-day-head .grow b{display:block;font:700 19px/1.1 var(--head);letter-spacing:.3px;text-transform:uppercase;color:var(--navy-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-day-head .btn.icon{flex:0 0 auto}
+.sp-day-head .grow small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-cal{flex:0 0 auto;display:grid;place-items:center;align-content:center;width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#FF9156,#E1521A);color:#fff;
+  box-shadow:0 6px 14px rgba(242,101,34,.3)}
+.sp-cal small{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1;opacity:.92}
+.sp-cal b{font:800 20px/1 var(--head);margin-top:1px}
+.sp-more{display:flex;width:100%;justify-content:center;margin-top:16px;border-style:dashed}
+.sp-none{margin-bottom:18px}
+.sp-none-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.sp-none-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid var(--line);border-radius:13px;color:inherit;text-decoration:none;font-size:14px;font-weight:600;min-width:0;
+  transition:border-color .3s var(--ease),box-shadow .3s var(--ease),transform .3s var(--ease)}
+.sp-none-item:hover{border-color:#B9CCEB;box-shadow:var(--sh-1);transform:translateY(-1px)}
+.sp-none-item .ico{flex:0 0 auto;width:17px;height:17px;color:var(--navy)}
+.sp-none-item span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-none-item i{font-style:normal;flex:0 0 auto}
+@media(max-width:960px){
+  .sp-title .h1{font-size:28px}
+  .sp-top .sp-stats{order:3;flex:1 1 100%}
+  .sp-stats .dp-stat{flex:1 1 0}
+  .sp-tools{flex:1 1 100%;justify-content:flex-start}
+  .sp-day-head .grow b{font-size:17px}
+}
+@media(max-width:520px){
+  .sp-title .h1{font-size:24px}
+  .sp-sub{font-size:13px}
+  .sp-tools{gap:6px}
+  .sp-tools #spZip span,.sp-tools #dpPdf .wd{display:none}
+  .sp-tools .btn.sm{padding:0 10px}
+  .sp-cal{width:38px;height:38px;border-radius:11px}
+  .sp-cal b{font-size:17px}
+  .sp-jump{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 14px;padding:0 14px 4px;scrollbar-width:none}
+  .sp-jump::-webkit-scrollbar{display:none}
+  .sp-jump .chip{flex:0 0 auto}
+  .sites-grid{grid-template-columns:minmax(0,1fr)}
+}
+body.classic .site-card,body.classic .sp-none-item{border-radius:0;box-shadow:none;border-color:#A0A0A0}
+body.classic .sp-title .h1{font:bold 16px Tahoma,Arial,sans-serif;text-transform:none;letter-spacing:0;color:#000}
+body.classic .sp-day-head .grow b{font:bold 12px Tahoma,Arial,sans-serif;text-transform:none;letter-spacing:0;color:#000}
+body.classic .sp-cal{background:#E1E1E1;color:#000;border:1px solid #A0A0A0;border-radius:0;box-shadow:none;width:34px;height:34px}
+body.classic .sp-cal b{font:bold 13px Tahoma,Arial,sans-serif}
+body.classic .sp-jump .chip{border-radius:0;height:24px}
+/* ---- Admin console · accounts for other offices ---- */
+.acct-intro .card-head{margin-bottom:0;align-items:flex-start}
+.acct-intro{margin-bottom:14px}
+.acct.off{background:#FAFBFD}
+.acct.off>.row>.tile{filter:grayscale(1);opacity:.55}
+.acct-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;letter-spacing:.2px}
+b.acct-mono{font-size:13.5px;padding:1px 7px;border-radius:7px;background:#EEF3FB;color:var(--navy-900)}
+.acct-pw{display:flex;gap:8px;align-items:stretch}
+.acct-pw .input-wrap{flex:1 1 0;min-width:0}
+.acct-pw .btn{flex:0 0 auto;height:auto}
+.acct-g2{gap:10px 12px}
+.acct-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acct-opt{display:flex;gap:11px;align-items:flex-start;text-align:left;padding:12px;border-radius:15px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:inherit;color:inherit;
+  transition:border-color .3s var(--ease),box-shadow .3s var(--ease),background .3s var(--ease),transform .3s var(--ease)}
+.acct-opt:hover{border-color:#B9CCEB;transform:translateY(-1px)}
+.acct-opt.on{border-color:var(--orange);background:#FFF8F3;box-shadow:0 0 0 3px rgba(242,101,34,.14)}
+.acct-opt span{min-width:0}
+.acct-opt b{display:block;font-size:14.5px;color:var(--navy-900)}
+.acct-opt small{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:var(--muted)}
+.acct-review b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;user-select:all;-webkit-user-select:all}
+@media(max-width:600px){ .acct-opts{grid-template-columns:minmax(0,1fr)} .acct-g2{grid-template-columns:minmax(0,1fr)} .acct-intro .card-head{flex-wrap:wrap} .acct-intro .card-head>.btn{width:100%} }
+body.classic .acct-opt{border-radius:0;border-width:1px}
+body.classic .acct-opt.on{background:#FFF3E0;box-shadow:none;border-color:#E65100}
+
+/* ---- the site report chooser ---- */
+.sr-opts{display:grid;gap:8px;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:#F3F7FE;border:1px solid #D9E5F8}
+.sr-opt{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:13.5px;font-weight:600;color:var(--navy-900);min-width:0}
+.sr-opt>span{min-width:0}
+.sr-opt .seg{background:#fff;border:1px solid var(--line);flex:0 0 auto}
+.sr-opt .seg button{height:30px;padding:0 12px;font-size:13px}
+.sr-opt .seg button.on{background:var(--navy);color:#fff;box-shadow:0 4px 10px rgba(13,71,161,.25)}
+.sr-check{justify-content:flex-start;font-weight:500;color:var(--ink);cursor:pointer}
+.sr-check input{flex:0 0 auto;width:18px;height:18px;accent-color:var(--orange)}
+.qa.pr-opt:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+@media(max-width:520px){ .sr-opt{flex-wrap:wrap} }
+body.classic .sr-opts{border-radius:0;background:#F0F0F0;border-color:#A0A0A0}
+
 </style>
 </head>
 <body>
@@ -2235,7 +2380,13 @@ const IC = {
   chevl: '<path d="M15 5l-7 7 7 7"/>',
   chevd: '<path d="M5 9l7 7 7-7"/>',
   save: '<path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v6h8V3"/><rect x="7" y="13" width="10" height="7"/>',
-  sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'
+  sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  /* a place on the map with its surroundings: the Sites pages */
+  site: '<path d="M12 13.5s-4.5-3.9-4.5-7A4.5 4.5 0 0 1 12 2a4.5 4.5 0 0 1 4.5 4.5c0 3.1-4.5 7-4.5 7z"/><circle cx="12" cy="6.4" r="1.5"/><path d="M7.5 11.5L3 13.5v7l6-2 6 2 6-2v-7l-4.5-2"/><path d="M9 18.5v-4M15 20.5v-5"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.2"/>',
+  dice: '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="8.5" cy="15.5" r="1"/><circle cx="12" cy="12" r="1"/>',
+  power: '<path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/>',
+  grip: '<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>'
 };
 function ic(name, cls) {
   return '<svg class="ico ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[name] || '') + '</svg>';
@@ -2245,12 +2396,12 @@ function tile(name, kind, size) {
 }
 
 /* ---------------- server calls ---------------- */
-const API_READS = new Set(['ping', 'bootstrap', 'me', 'regionData', 'regionMap', 'waterway', 'places', 'myRequests', 'activity',
-  'adminOverview', 'adminRegistrations', 'adminRequests', 'adminRequest', 'adminMemo', 'adminTargets', 'adminDailyPhotos', 'adminRegPortalList']);
+const API_READS = new Set(['ping', 'bootstrap', 'me', 'regionData', 'regionMap', 'waterway', 'places', 'myRequests', 'activity', 'sitePhotos',
+  'adminOverview', 'adminRegistrations', 'adminRequests', 'adminRequest', 'adminMemo', 'adminTargets', 'adminDailyPhotos', 'adminRegPortalList', 'adminUsers']);
 const API_ONCE = new Set(['submitWaterwayRequest', 'adminRegPortalDecide']);
 const API_TIMEOUT = { uploadPhoto: 240000, submitOutput: 240000, regionMap: 200000, adminDecideRequest: 240000,
   submitRegistration: 180000, adminMemo: 120000, submitWaterwayRequest: 120000, regionData: 120000,
-  adminTargets: 120000, adminSetTargets: 180000, adminChangeEntry: 120000, adminDailyPhotos: 120000, adminDeletePhoto: 90000,
+  adminTargets: 120000, adminSetTargets: 180000, adminChangeEntry: 120000, adminDailyPhotos: 120000, adminDeletePhoto: 90000, sitePhotos: 150000,
   /* these wait for the Registration Portal's own server */
   adminRegPortalList: 150000, adminRegPortalDecide: 180000, adminRegPortalConnect: 90000 };
 
@@ -2483,6 +2634,8 @@ function route(quiet) {
   if (!S.token) return;
   quiet = quiet === true;
   const r = currentRoute();
+  /* a view-only account has the pages that show; any other address leads to its first page */
+  if (typeof isViewer === 'function' && isViewer() && ROUTES[r.name] && VIEW_ROUTES.indexOf(r.name) < 0) { go(startPath()); return; }
   const fn = ROUTES[r.name] || ROUTES.home;
   CLEANUPS.forEach(f => { try { f(); } catch (e) { /* ignore */ } });
   CLEANUPS = [];
@@ -2526,7 +2679,7 @@ function setStatus(msg, cells) {
   const bar = document.getElementById('statusbar');
   if (!bar) return;
   const all = (cells || []).slice();
-  if (S.me) all.push(['Signed in', S.me.officeShort + (S.me.role === 'ADMIN' ? ' (admin)' : '')]);
+  if (S.me) all.push(['Signed in', S.me.officeShort + (S.me.role === 'ADMIN' ? ' (admin)' : S.me.role === 'VIEW' ? ' (view only)' : '')]);
   bar.innerHTML = '<span class="sb-msg">' + esc(msg || 'Ready') + '</span>' +
     all.map(c => '<span class="sb">' + esc(c[0]) + ' <b' + (c[2] ? ' class="' + c[2] + '"' : '') + '>' + esc(c[1]) + '</b></span>').join('');
 }
@@ -2765,7 +2918,7 @@ function bindPhotoGrid(root, photos, onDeleted) {
   });
 }
 function openPhoto(p, onDeleted) {
-  const admin = S.me && S.me.role === 'ADMIN' && p.row;
+  const admin = S.me && S.me.role === 'ADMIN' && p.row;       // a view-only account opens the photo, without "Delete photo"
   const where = p.lat ? fmtNum(p.lat, 5) + ', ' + fmtNum(p.lng, 5) : 'No location';
   return openModal({
     title: p.name ? esc(titleCase(p.name)) : 'Photo', icon: 'image', wide: true,
@@ -2814,7 +2967,7 @@ function newId(prefix) {
   try { (window.crypto || window.msCrypto).getRandomValues(a); } catch (e) { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
   return prefix + '-' + Date.now().toString(36) + '-' + Array.from(a, b => (b % 36).toString(36)).join('');
 }
-function ownerKey() { return S.me ? S.me.officeId + '|' + S.me.email : ''; }
+function ownerKey() { return S.me ? S.me.officeId + '|' + (S.me.email || S.me.username || '') : ''; }
 
 /* ---------------- device storage (IndexedDB, or memory when there is none) ---------------- */
 const DB = { p: null, ok: true, mem: { outbox: new Map(), blobs: new Map(), cache: new Map() } };
@@ -2920,7 +3073,7 @@ function dropSaved() {
 
 /* ---------------- region figures: shown at once, refreshed quietly ---------------- */
 const INFLIGHT = {};
-function wantedRegion() { return isAdmin() ? (S.regionAbbr || 'ALL') : S.me.abbr; }
+function wantedRegion() { return seesAll() ? (S.regionAbbr || 'ALL') : S.me.abbr; }
 function savedRegion() { return !!(S.region && S.region.abbr === wantedRegion()); }
 function regionSig(d) {
   const t = d.totals || {};
@@ -2931,7 +3084,7 @@ function fetchRegion(want) {
   const k = 'region:' + want;
   if (INFLIGHT[k]) return INFLIGHT[k];
   const owner = ownerKey();
-  const p = api('regionData', { abbr: isAdmin() && want !== 'ALL' ? want : '' }).then(d => {
+  const p = api('regionData', { abbr: seesAll() && want !== 'ALL' ? want : '' }).then(d => {
     d._at = Date.now();
     if (ownerKey() === owner) {
       if (wantedRegion() === want) S.region = d;
@@ -3038,10 +3191,9 @@ function warmUp() {
   const steps = [
     () => getRegion(),                                     // Home, Waterways, Output & Sketch, Photo Desk
     () => whenLeaflet(),                                   // the map library
-    () => regionMapData().then(r => r.fresh),              // the lines on the Home map
-    () => cachedApi('activity'),
-    () => cachedApi('myRequests')
+    () => regionMapData().then(r => r.fresh)               // the lines on the Home map
   ];
+  if (!isViewer()) steps.push(() => cachedApi('activity'), () => cachedApi('myRequests'));     // a view-only account has no such pages
   if (isAdmin()) {
     const abbr = S.regionAbbr && S.regionAbbr !== 'ALL' ? S.regionAbbr : '';
     steps.push(
@@ -3080,7 +3232,7 @@ async function regionMapData() {
   const owner = ownerKey();
   const ask = () => {
     if (INFLIGHT[k]) return INFLIGHT[k];
-    const p = api('regionMap', { abbr: isAdmin() && want !== 'ALL' ? want : '' }).then(m => {
+    const p = api('regionMap', { abbr: seesAll() && want !== 'ALL' ? want : '' }).then(m => {
       m._at = Date.now();
       if (ownerKey() === owner) { S.maps[want] = m; savedPut(k, m); }
       return m;
@@ -3972,14 +4124,16 @@ function renderSignIn() {
   const body = $('#authBody');
   if (SI.step === 'code') return renderSignInCode(body);
   if (SI.mode === 'secretariat') {
-    /* administrators: e-mail and password; a code by e-mail is still there as a spare door */
+    /* a password door for two kinds of account:
+         administrators, by e-mail (a code by e-mail is still there as a spare door), and
+         the accounts the Secretariat made for other offices, by the username it gave them */
     let saved = '';
     try { saved = localStorage.getItem('okb-admin-email') || ''; } catch (e) { /* ignore */ }
     body.innerHTML =
-      '<div class="auth-head">' + tile('shield', 'orange', 'lg') + '<div><div class="h2">Administrator <em>sign-in</em></div><p>For the OKB Secretariat and other administrators.</p></div></div>' +
+      '<div class="auth-head">' + tile('shield', 'orange', 'lg') + '<div><div class="h2">Password <em>sign-in</em></div><p>For the OKB Secretariat, and for the accounts it made for other offices.</p></div></div>' +
       '<form id="siPwForm" autocomplete="on" onsubmit="return false">' +
-      '<div class="field"><label for="siEmail">E-mail</label><div class="input-wrap">' + ic('mail') +
-      '<input class="input" id="siEmail" name="username" type="email" autocomplete="username" placeholder="you@dpwh.gov.ph" value="' + esc(SI.email || saved) + '"></div></div>' +
+      '<div class="field"><label for="siEmail">E-mail or username</label><div class="input-wrap">' + ic('user') +
+      '<input class="input" id="siEmail" name="username" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@dpwh.gov.ph or your username" value="' + esc(SI.email || saved) + '"></div></div>' +
       '<div class="field"><label for="siPw">Password</label><div class="input-wrap pw-wrap">' + ic('key') +
       '<input class="input" id="siPw" name="password" type="password" autocomplete="current-password" placeholder="Your password">' +
       '<button type="button" class="pw-eye" id="siEye" aria-label="Show the password">' + ic('eye') + '</button></div></div>' +
@@ -3987,7 +4141,12 @@ function renderSignIn() {
       '<div class="row mt-12"><button class="link" id="siBack">' + ic('back') + ' Office sign-in</button>' +
       '<button class="link right" id="siSend">' + ic('send') + ' Send a code instead</button></div>';
     $('#siBack').onclick = () => { SI.mode = 'office'; renderSignIn(); };
-    $('#siSend').onclick = () => sendLoginCode({ email: $('#siEmail').value });
+    $('#siSend').onclick = () => {
+      /* a code goes to an e-mail address; an account with a username has its password only */
+      const v = String($('#siEmail').value || '').trim();
+      if (v && v.indexOf('@') < 0) { toast('A code is sent to an e-mail address. With a username, sign in with its password.', ''); $('#siPw').focus(); return; }
+      sendLoginCode({ email: v });
+    };
     $('#siEye').onclick = () => { const i = $('#siPw'); i.type = i.type === 'password' ? 'text' : 'password'; $('#siEye').classList.toggle('on', i.type === 'text'); i.focus(); };
     $('#siPwForm').onsubmit = e => { e.preventDefault(); signInPassword(); return false; };
     setTimeout(() => { const f = $('#siEmail'); if (f && f.value) $('#siPw').focus(); else if (f) f.focus(); }, 60);
@@ -3999,7 +4158,7 @@ function renderSignIn() {
     (S.boot && S.boot.app && S.boot.app.ready === false ? '<div class="callout warn">' + ic('alert') + '<div>The portal is not set up yet. The Secretariat must run <b>setup()</b> in Apps Script once.</div></div>' : '') +
     '<div id="siPick" class="pk-fill"></div><div id="siNote"></div>' +
     '<button class="btn primary block" id="siSend" disabled>' + ic('send') + '<span>Send code</span></button>' +
-    '<div class="row mt-12"><button class="link" id="siAdmin">' + ic('shield') + ' Secretariat · sign in by e-mail</button></div>';
+    '<div class="row mt-12"><button class="link" id="siAdmin">' + ic('shield') + ' Secretariat or username · sign in with a password</button></div>';
   const draw = () => {
     const o = officeById(SI.officeId);
     const send = $('#siSend');
@@ -4079,9 +4238,14 @@ function renderSignInCode(body) {
   $('#siResend').onclick = () => { SI.step = 'pick'; sendLoginCode(SI.target); };
 }
 
+/* A username the Secretariat gave: 3 to 30 letters, numbers, dots, dashes or underscores, and no "@". */
+function isUsername(v) { return /^[a-z0-9][a-z0-9._-]{2,29}$/.test(String(v || '').trim().toLowerCase()); }
+
 async function signInPassword() {
-  const email = String($('#siEmail').value || '').trim(), pw = $('#siPw').value, btn = $('#siPwGo');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Enter a valid e-mail address.', 'bad'); $('#siEmail').focus(); return; }
+  const typed = String($('#siEmail').value || '').trim(), pw = $('#siPw').value, btn = $('#siPwGo');
+  const byName = typed.indexOf('@') < 0;
+  const email = byName ? typed.toLowerCase() : typed;
+  if (byName ? !isUsername(email) : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Enter your e-mail address or your username.', 'bad'); $('#siEmail').focus(); return; }
   if (!pw) { toast('Enter your password.', 'bad'); $('#siPw').focus(); return; }
   if (!btn || btn.disabled) return;
   SI.email = email;
@@ -4102,8 +4266,9 @@ async function signInPassword() {
     btn.innerHTML = ic('key') + '<span>Sign in</span>';
     const pwEl = $('#siPw');
     if (pwEl) { pwEl.value = ''; pwEl.focus(); pwEl.closest('.input-wrap').classList.add('shake'); setTimeout(() => pwEl.closest('.input-wrap').classList.remove('shake'), 500); }
-    /* a server not yet updated does not know this door */
-    toast(/unknown request/i.test(err.message) ? 'Password sign-in starts after the server update. Use “Send a code instead” for now.' : err.message, 'bad');
+    /* a server not yet updated does not know this door, or knows it for e-mails only */
+    toast(/unknown request/i.test(err.message) ? 'Password sign-in starts after the server update. Use “Send a code instead” for now.'
+      : byName && /valid e-mail/i.test(err.message) ? 'Wrong username or password.' : err.message, 'bad');
   }
 }
 
@@ -6461,11 +6626,37 @@ async function memoSamplePng(scale) {
    APP SHELL · HOME · WATERWAYS · REQUESTS · ACTIVITY · ACCOUNT
    ===================================================================== */
 
+/* Who is signed in:
+     isAdmin()       an administrator: sees every region and can change things
+     isViewer()      a view-only account (made by the Secretariat): sees every region, changes nothing
+     seesAll()       either of the two: every region
+     isSecretariat() the OKB Secretariat itself: it alone makes accounts for other offices */
 function isAdmin() { return !!S.me && S.me.role === 'ADMIN'; }
+function isViewer() { return !!S.me && S.me.role === 'VIEW'; }
+function seesAll() { return isAdmin() || isViewer(); }
+function isSecretariat() {
+  if (!isAdmin() || S.me.accountId || S.me.username) return false;
+  /* an older server does not say; then the Secretariat is known by its office */
+  return S.me.secretariat === undefined ? S.me.officeId === 'SECRETARIAT' : !!S.me.secretariat;
+}
+/* the name a person signed in with: the e-mail, or the username of an account the Secretariat made */
+function meName() { return S.me ? (S.me.email || S.me.username || '') : ''; }
+/* the pages a view-only account has */
+const VIEW_ROUTES = ['daily', 'sites', 'home', 'waterways', 'waterway', 'account'];
 function navItems() {
+  if (isViewer()) {
+    return [
+      { id: 'daily', label: 'Daily photos', icon: 'image' },
+      { id: 'home', label: 'Home', icon: 'home' },
+      { id: 'waterways', label: 'Waterways', icon: 'waves' },
+      { id: 'sites', label: 'Sites', icon: 'site' },
+      { id: 'account', label: 'Account', icon: 'user' }
+    ];
+  }
   const items = [
     { id: 'home', label: 'Home', icon: 'home' },
     { id: 'waterways', label: 'Waterways', icon: 'waves' },
+    { id: 'sites', label: 'Sites', icon: 'site' },
     { id: 'output', label: 'Output & Sketch', icon: 'brush' },
     { id: 'photos', label: 'Photo Desk', icon: 'camera' },
     { id: 'register', label: 'Register Waterway', icon: 'route' },
@@ -6481,12 +6672,12 @@ function navItems() {
   items.push({ id: 'account', label: 'Account', icon: 'user' });
   return items;
 }
-/* The page shown first: Daily photos for administrators, Home for offices. */
-function startPath() { return isAdmin() ? '/daily' : '/home'; }
+/* The page shown first: Daily photos for administrators and view-only accounts, Home for offices. */
+function startPath() { return seesAll() ? '/daily' : '/home'; }
 /* The four buttons along the bottom of a phone; the rest sit under "More". */
 function bottomItems() {
   const all = navItems();
-  const want = isAdmin() ? ['daily', 'home', 'waterways', 'targets'] : ['home', 'waterways', 'output', 'photos'];
+  const want = isViewer() ? ['daily', 'home', 'waterways', 'sites'] : isAdmin() ? ['daily', 'home', 'waterways', 'targets'] : ['home', 'waterways', 'output', 'photos'];
   return want.map(id => all.find(n => n.id === id)).filter(Boolean);
 }
 function externalLinks() {
@@ -6499,6 +6690,7 @@ function externalLinks() {
 }
 function regionShort(abbr) { return /^[IVX]+(-[AB])?$/.test(abbr || '') ? 'Region ' + abbr : (abbr || ''); }
 function roleLabel(me) {
+  if (me.role === 'VIEW') return 'View only · all regions';
   if (me.role === 'ADMIN') return me.officeType === 'CO' ? 'Central office · administrator' : 'OKB Secretariat · administrator';
   return me.role === 'RO' ? 'Regional Office' : 'District Engineering Office';
 }
@@ -6510,7 +6702,7 @@ function enterApp(fresh, keepGate) {
     $('#gate').innerHTML = '';        // the sign-in page is drawn again when it is needed
   }
   $('#app').hidden = false;
-  S.regionAbbr = S.me.role === 'ADMIN' ? (S.regionAbbr || 'ALL') : S.me.abbr;
+  S.regionAbbr = seesAll() ? (S.regionAbbr || 'ALL') : S.me.abbr;
   renderShell();
   /* Opening the portal (no page in the address, or just Home) lands on the start page. */
   const at = location.hash.replace(/^#/, '');
@@ -6541,8 +6733,8 @@ function renderShell() {
     externalLinks().map(x => '<a target="_blank" rel="noopener" href="' + esc(x.href) + '"><span class="tile">' + ic(x.icon) + '</span>' + x.label + ic('ext', 'ext') + '</a>').join('') +
     '<div class="nav-sep">This device</div>' + link(items.find(n => n.id === 'account')) +
     '</nav>' +
-    '<div class="me">' + tile(isAdmin() ? 'shield' : 'building', 'orange', 'sm') +
-    '<div class="grow" style="min-width:0"><b>' + esc(me.officeShort) + '</b><small>' + esc(me.email) + '</small></div>' +
+    '<div class="me">' + tile(isAdmin() ? 'shield' : isViewer() ? 'eye' : 'building', 'orange', 'sm') +
+    '<div class="grow" style="min-width:0"><b>' + esc(me.officeShort) + '</b><small>' + esc(meName()) + '</small></div>' +
     '<button class="btn sm icon side-out" id="sideOut" title="Sign out" aria-label="Sign out">' + ic('logout') + '</button></div>';
   $('#sideOut').onclick = askSignOut;
 
@@ -6560,7 +6752,7 @@ function renderShell() {
     '<button class="btn ghost sm" id="topView" type="button" title="Switch between the plain grey look and the modern look">' + ic('eye') + '<span class="hide-sm"></span></button>' +
     '<button class="btn ghost sm icon" id="topRefresh" type="button" title="Reload data" aria-label="Reload data">' + ic('refresh') + '</button>' +
     /* the signed-in office at the far right, the buttons to its left */
-    '<div class="office-chip">' + tile(isAdmin() ? 'shield' : 'building', me.role === 'RO' || isAdmin() ? 'orange' : '') +
+    '<div class="office-chip">' + tile(isAdmin() ? 'shield' : isViewer() ? 'eye' : 'building', me.role === 'RO' || seesAll() ? 'orange' : '') +
     '<b>' + esc(me.office) + '</b><small>' + esc(roleLabel(me)) + (me.abbr ? ' · ' + esc(me.abbr) : '') + '</small></div>';
   $('#topRefresh').onclick = () => { refreshData(); toast('Loading fresh data…'); };
   $('#topView').onclick = () => setSimple(!isSimple());
@@ -6600,10 +6792,16 @@ function refreshData() {
 }
 
 function setActiveNav(name) {
+  /* the collage buttons and the orange PDF button: Daily photos, and the page of one site */
+  const photos = name === 'daily' || (name === 'sites' && currentRoute().args.length >= 2);
   const lay = $('#topDaily');
-  if (lay) lay.hidden = name !== 'daily';
+  if (lay) lay.hidden = !photos;
   const pdf = $('#topPdf');
-  if (pdf) pdf.hidden = name !== 'daily';
+  if (pdf) {
+    pdf.hidden = !photos;
+    pdf.title = name === 'sites' ? 'Download the report of this site: its waterways, and the photos of each by date'
+      : 'Download the photo report: a day, a week, last week, a month or your own dates';
+  }
   const bottom = bottomItems().map(n => n.id);
   const alias = { waterway: 'waterways' }[name] || name;
   const inMore = bottom.indexOf(alias) < 0;
@@ -6620,7 +6818,7 @@ function openMoreSheet() {
       externalLinks().map(x => '<a class="qa" target="_blank" rel="noopener" href="' + esc(x.href) + '">' + tile(x.icon, 'soft') + '<div><b>' + x.label + '</b><small>Opens in a new tab</small></div>' + ic('ext', 'right') + '</a>').join('') +
       '<button class="qa" id="moreView" style="text-align:left;border:1px solid var(--line)">' + tile('layout', 'soft') + '<div><b>' + viewLabel() + '</b><small>' +
       (isSimple() ? 'Back to the DPWH presentation look' : 'Plain grey look, like a desktop program') + '</small></div></button>' +
-      '<button class="qa" id="moreOut" style="text-align:left;border:1px solid var(--line)">' + tile('logout', 'soft') + '<div><b>Sign out</b><small>' + esc(S.me.email) + '</small></div></button></div>'
+      '<button class="qa" id="moreOut" style="text-align:left;border:1px solid var(--line)">' + tile('logout', 'soft') + '<div><b>Sign out</b><small>' + esc(meName()) + '</small></div></button></div>'
   });
   $$('[data-go]', m.el).forEach(a => a.addEventListener('click', () => m.close()));
   $('#moreOut', m.el).onclick = () => { m.close(); askSignOut(); };
@@ -6631,7 +6829,7 @@ async function askSignOut() {
   const waiting = outboxCount();
   const yes = await confirmBox({
     title: 'Sign out?', icon: 'logout', ok: 'Sign out', okKind: 'accent',
-    sub: 'You will need a new e-mailed code to sign in again on this device.',
+    sub: S.me.username ? 'You will need your username and password to sign in again on this device.' : 'You will need a new e-mailed code to sign in again on this device.',
     body: waiting ? '<div class="callout warn">' + ic('clock') + '<div><b>' + waiting + ' submission' + (waiting === 1 ? ' is' : 's are') +
       ' still waiting to be sent.</b> ' + (waiting === 1 ? 'It stays' : 'They stay') + ' on this device and ' + (waiting === 1 ? 'is' : 'are') +
       ' sent when ' + esc(S.me.officeShort) + ' signs in here again.</div></div>' : ''
@@ -6658,7 +6856,7 @@ function refreshAdminBadge(force) {
 
 /* Admin region switch (All regions + each region). */
 function regionPills(onChange) {
-  if (S.me.role !== 'ADMIN') return '';
+  if (!seesAll()) return '';
   const regions = (S.boot && S.boot.regions) || [];
   setTimeout(() => {
     $$('.region-pills button').forEach(b => {
@@ -6684,7 +6882,7 @@ ROUTES.home = async el => {
      (so a 20 m³ drain at 2,000% does not lead the list) */
   const top = d.waterways.filter(w => w.percent !== null)
     .sort((a, b) => Math.min(100, b.percent) - Math.min(100, a.percent) || (b.accomplished || 0) - (a.accomplished || 0)).slice(0, 7);
-  const ro = me.role === 'RO' || isAdmin();
+  const ro = me.role === 'RO' || seesAll();
   const nation = !!d.byRegion && d.abbr === 'ALL';
   el.innerHTML = regionPills() +
     '<div class="page-head"><div class="grow"><div class="label">' + greeting() + ', ' + esc(me.officeShort) + '</div>' +
@@ -6697,7 +6895,13 @@ ROUTES.home = async el => {
       kpiCard('', 'sparkle', 'Average progress', t.avgPercent, 1, '%', fmtNum(t.completed, 0) + ' completed · ' + fmtNum(t.started, 0) + ' started') +
       kpiCard('', 'camera', 'Field photos', t.photos, 0, '', 'In the OKB photo list') +
     '</div>' +
-    (isAdmin()
+    (isViewer()
+      ? '<div class="quick stagger">' +
+          qa('image', 'orange', 'Daily photos', 'What was taken each day', '#/daily') +
+          qa('site', '', 'Sites', 'The photos of each site, by waterway', '#/sites') +
+          qa('waves', '', 'All waterways', 'Figures, map and photos of each', '#/waterways') +
+        '</div>'
+      : isAdmin()
       ? '<div class="quick stagger">' +
           qa('target', 'orange', 'Targets', 'Enter or change target volumes', '#/targets') +
           qa('image', '', 'Daily photos', 'What was uploaded each day', '#/daily') +
@@ -6727,8 +6931,9 @@ ROUTES.home = async el => {
           '<div class="tiny muted">' + fmtNum(w.accomplished, 0) + ' of ' + fmtNum(w.planned, 0) + ' m³ · ' + esc(w.site) + (d.abbr === 'ALL' ? ' · ' + esc(w.abbr) : '') + '</div></div>').join('')
           : '<div class="empty small">No volumes reported yet.</div>') + '</div>' +
         (ro ? '<div class="card" id="officesCard"></div>' : '') +
-        '<div class="card"><div class="card-head">' + tile('activity', 'soft', 'sm') + '<div class="grow"><div class="h3">Recent <em>activity</em></div></div>' +
-        '<a class="link small" href="#/activity">See all</a></div><div id="homeAct"><div class="skel" style="height:120px"></div></div></div>' +
+        /* who did what is for the offices and the administrators; a view-only account has no Activity page */
+        (isViewer() ? '' : '<div class="card"><div class="card-head">' + tile('activity', 'soft', 'sm') + '<div class="grow"><div class="h3">Recent <em>activity</em></div></div>' +
+        '<a class="link small" href="#/activity">See all</a></div><div id="homeAct"><div class="skel" style="height:120px"></div></div></div>') +
       '</div>' +
     '</div>' +
     (d.byRegion && !nation ? '<div class="card mt-16"><div class="card-head">' + tile('globe', '', 'sm') + '<div class="grow"><div class="h3">This <em>region</em></div></div></div><div id="homeRegions"></div></div>' : '');
@@ -6739,7 +6944,7 @@ ROUTES.home = async el => {
   if (ro) drawOffices($('#officesCard', el), d.offices, d.abbr);
   setStatus('OKB data as of ' + d.asOf + '.', [['Waterways', fmtNum(t.waterways, 0)], ['Drainages', fmtNum(t.drainages, 0)], ['Target', fmtNum(t.planned, 0) + ' m³'],
     ['Accomplished', fmtNum(t.accomplished, 0) + ' m³'], ['Of target', pctAcc === null ? '—' : fmtPct(pctAcc), pctAcc !== null && pctAcc < 50 ? 'warn' : '']]);
-  cachedApi('activity').then(list => {
+  if (!isViewer()) cachedApi('activity').then(list => {
     savedPut('activity', list.slice(0, 8));
     const box = $('#homeAct', el);
     if (box) box.innerHTML = activityList(list.slice(0, 5));
@@ -6964,7 +7169,7 @@ ROUTES.waterways = async el => {
   el.innerHTML = regionPills() +
     '<div class="page-head"><div class="grow"><div class="label">' + esc(d.abbr === 'ALL' ? 'All regions' : d.regionName) + '</div>' +
     '<h1 class="h1">Water<em>ways</em></h1><p>' + fmtNum(d.waterways.length, 0) + ' waterways and drainages in the OKB SSOT</p></div>' +
-    '<a class="btn accent" href="#/register">' + ic('plus') + 'Register a waterway</a></div>' +
+    (isViewer() ? '' : '<a class="btn accent" href="#/register">' + ic('plus') + 'Register a waterway</a>') + '</div>' +
     '<div class="filters"><div class="input-wrap">' + ic('search') + '<input class="input" id="wfQ" placeholder="Search name or site" value="' + esc(WF.q) + '"></div>' +
     '<select class="input" id="wfSite" style="width:auto;min-width:180px"><option value="">All sites</option>' + sites.map(s => '<option' + (s === WF.site ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></div>' +
     '<div class="filters"><div class="chips" id="wfType">' + [['', 'All'], ['Waterway', 'Waterways'], ['Drainage', 'Drainages']].map(x =>
@@ -7041,18 +7246,18 @@ ROUTES.waterway = async (el, args) => {
   const d = await getWaterway(name, site);
   const w = d.waterway;
   const st = d.stats;
-  const admin = isAdmin();
+  const admin = isAdmin(), viewer = isViewer();
   const segPct = st.segmentsTotal ? st.segmentsCleaned / st.segmentsTotal * 100 : 0;
   const reload = () => { dropWaterwayCache(w.name); route(); };
   el.innerHTML =
     '<button class="back" onclick="history.back()">' + ic('back') + ' Back</button>' +
-    '<div class="page-head"><div class="grow"><div class="label">' + esc(w.site) + ' · ' + esc(w.region) + '</div>' +
+    '<div class="page-head"><div class="grow"><div class="label">' + (w.site ? '<a class="label-link" href="#/sites/' + encodePath(w.abbr, w.site) + '" title="Open this site: its waterways and their photos">' + esc(w.site) + '</a>' : '') + ' · ' + esc(w.region) + '</div>' +
     '<h1 class="h1">' + esc(w.name) + '</h1><p><span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span> ' +
     '<span class="pill navy">' + esc(w.type) + '</span>' + (w.office ? ' <span class="small muted">SSOT office: ' + esc(w.office) + '</span>' : '') + '</p></div>' +
     '<div class="row wrap">' + (admin ? '<button class="btn primary" id="wTarget">' + ic('target') + (w.target === null ? 'Enter target' : 'Change target') + '</button>' : '') +
-    '<a class="btn accent" href="#/output/' + encodePath(w.name, w.site) + '">' + ic('brush') + 'Submit output</a>' +
+    (viewer ? '' : '<a class="btn accent" href="#/output/' + encodePath(w.name, w.site) + '">' + ic('brush') + 'Submit output</a>' +
     '<a class="btn ghost" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('camera') + 'Photos</a>' +
-    '<a class="btn ghost" href="#/register/extend/' + encodePath(w.name, w.site) + '">' + ic('route') + 'Extend</a></div></div>' +
+    '<a class="btn ghost" href="#/register/extend/' + encodePath(w.name, w.site) + '">' + ic('route') + 'Extend</a>') + '</div></div>' +
     pendingNote(w.name) +
     '<div class="stat-row stagger" style="margin-bottom:16px">' +
       statBox('Target volume', w.planned === null ? '—' : fmtNum(w.planned, 0), 'm³') +
@@ -7068,7 +7273,7 @@ ROUTES.waterway = async (el, args) => {
     entriesBlock(d.logs, admin) +
     '</div></div></div>' +
     '<div class="card mt-16"><div class="card-head">' + tile('camera', 'orange', 'sm') + '<div class="grow"><div class="h3">Field <em>photos</em></div>' +
-    '<div class="small muted">' + (d.photos.length === 1 ? '1 photo' : fmtNum(d.photos.length, 0) + ' photos') + ', latest first · from the Photo list and the SSOT' + (admin ? ' · open a photo to delete it' : '') + '</div></div><a class="btn ghost sm" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a></div>' +
+    '<div class="small muted">' + (d.photos.length === 1 ? '1 photo' : fmtNum(d.photos.length, 0) + ' photos') + ', latest first · from the Photo list and the SSOT' + (admin ? ' · open a photo to delete it' : '') + '</div></div>' + (viewer ? '' : '<a class="btn ghost sm" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a>') + '</div>' +
     photoGrid(d.photos) + '</div>';
   bindPhotoGrid(el, d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p)), reload);
   if (admin) {
@@ -7178,9 +7383,10 @@ ROUTES.account = async el => {
   const days = Math.max(0, Math.round((S.expires - Date.now()) / 86400000));
   const central = me.officeType === 'CO';
   el.innerHTML = '<div class="page-head"><div class="grow"><div class="label">' + esc(roleLabel(me)) + '</div><h1 class="h1">Ac<em>count</em></h1></div></div>' +
-    '<div class="split"><div class="card"><div class="card-head">' + tile(isAdmin() ? 'shield' : 'building', 'orange', 'lg') +
+    '<div class="split"><div class="card"><div class="card-head">' + tile(isAdmin() ? 'shield' : isViewer() ? 'eye' : 'building', 'orange', 'lg') +
     '<div class="grow"><div class="h2">' + esc(me.officeShort) + '</div><div class="muted small">' + esc(me.office) + '</div></div></div>' +
-    '<div class="review">' + rv(isAdmin() ? 'Access' : 'Region', isAdmin() ? 'Administrator · all regions' : (me.region || '')) + rv('Official e-mail', me.email) +
+    '<div class="review">' + rv(seesAll() ? 'Access' : 'Region', isAdmin() ? 'Administrator · all regions' : isViewer() ? 'View only · all regions' : (me.region || '')) +
+    (me.username ? rv('Username', me.username) : rv('Official e-mail', me.email)) +
     (me.focal ? rv(central ? 'Account holder' : 'Focal person', me.focal + (me.designation ? ' · ' + me.designation : '')) : '') + (me.mobile ? rv('Mobile', me.mobile) : '') +
     (me.memoDate ? rv('Memorandum', (me.memoRef ? me.memoRef + ' · ' : '') + dateLabel(me.memoDate)) : '') +
     (me.approved ? rv('Approved', dateLabel(me.approved)) : '') + rv('This device', 'Signed in · ' + days + ' day' + (days === 1 ? '' : 's') + ' left') + '</div>' +
@@ -7190,17 +7396,24 @@ ROUTES.account = async el => {
     '<div class="small muted">Remembered on this device</div></div></div>' +
     '<div class="seg block" id="accView"><button data-v="modern" class="' + (isSimple() ? '' : 'on') + '">Modern view</button><button data-v="simple" class="' + (isSimple() ? 'on' : '') + '">Simple view</button></div>' +
     '<p class="small muted mt-12">The Simple view is a plain grey screen with tables and small buttons, like a desktop program. Nothing else changes.</p></div>' +
-    '<div class="card"><div class="card-head">' + tile('send', '', 'sm') + '<div class="grow"><div class="h3">Sending in the <em>background</em></div></div></div>' +
+    (isViewer() ? '' : '<div class="card"><div class="card-head">' + tile('send', '', 'sm') + '<div class="grow"><div class="h3">Sending in the <em>background</em></div></div></div>' +
     '<p class="small muted">Outputs and photos are saved on this device first and sent to the OKB SSOT by themselves, even when the signal drops. ' +
-    '<span id="accSync"></span></p><button class="btn ghost" id="accOutbox">' + ic('inbox') + 'Open the outbox</button></div>' +
-    (isAdmin() && !me.accountId ? '<div class="card"><div class="card-head">' + tile('key', 'orange', 'sm') + '<div class="grow"><div class="h3">Sign-in <em>password</em></div>' +
+    '<span id="accSync"></span></p><button class="btn ghost" id="accOutbox">' + ic('inbox') + 'Open the outbox</button></div>') +
+    /* an account the Secretariat made: what it may do, and who keeps its password */
+    (me.username ? '<div class="card" id="accMade"><div class="card-head">' + tile(isViewer() ? 'eye' : 'shield', 'orange', 'sm') + '<div class="grow"><div class="h3">' +
+      (isViewer() ? 'View-only <em>account</em>' : 'Administrator <em>account</em>') + '</div><div class="small muted">Made by the OKB Secretariat</div></div></div>' +
+      '<p class="small muted" style="margin:0 0 8px">' + (isViewer()
+        ? 'This account sees the figures, the maps and the photos of every region, and can download the photo reports. It cannot send or change anything.'
+        : 'This account sees every region and can change targets, correct entries, delete photos and approve requests, like the other administrator offices.') + '</p>' +
+      '<p class="small muted" style="margin:0">The username and the password are set by the OKB Secretariat. Ask them when the password must change.</p></div>' : '') +
+    (isAdmin() && !me.accountId && !me.username ? '<div class="card"><div class="card-head">' + tile('key', 'orange', 'sm') + '<div class="grow"><div class="h3">Sign-in <em>password</em></div>' +
       '<div class="small muted">' + (me.hasPassword ? 'You can sign in with a password. Change it here.' : 'Set a password to sign in without waiting for a code.') + '</div></div></div>' +
       '<form id="accPwForm" onsubmit="return false"><input type="email" name="username" autocomplete="username" value="' + esc(me.email) + '" hidden>' +
       '<div class="g2 grid" style="gap:10px"><div class="field"><label for="accPw">New password</label><input class="input" id="accPw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>' +
       '<div class="field"><label for="accPw2">Type it again</label><input class="input" id="accPw2" type="password" autocomplete="new-password"></div></div>' +
       '<p class="tiny muted" style="margin:0 0 10px">Use letters and numbers. Five wrong tries lock the password for 15 minutes; a code by e-mail still works.</p>' +
       '<button type="submit" class="btn primary" id="accPwSave">' + ic('check') + '<span>Save password</span></button></form></div>' : '') +
-    (!isAdmin() || me.accountId ? '<div class="card"><div class="card-head">' + tile('mail', '', 'sm') + '<div class="grow"><div class="h3">Changing the e-mail' + (central ? '' : ' or <em>focal person</em>') + '</div></div></div>' +
+    ((!isAdmin() || me.accountId) && !me.username ? '<div class="card"><div class="card-head">' + tile('mail', '', 'sm') + '<div class="grow"><div class="h3">Changing the e-mail' + (central ? '' : ' or <em>focal person</em>') + '</div></div></div>' +
       '<p class="muted small">Send a new signed memorandum to ' + esc((S.boot && S.boot.memo && S.boot.memo.addressee) || 'the Task Force') +
       ' naming the new official e-mail. Once it is approved, ' + (central ? 'the new e-mail can sign in too.' : 'the new e-mail replaces this one.') + '</p>' +
       '<button class="btn primary" id="accNew">' + ic('file') + 'Send a new memorandum</button></div>' : '') +
@@ -7224,10 +7437,10 @@ ROUTES.account = async el => {
     btn.disabled = false;
     return false;
   };
-  $('#accOutbox', el).onclick = () => openOutbox();
+  if ($('#accOutbox', el)) $('#accOutbox', el).onclick = () => openOutbox();
   $$('#accView button', el).forEach(b => { b.onclick = () => { if ((b.dataset.v === 'simple') !== isSimple()) setSimple(b.dataset.v === 'simple'); }; });
   const n0 = outboxCount();
-  $('#accSync', el).textContent = n0 ? n0 + ' waiting to be sent right now.' : 'Nothing is waiting right now.';
+  if ($('#accSync', el)) $('#accSync', el).textContent = n0 ? n0 + ' waiting to be sent right now.' : 'Nothing is waiting right now.';
   const n = $('#accNew', el);
   if (n) n.onclick = async () => {
     const yes = await confirmBox({ title: 'Register a new e-mail?', sub: 'You will be signed out and taken to the registration form for ' + esc(me.officeShort) + '.', icon: 'file', ok: 'Continue' });
@@ -7236,7 +7449,7 @@ ROUTES.account = async el => {
     clearSession();
     showGate('register', { officeId });
   };
-  setStatus('Signed in as ' + me.email + '.', []);
+  setStatus('Signed in as ' + meName() + '.', []);
 };
 
 /* =====================================================================
@@ -7321,7 +7534,7 @@ ROUTES.output = async (el, args) => {
 
         '<div class="card"><div class="field"><label for="skRem">Remarks (optional)</label><textarea class="input" id="skRem" maxlength="500" placeholder="e.g. Week 3 dredging, amphibious excavator"></textarea></div>' +
         '<button class="btn accent block" id="skSubmit" disabled>' + ic('send') + 'Submit to the OKB SSOT</button>' +
-        '<p class="tiny muted mt-8">Saved under ' + esc(S.me.office) + '. A receipt goes to ' + esc(S.me.email) + '. It is sent in the background, so you can keep working.</p></div>' +
+        '<p class="tiny muted mt-8">Saved under ' + esc(S.me.office) + '.' + (S.me.email ? ' A receipt goes to ' + esc(S.me.email) + '.' : '') + ' It is sent in the background, so you can keep working.</p></div>' +
       '</div>' +
     '</div>';
 
@@ -8403,6 +8616,7 @@ ROUTES.register = async (el, args) => {
    and waterway requests. For the Secretariat, the OKB Task Force and the
    Bureau of Equipment. Targets and Daily photos have their own pages.
    Requests still waiting in the Registration Portal are in 07z-regportal.js.
+   The Secretariat's own tab, Accounts for other offices, is in 07y-accounts.js.
    ===================================================================== */
 
 ROUTES.admin = async (el, args) => {
@@ -8410,16 +8624,18 @@ ROUTES.admin = async (el, args) => {
   const tab = args[0] || 'overview';
   el.innerHTML =
     '<div class="page-head"><div class="grow"><div class="label">' + esc(S.me.office) + '</div><h1 class="h1">Admin <em>console</em></h1>' +
-    '<p>Approve office accounts and waterway requests.</p></div>' +
+    '<p>Approve office accounts and waterway requests' + (isSecretariat() ? ', and make accounts for other offices' : '') + '.</p></div>' +
     '<div class="row wrap"><a class="btn ghost" href="#/targets">' + ic('target') + 'Targets</a><a class="btn ghost" href="#/daily">' + ic('image') + 'Daily photos</a></div></div>' +
     '<div class="seg" style="margin-bottom:16px;flex-wrap:wrap" id="adTabs">' +
-    [['overview', 'Overview', 'chart'], ['registrations', 'Registrations', 'building'], ['requests', 'Waterway requests', 'route']].map(t =>
+    [['overview', 'Overview', 'chart'], ['registrations', 'Registrations', 'building'], ['requests', 'Waterway requests', 'route']]
+      .concat(isSecretariat() ? [['accounts', 'Accounts', 'users']] : []).map(t =>
       '<button data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + ic(t[2]) + ' ' + t[1] + '</button>').join('') + '</div>' +
     '<div id="adBody"><div class="card"><div class="skel" style="height:320px"></div></div></div>';
   $$('#adTabs button', el).forEach(b => { b.onclick = () => go('/admin/' + b.dataset.t); });
   const body = $('#adBody', el);
   if (tab === 'registrations') return adminRegistrations(body, args[1] || 'PENDING');
   if (tab === 'requests') return adminRequests(body, args[1] || 'PENDING');
+  if (tab === 'accounts') return adminAccounts(body);
   return adminOverview(body);
 };
 
@@ -8684,6 +8900,272 @@ async function reviewRequest(id) {
     if (bounds.isValid()) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 18 });
     setTimeout(() => map.invalidateSize(), 350);
   }, 150);
+}
+
+/* =====================================================================
+   ACCOUNTS FOR OTHER OFFICES  (Admin console → Accounts)
+   Only the OKB Secretariat has this tab. It makes an account for an
+   office that is not a Regional Office or a DEO (another bureau, the
+   Stakeholders Relations Service …), sets its username and its password,
+   and chooses what the account may do:
+     View only      every region; nothing can be sent or changed
+     Administrator  like the administrator offices, except this tab
+   The password goes to the server once and is kept there only as a salted
+   hash, so it can be shown a single time: right after it is set.
+   ===================================================================== */
+
+const ACCT_ACCESS = {
+  VIEW: { label: 'View only', icon: 'eye', pill: 'navy',
+    what: 'Sees the figures, the maps and the photos of every region, and downloads the photo reports. Cannot send or change anything, and gets no contact details of uploaders.' },
+  ADMIN: { label: 'Administrator', icon: 'shield', pill: 'dark',
+    what: 'Does what the administrator offices do: targets, corrections, deleting photos, approvals. Cannot make accounts, and its password stays with the Secretariat.' }
+};
+
+/* A password that is easy to read aloud and to type: no 0/O, 1/l/I. */
+function acctPassword() {
+  const L = 'abcdefghjkmnpqrstuvwxyz', D = '23456789';
+  const rnd = n => {
+    const a = new Uint32Array(1);
+    try { crypto.getRandomValues(a); } catch (e) { a[0] = Math.floor(Math.random() * 4294967296); }
+    return a[0] % n;
+  };
+  const pick = (set, n) => { let s = ''; for (let i = 0; i < n; i++) s += set[rnd(set.length)]; return s; };
+  const a = pick(L, 4);
+  return a.charAt(0).toUpperCase() + a.slice(1) + '-' + pick(D, 4) + '-' + pick(L, 4);
+}
+/* A username to start from: the short name, or the first letters of the office name. */
+function acctUsernameFrom(short, office) {
+  const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '').replace(/^[._-]+/, '').slice(0, 30);
+  const a = slug(short);
+  if (a.length >= 3) return a;
+  const words = String(office || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const initials = words.map(w => w.charAt(0)).join('');
+  if (initials.length >= 3) return initials.slice(0, 30);
+  const whole = slug(words.join(''));
+  return whole.length >= 3 ? whole : '';
+}
+function acctPasswordProblem(pw, username) {
+  if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Use a password of at least 8 characters, with letters and numbers.';
+  if (pw.length > 100) return 'That password is too long.';
+  if (username && pw.toLowerCase() === username) return 'The password must not be the same as the username.';
+  return '';
+}
+function acctPwField(id, value) {
+  return '<div class="field"><label for="' + id + '">Password</label><div class="acct-pw"><div class="input-wrap">' + ic('key') +
+    '<input class="input acct-mono" id="' + id + '" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100" placeholder="At least 8 characters" value="' + esc(value || '') + '"></div>' +
+    '<button type="button" class="btn ghost" data-suggest="' + id + '" title="Fill in a password that is easy to read and to type">' + ic('dice') + '<span>Suggest</span></button></div>' +
+    '<div class="hint">Letters and numbers, at least 8 characters. You see it as you type so you can pass it on.</div></div>';
+}
+function acctBindSuggest(root) {
+  $$('[data-suggest]', root).forEach(b => {
+    b.onclick = () => { const i = $('#' + b.dataset.suggest, root); i.value = acctPassword(); i.focus(); i.select(); };
+  });
+}
+
+async function adminAccounts(body) {
+  if (!isSecretariat()) { go('/admin'); return; }
+  let list;
+  try {
+    list = (await api('adminUsers')).users || [];
+  } catch (err) {
+    /* a server one version behind does not have this tab yet */
+    if (!/unknown request/i.test(err.message)) throw err;
+    body.innerHTML = '<div class="card"><div class="empty">' + tile('users', 'soft', 'lg') + '<div class="h3">Accounts for other offices</div>' +
+      '<p class="muted">This tab opens with the next version of the portal\'s server.</p></div></div>';
+    setStatus('Accounts for other offices.', []);
+    return;
+  }
+  const draw = () => {
+    const on = list.filter(u => u.status === 'ACTIVE').length;
+    body.innerHTML =
+      '<div class="card acct-intro"><div class="card-head">' + tile('users', 'orange', 'sm') + '<div class="grow"><div class="h3">Accounts for <em>other offices</em></div>' +
+      '<div class="small muted">For an office that is not a Regional Office or a DEO: another bureau, the SRS and the like. You set the username and the password; ' +
+      'the office signs in with them at <b>Secretariat or username · sign in with a password</b>.</div></div>' +
+      '<button class="btn accent" id="acNew">' + ic('plus') + 'New account</button></div></div>' +
+      (list.length
+        ? '<div class="list" id="acList">' + list.map(acctCard).join('') + '</div>'
+        : '<div class="card"><div class="empty">' + tile('users', 'soft', 'lg') + '<div class="h3">No account yet</div>' +
+          '<p class="muted">Make the first one with <b>New account</b>.</p></div></div>');
+    $('#acNew', body).onclick = () => acctCreate(u => { list.unshift(u); draw(); });
+    $$('[data-acct]', body).forEach(b => {
+      const u = list.find(x => x.id === b.dataset.id);
+      b.onclick = () => acctAction(b.dataset.acct, u, changed => {
+        const i = list.indexOf(u);
+        if (changed === null) list.splice(i, 1); else list[i] = changed;
+        draw();
+      });
+    });
+    setStatus('Accounts for other offices.', [['Accounts', String(list.length)], ['Active', String(on)], ['Turned off', String(list.length - on), list.length - on ? 'warn' : '']]);
+  };
+  draw();
+}
+
+function acctCard(u) {
+  const a = ACCT_ACCESS[u.access] || ACCT_ACCESS.VIEW, off = u.status !== 'ACTIVE';
+  const btn = (act, icon, label, kind) => '<button class="btn ' + (kind || 'ghost') + ' sm" data-acct="' + act + '" data-id="' + esc(u.id) + '">' + ic(icon) + label + '</button>';
+  return '<div class="card acct' + (off ? ' off' : '') + '"><div class="row" style="align-items:flex-start">' + tile(a.icon, u.access === 'ADMIN' ? 'orange' : '') +
+    '<div class="grow" style="min-width:0"><div class="row wrap"><b>' + esc(u.office) + '</b>' + (u.short && u.short !== u.office ? '<span class="pill no">' + esc(u.short) + '</span>' : '') +
+    '<span class="pill ' + a.pill + '">' + a.label + '</span><span class="pill ' + (off ? 'bad' : 'ok') + '">' + (off ? 'Turned off' : 'Active') + '</span></div>' +
+    '<div class="small mt-8">' + ic('user') + ' Username <b class="acct-mono">' + esc(u.username) + '</b></div>' +
+    '<div class="tiny soft">Made ' + esc(dateLabel(u.created)) + (u.createdBy ? ' by ' + esc(u.createdBy) : '') +
+    (u.pwChanged ? ' · password set ' + esc(dateLabel(u.pwChanged)) : '') + ' · ' + (u.lastSignIn ? 'last sign-in ' + esc(dateLabel(u.lastSignIn)) : 'has not signed in yet') + '</div>' +
+    (u.remarks ? '<div class="small muted mt-8">' + esc(u.remarks) + '</div>' : '') +
+    '</div></div><div class="row wrap mt-12" style="justify-content:flex-end">' +
+    btn('password', 'key', 'New password') +
+    btn('access', u.access === 'ADMIN' ? 'eye' : 'shield', u.access === 'ADMIN' ? 'Make view only' : 'Make administrator') +
+    btn('details', 'edit', 'Edit') +
+    (off ? btn('on', 'power', 'Turn on', 'primary') : btn('off', 'power', 'Turn off')) +
+    btn('delete', 'trash', 'Delete', 'danger') + '</div></div>';
+}
+
+/* The sign-in details, shown once: right after an account is made or its password is set. */
+function acctShowDetails(u, password, title) {
+  const a = ACCT_ACCESS[u.access] || ACCT_ACCESS.VIEW;
+  const link = location.origin + location.pathname;
+  const text = ['OKB Portal sign-in for ' + u.office, 'Link: ' + link,
+    'On the sign-in page, choose "Secretariat or username · sign in with a password".',
+    'Username: ' + u.username, 'Password: ' + password, 'Access: ' + a.label + ' (all regions)'].join('\n');
+  openModal({
+    title: title, icon: 'check', iconKind: 'orange', sticky: true,
+    sub: 'Pass these on to ' + esc(u.short || u.office) + '.',
+    body: '<div class="review acct-review">' + rv('Office', u.office) + rv('Username', u.username) + rv('Password', password) + rv('Access', a.label + ' · all regions') + '</div>' +
+      '<div class="callout warn">' + ic('lock') + '<div class="small"><b>Copy the password now.</b> It is not shown again: the portal keeps only a scrambled check of it. If it gets lost, set a new one with <b>New password</b>.</div></div>',
+    actions: [
+      { label: 'Copy sign-in details', kind: 'ghost', icon: 'copy', close: false, onClick: async (m, b) => {
+        try { await navigator.clipboard.writeText(text); b.innerHTML = ic('check') + '<span>Copied</span>'; }
+        catch (e) { toast('Select the details and copy them by hand.', 'bad'); }
+        return false;
+      } },
+      { label: 'Done', kind: 'primary', icon: 'check' }
+    ]
+  });
+}
+
+function acctCreate(onDone) {
+  let typedName = false, access = 'VIEW';
+  const m = openModal({
+    title: 'New <em>account</em>', icon: 'users', iconKind: 'orange',
+    sub: 'For an office that signs in with a username and a password.',
+    body: '<div class="field"><label for="acOffice">Name of the office</label><input class="input" id="acOffice" maxlength="120" placeholder="e.g. Stakeholders Relations Service" autocomplete="off"></div>' +
+      '<div class="g2 grid acct-g2"><div class="field"><label for="acShort">Short name</label><input class="input" id="acShort" maxlength="40" placeholder="e.g. SRS" autocomplete="off">' +
+      '<div class="hint">Shown at the top of the portal.</div></div>' +
+      '<div class="field"><label for="acUser">Username</label><div class="input-wrap">' + ic('user') +
+      '<input class="input acct-mono" id="acUser" maxlength="30" placeholder="e.g. srs" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div>' +
+      '<div class="hint">3 to 30 letters or numbers. No spaces.</div></div></div>' +
+      acctPwField('acPw') +
+      '<div class="field"><label>What the account may do</label><div class="acct-opts" id="acAccess">' + ['VIEW', 'ADMIN'].map(k =>
+        '<button type="button" class="acct-opt' + (k === access ? ' on' : '') + '" data-v="' + k + '" aria-pressed="' + (k === access) + '">' + tile(ACCT_ACCESS[k].icon, k === 'ADMIN' ? 'orange' : '', 'sm') +
+        '<span><b>' + ACCT_ACCESS[k].label + '</b><small>' + ACCT_ACCESS[k].what + '</small></span></button>').join('') + '</div></div>' +
+      '<div class="field" style="margin-bottom:0"><label for="acRem">Note for the Secretariat (optional)</label><input class="input" id="acRem" maxlength="300" placeholder="e.g. Requested by the SRS Director" autocomplete="off"></div>',
+    actions: [{ label: 'Create account', kind: 'accent', icon: 'check', onClick: async (mm, b) => {
+      const el = mm.el;
+      const office = $('#acOffice', el).value.replace(/\s+/g, ' ').trim(), short = $('#acShort', el).value.replace(/\s+/g, ' ').trim();
+      const username = $('#acUser', el).value.trim().toLowerCase(), password = $('#acPw', el).value;
+      const bad = (msg, id) => { toast(msg, 'bad'); $('#' + id, el).focus(); return false; };
+      if (office.length < 2) return bad('Type the name of the office.', 'acOffice');
+      if (!isUsername(username)) return bad('Use a username of 3 to 30 characters: letters, numbers, dot, dash or underscore, with no spaces.', 'acUser');
+      const pwBad = acctPasswordProblem(password, username);
+      if (pwBad) return bad(pwBad, 'acPw');
+      b.disabled = true;
+      try {
+        const res = await api('adminCreateUser', { office: office, short: short, username: username, password: password, access: access, remarks: $('#acRem', el).value });
+        toast('Account made for ' + (res.user.short || res.user.office) + '.', 'ok');
+        mm.close();
+        onDone(res.user);
+        acctShowDetails(res.user, password, 'Account <em>made</em>');
+      } catch (err) {
+        b.disabled = false;
+        toast(err.message, 'bad');
+        if (/already taken/i.test(err.message)) $('#acUser', el).focus();
+      }
+      return false;
+    } }]
+  });
+  const el = m.el;
+  acctBindSuggest(el);
+  const suggestName = () => { if (!typedName) $('#acUser', el).value = acctUsernameFrom($('#acShort', el).value, $('#acOffice', el).value); };
+  $('#acOffice', el).oninput = suggestName;
+  $('#acShort', el).oninput = suggestName;
+  $('#acUser', el).oninput = e => { typedName = !!e.target.value; e.target.value = e.target.value.toLowerCase().replace(/\s+/g, ''); };
+  $$('#acAccess .acct-opt', el).forEach(o => {
+    o.onclick = () => {
+      access = o.dataset.v;
+      $$('#acAccess .acct-opt', el).forEach(x => { const on = x === o; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+    };
+  });
+  setTimeout(() => { const f = $('#acOffice', el); if (f) f.focus(); }, 80);
+}
+
+/* done(changed): the account as it is now, or null when it was deleted */
+async function acctAction(act, u, done) {
+  const name = esc(u.short || u.office);
+  const send = async (payload, okMsg) => {
+    try {
+      const res = await api('adminUpdateUser', Object.assign({ id: u.id }, payload));
+      toast(okMsg, 'ok');
+      done(res.deleted ? null : res.user);
+      return res;
+    } catch (err) { toast(err.message, 'bad'); return null; }
+  };
+  if (act === 'password') {
+    const m = openModal({
+      title: 'New password for <em>' + name + '</em>', icon: 'key', iconKind: 'orange',
+      sub: 'Username ' + esc(u.username) + '. The account is signed out wherever it is open.',
+      body: acctPwField('acNewPw'),
+      actions: [{ label: 'Set password', kind: 'accent', icon: 'check', onClick: async (mm, b) => {
+        const password = $('#acNewPw', mm.el).value, bad = acctPasswordProblem(password, u.username);
+        if (bad) { toast(bad, 'bad'); $('#acNewPw', mm.el).focus(); return false; }
+        b.disabled = true;
+        const res = await send({ action: 'PASSWORD', password: password }, 'New password set for ' + (u.short || u.office) + '.');
+        if (!res) { b.disabled = false; return false; }
+        mm.close();
+        acctShowDetails(res.user, password, 'New <em>password</em> set');
+        return false;
+      } }]
+    });
+    acctBindSuggest(m.el);
+    setTimeout(() => { const f = $('#acNewPw', m.el); if (f) f.focus(); }, 80);
+    return;
+  }
+  if (act === 'access') {
+    const to = u.access === 'ADMIN' ? 'VIEW' : 'ADMIN', a = ACCT_ACCESS[to];
+    if (!await confirmBox({ title: 'Make <em>' + name + '</em> ' + (to === 'ADMIN' ? 'an administrator' : 'view only') + '?', icon: a.icon, iconKind: to === 'ADMIN' ? 'orange' : '',
+      sub: 'Username ' + esc(u.username) + '. It takes effect at once, with no new sign-in.',
+      body: '<div class="callout' + (to === 'ADMIN' ? ' warn' : '') + '">' + ic(a.icon) + '<div class="small">' + a.what + '</div></div>', ok: a.label, okKind: to === 'ADMIN' ? 'accent' : 'primary' })) return;
+    await send({ action: 'ACCESS', access: to }, (u.short || u.office) + ' is now ' + (to === 'ADMIN' ? 'an administrator.' : 'view only.'));
+    return;
+  }
+  if (act === 'details') {
+    openModal({
+      title: 'Edit <em>' + name + '</em>', icon: 'edit', sub: 'Username ' + esc(u.username) + ' stays the same.',
+      body: '<div class="field"><label for="acEdOffice">Name of the office</label><input class="input" id="acEdOffice" maxlength="120" autocomplete="off" value="' + esc(u.office) + '"></div>' +
+        '<div class="field"><label for="acEdShort">Short name</label><input class="input" id="acEdShort" maxlength="40" autocomplete="off" value="' + esc(u.short || '') + '"></div>' +
+        '<div class="field" style="margin-bottom:0"><label for="acEdRem">Note for the Secretariat</label><input class="input" id="acEdRem" maxlength="300" autocomplete="off" value="' + esc(u.remarks || '') + '"></div>',
+      actions: [{ label: 'Save', kind: 'primary', icon: 'check', onClick: async (mm, b) => {
+        const office = $('#acEdOffice', mm.el).value.replace(/\s+/g, ' ').trim();
+        if (office.length < 2) { toast('Type the name of the office.', 'bad'); return false; }
+        b.disabled = true;
+        const res = await send({ action: 'DETAILS', office: office, short: $('#acEdShort', mm.el).value, remarks: $('#acEdRem', mm.el).value }, 'Saved.');
+        if (!res) { b.disabled = false; return false; }
+      } }]
+    });
+    return;
+  }
+  if (act === 'off' || act === 'on') {
+    const off = act === 'off';
+    if (!await confirmBox({ title: (off ? 'Turn off' : 'Turn on') + ' <em>' + name + '</em>?', icon: 'power', iconKind: off ? 'orange' : '',
+      sub: off ? 'Username ' + esc(u.username) + ' is signed out at once and cannot sign in until you turn it on again. Nothing is deleted.'
+        : 'Username ' + esc(u.username) + ' can sign in again with the same password.', ok: off ? 'Turn off' : 'Turn on', okKind: off ? 'accent' : 'primary' })) return;
+    await send({ action: 'STATUS', status: off ? 'OFF' : 'ACTIVE' }, (u.short || u.office) + (off ? ' is turned off.' : ' is turned on.'));
+    return;
+  }
+  if (act === 'delete') {
+    if (!await confirmBox({ title: 'Delete the account of <em>' + name + '</em>?', icon: 'trash', iconKind: 'orange',
+      sub: 'Username ' + esc(u.username) + ' is signed out and can no longer sign in. The username becomes free again.',
+      body: '<div class="callout">' + ic('info') + '<div class="small">A record of the account stays in the registry\'s Deleted Items. To stop the account for a while only, use <b>Turn off</b> instead.</div></div>',
+      ok: 'Delete', okKind: 'danger', okIcon: 'trash' })) return;
+    await send({ action: 'DELETE' }, 'Account deleted.');
+  }
 }
 
 /* =====================================================================
@@ -9436,7 +9918,12 @@ function deletePhotoModal(p, done) {
 }
 
 /* ---------------- DAILY PHOTOS ---------------- */
-const DP = { view: 'pictures', abbr: '', q: '', layout: dpLayoutSaved(), size: dpSizeSaved(), dates: dpDatesSaved(), mapWide: true, mapNarrow: false };
+const DP = { view: 'pictures', abbr: '', q: '', layout: dpLayoutSaved(), size: dpSizeSaved(), dates: dpDatesSaved(), mapWide: true, mapNarrow: false, mapW: dpMapWSaved() };
+/* How wide the map beside the pictures is, as a share of the page (0 = the usual width).
+   Set by dragging the line between the pictures and the map; remembered on this device. */
+function dpMapWSaved() {
+  try { const v = +localStorage.getItem('okb-dp-mapw'); return v > 0.05 && v < 0.95 ? v : 0; } catch (e) { return 0; }
+}
 /* How big the pictures are drawn, as a share of the width (the − / + beside Collage). */
 var DP_SIZES = [25, 33, 50, 75, 100];
 function dpSizeSaved() {
@@ -9584,7 +10071,7 @@ function dpSign(d) {
 function dpManilaToday() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
 
 ROUTES.daily = async (el, args) => {
-  if (!isAdmin()) { go('/home'); return; }
+  if (!seesAll()) { go('/home'); return; }
   const asked = /^\d{4}-\d{2}-\d{2}$/.test(args[0] || '') ? args[0] : '';
   const key = asked || 'today';
   const mine = () => document.body.contains(el);
@@ -9682,7 +10169,7 @@ function dpDraw(el, key, d) {
   }
   /* One slim bar: the title, the four counts and the tools. Under it the dates, then the pictures. */
   page.innerHTML =
-    '<div class="dp-top"><div class="dp-title" title="Every photo the offices uploaded, on the day it was taken. Open a photo to see its details or delete it."><div class="label">OKB photo list</div>' +
+    '<div class="dp-top"><div class="dp-title" title="Every photo the offices uploaded, on the day it was taken. Open a photo to see its details' + (isAdmin() ? ' or delete it' : '') + '."><div class="label">OKB photo list</div>' +
     '<h1 class="h1">Daily <em>photos</em></h1></div>' +
     '<div class="dp-stats" id="dpStats"></div>' +
     '<div class="dp-tools"><div class="dp-pick"><input class="input" type="date" id="dpDate" value="' + esc(d.date) + '" max="' + esc(d.today) + '" aria-label="Day to show">' +
@@ -9704,6 +10191,8 @@ function dpDraw(el, key, d) {
     '<button class="btn ghost sm" id="dpNext"' + (d.nextDay ? '' : ' disabled') + ' title="Later day with photos" aria-label="Later day with photos">' + ic('chev') + '</button>' +
     '</div>' +
     '<div class="dp-split"><div id="dpBody"></div>' +
+    '<div class="dp-grip" id="dpGrip" role="separator" aria-orientation="vertical" aria-label="Width of the map" tabindex="0" ' +
+    'title="Drag to make the map wider or narrower. Double-click to set it back."><i></i></div>' +
     '<aside class="dp-map" id="dpMapBox"><div class="dp-map-card"><div class="dp-map-head">' + tile('pin', 'navy', 'sm') +
     '<div class="grow"><b>Map</b><small id="dpMapSay">Where the photos were taken</small></div></div><div id="dpMap"></div></div></aside></div>';
   el.innerHTML = '';
@@ -9735,8 +10224,87 @@ function dpDraw(el, key, d) {
   const mapClasses = () => {
     page.classList.toggle('map-hide', !DP.mapWide);
     page.classList.toggle('map-show', !!DP.mapNarrow);
+    applyMapW();
     $('#dpMapBtn', page).classList.toggle('on', mapShown());
   };
+  /* The line between the pictures and the map. Dragging it left gives the map more room,
+     right gives the pictures more. The pictures always keep 380 px, the map 280 px. */
+  const split = $('.dp-split', page), grip = $('#dpGrip', page);
+  const GRIP_W = 18, MAP_MIN = 280, BODY_MIN = 380;
+  const mapMax = () => Math.max(MAP_MIN, split.clientWidth - GRIP_W - BODY_MIN);
+  const mapNow = () => { const b = $('#dpMapBox', page); return b ? b.getBoundingClientRect().width : 0; };
+  function applyMapW(px) {
+    if (px) split.style.setProperty('--dp-mapw', Math.round(px) + 'px');                      // while dragging
+    else if (DP.mapW > 0) split.style.setProperty('--dp-mapw', 'clamp(' + MAP_MIN + 'px,' + (DP.mapW * 100).toFixed(2) + '%,max(' + MAP_MIN + 'px,calc(100% - ' + (GRIP_W + BODY_MIN) + 'px)))');
+    else split.style.removeProperty('--dp-mapw');
+    const w = split.clientWidth;
+    if (w) {
+      grip.setAttribute('aria-valuemin', String(Math.round(MAP_MIN / w * 100)));
+      grip.setAttribute('aria-valuemax', String(Math.round(mapMax() / w * 100)));
+      grip.setAttribute('aria-valuenow', String(Math.round(mapNow() / w * 100)));
+    }
+  }
+  /* the new width is in place: the map fills it, and the pictures are laid out for the room they now have */
+  let gripRaf = 0;
+  const mapResized = done => {
+    cancelAnimationFrame(gripRaf);
+    gripRaf = requestAnimationFrame(() => {
+      if (map) { try { map.invalidateSize({ animate: false }); } catch (e) { /* ignore */ } }
+      if (done) { markTall(); onScroll(); }
+    });
+  };
+  const setMapW = (px, done) => {
+    const w = split.clientWidth;
+    if (!w) return;
+    const to = Math.max(MAP_MIN, Math.min(mapMax(), px));
+    if (done) {
+      DP.mapW = to / w;
+      try { localStorage.setItem('okb-dp-mapw', DP.mapW.toFixed(4)); } catch (e) { /* ignore */ }
+      applyMapW();
+    } else applyMapW(to);
+    mapResized(done);
+  };
+  const resetMapW = () => {
+    DP.mapW = 0;
+    try { localStorage.removeItem('okb-dp-mapw'); } catch (e) { /* ignore */ }
+    applyMapW();
+    mapResized(true);
+  };
+  let dragId = null, dragMoved = false;
+  grip.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    dragId = e.pointerId; dragMoved = false;
+    try { grip.setPointerCapture(dragId); } catch (err) { /* ignore */ }
+    page.classList.add('grip-drag');
+    e.preventDefault();
+  });
+  grip.addEventListener('pointermove', e => {
+    if (dragId === null || e.pointerId !== dragId) return;
+    dragMoved = true;
+    setMapW(split.getBoundingClientRect().right - e.clientX - GRIP_W / 2, false);
+  });
+  const dragEnd = e => {
+    if (dragId === null || (e && e.pointerId !== dragId)) return;
+    try { grip.releasePointerCapture(dragId); } catch (err) { /* ignore */ }
+    dragId = null;
+    page.classList.remove('grip-drag');
+    if (dragMoved) setMapW(mapNow(), true);
+  };
+  grip.addEventListener('pointerup', dragEnd);
+  grip.addEventListener('pointercancel', dragEnd);
+  grip.addEventListener('lostpointercapture', dragEnd);
+  grip.addEventListener('dblclick', resetMapW);
+  grip.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 120 : 40;
+    if (e.key === 'ArrowLeft') setMapW(mapNow() + step, true);
+    else if (e.key === 'ArrowRight') setMapW(mapNow() - step, true);
+    else if (e.key === 'Home') setMapW(mapMax(), true);
+    else if (e.key === 'End') setMapW(MAP_MIN, true);
+    else if (e.key === 'Enter' || e.key === 'Escape') resetMapW();
+    else return;
+    e.preventDefault();
+    e.stopPropagation();              // ← and → here move the line, not the day
+  });
   const focusPin = g => {
     const shown = page._shown || [];
     if (DP.view === 'list') { openPhoto(shown[g.idx[0]], afterDelete); return; }
@@ -9963,7 +10531,7 @@ function dpDraw(el, key, d) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !document.body.contains(page)) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const t = e.target;
-      if (t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable || (t.closest && t.closest('#dpMap, .modal, .leaflet-container')))) return;
+      if (t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable || (t.closest && t.closest('#dpMap, .dp-grip, .modal, .leaflet-container')))) return;
       if ($('.modal-back')) return;      // a photo or a menu is open
       const to = e.key === 'ArrowLeft' ? d.prevDay : d.nextDay;
       if (!to) return;
@@ -10046,6 +10614,352 @@ function dpAhead(d, page) {
       if (page._ahead && page._ahead.run === run) page._ahead.done.push(day);
     }
   });
+}
+
+/* =====================================================================
+   SITES
+   A site (the "OKB Site" of the SSOT: a city, a river system, a district)
+   groups several waterways and drainages. This tab lists the sites. A
+   site opens to its waterways, each with its photos date by date, the
+   latest date first. "PDF" there makes the site report (08zz-sitereport.js):
+   the summary of the site, then one section per waterway with its map
+   (cleaned and not yet cleaned stretches, and where its photos were
+   taken) and its photos under each date.
+   Daily photos shows the photos of one day; this shows them by place.
+   ===================================================================== */
+
+const SITES = { q: '', sort: 'latest', open: {} };
+const SITE_FIRST_DAYS = 3;        // days of each waterway shown at first; the rest open with "Show earlier days"
+
+function siteKey(abbr, site) { return norm(abbr) + '|' + norm(site); }
+/* A photo belongs to the day it was taken; one with no date taken, to the day it was uploaded (as on Daily photos). */
+function sitePhotoDay(p) {
+  const t = String(p.taken || '').slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : String(p.uploaded || '').slice(0, 10);
+}
+function sitePlural(n, one, many) { return fmtNum(n, 0) + ' ' + (n === 1 ? one : (many || one + 's')); }
+/* "5 waterways · 2 drainages" */
+function siteCountLine(nWw, nDr) {
+  return [nWw ? sitePlural(nWw, 'waterway') : '', nDr ? sitePlural(nDr, 'drainage') : ''].filter(Boolean).join(' · ') || 'No waterways';
+}
+
+/* The sites of the region data on hand, each with the totals of its waterways and drainages. */
+function sitesFrom(d) {
+  const at = {}, out = [];
+  (d.waterways || []).forEach(w => {
+    if (!w.site) return;
+    const k = siteKey(w.abbr, w.site);
+    let s = at[k];
+    if (!s) {
+      s = at[k] = { key: k, abbr: w.abbr, site: w.site, region: w.region, items: [], nWw: 0, nDr: 0, photos: 0, withPhotos: 0, lastPhoto: '',
+        planned: 0, accomplished: 0, completed: 0 };
+      out.push(s);
+    }
+    s.items.push(w);
+    if (w.type === 'Drainage') s.nDr++; else s.nWw++;
+    s.photos += w.photos || 0;
+    if (w.photos) s.withPhotos++;
+    if (w.lastPhoto && String(w.lastPhoto) > s.lastPhoto) s.lastPhoto = String(w.lastPhoto);
+    if (w.planned > 0) s.planned += w.planned;
+    if (w.accomplished > 0) s.accomplished += w.accomplished;
+    if (w.status === 'COMPLETED') s.completed++;
+  });
+  out.forEach(s => {
+    /* as on Home: the average progress of the waterways; one past its target counts as 100% */
+    const ww = s.items.filter(w => w.type !== 'Drainage'), of = ww.length ? ww : s.items;
+    s.percent = of.length ? of.reduce((a, w) => a + Math.min(100, w.percent || 0), 0) / of.length : 0;
+  });
+  return out;
+}
+
+ROUTES.sites = async (el, args) => {
+  if (args.length >= 2 && args[1]) return sitePage(el, args[0], args[1]);
+  return sitesList(el);
+};
+
+/* ---------------- the list of sites ---------------- */
+async function sitesList(el) {
+  if (!savedRegion()) el.innerHTML = regionPills() + '<div class="card"><div class="skel" style="height:320px"></div></div>';
+  const d = await getRegion();
+  const all = sitesFrom(d), withRegion = d.abbr === 'ALL';
+  const sorts = [['latest', 'Latest photo first'], ['photos', 'Most photos first'], ['name', 'Name, A to Z'], ['progress', 'Most progress first']];
+  el.innerHTML = regionPills() +
+    '<div class="page-head"><div class="grow"><div class="label">' + esc(withRegion ? 'All regions' : d.regionName) + '</div>' +
+    '<h1 class="h1">OKB <em>sites</em></h1><p>' + sitePlural(all.length, 'site') + ' with ' + fmtNum(d.waterways.length, 0) +
+    ' waterways and drainages. Open a site to see its waterways and their photos, date by date.</p></div></div>' +
+    '<div class="filters"><div class="input-wrap">' + ic('search') + '<input class="input" id="stQ" placeholder="Search a site or a waterway" value="' + esc(SITES.q) + '"></div>' +
+    '<select class="input" id="stSort" style="width:auto;min-width:200px" aria-label="Order of the sites">' +
+    sorts.map(x => '<option value="' + x[0] + '"' + (SITES.sort === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></div>' +
+    '<div id="stList"></div>';
+  const open = s => go('/sites/' + encodePath(s.abbr, s.site));
+  const order = {
+    latest: (a, b) => String(b.lastPhoto).localeCompare(String(a.lastPhoto)) || b.photos - a.photos || a.site.localeCompare(b.site),
+    photos: (a, b) => b.photos - a.photos || a.site.localeCompare(b.site),
+    name: (a, b) => a.site.localeCompare(b.site) || String(a.abbr).localeCompare(String(b.abbr)),
+    progress: (a, b) => b.percent - a.percent || a.site.localeCompare(b.site)
+  };
+  const draw = () => {
+    const q = norm(SITES.q);
+    const items = all.filter(s => !q || norm(s.site).includes(q) || s.items.some(w => norm(w.name).includes(q))).sort(order[SITES.sort] || order.latest);
+    const box = $('#stList', el);
+    setStatus(items.length === all.length ? 'Click a site to open it.' : 'Showing ' + items.length + ' of ' + all.length + ' sites.', [
+      ['Sites', fmtNum(items.length, 0)], ['With photos', fmtNum(items.filter(s => s.photos).length, 0)],
+      ['Photos', fmtNum(items.reduce((a, s) => a + s.photos, 0), 0)]]);
+    if (isSimple()) {
+      box.className = '';
+      mountGrid(box, [
+        { key: 'site', label: 'Site', cls: 'nm' }
+      ].concat(withRegion ? [{ key: 'abbr', label: 'Region', cls: 'nw' }] : []).concat([
+        { key: 'nWw', label: 'Waterways', num: true },
+        { key: 'nDr', label: 'Drainages', num: true },
+        { key: 'photos', label: 'Photos', num: true, html: s => (s.photos ? fmtNum(s.photos, 0) : '') },
+        { key: 'lastPhoto', label: 'Latest photo', cls: 'nw', html: s => (s.lastPhoto ? esc(dateLabel(s.lastPhoto).split(' · ')[0]) : '') },
+        { key: 'planned', label: 'Target m³', num: true, html: s => (s.planned ? fmtNum(s.planned, 0) : '<span class="soft">—</span>') },
+        { key: 'accomplished', label: 'Accomplished m³', num: true, html: s => (s.accomplished ? fmtNum(s.accomplished, 0) : '<span class="soft">—</span>') },
+        { key: 'percent', label: 'Progress', num: true, html: s => fmtPct(s.percent) }
+      ]), { rows: items, limit: 300, empty: 'No site matches.', onRow: open, sortKey: SITES.sort === 'name' ? 'site' : SITES.sort === 'progress' ? 'percent' : SITES.sort === 'photos' ? 'photos' : 'lastPhoto',
+        sortDir: SITES.sort === 'name' ? 1 : -1 });
+      return;
+    }
+    box.className = 'sites-grid';
+    const shown = items.slice(0, 240);
+    box.innerHTML = shown.length ? shown.map(s =>
+      '<a class="site-card" href="#/sites/' + encodePath(s.abbr, s.site) + '"><div class="sc-top">' + tile('site', s.photos ? 'orange' : 'soft') +
+      '<div class="sc-name"><b>' + esc(s.site) + '</b><small>' + (withRegion && s.abbr ? esc(regionShort(s.abbr)) + ' · ' : '') + siteCountLine(s.nWw, s.nDr) + '</small></div>' + ic('chev', 'sc-go') + '</div>' +
+      '<div class="sc-pics">' + (s.photos
+        ? '<b>' + fmtNum(s.photos, 0) + '</b><span>' + (s.photos === 1 ? 'photo' : 'photos') + '</span><small>latest ' + esc(dateLabel(s.lastPhoto).split(' · ')[0]) + '</small>'
+        : '<span class="none">No photos yet</span>') + '</div>' +
+      '<div class="sc-bar"><div class="bar thin grow ' + barClass(s.percent) + '"><i data-w="' + Math.min(100, s.percent || 0) + '"></i></div><b>' + fmtPct(s.percent) + '</b></div>' +
+      '<div class="sc-vol">' + (s.planned ? fmtNum(s.accomplished, 0) + ' / ' + fmtNum(s.planned, 0) + ' m³' : s.accomplished ? fmtNum(s.accomplished, 0) + ' m³ · no target' : 'No target yet') +
+      (s.completed ? ' · ' + s.completed + ' of ' + s.items.length + ' completed' : '') + '</div></a>').join('') +
+      (items.length > shown.length ? '<div class="empty small" style="grid-column:1/-1">Showing the first ' + shown.length + '. Search to find the rest.</div>' : '')
+      : '<div class="empty" style="grid-column:1/-1">' + tile('search', 'soft', 'lg') + 'No site matches your search.</div>';
+    animateBars(box);
+  };
+  const later = debounce(draw, 140);
+  $('#stQ', el).oninput = e => { SITES.q = e.target.value; later(); };
+  $('#stSort', el).onchange = e => { SITES.sort = e.target.value; draw(); };
+  draw();
+}
+
+/* ---------------- the data of one site ---------------- */
+/* Its photos: from the server in one call; a server one version behind has no
+   such call, and then they are read waterway by waterway. */
+async function sitePhotosLoad(abbr, site, items) {
+  if (!S.cache.noSiteApi) {
+    try { return await api('sitePhotos', { abbr: abbr, site: site }); }
+    catch (err) {
+      if (!/unknown request/i.test((err && err.message) || '')) throw err;
+      S.cache.noSiteApi = true;
+    }
+  }
+  const out = [], need = items.filter(w => w.photos > 0);
+  let at = 0;
+  const worker = async () => {
+    while (at < need.length) {
+      const w = need[at++];
+      const x = await getWaterway(w.name, w.site);
+      (x.photos || []).forEach(p => {
+        if (p.abbr && norm(p.abbr) !== norm(abbr)) return;
+        out.push(Object.assign({}, p, { name: w.name, site: w.site, region: w.region, abbr: w.abbr }));
+      });
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  out.sort((a, b) => String(b.taken || b.uploaded).localeCompare(String(a.taken || a.uploaded)) || String(b.uploaded).localeCompare(String(a.uploaded)));
+  return { photos: out, more: 0, asOf: '' };
+}
+/* → { abbr, site, region, items, photos, more, asOf, groups: [{ key, w, photos, days: [{ date, photos }] }], days: [dates] } */
+async function siteData(abbr, site, force) {
+  const key = 'site:' + siteKey(abbr, site), hit = S.cache[key];
+  if (!force && hit && Date.now() - hit._at < 120000) return hit;
+  let reg = await getRegion();
+  if (reg.abbr !== 'ALL' && norm(reg.abbr) !== norm(abbr)) reg = await cachedApi('regionData', { abbr: abbr }, 180000);
+  const items = (reg.waterways || []).filter(w => norm(w.site) === norm(site) && (!abbr || norm(w.abbr) === norm(abbr)));
+  if (!items.length) { const e = new Error('This site was not found in the SSOT.'); e.code = 'NOT_FOUND'; throw e; }
+  const owner = ownerKey();
+  const got = await sitePhotosLoad(items[0].abbr, items[0].site, items);
+  const d = { abbr: items[0].abbr, site: items[0].site, region: items[0].region || got.region || '', items: items,
+    photos: got.photos || [], more: got.more || 0, asOf: got.asOf || reg.asOf || '', _at: Date.now() };
+  siteGroup(d);
+  if (ownerKey() === owner) S.cache[key] = d;
+  return d;
+}
+/* The photos under their waterway and their day: waterways with photos first, A to Z; days latest first. */
+function siteGroup(d) {
+  const at = {};
+  d.groups = d.items.map(w => { const g = { key: norm(w.name), w: w, photos: [], days: [] }; at[g.key] = g; return g; });
+  const days = {};
+  d.photos.forEach(p => {
+    const g = at[norm(p.name)];
+    if (!g) return;
+    const raw = sitePhotoDay(p), day = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : '';
+    p._day = day;
+    g.photos.push(p);
+    let x = g.days.length && g.days[g.days.length - 1].date === day ? g.days[g.days.length - 1] : g.days.find(y => y.date === day);
+    if (!x) { x = { date: day, photos: [] }; g.days.push(x); }
+    x.photos.push(p);
+    if (day) days[day] = 1;
+  });
+  d.groups.forEach(g => g.days.sort((a, b) => (a.date < b.date ? 1 : -1)));
+  d.groups.sort((a, b) => (b.photos.length ? 1 : 0) - (a.photos.length ? 1 : 0) || a.w.name.localeCompare(b.w.name));
+  d.days = Object.keys(days).sort();
+  return d;
+}
+
+/* ---------------- one site ---------------- */
+async function sitePage(el, abbrIn, siteIn) {
+  el.innerHTML = '<div class="card"><div class="skel" style="height:420px"></div></div>';
+  const abbr = seesAll() ? abbrIn : S.me.abbr;
+  const d = await siteData(abbr, siteIn);
+  if (!document.body.contains(el)) return;
+  const key = siteKey(d.abbr, d.site);
+  const open = SITES.open[key] || (SITES.open[key] = {});
+  const withPhotos = d.groups.filter(g => g.photos.length), none = d.groups.filter(g => !g.photos.length);
+  const nWw = d.items.filter(w => w.type !== 'Drainage').length, nDr = d.items.length - nWw;
+  const offices = new Set(d.photos.map(p => p.office).filter(Boolean)).size;
+  const latest = d.days.length ? d.days[d.days.length - 1] : '';
+  const page = document.createElement('div');
+  page.className = 'dp sp';
+  const stat = (n, label) => '<div class="dp-stat"><b>' + fmtNum(n, 0) + '</b><span>' + label + '</span></div>';
+  page.innerHTML =
+    '<a class="back" href="#/sites">' + ic('back') + ' All sites</a>' +
+    '<div class="sp-top"><div class="sp-title"><div class="label">OKB site · ' + esc(d.region || regionShort(d.abbr)) + '</div>' +
+    '<h1 class="h1">' + esc(d.site) + '</h1>' +
+    '<p class="sp-sub">' + siteCountLine(nWw, nDr) + (latest ? ' · latest photo ' + esc(dateLabel(latest)) : '') + '</p></div>' +
+    '<div class="dp-stats sp-stats">' + stat(d.photos.length, d.photos.length === 1 ? 'Photo' : 'Photos') + '<div class="dp-stat" title="Waterways and drainages of this site that have photos"><b>' + fmtNum(withPhotos.length, 0) + '</b><span>' + (withPhotos.length === 1 ? 'Waterway' : 'Waterways') + '</span></div>' +
+    stat(d.days.length, d.days.length === 1 ? 'Day' : 'Days') + (offices ? stat(offices, offices === 1 ? 'Office' : 'Offices') : '') + '</div>' +
+    '<div class="sp-tools"><button class="btn ghost sm dp-dates-btn" id="dpDateBtn" type="button">' + ic('calendar') + '<span>Dates</span></button>' +
+    '<button class="btn ghost sm" id="dpLayBtn" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
+    '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + DP.size + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' +
+    '<button class="btn ghost sm" id="spZip" title="Download every photo of this site in one .zip file: a folder per waterway, then a folder per date"' + (d.photos.length ? '' : ' disabled') + '>' + ic('archive') + '<span>ZIP</span></button>' +
+    '<button class="btn accent sm" id="dpPdf" title="Download the report of this site: each waterway with its map and its photos by date"' + (d.photos.length ? '' : ' disabled') + '>' + ic('download') + '<span>PDF<i class="wd"> report</i></span></button></div></div>' +
+    (withPhotos.length > 1 ? '<div class="sp-jump" id="spJump">' + withPhotos.map((g, i) => '<button type="button" class="chip" data-j="' + i + '" title="Go to ' + esc(titleCase(g.w.name)) + '">' +
+      esc(titleCase(g.w.name)) + '<b>' + fmtNum(g.photos.length, 0) + '</b></button>').join('') + '</div>' : '') +
+    '<div id="dpBody"></div>';
+  el.innerHTML = '';
+  el.appendChild(page);
+
+  const reload = () => { delete S.cache['site:' + key]; d.items.forEach(w => dropWaterwayCache(w.name)); dpForget(); route(true); };
+  const body = $('#dpBody', page);
+  const fig = (label, v) => '<span><b>' + v + '</b> ' + label + '</span>';
+
+  const draw = () => {
+    const shown = [];
+    let first = true;
+    page._ncol = dpCols();
+    page._layout = DP.layout; page._size = DP.size;
+    /* The days of a waterway sit side by side when they are small: at 50% a day with a few photos takes
+       half the width, so two fit in a line, as two columns of a collage do. A day with more photos takes
+       more columns. On a phone every day takes the full width. */
+    const N = page._ncol, narrow = page.clientWidth <= 700;
+    body.innerHTML = (withPhotos.length ? withPhotos.map((g, gi) => {
+      const w = g.w, n = Math.max(SITE_FIRST_DAYS, open[g.key] || 0), days = g.days.slice(0, n), rest = g.days.slice(n);
+      const restN = rest.reduce((a, x) => a + x.photos.length, 0);
+      return '<section class="pgroup sp-ww" data-g="' + gi + '"><header class="pg-head">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : 'navy') +
+        '<div class="pg-title"><h3>' + esc(w.name) + '</h3><div class="pg-meta"><span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' +
+        (w.type === 'Drainage' ? '<span class="pill navy">Drainage</span>' : '') +
+        fig(g.photos.length === 1 ? 'photo' : 'photos', fmtNum(g.photos.length, 0)) + fig(g.days.length === 1 ? 'day' : 'days', fmtNum(g.days.length, 0)) +
+        (w.planned ? fig('m³ target', fmtNum(w.planned, 0)) : '') + (w.accomplished ? fig('m³ accomplished', fmtNum(w.accomplished, 0)) : '') +
+        (w.percent !== null && w.percent !== undefined && w.planned ? fig('done', fmtPct(w.percent)) : '') + '</div></div>' +
+        '<button type="button" class="btn sm pg-zip" data-zip="' + gi + '" title="Download the ' + g.photos.length + (g.photos.length === 1 ? ' photo' : ' photos') + ' of this waterway in one .zip file, a folder per date">' + ic('download') + '<span>Download</span></button>' +
+        '<a class="btn sm pg-open" href="#/waterway/' + encodePath(w.name, w.site) + '" title="Open this waterway"><span>Open waterway</span>' + ic('chev') + '</a></header>' +
+        '<div class="sp-days" style="--n:' + (narrow ? 1 : N) + '">' + days.map((x, di) => {
+          const items = x.photos.map(p => { shown.push(p); return { p: p, i: shown.length - 1 }; });
+          const span = narrow ? N : Math.max(1, Math.min(N, dpPlan(x.photos.length, DP.layout).length));
+          const by = Array.from(new Set(x.photos.map(p => p.office).filter(Boolean)));
+          /* a photo with no date at all (neither taken nor uploaded) sits under "No date", last */
+          const dated = /^\d{4}-\d{2}-\d{2}$/.test(x.date), parts = dated ? dayParts(x.date) : { wd: 'No', day: '–', long: '' };
+          const html = '<div class="sp-day"' + (narrow ? '' : ' style="grid-column:span ' + span + '"') + '><div class="sp-day-head"><span class="sp-cal"><small>' + parts.wd + '</small><b>' + parts.day + '</b></span>' +
+            '<div class="grow"><b title="' + (dated ? esc(parts.long + ', ' + dateLabel(x.date)) : 'No date') + '">' + (dated ? esc(dateLabel(x.date)) : 'No date') + '</b><small>' + sitePlural(x.photos.length, 'photo') + (by.length ? ' · ' + esc(by.join(', ')) : '') + '</small></div>' +
+            (dated && seesAll() ? '<a class="btn ghost sm icon" href="#/daily/' + x.date + '" title="Open this day in Daily photos" aria-label="Open this day in Daily photos">' + ic('calendar') + '</a>' : '') +
+            '<button type="button" class="btn ghost sm icon" data-dzip="' + gi + ':' + di + '" title="Download the photos of this day" aria-label="Download the photos of this day">' + ic('download') + '</button></div>' +
+            '<div class="pg-pics" style="' + dpSizeStyle() + '">' + dpCollage(items, DP.layout, first, span) + '</div></div>';
+          first = false;
+          return html;
+        }).join('') + '</div>' +
+        (rest.length ? '<button type="button" class="btn ghost sp-more" data-more="' + gi + '">' + ic('chevd') + '<span>Show ' + sitePlural(rest.length, 'earlier day') + ' · ' + sitePlural(restN, 'photo') + '</span></button>' : '') +
+        '</section>';
+    }).join('') : '<div class="card"><div class="empty">' + tile('image', 'soft', 'lg') + '<div class="h3">No photos yet</div><p>No photo has been uploaded for the waterways of this site.</p></div></div>') +
+      (none.length ? '<section class="card sp-none"><div class="card-head">' + tile('image', 'soft', 'sm') + '<div class="grow"><div class="h3">' + (withPhotos.length ? 'No photos <em>yet</em>' : 'Waterways of this <em>site</em>') + '</div>' +
+        '<div class="small muted">' + none.length + ' of the ' + d.items.length + ' waterways and drainages of this site</div></div></div><div class="sp-none-list">' +
+        none.map(g => '<a class="sp-none-item" href="#/waterway/' + encodePath(g.w.name, g.w.site) + '">' + ic(g.w.type === 'Drainage' ? 'route' : 'waves') + '<span>' + esc(titleCase(g.w.name)) + '</span>' +
+          '<i class="pill ' + statusClass(g.w.status) + '">' + statusLabel(g.w.status) + '</i></a>').join('') + '</div></section>' : '') +
+      (d.more ? '<div class="empty small">' + fmtNum(d.more, 0) + ' older photos of this site are not listed here.</div>' : '');
+    page._shown = shown;
+    bindPhotoGrid(body, shown, reload);
+    $$('[data-zip]', body).forEach(b => { b.onclick = () => { const g = withPhotos[+b.dataset.zip]; siteZip(g.photos, d, g.w); }; });
+    $$('[data-dzip]', body).forEach(b => { b.onclick = () => { const k = b.dataset.dzip.split(':'), x = withPhotos[+k[0]].days[+k[1]]; zipWaterway(x.photos, x.date || 'no-date'); }; });
+    $$('[data-more]', body).forEach(b => {
+      b.onclick = () => {
+        const g = withPhotos[+b.dataset.more], y = window.scrollY;
+        open[g.key] = Math.max(SITE_FIRST_DAYS, open[g.key] || 0) + 10;
+        draw();
+        try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+      };
+    });
+    requestAnimationFrame(() => { markTall(); onScroll(); });
+  };
+
+  /* the heading of a waterway taller than the screen stays at the top while its pictures scroll by */
+  const hdrH = () => { const t = $('#topbar'); return t ? t.getBoundingClientRect().bottom : 64; };
+  const markTall = () => {
+    const room = innerHeight - hdrH() - 30;
+    $$('#dpBody .pgroup', page).forEach(g => g.classList.toggle('tall', g.offsetHeight > room));
+  };
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking || !document.body.contains(page)) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const line = hdrH() + 4;
+      let cur = -1;
+      $$('#dpBody .pgroup', page).forEach((g, k) => {
+        const h = g.querySelector('.pg-head'), r = g.getBoundingClientRect();
+        const on = g.classList.contains('tall') && r.top < line - 1 && r.bottom > line + 60 && h.getBoundingClientRect().top <= line + 1;
+        h.classList.toggle('stuck', on);
+        if (r.top <= line + 2 && r.bottom > line + 60) cur = k;
+      });
+      $$('#spJump .chip', page).forEach((c, k) => c.classList.toggle('on', k === cur));
+    });
+  };
+  let colsTimer = 0;
+  const reCols = () => { clearTimeout(colsTimer); colsTimer = setTimeout(() => { if (page._ncol && dpCols() !== page._ncol) dpRedraw(); else markTall(); }, 150); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', reCols);
+  onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', reCols); });
+
+  page._draw = draw;
+  draw();
+  $$('#spJump .chip', page).forEach(c => {
+    c.onclick = () => { const s = $$('#dpBody .pgroup', page)[+c.dataset.j]; if (s) s.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' }); };
+  });
+  $('#dpPdf', page).onclick = () => siteReportMenu(d);
+  $('#spZip', page).onclick = () => siteZip(d.photos, d, null);
+  $('#dpLayBtn', page).onclick = () => dpLayoutNext();
+  $('#dpDateBtn', page).onclick = () => dpDatesToggle();
+  $('#dpSizeDown', page).onclick = () => dpSizeStep(-1);
+  $('#dpSizeUp', page).onclick = () => dpSizeStep(1);
+  dpDatesPaint();
+  dpButtons();
+  setStatus(d.site + ' · ' + (d.region || d.abbr), [['Photos', fmtNum(d.photos.length, 0)], ['Waterways with photos', withPhotos.length + ' of ' + d.items.length],
+    ['Days', fmtNum(d.days.length, 0)], ['Latest', latest ? dateLabel(latest) : 'none', latest ? '' : 'warn']]);
+}
+
+/* Photos of a site (w: null) or of one of its waterways, as a zip: a folder per
+   waterway, then a folder per date. Full-size files are large, so a big download asks first. */
+async function siteZip(photos, d, w) {
+  if (!photos.length) { toast('There are no photos to download.', ''); return; }
+  if (photos.length > 250) {
+    const yes = await confirmBox({ title: 'Download ' + fmtNum(photos.length, 0) + ' photos?', icon: 'archive', iconKind: 'orange', ok: 'Download', okIcon: 'download',
+      sub: 'These are the full-size files, so the zip is very large and takes long. On a phone it may not finish.',
+      body: '<div class="callout">' + ic('info') + '<div class="small">For a big ' + (w ? 'waterway' : 'site') + ', it is quicker to download ' + (w ? 'one day at a time' : 'one waterway at a time') + ' with the buttons on the page.</div></div>' });
+    if (!yes) return;
+  }
+  const folder = p => (w ? '' : zipSafe(p.name, 80) + '/') + (p._day || sitePhotoDay(p) || 'no date');
+  const name = 'OKB-Photos_' + (zipFileTag(d.site) || 'Site') + (w ? '_' + (zipFileTag(w.name) || 'Waterway') : '') + (d.abbr ? '_' + zipFileTag(regionShort(d.abbr)) : '') + '.zip';
+  return zipAndSave(photos, name, folder, d.more && !w ? 'only the photos listed on the page' : '');
 }
 
 /* =====================================================================
@@ -10147,7 +11061,8 @@ function zipFolder(p) {
 }
 
 /* Fetches the photos (four at a time), shows the progress, and saves the zip.
-   photos: in the order shown; folders: true = one folder per waterway. */
+   photos: in the order shown; folders: true = one folder per waterway, or a
+   function giving the folder of each photo (the Sites page: waterway / date). */
 async function zipAndSave(photos, zipName, folders, note) {
   if (!photos.length) { toast('There are no photos to download.', ''); return; }
   const b = busy('Getting the photos…', '0 of ' + photos.length);
@@ -10166,7 +11081,7 @@ async function zipAndSave(photos, zipName, folders, note) {
     await Promise.all([0, 1, 2, 3].map(worker));
     const files = [], count = {};
     photos.forEach((p, i) => {
-      const dir = folders ? zipFolder(p) + '/' : '';
+      const dir = typeof folders === 'function' ? String(folders(p) || '').replace(/\/+$/, '') + '/' : folders ? zipFolder(p) + '/' : '';
       if (!got[i]) { missing.push((dir ? dir.slice(0, -1) + ': ' : '') + (p.file || p.sid || 'photo ' + (i + 1))); return; }
       count[dir] = (count[dir] || 0) + 1;
       const base = zipSafe(String(p.file || '').replace(/\.[a-z0-9]{2,5}$/i, '') || 'photo', 60);
@@ -10314,6 +11229,19 @@ function MiniPdf() {
     const dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
     ops.push('q ' + path(x, y, w, h, r) + ' W n ' + n(dw) + ' 0 0 ' + n(dh) + ' ' + n(dx) + ' ' + n(H - dy - dh) + ' cm /Im' + id + ' Do Q');
   };
+  /* a line through several points, with round ends and corners · pts: [[x, y], …] */
+  this.poly = (pts, color, lw) => {
+    if (!pts || pts.length < 2) return;
+    ops.push('q 1 J 1 j ' + rgb(color) + ' RG ' + n(lw || 1) + ' w ' + pts.map((p, i) => n(p[0]) + ' ' + n(H - p[1]) + (i ? ' l' : ' m')).join(' ') + ' S Q');
+  };
+  /* a filled shape through the points (it closes by itself) */
+  this.shape = (pts, fill) => {
+    if (!pts || pts.length < 3) return;
+    ops.push(rgb(fill) + ' rg ' + pts.map((p, i) => n(p[0]) + ' ' + n(H - p[1]) + (i ? ' l' : ' m')).join(' ') + ' h f');
+  };
+  /* what is drawn between clip() and unclip() is cut at the edges of the box */
+  this.clip = (x, y, w, h, r) => { ops.push('q ' + path(x, y, w, h, r) + ' W n'); };
+  this.unclip = () => { ops.push('Q'); };
   /* the finished file */
   this.blob = info => {
     const parts = [], offsets = [];
@@ -11157,6 +12085,772 @@ function photoReportMenu(d, abbr) {
       } catch (err) {
         back((err && err.message) || 'The report could not be made.');
       }
+    }
+  };
+}
+
+/* =====================================================================
+   SITES · THE SITE REPORT (PDF)
+   "PDF report" on the page of a site. The Daily photos report runs day by
+   day; this one runs by place:
+
+     page 1      the header, the counts, photos over time, and the table of
+                 the site's waterways (target, accomplished, days, photos)
+     then        one section per waterway, on a page of its own:
+                   · its figures
+                   · its MAP: the stretches cleaned (orange) and not yet
+                     cleaned (blue), and a dot where each photo was taken
+                   · its photos, under each date, oldest date first
+
+   Made here in the browser like the other report (the same small PDF
+   writer, collage and pictures). The lines of a waterway are the ones its
+   own page draws; the map behind them is put together from map tiles.
+   ===================================================================== */
+
+const SR_ZMAX = 17;               // closest view of the map tiles (closer ones are missing in places)
+const SR_DENSITY = 1.6;           // pixels of the map picture per point on the page
+const SR_TILES = {
+  sat: { name: 'Satellite', base: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    top: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', credit: 'Imagery © Esri, Maxar, Earthstar Geographics' },
+  street: { name: 'Street map', base: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', top: '', credit: 'Map © Esri, HERE, Garmin, OpenStreetMap contributors' },
+  light: { name: 'Light map', base: 'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', top: '', credit: 'Map © OpenStreetMap contributors, © CARTO' }
+};
+let SR_TILE_BAD = {};             // a map source that could not be read at all is not asked again for this report
+
+function srKm(m) { return m >= 1000 ? fmtNum(m / 1000, m >= 10000 ? 1 : 2) + ' km' : fmtNum(Math.round(m), 0) + ' m'; }
+
+/* ---------------- the dates of a report ---------------- */
+/* → { key, all, from, to } · 'all' covers every photo of the site, also one with no date */
+function srRange(kind, today, bounds, from, to) {
+  if (kind === 'all') return { key: 'all', all: true, from: bounds.first || today, to: bounds.last || today };
+  if (kind === 'lastmonth') {
+    const r = prRange('month', prAdd(today.slice(0, 8) + '01', -1), today);
+    return { key: 'lastmonth', from: r.from, to: r.to };
+  }
+  const r = prRange(kind, kind === 'custom' ? from : today, today, to);
+  return { key: kind, from: r.from, to: r.to };
+}
+
+/* ---------------- what goes in the report ---------------- */
+/* d: the site (siteData) · opt: { cap: photos of a waterway per day (0 = all), empty: also the waterways with no photos } */
+function srModel(d, range, opt) {
+  const layout = DP.layout, size = DP.size || 100;
+  const cols = { 25: 3, 33: 3, 50: 2, 75: 1, 100: 1 }[size] || 1;
+  const colW = cols > 1 ? (PR_W - (cols - 1) * PR_COLGAP) / cols : PR_W * (size === 75 ? 0.75 : 1);
+  const inRange = p => (range.all ? true : !!p._day && p._day >= range.from && p._day <= range.to);
+  const sections = [];
+  d.groups.forEach(g => {
+    const photos = g.photos.filter(inRange);
+    if (!photos.length && !opt.empty) return;
+    const byDay = {};
+    photos.forEach(p => { (byDay[p._day || ''] = byDay[p._day || ''] || []).push(p); });
+    const days = Object.keys(byDay).sort((a, b) => (a === b ? 0 : a === '' ? 1 : b === '' ? -1 : a < b ? -1 : 1)).map(date => {
+      /* within a day: in the order the photos were taken */
+      const all = byDay[date].slice().sort((a, b) => String(a.taken || a.uploaded).localeCompare(String(b.taken || b.uploaded)));
+      const shown = opt.cap ? all.slice(0, opt.cap) : all;
+      let at = 0;
+      const rows = dpPlan(shown.length, layout).map(r => {
+        const geo = prRowBoxes(r.kind, colW, PR_GAP);
+        const row = { kind: r.kind, h: geo.h, tiles: shown.slice(at, at + r.take).map((p, j) => ({ p: p, box: geo.boxes[j] })) };
+        at += r.take;
+        return row;
+      });
+      /* the date is printed once, on the heading; a picture gets its own only when it was taken on another day */
+      shown.forEach(p => { const t = String(p.taken || '').slice(0, 10); p._stamp = !DP.dates ? '' : !t ? (date ? 'No date' : '') : t === date ? '' : mdY(p.taken); });
+      return { date: date, n: all.length, shown: shown, hidden: all.length - shown.length, rows: rows,
+        offices: Array.from(new Set(all.map(p => p.office).filter(Boolean))) };
+    });
+    sections.push({ g: g, w: g.w, name: g.w.name, photos: photos, days: days, nDays: days.filter(x => x.date).length, map: null, img: null, fig: g.w });
+  });
+  sections.sort((a, b) => (b.photos.length ? 1 : 0) - (a.photos.length ? 1 : 0) || a.name.localeCompare(b.name));
+  const all = [].concat.apply([], sections.map(s => s.photos));
+  const dated = all.map(p => p._day).filter(Boolean).sort();
+  const first = dated[0] || '', last = dated[dated.length - 1] || '';
+  const from = range.all ? first : range.from, to = range.all ? last : range.to;
+
+  /* photos over time: by day up to a month, by week up to half a year, by month beyond */
+  const buckets = [];
+  let word = 'day';
+  if (from && to) {
+    const span = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+    const count = {};
+    dated.forEach(x => { count[x] = (count[x] || 0) + 1; });
+    const monday = x => prAdd(x, -((new Date(Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10))).getUTCDay() + 6) % 7));
+    if (span <= 31) {
+      for (let x = from; x <= to; x = prAdd(x, 1)) buckets.push({ key: x, n: count[x] || 0 });
+    } else if (span <= 182) {
+      word = 'week';
+      for (let x = monday(from); x <= to; x = prAdd(x, 7)) buckets.push({ key: x, n: 0 });
+      dated.forEach(x => { const b = buckets.find(k => k.key === monday(x)); if (b) b.n++; });
+    } else {
+      word = 'month';
+      for (let y = +from.slice(0, 4), mo = +from.slice(5, 7); y * 12 + mo <= +to.slice(0, 4) * 12 + +to.slice(5, 7); mo === 12 ? (y++, mo = 1) : mo++) buckets.push({ key: y + '-' + pad2(mo), n: 0 });
+      dated.forEach(x => { const b = buckets.find(k => k.key === x.slice(0, 7)); if (b) b.n++; });
+    }
+  }
+  /* the table: every waterway and drainage of the site, those of the report first */
+  const inReport = {};
+  sections.forEach(s => { inReport[s.g.key] = s; });
+  const rows = sections.map(s => s.g).concat(d.groups.filter(g => !inReport[g.key]).sort((a, b) => a.w.name.localeCompare(b.w.name))).map(g => {
+    const s = inReport[g.key];
+    return { name: g.w.name, type: g.w.type || 'Waterway', planned: g.w.planned, accomplished: g.w.accomplished, percent: g.w.percent,
+      days: s ? s.nDays : 0, photos: s ? s.photos.length : 0 };
+  });
+  const withPhotos = sections.filter(s => s.photos.length).length;
+  const offices = new Set(all.map(p => p.office).filter(Boolean)).size;
+  const nDays = new Set(dated).size;
+  const tag = range.all ? 'all-dates' : from === to ? from : from + '_to_' + to;
+  return {
+    d: d, site: d.site, abbr: d.abbr, region: d.abbr ? regionShort(d.abbr) : (d.region || ''), regionName: d.region || '',
+    made: d.asOf || '', by: (S.me && S.me.office) || '',
+    range: range, from: from, to: to, all: !!range.all,
+    period: !from ? 'No dated photos' : prSpan(from, to),
+    stats: [[all.length, all.length === 1 ? 'Photo' : 'Photos'], [withPhotos, withPhotos === 1 ? 'Waterway' : 'Waterways'], [nDays, nDays === 1 ? 'Day' : 'Days'], [offices, offices === 1 ? 'Office' : 'Offices']]
+      .filter((s, i) => i < 2 || s[0] > 0),
+    buckets: buckets, bucketWord: word, rows: rows, total: all.length, cap: opt.cap || 0, empty: !!opt.empty,
+    sections: sections, layout: layout, size: size, cols: cols, colW: colW,
+    layoutLabel: (DP_LAYOUTS.find(x => x.id === layout) || DP_LAYOUTS[0]).label,
+    file: 'OKB-Site-Report_' + (zipFileTag(d.site) || 'Site') + (d.abbr ? '_' + zipFileTag(d.abbr) : '') + '_' + tag + '.pdf'
+  };
+}
+
+/* ---------------- the map of one waterway ----------------
+   Where the map looks, and where everything sits on it, in points from the
+   top-left corner of the map box.
+   pts: the traced points of the waterway · gap: the server's limit between two
+   points of one stretch · photos: its photos in the report · W: width on the page
+   → { w, h, z, k, X0, Y0, cw, ch, lines: [{ cleaned, pts }], loose: [{ cleaned, at }], dots: [[x, y]],
+       located, on, off, noLine, mpp, cleanedM, totalM } or null when there is nothing to place */
+function srMapPlan(pts, gap, photos, W) {
+  const u = (lat, lng) => prMerc(lat, lng, 0);                    // the world as a square 256 units wide
+  pts = (pts || []).filter(p => p.lat && p.lng);
+  const segs = buildSegments(pts, gap || 60), runs = cleanRuns(pts, segs);
+  let cleanedM = 0, totalM = 0;
+  const inSeg = {};
+  segs.forEach(s => { const m = distM(pts[s.a], pts[s.b]); totalM += m; if (s.cleaned) cleanedM += m; inSeg[s.a] = inSeg[s.b] = 1; });
+  const geo = (photos || []).map(p => [+p.lat, +p.lng]).filter(g => g[0] > PR_PH.s && g[0] < PR_PH.n && g[1] > PR_PH.w && g[1] < PR_PH.e);
+  let box = null;
+  const grow = q => { box = box ? [Math.min(box[0], q[0]), Math.min(box[1], q[1]), Math.max(box[2], q[0]), Math.max(box[3], q[1])] : [q[0], q[1], q[0], q[1]]; };
+  pts.forEach(p => grow(u(p.lat, p.lng)));
+  const med = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+  const lat0 = pts.length ? pts.reduce((a, p) => a + p.lat, 0) / pts.length : geo.length ? med(geo.map(g => g[0])) : 12;
+  const upm = 1 / (156543.03392 * Math.cos(lat0 * Math.PI / 180));           // world units in one metre
+  /* a photo geotagged far from the waterway (a wrong location) would shrink the waterway to a speck: it is left off the map and counted */
+  const on = [];
+  let off = 0;
+  if (box) {
+    const reach = Math.max(150 * upm, Math.hypot(box[2] - box[0], box[3] - box[1]) * 0.35), b0 = box.slice();
+    geo.forEach(g => { const q = u(g[0], g[1]); if (q[0] >= b0[0] - reach && q[0] <= b0[2] + reach && q[1] >= b0[1] - reach && q[1] <= b0[3] + reach) on.push(q); else off++; });
+  } else if (geo.length) {
+    const c = { lat: med(geo.map(g => g[0])), lng: med(geo.map(g => g[1])) };
+    geo.forEach(g => { if (distM(c, { lat: g[0], lng: g[1] }) <= 3000) on.push(u(g[0], g[1])); else off++; });
+  }
+  on.forEach(grow);
+  if (!box) return null;
+  /* never closer than about 220 m across, so one point is not a blur of rooftops */
+  const least = 220 * upm;
+  let bw = box[2] - box[0], bh = box[3] - box[1];
+  if (Math.max(bw, bh) < least) { const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2; box = [cx - least / 2, cy - least * 0.2, cx + least / 2, cy + least * 0.2]; bw = least; bh = least * 0.4; }
+  const PAD = 26;
+  const H = Math.round(Math.max(180, Math.min(300, (W - 2 * PAD) * bh / Math.max(bw, 1e-12) + 2 * PAD)));
+  let s = Math.min((W - 2 * PAD) / Math.max(bw, 1e-12), (H - 2 * PAD) / Math.max(bh, 1e-12));      // points per world unit
+  s = Math.min(s, Math.pow(2, SR_ZMAX) / SR_DENSITY);
+  const zf = Math.log2(s * SR_DENSITY), z = Math.max(3, Math.ceil(zf - 1e-9)), k = Math.pow(2, zf - z);
+  const left = (box[0] + box[2]) / 2 - W / (2 * s), top = (box[1] + box[3]) / 2 - H / (2 * s);
+  const toPt = q => [(q[0] - left) * s, (q[1] - top) * s];
+  const thin = list => { const out = []; list.forEach(p => { const l = out[out.length - 1]; if (!l || Math.hypot(p[0] - l[0], p[1] - l[1]) >= 0.6) out.push(p); }); if (out.length < 2 && list.length > 1) out.push(list[list.length - 1]); return out; };
+  const seen = {}, dots = [];
+  on.forEach(q => { const p = toPt(q), key = Math.round(p[0] / 1.4) + ',' + Math.round(p[1] / 1.4); if (!seen[key]) { seen[key] = 1; dots.push(p); } });
+  return {
+    w: W, h: H, z: z, k: k, X0: left * Math.pow(2, z), Y0: top * Math.pow(2, z), cw: Math.round(W * SR_DENSITY), ch: Math.round(H * SR_DENSITY),
+    lines: runs.map(r => ({ cleaned: r.cleaned, pts: thin(r.ll.map(l => toPt(u(l[0], l[1])))) })),
+    loose: pts.map((p, i) => (inSeg[i] ? null : { cleaned: p.cleaned, at: toPt(u(p.lat, p.lng)) })).filter(Boolean),
+    dots: dots, located: geo.length, on: on.length, off: off, noLine: !pts.length, mpp: 1 / (s * upm), cleanedM: cleanedM, totalM: totalM
+  };
+}
+
+/* The picture behind the lines: the map tiles of that view on one canvas, kept as a JPEG.
+   kind: 'sat' or 'street'; when its tiles cannot be read the next kind is tried. → { bytes, w, h, credit, kind } or null */
+async function srMapImage(plan, kind) {
+  const order = [kind].concat(['sat', 'street', 'light'].filter(x => x !== kind));
+  const n = Math.pow(2, plan.z), size = Math.ceil(256 * plan.k) + 1;
+  for (const key of order) {
+    if (SR_TILE_BAD[key]) continue;
+    const src = SR_TILES[key], jobs = [];
+    const link = (t, x, y) => t.replace('{z}', plan.z).replace('{x}', x).replace('{y}', y);
+    for (let tx = Math.floor(plan.X0 / 256); tx <= Math.floor((plan.X0 + plan.cw / plan.k) / 256); tx++) {
+      for (let ty = Math.floor(plan.Y0 / 256); ty <= Math.floor((plan.Y0 + plan.ch / plan.k) / 256); ty++) {
+        if (ty < 0 || ty >= n) continue;
+        const xx = ((tx % n) + n) % n, at = { x: Math.floor((tx * 256 - plan.X0) * plan.k), y: Math.floor((ty * 256 - plan.Y0) * plan.k) };
+        jobs.push(Object.assign({ url: link(src.base, xx, ty) }, at));
+        if (src.top) jobs.push(Object.assign({ url: link(src.top, xx, ty), top: true }, at));
+      }
+    }
+    const got = await Promise.all(jobs.map(j => prTile(j.url)));
+    const baseAll = jobs.filter(j => !j.top).length, baseGot = jobs.filter((j, i) => !j.top && got[i]).length;
+    if (baseGot < baseAll * 0.8) { if (!baseGot) SR_TILE_BAD[key] = true; continue; }
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = plan.cw; cv.height = plan.ch;
+      const g = cv.getContext('2d');
+      g.fillStyle = '#E9EDF2'; g.fillRect(0, 0, plan.cw, plan.ch);
+      [false, true].forEach(top => jobs.forEach((j, i) => { if (!!j.top === top && got[i]) g.drawImage(got[i], j.x, j.y, size, size); }));
+      const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.84));
+      if (!blob) continue;
+      return { bytes: new Uint8Array(await blob.arrayBuffer()), w: plan.cw, h: plan.ch, credit: src.credit, kind: key };
+    } catch (err) { SR_TILE_BAD[key] = true; }           // the tiles did not allow being read back: try the next map
+  }
+  return null;
+}
+/* a round length for the scale bar that fits in about 110 points */
+function srScale(mpp) {
+  const nice = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
+  let m = nice[0];
+  nice.forEach(x => { if (x / mpp <= 110) m = x; });
+  return { m: m, pt: m / mpp, label: m >= 1000 ? (m / 1000) + ' km' : m + ' m' };
+}
+
+/* ---------------- drawing the PDF ----------------
+   jpegs: Map of photo address → { bytes, w, h } · logos: the three header logos */
+function srPdf(m, jpegs, logos) {
+  const pdf = new MiniPdf();
+  const placed = new Map();
+  const picture = url => {
+    if (placed.has(url)) return placed.get(url);
+    const t = jpegs.get(url), id = t ? pdf.addImage(t.bytes, t.w, t.h) : null;
+    placed.set(url, id);
+    return id;
+  };
+  const L = 36, R = pdf.W - 36, CW = R - L, BOTTOM = pdf.H - 44;
+  const NAVY = '#0D47A1', DEEP = '#071B45', ORANGE = '#F26522', SKY = '#38BDF8', INK = '#0B1F44', MUTED = '#5B6B85', LINE = '#DDE4EF', PAPER = '#F3F6FB';
+  let y = 0, running = '';
+  /* a new page; inside a waterway it carries the name of the waterway at the top */
+  const fresh = () => {
+    pdf.page(); y = 40;
+    if (running) {
+      const w = pdf.text(pdf.fit(running.toUpperCase(), 11, 'head', CW - 90), L, y + 4, { size: 11, font: 'head', color: DEEP });
+      pdf.text('  continued', L + w, y + 4, { size: 8, color: MUTED });
+      pdf.line(L, y + 10, R, y + 10, LINE, 0.6);
+      y += 22;
+    }
+  };
+  const room = h => { if (y + h > BOTTOM) fresh(); };
+  const label = (text, x, yy) => pdf.text(text.toUpperCase(), x, yy, { size: 10.5, font: 'head', color: DEEP, track: 0.3 });
+  const brand = (parts, xx, yy, size) => parts.reduce((at, part) => at + pdf.text(part[0], at, yy, { size: size, font: 'head', color: part[1] }), xx);
+  const dot = (cx, cy, r, color, alpha) => pdf.rect(cx - r, cy - r, 2 * r, 2 * r, color, r, alpha);
+
+  /* ---- page 1: the header of the portal, then the title ---- */
+  pdf.page();
+  for (let dy = 20; dy <= 84; dy += 10) for (let dx = L + 2; dx <= R; dx += 10) pdf.rect(dx - 0.6, dy - 0.6, 1.2, 1.2, '#D6DEEA', 0.6);
+  let x = L;
+  (logos || []).forEach((lg, i) => {
+    if (!lg) return;
+    const id = pdf.addRawImage(lg.rgb, lg.alpha, lg.w, lg.h, lg.packed);
+    const h = [42, 40, 38][i], w = h * lg.w / lg.h;
+    pdf.image(id, x, 54 - h / 2, w, h);
+    x += w + 7;
+  });
+  x += 10;
+  brand([['OPLAN ', DEEP], ['KONTRA', ORANGE], [' BAHA', DEEP]], x, 55, 22);
+  pdf.text('Department of Public Works and Highways', x, 69, { size: 9.5, color: MUTED });
+  pdf.line(L, 90, R, 90, LINE, 0.8);
+  pdf.line(L, 90, L + 150, 90, ORANGE, 2.4);
+  brand([['SITE PHOTO ', DEEP], ['REPORT', ORANGE]], L, 128, 34);
+  pdf.text(pdf.fit(m.site.toUpperCase(), 17, 'head', CW - 200), L, 149, { size: 17, font: 'head', color: NAVY });
+  pdf.text((m.all ? 'All dates' : 'Photos taken') + (m.from ? ' · ' + m.period : ''), L, 163, { size: 9.5, color: MUTED });
+  pdf.text(m.region.toUpperCase(), R, 116, { size: 15, font: 'head', color: DEEP, align: 'right' });
+  if (m.made) pdf.text('As of ' + m.made.replace(' · ', ', '), R, 131, { size: 8.5, color: MUTED, align: 'right' });
+  if (m.by) pdf.text(pdf.fit('Prepared from the OKB Portal · ' + m.by, 8.5, false, 230), R, 144, { size: 8.5, color: MUTED, align: 'right' });
+
+  /* ---- the counts ---- */
+  y = 176;
+  const bw = (CW - (m.stats.length - 1) * 8) / m.stats.length;
+  m.stats.forEach((s, i) => {
+    const bx = L + i * (bw + 8);
+    if (i === 0) pdf.rect(bx, y, bw, 44, NAVY, 8); else { pdf.rect(bx, y, bw, 44, PAPER, 8); pdf.frame(bx, y, bw, 44, LINE, 8, 0.6); }
+    const nw = pdf.text(fmtNum(s[0], 0), bx + 12, y + 32, { size: 28, font: 'head', color: i === 0 ? '#FFFFFF' : DEEP });
+    pdf.text(s[1].toUpperCase(), bx + 18 + nw, y + 30, { size: 7.5, bold: true, color: i === 0 ? '#D3DFF7' : MUTED, track: 0.6 });
+  });
+  y += 44 + 16;
+
+  /* ---- the chart and the table share what is left of the page ---- */
+  const chart = m.buckets.length > 1;
+  const nRows = Math.max(1, m.rows.length);
+  const natural = (chart ? 14 + 46 + 24 : 0) + 12 + 16 + nRows * 13.5 + 24 + 40;
+  let hh = 46, rowH = 13.5, spare = BOTTOM - y - natural - 4;
+  if (spare > 0) {
+    if (chart) { const g = Math.min(spare * 0.45, 130); hh += g; spare -= g; }
+    const r = Math.min(spare / nRows, 9.5); rowH += r; spare -= r * nRows;
+  }
+  const rowSize = rowH >= 21 ? 9.5 : rowH >= 17 ? 8.8 : 8;
+  if (chart) {
+    label('Photos per ' + m.bucketWord, L, y + 6);
+    const top = y + 14, max = Math.max(1, ...m.buckets.map(k => k.n)), slot = CW / m.buckets.length, bar = Math.min(hh > 70 ? 52 : 34, slot * 0.62);
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    pdf.line(L, top + hh, R, top + hh, LINE, 0.8);
+    m.buckets.forEach((k, i) => {
+      const cx = L + slot * (i + 0.5), h = k.n ? Math.max(2.5, hh * 0.86 * k.n / max) : 0;
+      if (h) pdf.rect(cx - bar / 2, top + hh - h, bar, h, k.n === max ? ORANGE : NAVY, Math.min(3, bar / 3));
+      if (k.n) pdf.text(String(k.n), cx, top + hh - h - 3, { size: m.buckets.length > 16 ? 6.5 : hh > 70 ? 10 : 7.5, bold: true, color: INK, align: 'center' });
+      let tick;
+      if (m.bucketWord === 'month') tick = MON[+k.key.slice(5, 7) - 1] + (i === 0 || k.key.slice(5, 7) === '01' ? ' ' + k.key.slice(2, 4) : '');
+      else {
+        const p = dayParts(k.key), newMonth = i === 0 || p.day === 1 || (m.bucketWord === 'week' && p.day <= 7);
+        tick = m.bucketWord === 'week' ? (newMonth ? MON[+k.key.slice(5, 7) - 1] + ' ' : '') + p.day
+          : m.buckets.length <= 10 ? p.wd + ' ' + p.day : newMonth ? (+k.key.slice(5, 7)) + '/' + p.day : String(p.day);
+      }
+      pdf.text(tick, cx, top + hh + 9, { size: m.buckets.length > 16 ? 6 : 7.5, color: MUTED, align: 'center' });
+    });
+    if (m.bucketWord === 'week') pdf.text('Each bar is a week, named by its Monday.', R, y + 6, { size: 7, color: MUTED, align: 'right' });
+    y = top + hh + 24;
+  }
+
+  /* ---- the table: every waterway and drainage of the site ---- */
+  const cols = [{ k: '#', w: 22 }, { k: 'Name of waterway', w: 0 }, { k: 'Type', w: 62 }, { k: 'Target m³', w: 60, right: true }, { k: 'Accomplished m³', w: 76, right: true },
+    { k: 'Progress', w: 46, right: true }, { k: 'Days', w: 32, right: true }, { k: 'Photos', w: 42, right: true }];
+  cols[1].w = CW - cols.reduce((s, c) => s + c.w, 0);
+  const head = () => {
+    pdf.rect(L, y, CW, 16, DEEP, 4);
+    let cx = L;
+    cols.forEach(c => { pdf.text(c.k.toUpperCase(), c.right ? cx + c.w - 7 : cx + 7, y + 10.6, { size: 6.8, bold: true, color: '#FFFFFF', track: 0.5, align: c.right ? 'right' : 'left' }); cx += c.w; });
+    y += 16;
+  };
+  room(60);
+  label('Waterways of the site', L, y + 6);
+  y += 12;
+  head();
+  const dash = '–';
+  m.rows.forEach((r, i) => {
+    if (y + rowH > BOTTOM) { fresh(); head(); }
+    if (i % 2) pdf.rect(L, y, CW, rowH, PAPER);
+    const cells = [String(i + 1), titleCase(r.name), r.type, r.planned ? fmtNum(r.planned, 0) : dash, r.accomplished ? fmtNum(r.accomplished, 0) : dash,
+      r.planned && r.percent !== null && r.percent !== undefined ? fmtPct(r.percent) : dash, r.days ? String(r.days) : dash, r.photos ? fmtNum(r.photos, 0) : dash];
+    let cx = L;
+    cols.forEach((c, j) => {
+      const bold = j === 1 || j === cols.length - 1;
+      pdf.text(pdf.fit(cells[j], rowSize, bold, c.w - 12), c.right ? cx + c.w - 7 : cx + 7, y + rowH / 2 + rowSize * 0.36,
+        { size: rowSize, bold: bold, color: j === 0 || j === 2 || cells[j] === dash ? MUTED : INK, align: c.right ? 'right' : 'left' });
+      cx += c.w;
+    });
+    y += rowH;
+  });
+  pdf.line(L, y, R, y, LINE, 0.8);
+  pdf.text('Total', L + cols[0].w + 7, y + 11, { size: rowSize, bold: true, color: INK });
+  pdf.text(fmtNum(m.total, 0), R - 7, y + 11, { size: rowSize + 0.5, bold: true, color: INK, align: 'right' });
+  y += 24;
+  room(40);
+  pdf.text('Target, accomplished and progress are the figures of each waterway to date. Days and photos count the photos of this report.', L, y, { size: 7.5, color: MUTED });
+  pdf.text('The pages that follow take the waterways one by one: the map, then the photos under the date they were taken' +
+    (m.cap ? ' (up to ' + m.cap + ' of a waterway per day).' : '.'), L, y + 10, { size: 7.5, color: MUTED });
+  pdf.text('The small number at the lower right of a picture is its submission number. Layout: ' + m.layoutLabel + ' · Size ' + m.size + '%.', L, y + 20, { size: 7.5, color: MUTED });
+
+  /* ---- one section per waterway ---- */
+  const tag = (text, x0, y0, right, bold) => {
+    const size = 5.2, w = pdf.width(text, size, bold) + 5, h = 7.4, bx = right ? x0 - w : x0;
+    pdf.rect(bx, y0 - h, w, h, '#071B45', 3.7, 0.58);
+    pdf.text(text, bx + 2.5, y0 - 2.1, { size: size, bold: bold, color: '#FFFFFF' });
+  };
+  const tileAt = (t, ox, oy) => {
+    const [bx, by, bw2, bh] = t.box, px = ox + bx, py = oy + by, p = t.p, pic = picture(p.url);
+    if (pic !== null) pdf.cover(pic, px, py, bw2, bh, 4);
+    else { pdf.rect(px, py, bw2, bh, PAPER, 4); pdf.text('Photo could not be read', px + bw2 / 2, py + bh / 2 + 2, { size: 6.5, color: MUTED, align: 'center' }); }
+    if (p.sid) tag(p.sid, px + bw2 - 3, py + bh - 3, true, false);
+    if (p._stamp) tag(p._stamp, px + 3, py + bh - 3, false, true);
+  };
+  /* a single column narrower than the page (size 75%) sits in the middle, with its headings */
+  const OX = m.cols === 1 && m.colW < CW - 1 ? (CW - m.colW) / 2 : 0, GL = L + OX, GW = CW - 2 * OX;
+
+  m.sections.forEach(sec => {
+    running = '';
+    fresh();
+    const f = sec.fig || sec.w, plan = sec.map;
+    /* the band: the waterway, and what the report holds of it */
+    pdf.rect(L, y, CW, 28, NAVY, 7);
+    pdf.text(pdf.fit(sec.name.toUpperCase(), 17, 'head', CW - 170), L + 12, y + 19.5, { size: 17, font: 'head', color: '#FFFFFF', track: 0.2 });
+    pdf.text(sec.photos.length ? fmtNum(sec.photos.length, 0) + (sec.photos.length === 1 ? ' PHOTO' : ' PHOTOS') + ' · ' + sec.nDays + (sec.nDays === 1 ? ' DAY' : ' DAYS') : 'NO PHOTOS IN THIS TIME',
+      R - 12, y + 18.5, { size: 11, font: 'head', color: '#D3DFF7', align: 'right' });
+    y += 28 + 13;
+    pdf.text([sec.w.type || 'Waterway', m.site, m.regionName || m.region, sec.w.office ? 'SSOT office: ' + sec.w.office : ''].filter(Boolean).join(' · '), L, y, { size: 8.5, color: MUTED });
+    y += 9;
+    /* its figures */
+    const facts = [
+      ['Target volume', f.planned ? fmtNum(f.planned, 0) : '', f.planned ? 'm³' : 'none yet'],
+      ['Accomplished', f.accomplished ? fmtNum(f.accomplished, 0) : '', f.accomplished ? 'm³' : 'none yet'],
+      ['Progress', f.planned && f.percent !== null && f.percent !== undefined ? fmtPct(f.percent) : '', f.planned ? statusLabel(f.status || '') : 'no target', f.planned ? Math.min(100, f.percent || 0) : -1],
+      ['Cleaned length', plan && plan.totalM > 0 ? srKm(plan.cleanedM) : '', plan && plan.totalM > 0 ? 'of ' + srKm(plan.totalM) : 'not traced yet', plan && plan.totalM > 0 ? plan.cleanedM / plan.totalM * 100 : -1]
+    ];
+    const fw = (CW - 3 * 8) / 4;
+    facts.forEach((a, i) => {
+      const fx = L + i * (fw + 8);
+      pdf.rect(fx, y, fw, 40, PAPER, 7); pdf.frame(fx, y, fw, 40, LINE, 7, 0.6);
+      pdf.text(a[0].toUpperCase(), fx + 9, y + 12, { size: 6.6, bold: true, color: MUTED, track: 0.5 });
+      const vw = a[1] ? pdf.text(a[1], fx + 9, y + 31, { size: 18, font: 'head', color: DEEP }) : 0;
+      pdf.text(pdf.fit(a[2], 7.8, false, fw - 22 - vw), fx + 9 + (vw ? vw + 4 : 0), y + 30.5, { size: 7.8, color: MUTED });
+      if (a[3] !== undefined && a[3] >= 0) {                      // a thin bar along the foot of the box
+        pdf.rect(fx + 9, y + 35, fw - 18, 2, '#DDE4EF', 1);
+        if (a[3] > 0) pdf.rect(fx + 9, y + 35, Math.max(2, (fw - 18) * Math.min(100, a[3]) / 100), 2, i === 3 ? ORANGE : NAVY, 1);
+      }
+    });
+    y += 40 + 10;
+
+    /* its map */
+    if (plan) {
+      const mx = L, my = y, mw = plan.w, mh = plan.h, at = p => [mx + p[0], my + p[1]];
+      if (sec.img) pdf.image(pdf.addImage(sec.img.bytes, sec.img.w, sec.img.h), mx, my, mw, mh, 8);
+      else pdf.rect(mx, my, mw, mh, '#E6ECF4', 8);
+      pdf.clip(mx, my, mw, mh, 8);
+      plan.lines.forEach(l => pdf.poly(l.pts.map(at), '#FFFFFF', 6.2));                     // a white edge keeps the line clear on any ground
+      plan.lines.forEach(l => pdf.poly(l.pts.map(at), DEEP, 4.6));
+      plan.lines.filter(l => !l.cleaned).forEach(l => pdf.poly(l.pts.map(at), SKY, 2.8));
+      plan.lines.filter(l => l.cleaned).forEach(l => pdf.poly(l.pts.map(at), ORANGE, 2.8));
+      plan.loose.forEach(o => { const q = at(o.at); dot(q[0], q[1], 2.9, DEEP); dot(q[0], q[1], 1.9, o.cleaned ? ORANGE : SKY); });
+      plan.dots.forEach(p => { const q = at(p); dot(q[0], q[1], 3.3, '#FFFFFF'); dot(q[0], q[1], 2.2, NAVY); });
+      pdf.unclip();
+      pdf.frame(mx, my, mw, mh, '#C9D3E3', 8, 0.8);
+      /* the scale, north, and whose map it is */
+      const sc = srScale(plan.mpp), sx = mx + 10, sy = my + mh - 10;
+      pdf.rect(sx - 5, sy - 17, sc.pt + 10, 22, '#FFFFFF', 5, 0.9);
+      pdf.text(sc.label, sx + sc.pt / 2, sy - 7, { size: 7, bold: true, color: INK, align: 'center' });
+      pdf.rect(sx, sy - 3.2, sc.pt, 2.4, DEEP, 0);
+      pdf.rect(sx, sy - 5, 1, 6, DEEP, 0); pdf.rect(sx + sc.pt - 1, sy - 5, 1, 6, DEEP, 0);
+      const nx = mx + mw - 20, ny = my + 20;
+      dot(nx, ny, 12, '#FFFFFF', 0.92);
+      pdf.shape([[nx, ny - 9], [nx + 4.6, ny + 2.2], [nx, ny - 0.4], [nx - 4.6, ny + 2.2]], DEEP);
+      pdf.text('N', nx, ny + 9.4, { size: 6.4, bold: true, color: DEEP, align: 'center' });
+      if (sec.img && sec.img.credit) {
+        const cw2 = pdf.width(sec.img.credit, 5.2) + 6;
+        pdf.rect(mx + mw - cw2 - 4, my + mh - 11, cw2, 8, '#FFFFFF', 3, 0.78);
+        pdf.text(sec.img.credit, mx + mw - 7, my + mh - 5.2, { size: 5.2, color: MUTED, align: 'right' });
+      }
+      y += mh + 13;
+      /* what the colours mean */
+      let kx = L;
+      const key = (draw, text) => { draw(kx, y - 2.6); kx += 18; kx += pdf.text(text, kx, y, { size: 8, color: INK }) + 16; };
+      key((qx, qy) => { pdf.poly([[qx, qy], [qx + 13, qy]], DEEP, 4.6); pdf.poly([[qx, qy], [qx + 13, qy]], ORANGE, 2.8); }, 'Cleaned');
+      key((qx, qy) => { pdf.poly([[qx, qy], [qx + 13, qy]], DEEP, 4.6); pdf.poly([[qx, qy], [qx + 13, qy]], SKY, 2.8); }, 'Not yet cleaned');
+      key((qx, qy) => { dot(qx + 6.5, qy, 3.9, '#C9D3E3'); dot(qx + 6.5, qy, 3.3, '#FFFFFF'); dot(qx + 6.5, qy, 2.2, NAVY); }, 'Where a photo was taken');
+      if (sec.photos.length) pdf.text(fmtNum(plan.located, 0) + ' of ' + fmtNum(sec.photos.length, 0) + (sec.photos.length === 1 ? ' photo carries' : ' photos carry') + ' a location', R, y, { size: 8, color: MUTED, align: 'right' });
+      y += 11;
+      const notes = [];
+      if (plan.noLine) notes.push('This waterway has no traced line in the SSOT yet, so the map shows only where its photos were taken.');
+      if (plan.off) notes.push(fmtNum(plan.off, 0) + (plan.off === 1 ? ' photo has' : ' photos have') + ' a location away from this waterway and ' + (plan.off === 1 ? 'is' : 'are') + ' not on the map.');
+      if (!sec.img) notes.push('The map picture could not be read on this device, so the lines are shown on a plain ground.');
+      notes.forEach(t => { pdf.text(t, L, y, { size: 7.5, color: MUTED }); y += 10; });
+      y += 8;
+    } else {
+      pdf.rect(L, y, CW, 30, PAPER, 7);
+      pdf.text(sec.mapError ? 'The map of this waterway could not be read just now.' : 'No map: this waterway has no traced line in the SSOT yet, and its photos carry no location.', L + 10, y + 18.5, { size: 8.5, color: MUTED });
+      y += 30 + 14;
+    }
+
+    /* its photos, date by date */
+    running = sec.name;
+    if (!sec.days.length) pdf.text('No photos of this waterway were taken in this time.', L, y + 8, { size: 9, color: MUTED });
+    /* The heading of one date, in the width it is given: the full date where it fits, a shorter one in a narrow place. */
+    const dayHead = (x0, w, day) => {
+      const count = fmtNum(day.n, 0) + (day.n === 1 ? ' PHOTO' : ' PHOTOS'), cw = pdf.width(count, 10.5, 'head');
+      const forms = !day.date ? [['NO DATE', 14]] : [[(dayParts(day.date).long + ', ' + prLong(day.date)).toUpperCase(), 14],
+        [(dayParts(day.date).wd + ', ' + dateLabel(day.date)).toUpperCase(), 13.5], [dateLabel(day.date).toUpperCase(), 13]];
+      const pick = forms.find(f => pdf.width(f[0], f[1], 'head', 0.2) <= w - cw - 12) || forms[forms.length - 1];
+      const tw = pdf.text(pick[0], x0, y + 12, { size: pick[1], font: 'head', color: DEEP, track: 0.2 });
+      pdf.text(count, x0 + w, y + 12, { size: 10.5, font: 'head', color: ORANGE, align: 'right' });
+      const spare = w - tw - cw - 26;
+      if (day.offices.length && spare > 60) pdf.text(pdf.fit(day.offices.join(', '), 7.8, false, spare), x0 + tw + 10, y + 11.4, { size: 7.8, color: MUTED });
+      pdf.line(x0, y + 17, x0 + w, y + 17, LINE, 0.8);
+      pdf.line(x0, y + 17, x0 + Math.min(46, w / 3), y + 17, ORANGE, 1.8);
+    };
+    const more = day => '+ ' + fmtNum(day.hidden, 0) + ' more ' + (day.hidden === 1 ? 'photo' : 'photos') + ' that day';
+    /* Small days share a line, as the columns of a collage do: at 50% a day of a few photos takes half
+       the width, so two dates sit side by side. A day with more photos takes the full width (and may
+       run on to the next page). The dates still read left to right, top to bottom. */
+    let di = 0;
+    while (di < sec.days.length) {
+      const line = [];
+      let used = 0;
+      while (di < sec.days.length) {
+        const day = sec.days[di], span = Math.max(1, Math.min(m.cols, day.rows.length));
+        if (span >= m.cols) { if (!line.length) { line.push({ day: day, span: span }); di++; } break; }
+        if (used + span > m.cols) break;
+        line.push({ day: day, span: span, at: used });
+        used += span;
+        di++;
+      }
+      if (line[0].span >= m.cols) {
+        /* a full-width day */
+        const day = line[0].day;
+        room(26 + (day.rows[0] ? day.rows[0].h + PR_GAP : 0));
+        dayHead(GL, GW, day);
+        y += 24;
+        let left = day.rows.slice();
+        while (left.length) {
+          let cols2 = prColumns(left, m.cols, BOTTOM - y);
+          if (!cols2 || !cols2[0].length) { fresh(); cols2 = prColumns(left, m.cols, BOTTOM - y); }
+          if (!cols2 || !cols2[0].length) cols2 = [[left[0]]];          // taller than a page: drawn as it is
+          let tallest = 0;
+          cols2.forEach((col, ci) => {
+            let cy = y;
+            const cx = GL + ci * (m.colW + PR_COLGAP);
+            col.forEach(row => { row.tiles.forEach(t => tileAt(t, cx, cy)); cy += row.h + PR_GAP; });
+            tallest = Math.max(tallest, cy - y);
+          });
+          left = left.slice(cols2.reduce((a, c) => a + c.length, 0));
+          y += tallest;
+          if (left.length) fresh();
+        }
+        if (day.hidden) { pdf.text(more(day), GL, y + 6, { size: 7.2, color: MUTED }); y += 10; }
+        y += 14;
+      } else {
+        /* a line of small days: each has as many columns as it has rows */
+        const tall = Math.max.apply(null, line.map(c => Math.max.apply(null, c.day.rows.map(r => r.h)) + (c.day.hidden ? 10 : 0)));
+        room(24 + tall + 4);
+        line.forEach(c => {
+          const cx = GL + c.at * (m.colW + PR_COLGAP), w = c.span * m.colW + (c.span - 1) * PR_COLGAP;
+          dayHead(cx, w - (c.at + c.span < m.cols ? 10 : 0), c.day);            // a little air before the date beside it
+          let lowest = 0;
+          c.day.rows.forEach((row, k) => { row.tiles.forEach(t => tileAt(t, cx + k * (m.colW + PR_COLGAP), y + 24)); lowest = Math.max(lowest, row.h); });
+          if (c.day.hidden) pdf.text(more(c.day), cx, y + 24 + lowest + 8, { size: 7.2, color: MUTED });
+        });
+        y += 24 + tall + 16;
+      }
+    }
+  });
+  running = '';
+  if (!m.sections.length) { fresh(); pdf.text('No photos of this site were taken in this time.', L, y + 10, { size: 10, color: MUTED }); }
+
+  /* ---- the foot of every page ---- */
+  const count = pdf.pageCount();
+  for (let i = 0; i < count; i++) {
+    pdf.on(i);
+    pdf.line(L, pdf.H - 32, R, pdf.H - 32, LINE, 0.6);
+    pdf.text(pdf.fit('Oplan Kontra Baha · Site photo report · ' + titleCase(m.site) + ' · ' + (m.all ? 'All dates' : m.period) + ' · ' + m.region, 7, false, CW - 70), L, pdf.H - 21, { size: 7, color: MUTED });
+    pdf.text('Page ' + (i + 1) + ' of ' + count, R, pdf.H - 21, { size: 7, bold: true, color: MUTED, align: 'right' });
+  }
+  return pdf.blob({ title: 'OKB Site Photo Report · ' + titleCase(m.site) + ' · ' + (m.all ? 'All dates' : m.period), author: m.by });
+}
+
+/* ---------------- when pictures cannot be read: print instead ----------------
+   The same report laid out on a page, with the print window open: "Save as PDF" there gives the file. */
+function srPrint(m) {
+  const old = document.getElementById('printReport');
+  if (old) old.remove();
+  const box = document.createElement('div');
+  box.id = 'printReport';
+  const urls = [];
+  const tile = (p, kind, j) => '<div class="prt"><img alt="" src="' + esc(p.url) + '=w' + (kind === 'hero' || kind === 'one' || (j === 0 && 'acde'.indexOf(kind) >= 0) ? 1000 : 600) + '">' +
+    (p._stamp ? '<span class="d">' + esc(p._stamp) + '</span>' : '') + (p.sid ? '<span class="n">' + esc(p.sid) + '</span>' : '') + '</div>';
+  const line = (l, color, w) => '<polyline fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="' + color + '" stroke-width="' + w + '" points="' + l.pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '"/>';
+  const map = sec => {
+    const p = sec.map;
+    if (!p) return '<p class="pr-note">No map: this waterway has no traced line in the SSOT yet, and its photos carry no location.</p>';
+    let src = '';
+    if (sec.img) { src = URL.createObjectURL(new Blob([sec.img.bytes], { type: 'image/jpeg' })); urls.push(src); }
+    return '<div class="srm" style="aspect-ratio:' + p.w + ' / ' + p.h + '">' + (src ? '<img alt="" src="' + src + '">' : '') +
+      '<svg viewBox="0 0 ' + p.w + ' ' + p.h + '" preserveAspectRatio="none">' + p.lines.map(l => line(l, '#fff', 6.2)).join('') + p.lines.map(l => line(l, '#071B45', 4.6)).join('') +
+      p.lines.filter(l => !l.cleaned).map(l => line(l, '#38BDF8', 2.8)).join('') + p.lines.filter(l => l.cleaned).map(l => line(l, '#F26522', 2.8)).join('') +
+      p.dots.map(q => '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.7" fill="#0D47A1" stroke="#fff" stroke-width="1.1"/>').join('') + '</svg></div>' +
+      '<p class="pr-note sr-key"><i style="background:#F26522"></i>Cleaned <i style="background:#38BDF8"></i>Not yet cleaned <i class="o"></i>Where a photo was taken · ' +
+      fmtNum(p.located, 0) + ' of ' + fmtNum(sec.photos.length, 0) + ' photos carry a location' + (p.totalM > 0 ? ' · cleaned ' + srKm(p.cleanedM) + ' of ' + srKm(p.totalM) : '') + '</p>';
+  };
+  const num = v => (v ? fmtNum(v, 0) : '–');
+  box.innerHTML = '<header class="pr-hdr"><span class="pr-logos"><img alt="DPWH" src="' + HDR_LOGO.dpwh + '"><img alt="Bagong Pilipinas" src="' + HDR_LOGO.bp + '"><img alt="Oplan Kontra Baha" src="' + HDR_LOGO.okb + '"></span>' +
+    '<span class="pr-name"><b>Oplan <em>Kontra</em> Baha</b><small>Department of Public Works and Highways</small></span>' +
+    '<span class="pr-who"><b>' + esc(m.region) + '</b><small>' + esc(m.made ? 'As of ' + m.made.replace(' · ', ', ') : '') + '</small></span></header>' +
+    '<h1>Site photo <em>report</em></h1><div class="pr-period">' + esc(m.site) + ' · ' + esc(m.all ? 'All dates' : m.period) + '</div>' +
+    '<div class="pr-stats">' + m.stats.map(s => '<div><b>' + fmtNum(s[0], 0) + '</b><span>' + s[1] + '</span></div>').join('') + '</div>' +
+    '<table><thead><tr><th>#</th><th>Name of waterway</th><th>Type</th><th class="r">Target m³</th><th class="r">Accomplished m³</th><th class="r">Progress</th><th class="r">Days</th><th class="r">Photos</th></tr></thead><tbody>' +
+    m.rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td><b>' + esc(titleCase(r.name)) + '</b></td><td>' + esc(r.type) + '</td><td class="r">' + num(r.planned) + '</td><td class="r">' + num(r.accomplished) +
+      '</td><td class="r">' + (r.planned ? fmtPct(r.percent) : '–') + '</td><td class="r">' + (r.days || '–') + '</td><td class="r"><b>' + num(r.photos) + '</b></td></tr>').join('') + '</tbody></table>' +
+    '<p class="pr-note">Target, accomplished and progress are the figures of each waterway to date. Days and photos count the photos of this report.' +
+    (m.cap ? ' The pages that follow show up to ' + m.cap + ' photos of a waterway per day.' : '') + '</p>' +
+    '<div class="pr-photos">' + m.sections.map(sec => '<div class="sr-ww"><h2>' + esc(sec.name) + '<span>' + (sec.photos.length ? sec.photos.length + (sec.photos.length === 1 ? ' photo' : ' photos') + ' · ' + sec.nDays + (sec.nDays === 1 ? ' day' : ' days') : 'no photos in this time') + '</span></h2>' +
+      map(sec) + sec.days.map(day => '<section' + (m.cols === 1 && m.size === 75 ? ' style="max-width:75%;margin-left:auto;margin-right:auto"' : '') + '><h3 class="sr-day">' +
+        esc(day.date ? dayParts(day.date).long + ', ' + prLong(day.date) : 'No date') + '<span>' + day.n + (day.n === 1 ? ' photo' : ' photos') + '</span></h3>' +
+        '<div class="prc" style="columns:' + m.cols + '">' + day.rows.map(r => '<div class="prm prm-' + r.kind + '">' + r.tiles.map((t, j) => tile(t.p, r.kind, j)).join('') + '</div>').join('') + '</div>' +
+        (day.hidden ? '<p class="pr-note">+ ' + day.hidden + ' more of this waterway that day</p>' : '') + '</section>').join('') + '</div>').join('') + '</div>';
+  document.body.appendChild(box);
+  const imgs = Array.from(box.querySelectorAll('img'));
+  const loaded = Promise.all(imgs.map(im => (im.complete ? 0 : new Promise(res => { im.onload = im.onerror = res; }))));
+  return Promise.race([loaded, sleep(25000)]).then(() => {
+    document.body.classList.add('printing');
+    const done = () => { document.body.classList.remove('printing'); box.remove(); urls.forEach(u => URL.revokeObjectURL(u)); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(done, 120000);
+    window.print();
+  });
+}
+
+/* ---------------- the chooser ---------------- */
+function siteReportMenu(d) {
+  const today = dpManilaToday();
+  const dated = d.photos.map(p => p._day).filter(Boolean).sort();
+  const bounds = { first: dated[0] || '', last: dated[dated.length - 1] || '' };
+  const kinds = ['all', 'week', 'lastweek', 'month', 'lastmonth'].map(k => srRange(k, today, bounds));
+  const countIn = r => (r.all ? d.photos.length : d.photos.filter(p => p._day && p._day >= r.from && p._day <= r.to).length);
+  const name = { all: 'All dates', week: 'This week', lastweek: 'Last week', month: 'This month', lastmonth: 'Last month' };
+  const sub = (r, n) => (r.all ? (bounds.first ? prSpan(bounds.first, bounds.last) : 'Every photo of the site') : prSpan(r.from, r.to)) + ' · ' + (n ? sitePlural(n, 'photo') : 'no photos');
+  const opt = { cap: d.photos.length <= 150 ? 0 : d.photos.length <= 600 ? 12 : 6, map: 'sat', empty: false };
+  try { const v = localStorage.getItem('okb-sr-map'); if (v === 'street' || v === 'sat') opt.map = v; } catch (e) { /* ignore */ }
+  let stop = false;
+  const seg = (id, items, now) => '<div class="seg" id="' + id + '">' + items.map(x => '<button type="button" data-v="' + x[0] + '" class="' + (String(x[0]) === String(now) ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
+  const m = openModal({
+    title: 'Download the <em>site report</em>', icon: 'download', iconKind: 'orange',
+    sub: 'A PDF of <b>' + esc(titleCase(d.site)) + '</b>: each waterway with its map (cleaned and not yet cleaned stretches, and where its photos were taken), then its photos under each date. ' +
+      'Laid out as <b>' + esc((DP_LAYOUTS.find(x => x.id === DP.layout) || DP_LAYOUTS[0]).label) + ' · ' + DP.size + '%</b>, as set on this page.',
+    body: '<div id="srPick"><div class="sr-opts">' +
+      '<div class="sr-opt"><span>Photos of a waterway per day</span>' + seg('srCap', [[6, '6'], [12, '12'], [0, 'All']], opt.cap) + '</div>' +
+      '<div class="sr-opt"><span>Map</span>' + seg('srMap', [['sat', 'Satellite'], ['street', 'Street map']], opt.map) + '</div>' +
+      '<label class="sr-opt sr-check"><input type="checkbox" id="srEmpty"><span>Also the waterways with no photos in that time (their map only)</span></label></div>' +
+      '<div class="list">' + kinds.map(r => { const n = countIn(r); return '<button type="button" class="qa pr-opt" data-kind="' + r.key + '"' + (n ? '' : ' disabled') + '>' + tile(r.all ? 'site' : 'calendar', r.all ? 'orange' : '') +
+        '<div class="grow"><b>' + name[r.key] + '</b><small>' + esc(sub(r, n)) + '</small></div>' + ic('download') + '</button>'; }).join('') +
+      '<div class="qa pr-custom" id="prCustom"><button type="button" class="pr-custom-head" id="prCustomOpen">' + tile('calendar', 'orange') +
+      '<div class="grow"><b>Custom dates</b><small>Choose the first and last day</small></div>' + ic('chevd') + '</button>' +
+      '<div class="pr-custom-body" id="prCustomBody" hidden><label><span>From</span><input class="input" type="date" id="prFrom" value="' + esc(bounds.first || today) + '" max="' + esc(today) + '"></label>' +
+      '<label><span>To</span><input class="input" type="date" id="prTo" value="' + esc(bounds.last || today) + '" max="' + esc(today) + '"></label>' +
+      '<button type="button" class="btn accent sm" id="prCustomGo">' + ic('download') + 'Make PDF</button>' +
+      '<div class="small muted pr-custom-say" id="prCustomSay"></div></div></div></div></div>' +
+      '<div id="prWork" hidden><div class="bar mid" style="margin:6px 0 10px"><i id="prBar"></i></div><div class="small" id="prSay">Starting…</div>' +
+      '<div class="row mt-12" style="justify-content:flex-end"><button class="btn ghost sm" id="prStop">' + ic('x') + 'Cancel</button></div></div>' +
+      '<div id="prDone" hidden><div class="pr-ready">' + tile('check', 'orange') + '<div class="grow"><b>Your report is ready</b><small id="prDoneName"></small></div></div>' +
+      '<button class="btn primary pr-share" id="prShare" type="button">' + ic('share') + 'Share PDF</button>' +
+      '<button class="btn ghost sm pr-save" id="prSaveIt" type="button">' + ic('download') + 'Open in the browser instead</button></div>',
+    onClose: () => { stop = true; }
+  });
+  const el = m.el;
+  const say = (text, part) => {
+    if (m.closed) return;
+    $('#prSay', el).textContent = text;
+    if (part !== undefined) $('#prBar', el).style.width = Math.round(Math.min(1, part) * 100) + '%';
+  };
+  const back = message => {
+    $('#prWork', el).hidden = true;
+    $('#srPick', el).hidden = false;
+    if (message) toast(message, 'bad', 7000);
+  };
+  const pick = (id, set) => $$('#' + id + ' button', el).forEach(b => { b.onclick = () => { set(b.dataset.v); $$('#' + id + ' button', el).forEach(x => x.classList.toggle('on', x === b)); }; });
+  pick('srCap', v => { opt.cap = +v; });
+  pick('srMap', v => { opt.map = v; try { localStorage.setItem('okb-sr-map', v); } catch (e) { /* ignore */ } });
+  $('#srEmpty', el).onchange = e => { opt.empty = e.target.checked; };
+  $('#prStop', el).onclick = () => { stop = true; m.close(); };
+  /* custom dates */
+  const cBox = $('#prCustom', el), cBody = $('#prCustomBody', el), cFrom = $('#prFrom', el), cTo = $('#prTo', el), cSay = $('#prCustomSay', el);
+  const customRange = () => {
+    const f = cFrom.value, t = cTo.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || !/^\d{4}-\d{2}-\d{2}$/.test(t)) return { error: 'Choose both days.' };
+    const r = srRange('custom', today, bounds, f, t);
+    if (r.from > today) return { error: 'The first day is after today.' };
+    if (!countIn(r)) return { error: 'No photos of this site were taken from ' + prSpan(r.from, r.to) + '.' };
+    return r;
+  };
+  const sayCustom = () => {
+    const r = customRange();
+    cSay.textContent = r.error ? r.error : prSpan(r.from, r.to) + ' · ' + sitePlural(countIn(r), 'photo');
+    cSay.classList.toggle('bad', !!r.error);
+    $('#prCustomGo', el).disabled = !!r.error;
+  };
+  $('#prCustomOpen', el).onclick = () => {
+    cBody.hidden = !cBody.hidden;
+    cBox.classList.toggle('open', !cBody.hidden);
+    if (!cBody.hidden) { sayCustom(); cFrom.focus(); }
+  };
+  cFrom.oninput = cTo.oninput = sayCustom;
+  $('#prCustomGo', el).onclick = () => { const r = customRange(); if (!r.error) make(r); };
+  $$('.pr-opt', el).forEach(b => { b.onclick = () => make(kinds.find(r => r.key === b.dataset.kind)); });
+
+  const make = async range => {
+    stop = false;
+    SR_TILE_BAD = {};
+    $('#srPick', el).hidden = true;
+    $('#prWork', el).hidden = false;
+    say('Starting…', 0.01);
+    try {
+      const model = srModel(d, range, opt);
+      if (!model.total && !model.sections.length) { back('No photos of this site were taken in that time.'); return; }
+      /* 1 · each waterway: its traced line and its figures, three at a time */
+      const secs = model.sections;
+      let at = 0, done = 0;
+      const read = async () => {
+        while (at < secs.length && !stop) {
+          const sec = secs[at++];
+          try {
+            const x = await getWaterway(sec.w.name, sec.w.site);
+            sec.fig = Object.assign({}, sec.w, x.waterway || {});
+            sec.map = srMapPlan(pointsFromServer(x.points), x.stats && x.stats.gapThreshold, sec.photos, PR_W);
+          } catch (err) {
+            sec.mapError = true;
+            sec.map = srMapPlan([], 0, sec.photos, PR_W);          // the photo locations can still be shown
+          }
+          done++;
+          say('Reading the waterways · ' + done + ' of ' + secs.length, 0.02 + 0.1 * done / secs.length);
+        }
+      };
+      await Promise.all([read(), read(), read()]);
+      if (stop) return;
+      /* 2 · the map behind each line, two at a time */
+      const withMap = secs.filter(s => s.map);
+      at = 0; done = 0;
+      const draw = async () => {
+        while (at < withMap.length && !stop) {
+          const sec = withMap[at++];
+          sec.img = await srMapImage(sec.map, opt.map).catch(() => null);
+          done++;
+          say('Drawing the maps · ' + done + ' of ' + withMap.length, 0.12 + 0.13 * done / withMap.length);
+        }
+      };
+      await Promise.all([draw(), draw()]);
+      if (stop) return;
+      /* 3 · the pictures, six at a time, each at the size of its biggest place in the collage */
+      const size = new Map();
+      secs.forEach(sec => sec.days.forEach(day => day.rows.forEach(r => r.tiles.forEach(t => {
+        const px = Math.max(t.box[2], t.box[3] * 4 / 3) * 2.1;
+        size.set(t.p.url, Math.max(size.get(t.p.url) || 0, px));
+      }))));
+      const want = Array.from(size.keys());
+      const logos = prLogos();
+      const jpegs = new Map();
+      let got = 0, blocked = 0, next = 0;
+      const worker = async () => {
+        while (next < want.length && !stop) {
+          const url = want[next++];
+          const t = await prThumb(url, size.get(url));
+          got++;
+          if (t.error) blocked++; else jpegs.set(url, t);
+          say('Getting the pictures · ' + got + ' of ' + want.length, 0.25 + 0.67 * got / want.length);
+          if (got >= 6 && blocked === got) { stop = 'blocked'; }      // not one could be read: stop asking
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+      if (stop === 'blocked' || (want.length && blocked === want.length)) {
+        stop = false;
+        say('This browser cannot read the pictures for a file. Opening the print window instead: choose "Save as PDF" there.', 0.95);
+        await srPrint(model);
+        m.close();
+        return;
+      }
+      if (stop) return;
+      say('Building the PDF…', 0.95);
+      await sleep(30);
+      const blob = srPdf(model, jpegs, await logos);
+      const missed = blocked ? ' · ' + blocked + ' ' + (blocked === 1 ? 'picture' : 'pictures') + ' could not be read' : '';
+      const file = prShareable(blob, model.file);
+      if (file && !m.closed) {
+        say('Done.', 1);
+        $('#prWork', el).hidden = true;
+        $('#prDone', el).hidden = false;
+        $('#prDoneName', el).textContent = model.file + ' · ' + Math.max(1, Math.round(blob.size / 1024)) + ' KB' + missed;
+        $('#prShare', el).onclick = () => {
+          navigator.share({ files: [file], title: model.file.replace(/\.pdf$/, '') })
+            .then(() => m.close())
+            .catch(err => { if (!err || err.name !== 'AbortError') toast('Sharing did not work here. Use "Open in the browser instead".', 'bad', 6000); });
+        };
+        $('#prSaveIt', el).onclick = () => { prSave(blob, model.file); m.close(); };
+        return;
+      }
+      prSave(blob, model.file);
+      say('Done.', 1);
+      toast('Saved: ' + model.file + missed, 'ok', 6500);
+      m.close();
+    } catch (err) {
+      back((err && err.message) || 'The report could not be made.');
     }
   };
 }
