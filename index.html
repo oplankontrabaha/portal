@@ -2192,6 +2192,25 @@ body.classic .si-office b{font:bold 12px Tahoma,Arial,sans-serif;color:#000}
 body.classic .si-office small{font:11px Tahoma,Arial,sans-serif;color:#333}
 body.classic #siOfForm .field{animation:none}
 
+/* ---------- Simple ⇄ Modern: the staged switch (01y-viewfx.js) ----------
+   Each named piece has its own delay (written into #vtSeq while switching);
+   fill-mode both keeps it in its old look until its turn. */
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.9s;animation-timing-function:cubic-bezier(.65,0,.25,1);animation-fill-mode:both}
+::view-transition-old(*),::view-transition-new(*){height:100%;object-fit:fill}
+/* the page first: darker on the way to Modern, brighter on the way to Simple */
+/* (the app frame covers the page, so it takes the same darkening or brightening) */
+html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root),
+html[data-vt]::view-transition-old(vt-app),html[data-vt]::view-transition-new(vt-app){animation-duration:1s;animation-delay:0s;mix-blend-mode:normal}
+html[data-vt=to-modern]::view-transition-old(root),html[data-vt=to-modern]::view-transition-old(vt-app){animation-name:vtDimOut}
+html[data-vt=to-modern]::view-transition-new(root),html[data-vt=to-modern]::view-transition-new(vt-app){animation-name:vtDimIn}
+html[data-vt=to-simple]::view-transition-old(root),html[data-vt=to-simple]::view-transition-old(vt-app){animation-name:vtGlowOut}
+html[data-vt=to-simple]::view-transition-new(root),html[data-vt=to-simple]::view-transition-new(vt-app){animation-name:vtGlowIn}
+@keyframes vtDimOut{0%{opacity:1;filter:brightness(1)}100%{opacity:0;filter:brightness(.2)}}
+@keyframes vtDimIn{0%{opacity:0;filter:brightness(.35)}100%{opacity:1;filter:brightness(1)}}
+@keyframes vtGlowOut{0%{opacity:1;filter:brightness(1)}100%{opacity:0;filter:brightness(2.4)}}
+@keyframes vtGlowIn{0%{opacity:0;filter:brightness(1.9)}100%{opacity:1;filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -2673,7 +2692,7 @@ function route(quiet) {
   S.statusSet = false;
   setStatus('Loading…');
   S.statusSet = false;
-  Promise.resolve().then(() => fn(holder, r.args))
+  return Promise.resolve().then(() => fn(holder, r.args))
     .then(() => {
       if (seq === ROUTE_SEQ && !S.statusSet) setStatus('Ready');
       /* the first page is up: read the other tabs' lists in the background */
@@ -2686,11 +2705,22 @@ function route(quiet) {
 function isSimple() { return document.body.classList.contains('classic'); }
 function viewLabel() { return isSimple() ? 'Modern view' : 'Simple view'; }
 function setSimple(on) {
-  document.body.classList.toggle('classic', !!on);
+  on = !!on;
+  if (on === isSimple() || (typeof ViewFx !== 'undefined' && ViewFx.busy)) return;
   try { localStorage.setItem(OKB.VIEW_KEY, on ? 'simple' : 'modern'); } catch (e) { /* private mode */ }
-  paintViewLabels();
-  if (S.token && !$('#app').hidden) route();     // lists are drawn as tables in the simple view
-  toast(on ? 'Simple view is on. Switch back any time with the same button.' : 'Modern view is on.', 'ok', 2600);
+  const apply = () => {
+    document.body.classList.toggle('classic', on);
+    paintViewLabels();
+    /* lists are drawn as tables in the simple view: the page is drawn again (the switch waits for it) */
+    if (S.token && !$('#app').hidden) return route(true);
+  };
+  const after = () => {
+    /* maps and other pieces that measure themselves */
+    try { dispatchEvent(new Event('resize')); } catch (e) { /* ignore */ }
+    toast(on ? 'Simple view is on. Switch back any time with the same button.' : 'Modern view is on.', 'ok', 2600);
+  };
+  if (typeof ViewFx !== 'undefined') ViewFx.run(on, apply, after);
+  else { apply(); after(); }
 }
 
 /* Status bar at the bottom of the simple view: a message and a few figures. */
@@ -2965,6 +2995,160 @@ function openPhoto(p, onDeleted) {
       onClick: m => { deletePhotoModal(p, () => { m.close(); if (onDeleted) onDeleted(p); }); return false; } }] : []
   });
 }
+
+/* ---------------- Simple ⇄ Modern: a staged, cinematic switch ----------------
+   Not one single morph. With the View Transitions API each piece of the page gets a
+   name, and each name its own delay, so the pieces change in turn:
+     1. the page itself first (0–1.0 s): darker on the way to Modern, brighter on the
+        way to Simple, while it cross-fades to the new look;
+     2. the side menu (0.45 s), its title (0.55 s) and its items top to bottom (0.6 s,
+        35 ms apart), then the header pieces (0.72 s, 60 ms apart);
+     3. every panel, card and figure tile on screen, top to bottom, left to right
+        (from 1.0 s, at most 0.1 s apart, the whole set within 0.9 s);
+     4. inside each panel, after the panel: its icon (+0.15 s), then its heading,
+        figures, chips and rows one after another (+0.28 s, at most 45 ms apart, 22 at most).
+   Each piece keeps its old look until its turn ("fill-mode: both"), then glides into
+   the new one. A click anywhere, a second click on the switch, or Esc ends it at once.
+   No View Transitions, or "reduce motion": the look changes at once. */
+const ViewFx = (() => {
+  let busy = false, tr = null;
+  const can = () => typeof document.startViewTransition === 'function' && !REDUCED;
+
+  /* What is named, in order. Pieces are found in the page as it is at that moment. */
+  const PANELS = [
+    '#view .page-head', '#view .kpi', '#view .card', '#view .stat', '#view .dp-day', '#view .site-card',
+    '#view .grid-wrap', '#view .callout', '#view .toolbar'
+  ].join(',');
+  const ROWS = [
+    '.h1', '.h2', '.h3', 'h2', 'h3', '.label', '.v', '.big', '.num', '.pill', '.chip',
+    'thead tr', 'tbody tr', '.li', '.row-item', '.feat', '.field', '.office', '.rg-btn'
+  ].join(',');
+
+  const shown = (el, far) => {
+    if (!el || !el.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+    return r.bottom > -40 && r.top < innerHeight * far && r.right > 0 && r.left < innerWidth;
+  };
+  const byPlace = (a, b) => {
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    return (Math.round(ra.top / 8) - Math.round(rb.top / 8)) || (ra.left - rb.left);
+  };
+
+  /* Names the pieces of the page as it is now; the same order on the old and the new
+     page gives the same names, so a piece glides from where it was to where it lands. */
+  function name() {
+    const phone = innerWidth < 760;
+    const cap = phone ? 90 : 160;
+    const named = new Set(), rules = [];
+    let n = 0;
+    const tag = (el, nm, delay, dur) => {
+      if (!el || named.has(el) || n >= cap) return false;
+      /* never inside a piece that is already named (a row inside a named row, …) */
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (named.has(p) && p.dataset.vtRow) return false;
+      el.style.viewTransitionName = nm;
+      el.dataset.vtTag = '1';
+      named.add(el); n++;
+      rules.push('::view-transition-group(' + nm + '),::view-transition-old(' + nm + '),::view-transition-new(' + nm + ')' +
+        '{animation-delay:' + delay.toFixed(3) + 's;animation-duration:' + (dur || 0.9).toFixed(2) + 's}');
+      return true;
+    };
+    const gate = !$('#gate').hidden;
+    if (gate) {
+      /* the sign-in page: the card, then the header, the tabs and the links, then the rows inside the card */
+      const card = $('#gate .auth');
+      tag(card, 'vt-card', 0.45, 1.0);
+      [$('#gate .gate-top'), $('#gate .hero-title'), $('#gate .auth-tabs'), $('#gate .auth-foot'), $('#gate .gate-foot')]
+        .filter(x => shown(x, 1.2)).forEach((el, i) => tag(el, 'vt-g' + i, 0.6 + i * 0.07));
+      $$('#gate .feat').filter(x => shown(x, 1.2)).forEach((el, i) => tag(el, 'vt-f' + i, 0.8 + i * 0.06));
+      if (card) {
+        const rows = $$('.auth-head, .field, .office, .rg-btn, .si-office, .callout, .btn.block, .pk-head, .stepper', card)
+          .filter(x => shown(x, 1.2) && !x.closest('[data-vt-tag]:not(.auth)')).sort(byPlace).slice(0, 22);
+        const step = rows.length > 1 ? Math.min(0.045, 0.9 / rows.length) : 0;
+        rows.forEach((el, i) => { if (tag(el, 'vt-cr' + i, 0.45 + 0.28 + i * step, 0.8)) el.dataset.vtRow = '1'; });
+      }
+    } else {
+      tag($('#app'), 'vt-app', 0, 1.0);
+      /* the menu: the side menu on a computer, the bar at the bottom on a phone */
+      if (shown($('#side'), 1)) {
+        tag($('#side'), 'vt-dock', 0.45);
+        tag($('#side .brand'), 'vt-logo', 0.55);
+        $$('#side .nav > a, #side .me').filter(x => shown(x, 1)).forEach((el, i) => tag(el, 'vt-nav' + i, 0.6 + i * 0.035, 0.8));
+      } else if (shown($('#bottomNav'), 1)) {
+        tag($('#bottomNav'), 'vt-dock', 0.45);
+        $$('#bottomNav > a, #bottomNav > button').filter(x => shown(x, 1)).forEach((el, i) => tag(el, 'vt-nav' + i, 0.6 + i * 0.035, 0.8));
+      }
+      const tools = [$('#topbar .hdr-brand')].concat($$('#topbar > .btn, #topbar > .sync-chip, #topbar > .dp-hdr, #topbar > .office-chip'), [$('#statusbar')])
+        .filter(x => shown(x, 1.05));
+      tools.forEach((el, i) => tag(el, 'vt-tb' + i, 0.72 + i * 0.06, 0.8));
+      /* the panels: only one level (a card inside a named card moves with it) */
+      const panels = $$(PANELS).filter(x => shown(x, 2.5)).filter((el, i, all) => !all.some(o => o !== el && o.contains(el))).sort(byPlace);
+      const gap = panels.length > 1 ? Math.min(0.1, 0.9 / panels.length) : 0;
+      panels.forEach((p, i) => {
+        const t = 1.0 + i * gap;
+        if (!tag(p, 'vt-p' + i, t)) return;
+        const icon = $('.card-head .tile, .tile', p);
+        if (icon && shown(icon, 2.5)) tag(icon, 'vt-p' + i + 'i', t + 0.15, 0.7);
+        const rows = $$(ROWS, p).filter(x => shown(x, 2.5) && !named.has(x)).sort(byPlace)
+          .filter((el, k, all) => !all.some(o => o !== el && o.contains(el))).slice(0, 22);
+        const step = rows.length > 1 ? Math.min(0.045, 0.9 / rows.length) : 0;
+        rows.forEach((el, k) => { if (tag(el, 'vt-p' + i + 'r' + k, t + 0.28 + k * step, 0.75)) el.dataset.vtRow = '1'; });
+      });
+    }
+    let st = $('#vtSeq');
+    if (!st) { st = document.createElement('style'); st.id = 'vtSeq'; document.head.appendChild(st); }
+    st.textContent = rules.join('\n');
+    return n;
+  }
+  function unname() {
+    $$('[data-vt-tag]').forEach(el => { el.style.viewTransitionName = ''; delete el.dataset.vtTag; delete el.dataset.vtRow; });
+    const st = $('#vtSeq'); if (st) st.textContent = '';
+    document.documentElement.removeAttribute('data-vt');
+  }
+
+  /* A click anywhere (the page is under the transition layer, so the capture phase),
+     or Esc, finishes it at once. */
+  function skip(e) {
+    if (!tr) return;
+    if (e.type === 'keydown' && e.key !== 'Escape') return;
+    try { tr.skipTransition(); } catch (err) { /* already done */ }
+  }
+
+  /* apply(): changes the look and redraws; may return a promise (the page being drawn again).
+     after(): runs once everything is in its new look. */
+  function run(toSimple, apply, after) {
+    if (busy) return false;
+    if (!can()) { apply(); if (after) after(); return true; }
+    busy = true;
+    document.documentElement.setAttribute('data-vt', toSimple ? 'to-simple' : 'to-modern');
+    name();
+    addEventListener('pointerdown', skip, true);
+    addEventListener('keydown', skip, true);
+    try {
+      tr = document.startViewTransition(() => {
+        unname();                                       // the old names are kept in the snapshot …
+        document.documentElement.setAttribute('data-vt', toSimple ? 'to-simple' : 'to-modern');
+        const p = Promise.resolve(apply());
+        /* … the new page is named the same way once it is drawn (at most 2.5 s waited) */
+        return Promise.race([p, new Promise(r => setTimeout(r, 2500))]).then(() => { name(); });   // no requestAnimationFrame here: frames are held while the switch waits
+      });
+    } catch (err) {
+      busy = false; unname(); apply(); if (after) after(); return true;
+    }
+    const done = () => {
+      removeEventListener('pointerdown', skip, true);
+      removeEventListener('keydown', skip, true);
+      unname();
+      tr = null; busy = false;
+      if (after) after();
+    };
+    tr.finished.then(done, done);
+    return true;
+  }
+  return { run, get busy() { return busy; } };
+})();
 
 /* =====================================================================
    SPEED AND BACKGROUND SENDING
@@ -3836,7 +4020,7 @@ function showGate(tab, preset) {
       '<span class="hdr-name"><span class="t">Oplan <em>Kontra</em> Baha</span><span class="d">Department of Public Works and Highways</span></span></div></header>' +
     '<section class="hero">' + flowSvg() +
       '<div class="hero-title"><div class="kicker">One app for every OKB report</div><div class="big"><span class="w1">OKB</span> <em>Portal</em></div>' +
-      '<p class="lead">Regional Offices and District Engineering Offices sign in with their own official DPWH e-mail to report accomplishments, sketches, photos and new waterways.</p></div>' +
+      '<p class="lead">Regional Offices and District Engineering Offices sign in to report accomplishments, sketches, photos and new waterways.</p></div>' +
       '<div class="feats">' +
         feat('brush', 'orange', 'Output & Sketch', 'Volume dredged and cleaned stretches') +
         feat('camera', '', 'Photo Desk', 'Field photos with date and location') +
