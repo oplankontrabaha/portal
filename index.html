@@ -2011,6 +2011,22 @@ body.okb-intro .gate-top .hp.in{opacity:1;transform:none;filter:none}
 body::before{transition:opacity .7s cubic-bezier(.4,0,.2,1)}
 body.sfx::before{opacity:0;transition-duration:.35s}
 
+/* ---------- after a sign-in (leaveGate / revealApp): card away, dots scatter, then the portal comes in ---------- */
+body:not(.classic) .gate.leaving{position:fixed;inset:0;z-index:5;pointer-events:none}
+.gate.leaving .hero,.gate.leaving .gate-panel,.gate.leaving .gate-foot{opacity:0;transform:translateY(12px) scale(.97);
+  transition:opacity .45s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.4,0,.2,1)}
+/* the header's logos and name clear too (its white bar stays): the portal's own header comes in first, alone */
+.gate.leaving .gate-top>*,.gate.leaving .gate-top::after{opacity:0;transition:opacity .4s cubic-bezier(.4,0,.2,1) .05s}
+.gate.leaving.gone{opacity:0;transition:opacity .42s cubic-bezier(.4,0,.2,1)}
+/* drawn but out of sight while the dots fly (the white header bar stays, under the sign-in page's own) */
+body.app-pre .topbar>*,body.app-pre .side,body.app-pre .main,body.app-pre .bottom-nav{opacity:0}
+@keyframes okbEnter{from{opacity:0;transform:translate3d(var(--ix,0),var(--iy,18px),0)}to{opacity:1;transform:none}}
+body.app-in .ent{animation:okbEnter .7s cubic-bezier(.16,1,.3,1) var(--d,0s) both}
+body.app-in .topbar>.ent{--iy:-10px;animation-duration:.6s}
+body.app-in .side.ent{--ix:-36px;--iy:0;animation-duration:.8s}
+body.app-in .side .ent{--ix:-14px;--iy:0;animation-duration:.55s}
+body.app-in .bottom-nav.ent{--iy:28px}
+
 </style>
 </head>
 <body>
@@ -3669,6 +3685,48 @@ function showGate(tab, preset) {
   if (typeof OKBIntro !== 'undefined') OKBIntro.gateReady();
 }
 
+/* Signed in. In order, so it reads as one movement:
+   1. the card, the title and the links fade away;
+   2. the dots that circled the card scatter back over the page;
+   3. once they have landed, the portal comes in piece by piece: the header,
+      the side menu, then the page itself, top to bottom.
+   The portal is drawn (out of sight) at step 1, so its lists start loading
+   while the dots fly. The Simple view, and devices that ask for less motion,
+   go straight in as before. */
+function leaveGate() {
+  const fx = typeof SignFx !== 'undefined' && SignFx.running;
+  if (!fx || isSimple() || REDUCED) { if (fx) SignFx.end(true); enterApp(true); return; }
+  $('#gate').classList.add('leaving');
+  document.body.classList.add('app-pre');
+  enterApp(true, true);
+  SignFx.end(true, revealApp);
+}
+
+function revealApp() {
+  const b = document.body, g = $('#gate');
+  if (!b.classList.contains('app-pre')) return;
+  /* who comes in when: the header first, the side menu next, then the page, top to bottom */
+  const seq = (els, start, step, max) => els.forEach((el, i) => {
+    el.classList.add('ent');
+    el.style.setProperty('--d', (start + Math.min(i, max || 99) * step).toFixed(3) + 's');
+  });
+  seq($$('#topbar > *'), 0.02, 0.07);
+  seq([$('#side')], 0.10, 0);
+  seq($$('#side .brand, #side .nav > *, #side .me'), 0.22, 0.026, 16);
+  const view = $('#view'), page = view.children.length === 1 ? view.firstElementChild : view;
+  seq([...page.children].filter(el => el.offsetParent !== null || el === page), 0.34, 0.08, 7);
+  seq($$('#bottomNav'), 0.30, 0);
+  b.classList.remove('app-pre');
+  b.classList.add('app-in');
+  g.classList.add('gone');                                // the sign-in header melts into the portal's own
+  setTimeout(() => { g.hidden = true; g.innerHTML = ''; g.classList.remove('leaving', 'gone'); }, 450);
+  clearTimeout(revealApp.t);
+  revealApp.t = setTimeout(() => {
+    b.classList.remove('app-in');
+    $$('.ent').forEach(el => { el.classList.remove('ent'); el.style.removeProperty('--d'); });
+  }, 2400);
+}
+
 /* The card stays in the middle of the page. When what is inside it changes (the other tab,
    the next step), its height glides to the new size instead of jumping, so the card moves
    smoothly to its new middle. The change is caught after the page is laid out but before
@@ -4037,8 +4095,7 @@ async function signInPassword() {
     saveSession();
     SI.step = 'pick';
     toast('Welcome, ' + res.me.officeShort + '!', 'ok');
-    SignFx.end(true);                  // … and spread out behind the portal
-    enterApp(true);
+    leaveGate();                       // … scatter back over the page, then the portal comes in
   } catch (err) {
     SignFx.end(false);
     btn.disabled = false;
@@ -4064,8 +4121,7 @@ async function verifyLogin(value, code) {
     clearInterval(SI.timer);
     SI.step = 'pick';
     toast('Welcome, ' + res.me.officeShort + '!', 'ok');
-    SignFx.end(true);                  // … and spread out behind the portal
-    enterApp(true);
+    leaveGate();                       // … scatter back over the page, then the portal comes in
   } catch (err) {
     SignFx.end(false);
     btn.disabled = false;
@@ -4503,12 +4559,17 @@ void main(){
     st.raf = requestAnimationFrame(frame);
   }
 
-  /* the check is done: the dots spread back over the page */
-  function end(ok) {
-    if (!st || st.phase === 'out') return;
+  /* the check is done: the dots spread back over the page. landed() is called once
+     most of them are back in place (right away when nothing is running). */
+  function end(ok, landed) {
+    if (!st) { if (landed) landed(); return; }
+    if (landed) st.landed = landed;
+    if (st.phase === 'out') return;
     st.ok = !!ok;
+    st.outDur = ok ? 1.0 : OUT_DUR; st.outSpread = ok ? 0.55 : OUT_SPREAD;   // a little brisker on the way in
     toPhase('out');
   }
+  function settle() { const f = st && st.landed; if (f) { st.landed = null; try { f(); } catch (e) { console.error(e); } } }
 
   function toPhase(phase) {
     const s = st;
@@ -4521,7 +4582,7 @@ void main(){
       const d = Math.hypot(s.home[2 * i] - cx, s.home[2 * i + 1] - cy) / far, r = s.rnd[4 * i + 2];
       /* in: the dots nearest the card leave first, the far ones follow (an inward pull)
          out: the ones that belong near the card land first, the wave spreads to the corners */
-      s.delay[i] = phase === 'in' ? 0.05 + 0.45 * d + 0.08 * r : (0.04 + OUT_SPREAD * d) * (0.9 + 0.2 * r);
+      s.delay[i] = phase === 'in' ? 0.05 + 0.45 * d + 0.08 * r : (0.04 + (s.outSpread || OUT_SPREAD) * d) * (0.9 + 0.2 * r);
     }
   }
 
@@ -4559,7 +4620,7 @@ void main(){
         e = inOut((t - s.delay[i]) / IN_DUR);
       } else {
         tx = s.home[i2]; ty = s.home[i2 + 1]; tz = 0; tc = DOT; ts = DOT_S; bow = 30; lift = 90;
-        e = inOut((t - s.delay[i]) / OUT_DUR);
+        e = inOut((t - s.delay[i]) / (s.outDur || OUT_DUR));
         if (e >= 1) landed++;
       }
       arc = Math.sin(Math.PI * e);
@@ -4574,7 +4635,8 @@ void main(){
     /* out: once most have landed the page's own dots come back under them and the drawn ones fade away */
     let alpha = 1;
     if (s.phase === 'out') {
-      const lastLand = OUT_SPREAD * 1.1 + 0.04 + OUT_DUR;
+      const lastLand = (s.outSpread || OUT_SPREAD) * 1.1 + 0.04 + (s.outDur || OUT_DUR);
+      if (s.landed && (landed / s.n > 0.8 || t > lastLand)) settle();
       if (!s.faded && (landed / s.n > 0.92 || t > lastLand)) { s.faded = t; document.body.classList.remove('sfx'); }
       if (s.faded) alpha = 1 - clamp((t - s.faded) / FADE);
       if (s.faded && alpha <= 0) { stop(); return; }
@@ -4599,6 +4661,7 @@ void main(){
 
   function stop() {
     if (!st) return;
+    settle();
     cancelAnimationFrame(st.raf);
     const ext = st.R.gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
     st.canvas.remove();
@@ -6440,10 +6503,12 @@ function roleLabel(me) {
   return me.role === 'RO' ? 'Regional Office' : 'District Engineering Office';
 }
 
-function enterApp(fresh) {
+function enterApp(fresh, keepGate) {
   hideBoot();
-  $('#gate').hidden = true;
-  $('#gate').innerHTML = '';          // the sign-in page is drawn again when it is needed
+  if (!keepGate) {                    // keepGate: the sign-in page is fading out on top (see leaveGate)
+    $('#gate').hidden = true;
+    $('#gate').innerHTML = '';        // the sign-in page is drawn again when it is needed
+  }
   $('#app').hidden = false;
   S.regionAbbr = S.me.role === 'ADMIN' ? (S.regionAbbr || 'ALL') : S.me.abbr;
   renderShell();
