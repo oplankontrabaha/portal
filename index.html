@@ -2213,8 +2213,8 @@ html[data-vt=to-simple]::view-transition-new(root),html[data-vt=to-simple]::view
 
 
 /* =====================================================================
-   SIGN-IN, greyscale redesign (Dec 19, 2026): only the header logos keep
-   their colours; just the card, centred under the header on every screen;
+   SIGN-IN, greyscale redesign (Dec 19, 2026): only the header keeps
+   its colours; just the card, centred under the header on every screen;
    a gear at the right of the header holds the view switch; PIN in boxes.
    ===================================================================== */
 #gate .hero,#gate .gate-foot{display:none!important}
@@ -2222,10 +2222,9 @@ body:not(.classic) .gate,body.classic .gate{grid-template-rows:auto minmax(0,1fr
 #gate .gate-panel{grid-row:2!important;margin:0!important;align-self:stretch;min-height:0;display:flex;align-items:center!important;justify-content:center!important;
   padding:16px 14px calc(16px + var(--safe-b))!important;filter:grayscale(1)}
 #gate .auth{max-height:100%}
-/* the header: logos in colour, everything else grey */
+/* the header keeps its colours (logos, OKB Portal, the orange line); only the gear is grey */
 #gate .gate-top{justify-content:flex-start}
-#gate .gate-top .hdr-name,#gate .gate-set{filter:grayscale(1)}
-#gate .gate-top::after{background:#9a9a9a}
+#gate .gate-set{filter:grayscale(1)}
 body:has(#gate:not([hidden]))::before,
 body:has(#gate:not([hidden])) #okbFx,body:has(#gate:not([hidden])) #okbSignFx,body:has(#gate:not([hidden])) #okbTag,
 body:has(#gate:not([hidden])) .okb-ctl,body:has(#gate:not([hidden])) .toasts,body:has(#gate:not([hidden])) .modal-back{filter:grayscale(1)}
