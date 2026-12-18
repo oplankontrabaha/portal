@@ -2264,6 +2264,9 @@ body.classic .gate-ver{font:11px Tahoma,Arial,sans-serif;color:#444}
 @media(max-width:480px){ .gate-ver{font-size:11px} }
 /* the version is shown at the top right of the header: the card has no footer */
 #gate .auth-foot{display:none}
+/* office sign-in: no title, no "Choose your region" — the regions are the first thing on the card */
+.si-head{display:none}
+#siPick .pk-label{display:none}
 </style>
 </head>
 <body>
@@ -4576,7 +4579,7 @@ function renderSignInPw(body) {
   }
   const domain = (S.boot && S.boot.app && S.boot.app.domain) || 'dpwh.gov.ph';
   body.innerHTML =
-    '<div class="auth-head">' + tile('key', '', 'lg') + '<div><div class="h2">Office <em>sign-in</em></div>' +
+    '<div class="auth-head si-head">' + tile('key', '', 'lg') + '<div><div class="h2">Office <em>sign-in</em></div>' +
     '<p id="siLead"></p></div></div>' +
     (S.boot && S.boot.app && S.boot.app.ready === false ? '<div class="callout warn">' + ic('alert') + '<div>The portal is not set up yet. The Secretariat must run <b>setup()</b> in Apps Script once.</div></div>' : '') +
     '<div id="siPick" class="pk-fill"></div>' +
