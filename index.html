@@ -9257,7 +9257,7 @@ function regPassword(a) {
         title: 'Password <em>saved</em>', icon: 'check', iconKind: 'orange', sticky: true,
         sub: 'Pass it on to ' + esc(a.focal || a.office) + (a.mobile ? ' (' + esc(a.mobile) + ')' : '') + '.',
         body: '<div class="review acct-review">' + rv('Office', a.office) + rv('E-mail', a.email) + rv('Password', password) + '</div>' +
-          '<div class="callout warn">' + ic('lock') + '<div class="small"><b>Copy the password now.</b> It is not shown again: the portal keeps only a scrambled check of it. ' +
+          '<div class="callout">' + ic('lock') + '<div class="small">Saved in the <b>Passwords</b> tab of the Accounts &amp; Requests sheet, where you can read it any time. ' +
           'The office can change it under <b>Account</b> after signing in.</div></div>',
         actions: [
           { label: 'Copy sign-in details', kind: 'ghost', icon: 'copy', close: false, onClick: async (m2, b2) => {
@@ -9506,7 +9506,7 @@ function acctShowDetails(u, password, title) {
     title: title, icon: 'check', iconKind: 'orange', sticky: true,
     sub: 'Pass these on to ' + esc(u.short || u.office) + '.',
     body: '<div class="review acct-review">' + rv('Office', u.office) + rv('Username', u.username) + rv('Password', password) + rv('Access', a.label + ' · all regions') + '</div>' +
-      '<div class="callout warn">' + ic('lock') + '<div class="small"><b>Copy the password now.</b> It is not shown again: the portal keeps only a scrambled check of it. If it gets lost, set a new one with <b>New password</b>.</div></div>',
+      '<div class="callout">' + ic('lock') + '<div class="small">Saved in the <b>Passwords</b> tab of the Accounts &amp; Requests sheet, where you can read or change it any time.</div></div>',
     actions: [
       { label: 'Copy sign-in details', kind: 'ghost', icon: 'copy', close: false, onClick: async (m, b) => {
         try { await navigator.clipboard.writeText(text); b.innerHTML = ic('check') + '<span>Copied</span>'; }
