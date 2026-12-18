@@ -4165,7 +4165,9 @@ function setGateTab(tab, preset) {
 function codesOff() { return !!(S.boot && S.boot.app && S.boot.app.codes === false); }
 /* Every RO and DEO has a 4-digit PIN: it can sign in whether it registered or not. */
 function pinsOn() { return !!(S.boot && S.boot.app && S.boot.app.pins === true); }
-function officeReady(o) { return !!o && (o.status === 'ACTIVE' || (pinsOn() && o.type !== CENTRAL)); }
+function officeReady(o) { return !!o && (o.status === 'ACTIVE' || pinsOn()); }
+/* a central office with PINs on: blank e-mail = the shared office PIN */
+function coEmailOk(v) { v = String(v || '').trim(); return EMAIL_RE.test(v) || (pinsOn() && v === ''); }
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 function pwProblem(pw, email) {
   if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Use a password of at least 8 characters, with letters and numbers.';
@@ -4462,7 +4464,7 @@ function renderSignInPw(body) {
   let pk = null, shownFor = null, shownKey = null;
   const paintGo = () => {
     const o = officeById(SI.officeId), pw = $('#siOfPw');
-    $('#siGo').disabled = !(officeReady(o) && pw && pw.value && (o.type !== CENTRAL || EMAIL_RE.test(String(SI.coEmail || '').trim())));
+    $('#siGo').disabled = !(officeReady(o) && pw && pw.value && (o.type !== CENTRAL || coEmailOk(SI.coEmail)));
   };
   const draw = () => {
     const o = officeById(SI.officeId);
@@ -4472,7 +4474,7 @@ function renderSignInPw(body) {
     /* an approved office is chosen: the list steps aside for its password */
     $('#siPick').hidden = ready;
     go.hidden = !ready;
-    $('#siLead').textContent = ready ? (central ? 'Type your e-mail and your password.' : (pinsOn() ? 'Type the PIN or password of your office.' : 'Type the password of your office.')) : (pinsOn() ? 'Choose your office, then type its PIN or password.' : 'Choose your office, then type its password.');
+    $('#siLead').textContent = ready ? (central ? (pinsOn() ? 'Type the office PIN, or your e-mail and your own PIN or password.' : 'Type your e-mail and your password.') : (pinsOn() ? 'Type the PIN or password of your office.' : 'Type the password of your office.')) : (pinsOn() ? 'Choose your office, then type its PIN or password.' : 'Choose your office, then type its password.');
     /* drawn again for the same office in the same state (the list of offices was read again): what is typed stays */
     const key = o ? o.id + ':' + o.status : '';
     if (key && key === shownKey && note.firstChild) { paintGo(); return; }
@@ -4501,11 +4503,11 @@ function renderSignInPw(body) {
         esc(central ? 'Central office · administrator access' : o.name) + '</small></div>' +
         '<button type="button" class="btn ghost sm" id="siOther">' + ic('back') + '<span>Change</span></button></div>' +
         (central
-          ? '<div class="field"><label for="siCoEmail">Your official e-mail</label><div class="input-wrap">' + ic('mail') +
+          ? '<div class="field"><label for="siCoEmail">' + (pinsOn() ? 'Your official e-mail <span class="muted">(leave blank for the office PIN)</span>' : 'Your official e-mail') + '</label><div class="input-wrap">' + ic('mail') +
             '<input class="input" id="siCoEmail" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@' + esc(domain) + '" value="' + esc(SI.coEmail || '') + '"></div></div>'
           /* for the browser's password keeper: the office is the "username" of this password */
           : '<input type="text" name="username" autocomplete="username" value="' + esc(o.short) + '" hidden>') +
-        pwBox('siOfPw', central ? (pinsOn() ? 'Your PIN or password' : 'Your password') : (pinsOn() ? 'PIN or password of ' : 'Password of ') + esc(o.type === 'RO' ? 'the Regional Office' : o.short), 'current-password', central ? (pinsOn() ? 'Your 4-digit PIN or password' : 'Your password') : (pinsOn() ? '4-digit PIN or password' : 'The office password')) +
+        pwBox('siOfPw', central ? (pinsOn() ? 'PIN or password' : 'Your password') : (pinsOn() ? 'PIN or password of ' : 'Password of ') + esc(o.type === 'RO' ? 'the Regional Office' : o.short), 'current-password', central ? (pinsOn() ? '4-digit PIN or password' : 'Your password') : (pinsOn() ? '4-digit PIN or password' : 'The office password')) +
         '<div class="hint si-forgot">Forgot it? Ask the OKB Secretariat to set a new one.' +
         (central ? ' No account yet? <button type="button" class="link" id="siReg" style="padding:0;font-size:inherit">Register yours</button>' : '') + '</div>';
       bindEyes(note);
@@ -4515,7 +4517,7 @@ function renderSignInPw(body) {
         $('#siCoEmail').oninput = e => { SI.coEmail = e.target.value; paintGo(); };
         $('#siReg').onclick = () => setGateTab('register', { officeId: o.id });
       }
-      if (shownFor !== o.id) setTimeout(() => { const f = central && !EMAIL_RE.test(String(SI.coEmail || '').trim()) ? $('#siCoEmail') : $('#siOfPw'); if (f) f.focus(); }, 80);
+      if (shownFor !== o.id) setTimeout(() => { const f = central && !pinsOn() && !EMAIL_RE.test(String(SI.coEmail || '').trim()) ? $('#siCoEmail') : $('#siOfPw'); if (f) f.focus(); }, 80);
     }
     shownFor = o ? o.id : null;
     paintGo();
@@ -4570,7 +4572,7 @@ async function signInOffice() {
   if (!o || !pwEl || !btn || btn.disabled) return;
   const central = o.type === CENTRAL;
   const email = central ? String(SI.coEmail || '').trim().toLowerCase() : '';
-  if (central && !EMAIL_RE.test(email)) { toast('Enter your official e-mail.', 'bad'); $('#siCoEmail').focus(); return; }
+  if (central && !coEmailOk(email)) { toast(pinsOn() ? 'Enter a valid e-mail, or leave it blank to use the office PIN.' : 'Enter your official e-mail.', 'bad'); $('#siCoEmail').focus(); return; }
   if (!pwEl.value) { toast('Enter the password.', 'bad'); pwEl.focus(); return; }
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px"></span><span>Checking…</span>';
