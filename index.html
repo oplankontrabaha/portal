@@ -4163,6 +4163,9 @@ function setGateTab(tab, preset) {
 /* E-mailed codes are off for now: offices sign in with their office and a password.
    (A server that says nothing about it is an older one, which still sends codes.) */
 function codesOff() { return !!(S.boot && S.boot.app && S.boot.app.codes === false); }
+/* Every RO and DEO has a 3-digit PIN: it can sign in whether it registered or not. */
+function pinsOn() { return !!(S.boot && S.boot.app && S.boot.app.pins === true); }
+function officeReady(o) { return !!o && (o.status === 'ACTIVE' || (pinsOn() && o.type !== CENTRAL)); }
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 function pwProblem(pw, email) {
   if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Use a password of at least 8 characters, with letters and numbers.';
@@ -4459,27 +4462,27 @@ function renderSignInPw(body) {
   let pk = null, shownFor = null, shownKey = null;
   const paintGo = () => {
     const o = officeById(SI.officeId), pw = $('#siOfPw');
-    $('#siGo').disabled = !(o && o.status === 'ACTIVE' && pw && pw.value && (o.type !== CENTRAL || EMAIL_RE.test(String(SI.coEmail || '').trim())));
+    $('#siGo').disabled = !(officeReady(o) && pw && pw.value && (o.type !== CENTRAL || EMAIL_RE.test(String(SI.coEmail || '').trim())));
   };
   const draw = () => {
     const o = officeById(SI.officeId);
     const note = $('#siNote'), go = $('#siGo');
     const central = !!o && o.type === CENTRAL;
-    const ready = !!o && o.status === 'ACTIVE';
+    const ready = officeReady(o);
     /* an approved office is chosen: the list steps aside for its password */
     $('#siPick').hidden = ready;
     go.hidden = !ready;
-    $('#siLead').textContent = ready ? (central ? 'Type your e-mail and your password.' : 'Type the password of your office.') : 'Choose your office, then type its password.';
+    $('#siLead').textContent = ready ? (central ? 'Type your e-mail and your password.' : (pinsOn() ? 'Type the PIN or password of your office.' : 'Type the password of your office.')) : (pinsOn() ? 'Choose your office, then type its PIN or password.' : 'Choose your office, then type its password.');
     /* drawn again for the same office in the same state (the list of offices was read again): what is typed stays */
     const key = o ? o.id + ':' + o.status : '';
     if (key && key === shownKey && note.firstChild) { paintGo(); return; }
     shownKey = key;
     if (!o) note.innerHTML = '';
-    else if (o.status === 'NONE') {
+    else if (!ready && o.status === 'NONE') {
       note.innerHTML = '<div class="callout warn">' + ic('info') + '<div><b>' + esc(o.short) + '</b> has no OKB Portal account yet.' +
         '<div class="mt-8"><button type="button" class="btn accent sm" id="siReg">' + ic('building') + (central ? 'Register my account' : 'Register this office') + '</button></div></div></div>';
       $('#siReg').onclick = () => setGateTab('register', { officeId: o.id });
-    } else if (o.status === 'PENDING') {
+    } else if (!ready && o.status === 'PENDING') {
       note.innerHTML = '<div class="callout">' + ic('clock') + '<div>The registration of <b>' + esc(o.short) + '</b> is waiting for approval. You will get an e-mail once it is approved.' +
         '<div class="mt-8"><button type="button" class="btn ghost sm" id="siCheck">' + ic('refresh') + 'Check again</button></div></div></div>';
       $('#siCheck').onclick = e => {
@@ -4502,7 +4505,7 @@ function renderSignInPw(body) {
             '<input class="input" id="siCoEmail" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@' + esc(domain) + '" value="' + esc(SI.coEmail || '') + '"></div></div>'
           /* for the browser's password keeper: the office is the "username" of this password */
           : '<input type="text" name="username" autocomplete="username" value="' + esc(o.short) + '" hidden>') +
-        pwBox('siOfPw', central ? 'Your password' : 'Password of ' + esc(o.type === 'RO' ? 'the Regional Office' : o.short), 'current-password', central ? 'Your password' : 'The office password') +
+        pwBox('siOfPw', central ? 'Your password' : (pinsOn() ? 'PIN or password of ' : 'Password of ') + esc(o.type === 'RO' ? 'the Regional Office' : o.short), 'current-password', central ? 'Your password' : (pinsOn() ? '3-digit PIN or password' : 'The office password')) +
         '<div class="hint si-forgot">Forgot it? Ask the OKB Secretariat to set a new one.' +
         (central ? ' No account yet? <button type="button" class="link" id="siReg" style="padding:0;font-size:inherit">Register yours</button>' : '') + '</div>';
       bindEyes(note);
@@ -4530,6 +4533,38 @@ function renderSignInPw(body) {
   draw();
 }
 
+/* After signing in with the office PIN: "Set your own password?" with Skip for now.
+   It is asked again at the next PIN sign-in until an own password is set. */
+function offerOwnPassword(pin) {
+  if (!S.token || !S.me || $('#ownPwForm')) return;
+  const m = openModal({
+    title: 'Set your own <em>password</em>?', icon: 'key', iconKind: 'orange',
+    sub: esc(S.me.officeShort) + ' signed in with the 3-digit PIN from the OKB Secretariat. You can set a password of your own now, or keep the PIN for now.',
+    body: '<form id="ownPwForm" onsubmit="return false"><input type="text" name="username" autocomplete="username" value="' + esc(S.me.officeShort) + '" hidden>' +
+      '<div class="g2 grid" style="gap:10px"><div class="field"><label for="ownPw">New password</label><input class="input" id="ownPw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>' +
+      '<div class="field"><label for="ownPw2">Type it again</label><input class="input" id="ownPw2" type="password" autocomplete="new-password"></div></div>' +
+      '<p class="tiny muted" style="margin:0">Letters and numbers, at least 8 characters. The PIN stops working once it is set. You can also do this later under <b>Account</b>.</p></form>',
+    actions: [
+      { label: 'Skip for now', kind: 'ghost', icon: 'clock' },
+      { label: 'Save password', kind: 'accent', icon: 'check', onClick: async (mm, b) => {
+        const a = $('#ownPw', mm.el).value, c = $('#ownPw2', mm.el).value;
+        if (a.length < 8 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) { toast('Use at least 8 characters, with letters and numbers.', 'bad'); $('#ownPw', mm.el).focus(); return false; }
+        if (a !== c) { toast('The two passwords do not match.', 'bad'); $('#ownPw2', mm.el).focus(); return false; }
+        b.disabled = true;
+        try {
+          const res = await api('setPassword', { current: pin, password: a });
+          if (res && res.token) { S.token = res.token; S.expires = res.expires; saveSession(); }
+          S.me.hasPassword = true; S.me.pinDefault = false;
+          mm.close();
+          toast('Password saved. Use it next time you sign in.', 'ok');
+        } catch (err) { b.disabled = false; toast(err.message, 'bad'); }
+        return false;
+      } }
+    ]
+  });
+  setTimeout(() => { const f = $('#ownPw', m.el); if (f) f.focus(); }, 120);
+}
+
 async function signInOffice() {
   const o = officeById(SI.officeId), pwEl = $('#siOfPw'), btn = $('#siGo');
   if (!o || !pwEl || !btn || btn.disabled) return;
@@ -4548,7 +4583,10 @@ async function signInOffice() {
     saveSession();
     SI.step = 'pick';
     toast('Welcome, ' + res.me.officeShort + '!', 'ok');
+    const typed = pwEl.value;
     leaveGate();                       // … scatter back over the page, then the portal comes in
+    /* still the PIN that was handed out: offer an own password (it can be skipped) */
+    if (res.me.pinDefault) setTimeout(() => offerOwnPassword(typed), REDUCED || isSimple() ? 300 : 2600);
   } catch (err) {
     SignFx.end(false);
     btn.innerHTML = ic('key') + '<span>Sign in</span>';
