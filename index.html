@@ -2211,6 +2211,58 @@ html[data-vt=to-simple]::view-transition-new(root),html[data-vt=to-simple]::view
 @keyframes vtGlowIn{0%{opacity:0;filter:brightness(1.9)}100%{opacity:1;filter:brightness(1)}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
+
+/* =====================================================================
+   SIGN-IN, greyscale redesign (Dec 19, 2026): only the header logos keep
+   their colours; just the card, centred under the header on every screen;
+   a gear at the right of the header holds the view switch; PIN in boxes.
+   ===================================================================== */
+#gate .hero,#gate .gate-foot{display:none!important}
+body:not(.classic) .gate,body.classic .gate{grid-template-rows:auto minmax(0,1fr)!important}
+#gate .gate-panel{grid-row:2!important;margin:0!important;align-self:stretch;min-height:0;display:flex;align-items:center!important;justify-content:center!important;
+  padding:16px 14px calc(16px + var(--safe-b))!important;filter:grayscale(1)}
+#gate .auth{max-height:100%}
+/* the header: logos in colour, everything else grey */
+#gate .gate-top{justify-content:flex-start}
+#gate .gate-top .hdr-name,#gate .gate-set{filter:grayscale(1)}
+#gate .gate-top::after{background:#9a9a9a}
+body:has(#gate:not([hidden]))::before,
+body:has(#gate:not([hidden])) #okbFx,body:has(#gate:not([hidden])) #okbSignFx,body:has(#gate:not([hidden])) #okbTag,
+body:has(#gate:not([hidden])) .okb-ctl,body:has(#gate:not([hidden])) .toasts,body:has(#gate:not([hidden])) .modal-back{filter:grayscale(1)}
+/* the gear and its menu */
+.gate-set{position:relative;margin-left:auto;flex:0 0 auto;padding-left:12px}
+.gate-gear{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#4a4a4a;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 4px 12px -6px rgba(0,0,0,.25);transition:transform .5s var(--ease),box-shadow .3s var(--ease),background .3s}
+.gate-gear .ico{width:20px;height:20px}
+.gate-gear:hover{background:#f4f4f4}
+.gate-gear[aria-expanded="true"]{transform:rotate(60deg);box-shadow:0 6px 18px -6px rgba(0,0,0,.35)}
+.gate-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:30;min-width:210px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.28);opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top right;pointer-events:none;
+  transition:opacity .28s var(--ease),transform .38s var(--ease)}
+.gate-menu.open{opacity:1;transform:none;pointer-events:auto}
+.gate-menu .gm-h{font:700 11px/1 var(--font);letter-spacing:1.6px;text-transform:uppercase;color:#8a8a8a;padding:10px 12px 8px}
+.gate-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;color:#2b2b2b;font:600 14px var(--font);cursor:pointer;text-align:left}
+.gate-menu button:hover{background:#f2f2f2}
+.gate-menu button .ico{width:16px;height:16px;opacity:0;transition:opacity .2s}
+.gate-menu button.on .ico{opacity:1}
+body.classic .gate-gear{width:24px;height:24px;border-radius:2px;border-color:#A0A0A0;box-shadow:none;background:linear-gradient(#FFFFFF,#E3E3E3)}
+body.classic .gate-gear .ico{width:14px;height:14px}
+body.classic .gate-menu{border-radius:0;border-color:#707070;padding:2px;min-width:170px;box-shadow:2px 2px 6px rgba(0,0,0,.3)}
+body.classic .gate-menu button{border-radius:0;font:12px Tahoma,Arial,sans-serif;padding:6px 8px}
+body.classic .gate-menu .gm-h{font:bold 11px Tahoma,Arial,sans-serif;letter-spacing:0;text-transform:none;padding:6px 8px 4px}
+@media(max-width:960px){ .gate-gear{width:36px;height:36px} .gate-gear .ico{width:18px;height:18px} }
+/* the PIN, one digit per box */
+.input-wrap.pin-wrap{display:block}
+.pin-boxes{display:flex;justify-content:center;gap:12px}
+.pin-box{width:60px;height:66px;padding:0;text-align:center;font:700 28px/1 var(--font);color:#1f1f1f;background:#fff;border:1.5px solid #d4d4d4;border-radius:14px;
+  -webkit-text-security:disc;caret-color:#555;outline:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.04);
+  transition:border-color .25s var(--ease),box-shadow .25s var(--ease),transform .25s var(--ease),background .25s}
+.pin-box:focus{border-color:#555;box-shadow:0 0 0 4px rgba(0,0,0,.07);transform:translateY(-1px)}
+.pin-box.full{background:#f6f6f6;border-color:#9a9a9a}
+@media(max-width:400px){ .pin-boxes{gap:9px} .pin-box{width:52px;height:58px;font-size:24px} }
+body.classic .pin-boxes{gap:6px;justify-content:flex-start}
+body.classic .pin-box{width:34px;height:36px;border-radius:0;border:1px solid #7A7A7A;font:bold 16px Tahoma,Arial,sans-serif;box-shadow:inset 1px 1px 1px rgba(0,0,0,.15);transform:none}
+body.classic .pin-box:focus{border-color:#000;box-shadow:none}
 </style>
 </head>
 <body>
@@ -2374,6 +2426,7 @@ const IC = {
   refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20v-4h-4"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>',
@@ -4017,7 +4070,12 @@ function showGate(tab, preset) {
     /* the same white header as inside the app */
     '<header class="gate-top"><div class="hdr-brand"><span class="hdr-logos">' +
       '<img alt="DPWH" src="' + HDR_LOGO.dpwh + '"><img alt="Bagong Pilipinas" src="' + HDR_LOGO.bp + '"><img class="okb" alt="Oplan Kontra Baha" src="' + HDR_LOGO.okb + '"></span>' +
-      '<span class="hdr-name"><span class="t">Oplan <em>Kontra</em> Baha</span><span class="d">Department of Public Works and Highways</span></span></div></header>' +
+      '<span class="hdr-name"><span class="t">OKB <em>Portal</em></span><span class="d">Department of Public Works and Highways</span></span></div>' +
+      /* settings: the view (modern / simple) */
+      '<span class="gate-set"><button type="button" class="gate-gear" id="gateGear" aria-label="Settings" aria-expanded="false">' + ic('gear') + '</button>' +
+      '<div class="gate-menu" id="gateMenu" role="menu"><div class="gm-h">Display</div>' +
+        '<button type="button" role="menuitemradio" data-view="modern">' + ic('check') + '<span>Modern view</span></button>' +
+        '<button type="button" role="menuitemradio" data-view="simple">' + ic('check') + '<span>Simple view</span></button></div></span></header>' +
     '<section class="hero">' + flowSvg() +
       '<div class="hero-title"><div class="kicker">One app for every OKB report</div><div class="big"><span class="w1">OKB</span> <em>Portal</em></div>' +
       '<p class="lead">Regional Offices and District Engineering Offices sign in to report accomplishments, sketches, photos and new waterways.</p></div>' +
@@ -4031,7 +4089,7 @@ function showGate(tab, preset) {
     '<section class="gate-panel"><div class="auth">' +
       '<div class="auth-tabs"><button data-tab="signin">' + ic('key') + 'Sign in</button><button data-tab="register">' + ic('building') + 'Register office</button></div>' +
       '<div class="auth-body" id="authBody"></div>' +
-      '<div class="auth-foot"><button type="button" class="link" id="gateView">' + ic('layout') + '<span></span></button>' +
+      '<div class="auth-foot"><span></span>' +
       '<span id="gateVer">' + esc(gateVersion(b)) + '</span></div></div></section>' +
     /* a few links under the card */
     '<div class="gate-foot">' +
@@ -4040,7 +4098,7 @@ function showGate(tab, preset) {
     '</div>';
   glideAuth($('.auth', g));
   $$('.auth-tabs button', g).forEach(btn => { btn.onclick = () => setGateTab(btn.dataset.tab); });
-  $('#gateView').onclick = () => setSimple(!isSimple());
+  bindGateMenu(g);
   paintViewLabels();
   setGateTab(tab || 'signin', preset);
   /* shown again after a sign-out or an ended session: things may have changed */
@@ -4130,9 +4188,23 @@ function glideAuth(card) {
 }
 
 /* The words on every "Simple view / Modern view" switch. */
+/* The gear at the right of the sign-in header: a small menu to choose the view. */
+function bindGateMenu(g) {
+  const gear = $('#gateGear', g), menu = $('#gateMenu', g);
+  if (!gear || !menu) return;
+  const close = () => { menu.classList.remove('open'); gear.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', away, true); };
+  const away = e => { if (!e.target.closest('.gate-set')) close(); };
+  gear.onclick = () => {
+    if (menu.classList.contains('open')) { close(); return; }
+    paintViewLabels();
+    menu.classList.add('open'); gear.setAttribute('aria-expanded', 'true');
+    document.addEventListener('pointerdown', away, true);
+  };
+  $$('[data-view]', menu).forEach(b => { b.onclick = () => { close(); setSimple(b.dataset.view === 'simple'); }; });
+}
+
 function paintViewLabels() {
-  const g = $('#gateView span');
-  if (g) g.textContent = isSimple() ? 'Switch to the modern view' : 'Switch to the simple view';
+  $$('#gateMenu [data-view]').forEach(b => b.classList.toggle('on', (b.dataset.view === 'simple') === isSimple()));
   const t = $('#topView span');
   if (t) t.textContent = viewLabel();
 }
@@ -4176,6 +4248,52 @@ function pwProblem(pw, email) {
   return '';
 }
 /* A password box with the eye that shows what was typed. */
+/* A 4-digit PIN typed in four boxes. The hidden field (id) holds the PIN for the code that reads it. */
+function pinBoxes(id, label) {
+  let boxes = '';
+  for (let i = 0; i < 4; i++) {
+    boxes += '<input class="pin-box" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="' + (i ? 'off' : 'one-time-code') + '" aria-label="PIN digit ' + (i + 1) + '">';
+  }
+  return '<div class="field"><label>' + label + '</label><div class="input-wrap pin-wrap">' +
+    '<input id="' + id + '" name="password" type="password" autocomplete="current-password" hidden>' +
+    '<div class="pin-boxes">' + boxes + '</div></div></div>';
+}
+function bindPinBoxes(root, onChange, onFull) {
+  const bx = $$('.pin-box', root), hid = $('.pin-wrap input[hidden]', root);
+  const sync = () => {
+    hid.value = bx.map(b => b.value).join('');
+    bx.forEach(b => b.classList.toggle('full', !!b.value));
+    onChange();
+    if (hid.value.length === 4) setTimeout(() => { if (hid.value.length === 4) onFull(); }, 120);
+  };
+  const spread = (from, digits) => {
+    digits.split('').forEach((d, k) => { if (bx[from + k]) bx[from + k].value = d; });
+    const next = bx[Math.min(from + digits.length, 3)];
+    if (next) next.focus();
+    sync();
+  };
+  bx.forEach((b, i) => {
+    b.addEventListener('input', () => {
+      const d = b.value.replace(/\D/g, '');
+      if (d.length > 1) { b.value = ''; spread(i, d.slice(0, 4 - i)); return; }
+      b.value = d;
+      if (d && bx[i + 1]) bx[i + 1].focus();
+      sync();
+    });
+    b.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !b.value && bx[i - 1]) { bx[i - 1].value = ''; bx[i - 1].focus(); sync(); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' && bx[i - 1]) { bx[i - 1].focus(); e.preventDefault(); }
+      else if (e.key === 'ArrowRight' && bx[i + 1]) { bx[i + 1].focus(); e.preventDefault(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (hid.value.length === 4) onFull(); }
+    });
+    b.addEventListener('paste', e => {
+      const t = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '');
+      if (t) { e.preventDefault(); bx.forEach(x => { x.value = ''; }); spread(0, t.slice(0, 4)); }
+    });
+    b.addEventListener('focus', () => { try { b.select(); } catch (err) { /* ignore */ } });
+  });
+}
+
 function pwBox(id, label, auto, hint) {
   return '<div class="field"><label for="' + id + '">' + label + '</label><div class="input-wrap pw-wrap">' + ic('key') +
     '<input class="input" id="' + id + '" name="' + (auto === 'new-password' ? 'new-password' : 'password') + '" type="password" autocomplete="' + auto + '" maxlength="100" placeholder="' + (hint || '') + '">' +
@@ -4464,7 +4582,7 @@ function renderSignInPw(body) {
   let pk = null, shownFor = null, shownKey = null;
   const paintGo = () => {
     const o = officeById(SI.officeId), pw = $('#siOfPw');
-    $('#siGo').disabled = !(officeReady(o) && pw && pw.value && (o.type !== CENTRAL || coEmailOk(SI.coEmail)));
+    $('#siGo').disabled = !(officeReady(o) && pw && pw.value && (!$('.pin-box') || pw.value.length === 4) && (o.type !== CENTRAL || pinsOn() || coEmailOk(SI.coEmail)));
   };
   const draw = () => {
     const o = officeById(SI.officeId);
@@ -4474,9 +4592,12 @@ function renderSignInPw(body) {
     /* an approved office is chosen: the list steps aside for its password */
     $('#siPick').hidden = ready;
     go.hidden = !ready;
-    $('#siLead').textContent = ready ? (central ? (pinsOn() ? 'Type the office PIN, or your e-mail and your own PIN or password.' : 'Type your e-mail and your password.') : (pinsOn() ? 'Type the PIN or password of your office.' : 'Type the password of your office.')) : (pinsOn() ? 'Choose your office, then type its PIN or password.' : 'Choose your office, then type its password.');
+    const pinMode = pinsOn() && SI.pwMode !== 'password';
+    $('#siLead').textContent = ready
+      ? (pinsOn() ? (pinMode ? 'Type the 4-digit PIN of your office.' : 'Type the password of your office.') : central ? 'Type your e-mail and your password.' : 'Type the password of your office.')
+      : (pinsOn() ? 'Choose your office, then type its PIN.' : 'Choose your office, then type its password.');
     /* drawn again for the same office in the same state (the list of offices was read again): what is typed stays */
-    const key = o ? o.id + ':' + o.status : '';
+    const key = o ? o.id + ':' + o.status + ':' + (pinMode ? 'pin' : 'pw') : '';
     if (key && key === shownKey && note.firstChild) { paintGo(); return; }
     shownKey = key;
     if (!o) note.innerHTML = '';
@@ -4502,22 +4623,26 @@ function renderSignInPw(body) {
         '<div class="grow"><b>' + esc(o.type === 'RO' ? 'Regional Office · ' + o.abbr : o.short) + '</b><small>' +
         esc(central ? 'Central office · administrator access' : o.name) + '</small></div>' +
         '<button type="button" class="btn ghost sm" id="siOther">' + ic('back') + '<span>Change</span></button></div>' +
-        (central
-          ? '<div class="field"><label for="siCoEmail">' + (pinsOn() ? 'Your official e-mail <span class="muted">(leave blank for the office PIN)</span>' : 'Your official e-mail') + '</label><div class="input-wrap">' + ic('mail') +
+        (central && !pinsOn()
+          ? '<div class="field"><label for="siCoEmail">Your official e-mail</label><div class="input-wrap">' + ic('mail') +
             '<input class="input" id="siCoEmail" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@' + esc(domain) + '" value="' + esc(SI.coEmail || '') + '"></div></div>'
           /* for the browser's password keeper: the office is the "username" of this password */
           : '<input type="text" name="username" autocomplete="username" value="' + esc(o.short) + '" hidden>') +
-        pwBox('siOfPw', central ? (pinsOn() ? 'PIN or password' : 'Your password') : (pinsOn() ? 'PIN or password of ' : 'Password of ') + esc(o.type === 'RO' ? 'the Regional Office' : o.short), 'current-password', central ? (pinsOn() ? '4-digit PIN or password' : 'Your password') : (pinsOn() ? '4-digit PIN or password' : 'The office password')) +
-        '<div class="hint si-forgot">Forgot it? Ask the OKB Secretariat to set a new one.' +
-        (central ? ' No account yet? <button type="button" class="link" id="siReg" style="padding:0;font-size:inherit">Register yours</button>' : '') + '</div>';
+        (pinMode ? pinBoxes('siOfPw', 'PIN of ' + esc(o.type === 'RO' ? 'the Regional Office' : o.short))
+          : pwBox('siOfPw', central && !pinsOn() ? 'Your password' : 'Password of ' + esc(o.type === 'RO' ? 'the Regional Office' : o.short), 'current-password', central && !pinsOn() ? 'Your password' : 'The office password')) +
+        '<div class="hint si-forgot">Forgot it? Ask the OKB Secretariat.' +
+        (pinsOn() ? ' <button type="button" class="link" id="siPwMode" style="padding:0;font-size:inherit">' + (pinMode ? 'Use a password instead' : 'Use the PIN instead') + '</button>' : '') +
+        (central && !pinsOn() ? ' No account yet? <button type="button" class="link" id="siReg" style="padding:0;font-size:inherit">Register yours</button>' : '') + '</div>';
       bindEyes(note);
       $('#siOther').onclick = () => { SI.officeId = ''; if (pk) pk.redraw(); draw(); };
       $('#siOfPw').oninput = paintGo;
-      if (central) {
+      if (pinMode) bindPinBoxes(note, paintGo, () => { if (!$('#siGo').disabled) signInOffice(); });
+      if ($('#siPwMode')) $('#siPwMode').onclick = () => { SI.pwMode = pinMode ? 'password' : 'pin'; draw(); setTimeout(() => { const f = $('.pin-box', note) || $('#siOfPw'); if (f) f.focus(); }, 60); };
+      if (central && !pinsOn()) {
         $('#siCoEmail').oninput = e => { SI.coEmail = e.target.value; paintGo(); };
         $('#siReg').onclick = () => setGateTab('register', { officeId: o.id });
       }
-      if (shownFor !== o.id) setTimeout(() => { const f = central && !pinsOn() && !EMAIL_RE.test(String(SI.coEmail || '').trim()) ? $('#siCoEmail') : $('#siOfPw'); if (f) f.focus(); }, 80);
+      if (shownFor !== o.id) setTimeout(() => { const f = central && !pinsOn() && !EMAIL_RE.test(String(SI.coEmail || '').trim()) ? $('#siCoEmail') : ($('.pin-box', note) || $('#siOfPw')); if (f) f.focus(); }, 80);
     }
     shownFor = o ? o.id : null;
     paintGo();
@@ -4571,8 +4696,8 @@ async function signInOffice() {
   const o = officeById(SI.officeId), pwEl = $('#siOfPw'), btn = $('#siGo');
   if (!o || !pwEl || !btn || btn.disabled) return;
   const central = o.type === CENTRAL;
-  const email = central ? String(SI.coEmail || '').trim().toLowerCase() : '';
-  if (central && !coEmailOk(email)) { toast(pinsOn() ? 'Enter a valid e-mail, or leave it blank to use the office PIN.' : 'Enter your official e-mail.', 'bad'); $('#siCoEmail').focus(); return; }
+  const email = central && !pinsOn() ? String(SI.coEmail || '').trim().toLowerCase() : '';
+  if (central && !pinsOn() && !coEmailOk(email)) { toast(pinsOn() ? 'Enter a valid e-mail, or leave it blank to use the office PIN.' : 'Enter your official e-mail.', 'bad'); $('#siCoEmail').focus(); return; }
   if (!pwEl.value) { toast('Enter the password.', 'bad'); pwEl.focus(); return; }
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px"></span><span>Checking…</span>';
@@ -4594,6 +4719,8 @@ async function signInOffice() {
     btn.innerHTML = ic('key') + '<span>Sign in</span>';
     const again = $('#siOfPw');
     if (again) { again.value = ''; again.focus(); again.closest('.input-wrap').classList.add('shake'); setTimeout(() => { if (again.isConnected) again.closest('.input-wrap').classList.remove('shake'); }, 500); }
+    $$('.pin-box').forEach(b => { b.value = ''; b.classList.remove('full'); });
+    if ($('.pin-box')) $('.pin-box').focus();
     toast(err.message, 'bad');
     /* approved a moment ago, revoked, or codes turned on again: the list is read again */
     if (err.code === 'NOT_REGISTERED') refreshBoot(true).then(() => { if (SI.tab === 'signin' && $('#siOfForm')) renderSignIn(); });
