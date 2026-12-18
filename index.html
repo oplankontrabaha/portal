@@ -2267,6 +2267,9 @@ body.classic .gate-ver{font:11px Tahoma,Arial,sans-serif;color:#444}
 /* office sign-in: no title, no "Choose your region" — the regions are the first thing on the card */
 .si-head{display:none}
 #siPick .pk-label{display:none}
+/* sign-in: the 17 regions and CO in 6 columns, 3 rows, on every screen */
+#siPick .rg-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+#siPick .rg-btn{min-width:0}
 </style>
 </head>
 <body>
@@ -4053,7 +4056,7 @@ function refreshBoot(force) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.token && !$('#gate').hidden) refreshBoot(); });
 
-function gateVersion(b) { return ((b.app && b.app.name) || 'OKB Portal') + (b.app && b.app.version ? ' ' + b.app.version : ''); }
+function gateVersion(b) { return b.app && b.app.version ? 'v ' + b.app.version : ''; }
 
 function hideBoot() {
   const b = $('#boot');
