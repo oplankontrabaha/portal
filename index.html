@@ -4163,7 +4163,7 @@ function setGateTab(tab, preset) {
 /* E-mailed codes are off for now: offices sign in with their office and a password.
    (A server that says nothing about it is an older one, which still sends codes.) */
 function codesOff() { return !!(S.boot && S.boot.app && S.boot.app.codes === false); }
-/* Every RO and DEO has a 3-digit PIN: it can sign in whether it registered or not. */
+/* Every RO and DEO has a 4-digit PIN: it can sign in whether it registered or not. */
 function pinsOn() { return !!(S.boot && S.boot.app && S.boot.app.pins === true); }
 function officeReady(o) { return !!o && (o.status === 'ACTIVE' || (pinsOn() && o.type !== CENTRAL)); }
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -4505,7 +4505,7 @@ function renderSignInPw(body) {
             '<input class="input" id="siCoEmail" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@' + esc(domain) + '" value="' + esc(SI.coEmail || '') + '"></div></div>'
           /* for the browser's password keeper: the office is the "username" of this password */
           : '<input type="text" name="username" autocomplete="username" value="' + esc(o.short) + '" hidden>') +
-        pwBox('siOfPw', central ? 'Your password' : (pinsOn() ? 'PIN or password of ' : 'Password of ') + esc(o.type === 'RO' ? 'the Regional Office' : o.short), 'current-password', central ? 'Your password' : (pinsOn() ? '3-digit PIN or password' : 'The office password')) +
+        pwBox('siOfPw', central ? (pinsOn() ? 'Your PIN or password' : 'Your password') : (pinsOn() ? 'PIN or password of ' : 'Password of ') + esc(o.type === 'RO' ? 'the Regional Office' : o.short), 'current-password', central ? (pinsOn() ? 'Your 4-digit PIN or password' : 'Your password') : (pinsOn() ? '4-digit PIN or password' : 'The office password')) +
         '<div class="hint si-forgot">Forgot it? Ask the OKB Secretariat to set a new one.' +
         (central ? ' No account yet? <button type="button" class="link" id="siReg" style="padding:0;font-size:inherit">Register yours</button>' : '') + '</div>';
       bindEyes(note);
@@ -4539,7 +4539,7 @@ function offerOwnPassword(pin) {
   if (!S.token || !S.me || $('#ownPwForm')) return;
   const m = openModal({
     title: 'Set your own <em>password</em>?', icon: 'key', iconKind: 'orange',
-    sub: esc(S.me.officeShort) + ' signed in with the 3-digit PIN from the OKB Secretariat. You can set a password of your own now, or keep the PIN for now.',
+    sub: esc(S.me.officeShort) + ' signed in with an assigned 4-digit PIN. You can set a password of your own now, or keep the PIN for now.',
     body: '<form id="ownPwForm" onsubmit="return false"><input type="text" name="username" autocomplete="username" value="' + esc(S.me.officeShort) + '" hidden>' +
       '<div class="g2 grid" style="gap:10px"><div class="field"><label for="ownPw">New password</label><input class="input" id="ownPw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>' +
       '<div class="field"><label for="ownPw2">Type it again</label><input class="input" id="ownPw2" type="password" autocomplete="new-password"></div></div>' +
@@ -4661,6 +4661,8 @@ async function signInPassword() {
     SI.step = 'pick';
     toast('Welcome, ' + res.me.officeShort + '!', 'ok');
     leaveGate();                       // … scatter back over the page, then the portal comes in
+    /* still the assigned 4-digit PIN: offer an own password ("Skip for now" allowed) */
+    if (res.me.pinDefault) setTimeout(() => offerOwnPassword(pw), REDUCED || isSimple() ? 300 : 2600);
   } catch (err) {
     SignFx.end(false);
     btn.disabled = false;
