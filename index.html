@@ -2258,6 +2258,10 @@ body.classic .gate-menu .gm-h{font:bold 11px Tahoma,Arial,sans-serif;letter-spac
 body.classic .pin-boxes{gap:6px;justify-content:flex-start}
 body.classic .pin-box{width:34px;height:36px;border-radius:0;border:1px solid #7A7A7A;font:bold 16px Tahoma,Arial,sans-serif;box-shadow:inset 1px 1px 1px rgba(0,0,0,.15);transform:none}
 body.classic .pin-box:focus{border-color:#000;box-shadow:none}
+.gate-set{display:flex;align-items:center;gap:12px}
+.gate-ver{font:600 12px/1 var(--font);color:var(--muted);white-space:nowrap}
+body.classic .gate-ver{font:11px Tahoma,Arial,sans-serif;color:#444}
+@media(max-width:480px){ .gate-ver{font-size:11px} }
 </style>
 </head>
 <body>
@@ -4028,6 +4032,8 @@ function refreshBoot(force) {
     /* the version under the card follows the server (the kept copy may be older) */
     const ver = document.getElementById('gateVer');
     if (ver) ver.textContent = gateVersion(b);
+    const verTop = document.getElementById('gateVerTop');
+    if (verTop) verTop.textContent = gateVersion(b);
     /* the office lists on the sign-in page draw themselves again */
     ['siSearch', 'rgSearch'].forEach(id => { const x = document.getElementById(id); if (x && typeof x.oninput === 'function') x.oninput(); });
     /* the way of signing in changed (e-mailed codes turned off or on): the card is drawn again */
@@ -4067,7 +4073,7 @@ function showGate(tab, preset) {
       '<img alt="DPWH" src="' + HDR_LOGO.dpwh + '"><img alt="Bagong Pilipinas" src="' + HDR_LOGO.bp + '"><img class="okb" alt="Oplan Kontra Baha" src="' + HDR_LOGO.okb + '"></span>' +
       '<span class="hdr-name"><span class="t">OKB <em>Portal</em></span><span class="d">Department of Public Works and Highways</span></span></div>' +
       /* settings: the view (modern / simple) */
-      '<span class="gate-set"><button type="button" class="gate-gear" id="gateGear" aria-label="Settings" aria-expanded="false">' + ic('gear') + '</button>' +
+      '<span class="gate-set"><span class="gate-ver" id="gateVerTop">' + esc(gateVersion(b)) + '</span><button type="button" class="gate-gear" id="gateGear" aria-label="Settings" aria-expanded="false">' + ic('gear') + '</button>' +
       '<div class="gate-menu" id="gateMenu" role="menu"><div class="gm-h">Display</div>' +
         '<button type="button" role="menuitemradio" data-view="modern">' + ic('check') + '<span>Modern view</span></button>' +
         '<button type="button" role="menuitemradio" data-view="simple">' + ic('check') + '<span>Simple view</span></button></div></span></header>' +
@@ -4511,7 +4517,8 @@ function renderSignIn() {
     (S.boot && S.boot.app && S.boot.app.ready === false ? '<div class="callout warn">' + ic('alert') + '<div>The portal is not set up yet. The Secretariat must run <b>setup()</b> in Apps Script once.</div></div>' : '') +
     '<div id="siPick" class="pk-fill"></div><div id="siNote"></div>' +
     '<button class="btn primary block" id="siSend" disabled>' + ic('send') + '<span>Send code</span></button>' +
-    '<div class="row mt-12"><button class="link" id="siAdmin">' + ic('shield') + ' Secretariat or username · sign in with a password</button></div>';
+    /* with PINs on, the Secretariat is in the list (Central Office ▸ OKB Secretariat) */
+    (pinsOn() ? '' : '<div class="row mt-12"><button class="link" id="siAdmin">' + ic('shield') + ' Secretariat or username · sign in with a password</button></div>');
   const draw = () => {
     const o = officeById(SI.officeId);
     const send = $('#siSend');
@@ -4543,7 +4550,7 @@ function renderSignIn() {
     } else note.innerHTML = '';
   };
   mountPicker($('#siPick'), SI, draw);
-  $('#siAdmin').onclick = () => { SI.mode = 'secretariat'; renderSignIn(); };
+  if ($('#siAdmin')) $('#siAdmin').onclick = () => { SI.mode = 'secretariat'; renderSignIn(); };
   $('#siSend').onclick = () => {
     const o = officeById(SI.officeId);
     sendLoginCode(o && o.type === CENTRAL ? { officeId: SI.officeId, email: String(SI.email || '').trim() } : { officeId: SI.officeId });
@@ -4573,7 +4580,8 @@ function renderSignInPw(body) {
     '<div id="siPick" class="pk-fill"></div>' +
     '<form id="siOfForm" autocomplete="on" onsubmit="return false"><div id="siNote"></div>' +
     '<button type="submit" class="btn primary block" id="siGo" disabled>' + ic('key') + '<span>Sign in</span></button></form>' +
-    '<div class="row mt-12"><button class="link" id="siAdmin">' + ic('shield') + ' Secretariat or username · sign in with a password</button></div>';
+    /* with PINs on, the Secretariat is in the list (Central Office ▸ OKB Secretariat) */
+    (pinsOn() ? '' : '<div class="row mt-12"><button class="link" id="siAdmin">' + ic('shield') + ' Secretariat or username · sign in with a password</button></div>');
   let pk = null, shownFor = null, shownKey = null;
   const paintGo = () => {
     const o = officeById(SI.officeId), pw = $('#siOfPw');
@@ -4650,7 +4658,7 @@ function renderSignInPw(body) {
     if (pb && !pb.classList.contains('pk-moving') && !$('#siPick').hidden && !$('#siPick .pk-q').value) pk.redraw();
     draw();
   };
-  $('#siAdmin').onclick = () => { SI.mode = 'secretariat'; renderSignIn(); };
+  if ($('#siAdmin')) $('#siAdmin').onclick = () => { SI.mode = 'secretariat'; renderSignIn(); };
   $('#siOfForm').onsubmit = e => { e.preventDefault(); signInOffice(); return false; };
   draw();
 }
