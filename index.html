@@ -538,6 +538,8 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .pin.cam{background:var(--navy)}
 .vtx{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--orange);box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .vtx.new{animation:vtxIn .35s var(--ease) both}
+.vtx.end{width:18px;height:18px;margin:-2px 0 0 -2px;background:var(--orange);border-color:#fff;box-shadow:0 0 0 3px var(--orange),0 2px 8px rgba(0,0,0,.4)}
+.vtx.last{cursor:pointer}
 /* the + halfway between two points: click it to add a point there, or drag it to bend the line */
 .vtx-mid{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.92);border:2px solid var(--orange);box-shadow:0 1px 4px rgba(0,0,0,.3);display:grid;place-items:center;color:var(--orange);font:800 13px/1 var(--font);cursor:copy;opacity:.8;transition:transform .2s var(--ease),opacity .2s}
 .vtx-mid::before{content:'+';margin-top:-1px;font-size:15px}
@@ -549,6 +551,7 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 /* tracing: a pen, not a hand; the hand comes back only while the map is being dragged */
 #trMap.leaflet-container,#trMap .leaflet-grab{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 25l2.2-7.4L19.6 3.2a2.4 2.4 0 0 1 3.4 0l1.8 1.8a2.4 2.4 0 0 1 0 3.4L10.4 22.8z' fill='%23F26522' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16.4 6.4l5.2 5.2' stroke='%23fff' stroke-width='1.4'/%3E%3Cpath d='M3 25l2.2-7.4 5.2 5.2z' fill='%23071B45' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 3 25,crosshair}
 .leaflet-dragging #trMap.leaflet-grab,.leaflet-dragging #trMap .leaflet-grab{cursor:grabbing}
+#trMap.tr-done.leaflet-container,#trMap.tr-done .leaflet-grab{cursor:grab}
 @keyframes vtxIn{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
 
 /* ---------- data tables that sort (Targets, Daily photos, Simple view lists) ---------- */
@@ -831,12 +834,9 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
 .pv.open{opacity:1}
 .pv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:pan-y}
 .pv-stage img{position:absolute;top:12px;left:76px;width:calc(100% - 152px);height:calc(100% - 22px);object-fit:contain;
-  transition:opacity .4s var(--ease),transform .5s var(--ease);user-select:none;-webkit-user-drag:none}
+  transition:opacity .35s ease;user-select:none;-webkit-user-drag:none}
 .pv-stage .pv-img{opacity:0}
 .pv-stage .pv-img.in{opacity:1}
-.pv-stage.go-l img{transform:translateX(-36px);opacity:0}
-.pv-stage.go-r img{transform:translateX(36px);opacity:0}
-.pv:not(.open) .pv-stage img{transform:scale(.96)}
 .pv-x,.pv-nav{position:absolute;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:var(--navy-900);cursor:pointer;
   box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .25s var(--ease),background .25s,color .25s}
 .pv-x{top:14px;right:16px;width:44px;height:44px;z-index:2}
@@ -855,10 +855,27 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
 .pv.open .pv-bar{transform:none}
 .pv-title{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 14px;border-right:1px solid var(--line)}
 .pv-title b{display:block;font:800 19px/1.05 var(--head);letter-spacing:.3px;text-transform:uppercase;color:var(--navy-900);white-space:nowrap}
-.pv-title small{display:block;margin-top:2px;font-size:12px;color:var(--muted);white-space:nowrap}
-.pv-f{flex:0 0 auto;padding:10px 14px;border-right:1px solid var(--line-2)}
+.pv-title small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.pv-title small i{font-style:normal;font-weight:700;color:var(--orange)}
+.pv-f{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 16px;border-right:1px solid var(--line-2)}
+.pv-f>.ico{flex:0 0 auto;width:30px;height:30px;padding:7px;border-radius:9px;background:#EEF3FB;color:#0D47A1}
 .pv-f span{display:block;font-size:10px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
-.pv-f b{display:block;margin-top:3px;font-size:13.5px;font-weight:600;color:var(--navy-900);white-space:nowrap}
+.pv-f b{display:block;margin-top:2px;font-size:13.5px;font-weight:600;color:var(--navy-900);white-space:nowrap}
+.pv-acts .pv-ic{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:var(--navy-900);opacity:.45;cursor:pointer;transition:opacity .2s,background .2s,color .2s}
+.pv-acts .pv-ic .ico{width:20px;height:20px}
+.pv-acts .pv-ic:hover{opacity:1;background:#EEF3FB}
+.pv-acts .pv-ic.del:hover{color:#C62828;background:#FDECEC}
+.pv-acts .pv-det.on{background:var(--navy-900);color:#fff;border-color:var(--navy-900)}
+/* Details: slides up from the bottom, above the bar */
+.pv-sheet{position:absolute;right:14px;z-index:3;width:min(420px,calc(100% - 28px));background:#fff;border-radius:16px 16px 12px 12px;
+  box-shadow:0 -12px 34px rgba(0,0,0,.35);padding:14px 16px 10px;transform:translateY(24px);opacity:0;pointer-events:none;transition:transform .35s var(--ease),opacity .3s}
+.pv-sheet.on{transform:none;opacity:1;pointer-events:auto}
+.pv-sheet h4{margin:0 0 8px;font:800 15px/1 var(--head);letter-spacing:.4px;text-transform:uppercase;color:var(--navy-900)}
+.pv-sheet .pv-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line-2)}
+.pv-sheet .pv-row>.ico{flex:0 0 auto;width:28px;height:28px;padding:6px;border-radius:8px;background:#EEF3FB;color:#0D47A1}
+.pv-sheet .pv-row span{display:block;font-size:10px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.pv-sheet .pv-row b{display:block;margin-top:2px;font-size:13.5px;font-weight:600;color:var(--navy-900);word-break:break-all}
+.pv-sheet .pv-row b .soft{word-break:normal;font-weight:500;color:var(--muted)}
 .pv-f b a{color:var(--blue,#1D5FD0)}
 .pv-f b .soft{display:inline;font-size:inherit;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
 .pv-acts{flex:0 0 auto;margin-left:auto;display:flex;gap:8px;padding:8px 14px;position:sticky;right:0;background:#fff;box-shadow:-14px 0 14px -10px rgba(7,27,69,.18)}
@@ -3256,7 +3273,7 @@ async function waterwayWarm(name, site, pics, high) {
   catch (e) { return; }
   if (!pics || saveData() || WW_AHEAD.pics[k] || !d || !d.photos) return;
   WW_AHEAD.pics[k] = 1;
-  await siteFetchPics(d.photos.slice(0, 24).map(q => q.url + '=w400'), high);
+  await siteFetchPics(waterwayTopUrls(d.photos, 18), high);
 }
 /* the waterways linked from a page (a site page, Daily photos): read ahead two at a time */
 function waterwaysAhead(root) {
@@ -3490,24 +3507,31 @@ function bindPhotoGrid(root, photos, onDeleted) {
    the page; opts.thumbOf(i) gives the picture already on the page, shown at once while the
    sharp one comes in. */
 const PV_W = () => Math.min(2560, Math.max(1000, Math.round(Math.max(innerWidth, innerHeight * 1.5) * Math.min(2, window.devicePixelRatio || 1) / 160) * 160));
+/* The bar: [icon, label, value]. One date: when it was taken, else when it was uploaded. */
 function photoFields(p) {
-  const admin = S.me && S.me.role === 'ADMIN';
   const where = p.lat ? fmtNum(p.lat, 5) + ', ' + fmtNum(p.lng, 5) : 'No location';
+  const takenOk = /^\d{4}-\d{2}-\d{2}/.test(String(p.taken || ''));
   return [
-    ['24/7 report', p.src === '247' ? 'Report no. ' + esc(p.report) + (p.stage ? ' · ' + esc(p.stage.charAt(0) + p.stage.slice(1).toLowerCase()) + ' photo' : '') : ''],
-    ['Taken', p.taken ? esc(dateLabel(p.taken)) + (p.takenSource ? ' <span class="soft">(' + esc(p.takenSource) + ')</span>' : '') : ''],
-    [p.src === '247' ? 'Filed' : 'Uploaded', esc(dateLabel(p.uploaded))],
-    ['Region', esc(p.region || p.abbr || '')],
-    ['Office', esc(p.office || '')],
-    [p.src === '247' ? 'Prepared by' : 'Uploaded by', p.contact && p.contact.focal ? esc(p.contact.focal) + (p.contact.designation ? ' <span class="soft">· ' + esc(p.contact.designation) + '</span>' : '') : ''],
-    ['E-mail', p.contact && p.contact.email ? '<a href="mailto:' + esc(p.contact.email) + '">' + esc(p.contact.email) + '</a>' : ''],
-    ['Mobile', p.contact && p.contact.mobile ? '<a href="tel:' + esc(String(p.contact.mobile).replace(/[^\d+]/g, '')) + '">' + esc(p.contact.mobile) + '</a>' : ''],
-    ['Location', esc(where)],
-    ['Submission no.', p.src === '247' ? '' : esc(p.sid || '')],
-    ['File', p.file ? esc(p.file) : ''],
-    ['Source', p.src === 'ssot' ? 'OKB SSOT · WaterwayvsPicture tab' + (admin ? ' <span class="soft">(remove it there)</span>' : '')
+    ['alert', '24/7 report', p.src === '247' ? 'Report no. ' + esc(p.report) + (p.stage ? ' · ' + esc(p.stage.charAt(0) + p.stage.slice(1).toLowerCase()) + ' photo' : '') : ''],
+    ['calendar', takenOk ? 'Taken' : p.src === '247' ? 'Filed' : 'Uploaded', takenOk ? esc(dateLabel(p.taken)) + (p.takenSource ? ' <span class="soft">(' + esc(p.takenSource) + ')</span>' : '') : esc(dateLabel(p.uploaded))],
+    ['building', 'Office', esc(p.office || '')],
+    ['user', p.src === '247' ? 'Prepared by' : 'Uploaded by', p.contact && p.contact.focal ? esc(p.contact.focal) + (p.contact.designation ? ' <span class="soft">· ' + esc(p.contact.designation) + '</span>' : '') : ''],
+    ['mail', 'E-mail', p.contact && p.contact.email ? '<a href="mailto:' + esc(p.contact.email) + '">' + esc(p.contact.email) + '</a>' : ''],
+    ['phone', 'Mobile', p.contact && p.contact.mobile ? '<a href="tel:' + esc(String(p.contact.mobile).replace(/[^\d+]/g, '')) + '">' + esc(p.contact.mobile) + '</a>' : ''],
+    ['pin', 'Location', esc(where)]
+  ].filter(f => f[2]);
+}
+/* Details: the record behind the photo */
+function photoDetails(p) {
+  const admin = S.me && S.me.role === 'ADMIN';
+  const takenOk = /^\d{4}-\d{2}-\d{2}/.test(String(p.taken || ''));
+  return [
+    ['calendar', p.src === '247' ? 'Filed' : 'Uploaded', takenOk && p.uploaded ? esc(dateLabel(p.uploaded)) : ''],
+    ['inbox', 'Submission no.', p.src === '247' ? '' : esc(p.sid || '')],
+    ['file', 'File', p.file ? esc(p.file) : ''],
+    ['layers', 'Source', p.src === 'ssot' ? 'OKB SSOT · WaterwayvsPicture tab' + (admin ? ' <span class="soft">(remove it there)</span>' : '')
       : p.src === '247' ? '24/7 Flood Monitoring Report' + (admin ? ' <span class="soft">(remove it there)</span>' : '') : (p.row ? 'Photo Uploading List' : '')]
-  ].filter(f => f[1]);
+  ].filter(f => f[2]);
 }
 function openPhoto(p, onDeleted, opts) {
   opts = opts || {};
@@ -3521,22 +3545,37 @@ function openPhoto(p, onDeleted, opts) {
     (list.length > 1 ? '<div class="pv-count" title="← and → move between the photos"></div>' +
       '<button class="pv-nav prev" type="button" aria-label="Previous photo" title="Previous photo (←)">' + ic('chevl') + '</button>' +
       '<button class="pv-nav next" type="button" aria-label="Next photo" title="Next photo (→)">' + ic('chev') + '</button>' : '') +
-    '<button class="pv-x" type="button" aria-label="Close" title="Close (Esc)">' + ic('x') + '</button></div><div class="pv-bar"></div>';
-  const stage = $('.pv-stage', back), low = $('.pv-low', back), img = $('.pv-img', back), bar = $('.pv-bar', back);
+    '<button class="pv-x" type="button" aria-label="Close" title="Close (Esc)">' + ic('x') + '</button></div><div class="pv-sheet" aria-live="polite"></div><div class="pv-bar"></div>';
+  const stage = $('.pv-stage', back), low = $('.pv-low', back), img = $('.pv-img', back), bar = $('.pv-bar', back), sheet = $('.pv-sheet', back);
+  let detOn = false;
+  const drawSheet = () => {
+    const rows = photoDetails(cur);
+    sheet.innerHTML = '<h4>Details</h4>' + (rows.length ? rows.map(f => '<div class="pv-row">' + ic(f[0]) + '<div><span>' + f[1] + '</span><b>' + f[2] + '</b></div></div>').join('')
+      : '<div class="pv-row"><div><b class="soft">No other details for this photo.</b></div></div>');
+    sheet.style.bottom = (bar.offsetHeight + 10) + 'px';
+    sheet.classList.toggle('on', detOn);
+    const b = $('.pv-det', bar); if (b) b.classList.toggle('on', detOn);
+  };
   const big = q => q.url + '=w' + PV_W();
   const m = { el: back, closed: false };
   const drawBar = () => {
     const q = cur, admin = S.me && S.me.role === 'ADMIN' && q.row;
     const place = q.site ? (q.src === '247' ? q.site.replace(/^24\/7 flood report · /, '') : q.site) : '';
+    const region = q.region || (q.abbr ? regionShort(q.abbr) : '');
     bar.innerHTML = '<div class="pv-title">' + tile('image', 'navy', 'sm') + '<div><b>' + esc(q.name ? titleCase(q.name) : 'Photo') + '</b>' +
-      (place ? '<small>' + esc(place) + '</small>' : '') + '</div></div>' +
-      photoFields(q).map(f => '<div class="pv-f"><span>' + f[0] + '</span><b>' + f[1] + '</b></div>').join('') +
-      '<div class="pv-acts"><a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(q.url) + '" title="Open the photo at full size in a new tab">' + ic('ext') + '<span>Full size</span></a>' +
-      (admin ? '<button class="btn danger sm" type="button" data-del>' + ic('trash') + '<span>Delete photo</span></button>' : '') + '</div>';
+      (place || region ? '<small>' + esc(place) + (place && region ? ', ' : '') + (region ? '<i>' + esc(region) + '</i>' : '') + '</small>' : '') + '</div></div>' +
+      photoFields(q).map(f => '<div class="pv-f">' + ic(f[0]) + '<div><span>' + f[1] + '</span><b>' + f[2] + '</b></div></div>').join('') +
+      '<div class="pv-acts"><button class="btn ghost sm pv-det" type="button" title="Submission no., file name and source">' + ic('info') + '<span>Details</span></button>' +
+      '<a class="pv-ic" target="_blank" rel="noopener" href="' + esc(q.url) + '" title="Open the photo at full size in a new tab" aria-label="Open the photo at full size">' + ic('ext') + '</a>' +
+      (admin ? '<button class="pv-ic del" type="button" data-del title="Delete this photo" aria-label="Delete this photo">' + ic('trash') + '</button>' : '') + '</div>';
     const del = $('[data-del]', bar);
     if (del) del.onclick = () => deletePhotoModal(q, () => { m.close(); if (onDeleted) onDeleted(q); });
+    $('.pv-det', bar).onclick = () => { detOn = !detOn; drawSheet(); };
     bar.scrollLeft = 0;
+    drawSheet();
   };
+  /* a click on the photo or the dark area closes Details */
+  stage.addEventListener('click', e => { if (detOn && !e.target.closest('button')) { detOn = false; drawSheet(); } });
   /* the details row scrolls sideways with the mouse wheel when it is wider than the screen */
   bar.addEventListener('wheel', e => {
     if (bar.scrollWidth <= bar.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
@@ -3545,7 +3584,7 @@ function openPhoto(p, onDeleted, opts) {
   const show = (i, dir) => {
     at = i; cur = list[at];
     const paint = () => {
-      stage.classList.remove('broken', 'go-l', 'go-r');
+      stage.classList.remove('broken');
       img.classList.remove('in');
       const t = thumbOf(at);
       low.style.display = t ? '' : 'none';
@@ -3565,13 +3604,7 @@ function openPhoto(p, onDeleted, opts) {
       /* the next and previous photos are fetched ahead */
       [at + 1, at - 1].forEach(k => { if (list[k]) { const im = new Image(); im.decoding = 'async'; im.src = big(list[k]); } });
     };
-    if (!dir || REDUCED) { paint(); return; }
-    stage.classList.add(dir > 0 ? 'go-l' : 'go-r');
-    setTimeout(() => {
-      paint();
-      stage.classList.add(dir > 0 ? 'go-r' : 'go-l');
-      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('go-l', 'go-r')));
-    }, 180);
+    paint();
   };
   const move = d => { const k = at + d; if (k >= 0 && k < list.length) show(k, d); };
   const keys = e => {
@@ -4669,7 +4702,7 @@ function showGate(tab, preset) {
       '<p class="lead">Regional Offices and District Engineering Offices sign in to report accomplishments, sketches, photos and new waterways.</p></div>' +
       '<div class="feats">' +
         feat('brush', 'orange', 'Output & Sketch', 'Volume dredged and cleaned stretches') +
-        feat('camera', '', 'Photo Desk', 'Field photos with date and location') +
+        feat('camera', '', 'Photo Uploading', 'Field photos with date and location') +
         feat('route', '', 'Waterway Registration', 'Trace new waterways and extensions') +
         feat('drop', 'orange', '24/7 Flood Report', 'Linked from inside the app') +
       '</div>' +
@@ -7824,7 +7857,7 @@ function navItems() {
     { id: 'waterways', label: 'Waterways', icon: 'waves' },
     { id: 'sites', label: 'Sites', icon: 'site' },
     { id: 'output', label: 'Output & Sketch', icon: 'brush' },
-    { id: 'photos', label: 'Photo Desk', icon: 'camera' },
+    { id: 'photos', label: 'Photo Uploading', icon: 'camera' },
     { id: 'register', label: 'Register Waterway', icon: 'route' },
     { id: 'requests', label: 'Requests', icon: 'inbox' },
     { id: 'activity', label: 'Activity', icon: 'activity' }
@@ -7988,7 +8021,7 @@ function setActiveNav(name) {
   /* the collage buttons and the orange PDF button: Daily photos, and the page of one site */
   const photos = name === 'daily' || (name === 'sites' && currentRoute().args.length >= 2);
   const lay = $('#topDaily');
-  if (lay) lay.hidden = !photos;
+  if (lay) lay.hidden = !(photos || name === 'waterway');
   const pdf = $('#topPdf');
   if (pdf) {
     pdf.hidden = !photos;
@@ -8619,9 +8652,20 @@ ROUTES.waterway = async (el, args) => {
     entriesBlock(d.logs, admin) +
     '</div></div></div>' +
     '<div class="card mt-16"><div class="card-head">' + tile('camera', 'orange', 'sm') + '<div class="grow"><div class="h3">Field <em>photos</em></div>' +
-    '<div class="small muted">' + (d.photos.length === 1 ? '1 photo' : fmtNum(d.photos.length, 0) + ' photos') + ', latest first · from the Photo list and the SSOT' + (admin ? ' · open a photo to delete it' : '') + '</div></div>' + (viewer ? '' : '<a class="btn ghost sm" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a>') + '</div>' +
-    photoGrid(d.photos) + '</div>';
-  bindPhotoGrid(el, d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p)), reload);
+    '<div class="small muted">' + (d.photos.length === 1 ? '1 photo' : fmtNum(d.photos.length, 0) + ' photos') + ', latest first · from the Photo list and the SSOT' + (admin ? ' · open a photo to delete it' : '') + '</div></div>' +
+    '<div class="sp-tools">' + (d.photos.length ? '<button class="btn ghost sm dp-dates-btn" id="dpDateBtn" type="button">' + ic('calendar') + '<span>Dates</span></button>' +
+      '<button class="btn ghost sm" id="dpLayBtn" type="button" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
+      '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + DP.size + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' : '') +
+      (viewer ? '' : '<a class="btn ghost sm" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a>') + '</div></div>' +
+    '<div class="dp ww-dp" id="wPhotos"></div></div>';
+  waterwayPhotos($('#wPhotos', el), d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p)), reload);
+  if (d.photos.length) {
+    $('#dpLayBtn', el).onclick = () => dpLayoutNext();
+    $('#dpDateBtn', el).onclick = () => dpDatesToggle();
+    $('#dpSizeDown', el).onclick = () => dpSizeStep(-1);
+    $('#dpSizeUp', el).onclick = () => dpSizeStep(1);
+    dpButtons();
+  }
   if (admin) {
     $('#wTarget', el).onclick = () => editTargetModal(w, reload);
     $$('[data-entry]', el).forEach(b => {
@@ -9225,7 +9269,7 @@ ROUTES.photos = async (el, args) => {
   const [name, site] = args;
   if (!name) {
     return waterwayPicker(el, {
-      kicker: 'Photo Desk', title: 'Upload <em>photos</em>',
+      kicker: 'Photo Uploading', title: 'Upload <em>photos</em>',
       sub: 'Choose the waterway the photos were taken at.',
       onPick: w => go('/photos/' + encodePath(w.name, w.site))
     });
@@ -9238,7 +9282,7 @@ ROUTES.photos = async (el, args) => {
 
   el.innerHTML =
     '<button class="back" onclick="history.back()">' + ic('back') + ' Back</button>' +
-    '<div class="page-head"><div class="grow"><div class="label">Photo Desk · ' + esc(w.site) + '</div><h1 class="h1">' + esc(w.name) + '</h1>' +
+    '<div class="page-head"><div class="grow"><div class="label">Photo Uploading · ' + esc(w.site) + '</div><h1 class="h1">' + esc(w.name) + '</h1>' +
     '<p>Photos go to the OKB photo list and appear in the OKB Magazine.</p></div></div>' +
     '<div id="phNote">' + pendingNote(w.name) + '</div>' +
     '<div class="split"><div class="stack">' +
@@ -9760,7 +9804,7 @@ ROUTES.register = async (el, args) => {
           '<div class="stat-row mt-16" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
           statBox('Length', '<span id="trLen">0</span>', 'm') + statBox('Stretches', '<span id="trSegs">0</span>', '') + statBox('Saved points', '<span id="trPts">0</span>', '') + '</div>' +
           '<button class="btn accent block mt-16" id="trSubmit" disabled>' + ic('send') + 'Send for approval</button>' +
-          '<p class="tiny muted mt-8"><span id="trGapNote"></span> ' +
+          '<p class="tiny muted mt-8"><span id="trGapNote"></span> Click the last point to finish the line. ' +
           'To add a point in between two points, click the <b>+</b> halfway between them (or drag it). Right-click the map to undo the last point; right-click a point to remove that one (long-press on a phone).</p></div>' +
       '</div></div>';
 
@@ -9887,6 +9931,8 @@ ROUTES.register = async (el, args) => {
   const vertexIcon = L.divIcon({ className: '', html: '<div class="vtx"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
   const vertexNew = L.divIcon({ className: '', html: '<div class="vtx new"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
   const midIcon = L.divIcon({ className: '', html: '<div class="vtx-mid"></div>', iconSize: [20, 20], iconAnchor: [10, 10] });
+  const vertexLast = L.divIcon({ className: '', html: '<div class="vtx new last"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+  const vertexEnd = L.divIcon({ className: '', html: '<div class="vtx end last"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
   const dotLayer = L.canvas({ padding: .3 });
   let lines = [];
   /* redraw only the lines of one stretch while a point is being dragged */
@@ -9955,7 +10001,11 @@ ROUTES.register = async (el, args) => {
       }
       seg.forEach((p, pi) => {
         const last = si === T.segs.length - 1 && pi === seg.length - 1;
-        const mk = L.marker([p.lat, p.lng], { icon: last ? vertexNew : vertexIcon, draggable: true, title: 'Drag to move · right-click to remove' }).addTo(layer);
+        const ends = last && seg.length > 1;
+        const icon = ends && T.done ? vertexEnd : ends ? vertexLast : last ? vertexNew : vertexIcon;
+        const mk = L.marker([p.lat, p.lng], { icon: icon, draggable: true, zIndexOffset: ends ? 200 : 0,
+          title: ends ? (T.done ? 'Click to keep drawing from here' : 'Click to finish the line here') + ' · drag to move · right-click to remove' : 'Drag to move · right-click to remove' }).addTo(layer);
+        if (ends) mk.on('click', () => { T.done = !T.done; dropBand(); drawMap(); hintNow(); });
         mk.on('drag', ev => { const q = ev.target.getLatLng(); T.segs[si][pi] = { lat: q.lat, lng: q.lng }; refreshLine(si); });
         mk.on('dragend', ev => { const ll = ev.target.getLatLng(); T.segs[si][pi] = { lat: ll.lat, lng: ll.lng }; drawMap(); });
         mk.on('contextmenu', ev => {
@@ -9966,6 +10016,7 @@ ROUTES.register = async (el, args) => {
         });
       });
     });
+    $('#trMap', el).classList.toggle('tr-done', !!T.done);
     updateStats();
     keepDraft();
   }
@@ -9977,13 +10028,15 @@ ROUTES.register = async (el, args) => {
   const hintNow = () => {
     const seg = T.segs[T.segs.length - 1], n = seg.length, h = $('#trHint', el);
     if (!h) return;
-    h.textContent = n === 0 ? 'Click along the waterway, from one end to the other'
+    h.textContent = T.done ? 'Line finished · ' + n + ' points. Click its last point to keep drawing, or New stretch for another part.'
+      : n === 0 ? 'Click along the waterway, from one end to the other'
       : n === 1 ? 'First point placed. Click the next point along the waterway.'
-      : n < 4 ? n + ' points · keep clicking along it, then Send for approval'
-      : 'Tip: right-click the map to undo · click a + between two points to add one there';
-    h.style.opacity = n >= 7 ? 0 : 1;
+      : n < 4 ? n + ' points · click the last point when you reach the end'
+      : 'Tip: click the last point to finish · right-click the map to undo';
+    h.style.opacity = !T.done && n >= 7 ? 0 : 1;
   };
   map.on('click', e => {
+    if (T.done) { hintNow(); return; }               // finished: a click on the map adds nothing
     const seg = T.segs[T.segs.length - 1];
     seg.push({ lat: e.latlng.lat, lng: e.latlng.lng });
     drawMap();
@@ -9991,7 +10044,7 @@ ROUTES.register = async (el, args) => {
   });
   map.on('mousemove', e => {
     const seg = T.segs[T.segs.length - 1];
-    if (!seg.length) { dropBand(); return; }
+    if (!seg.length || T.done) { dropBand(); return; }
     const a = seg[seg.length - 1], ll = [[a.lat, a.lng], [e.latlng.lat, e.latlng.lng]];
     if (band) band.setLatLngs(ll);
     else band = L.polyline(ll, { color: '#F26522', weight: 3, opacity: .9, dashArray: '6 8', interactive: false }).addTo(map);
@@ -9999,6 +10052,7 @@ ROUTES.register = async (el, args) => {
   map.on('mouseout', dropBand);
   const undo = () => {
     const seg = T.segs[T.segs.length - 1];
+    T.done = false;
     if (seg.length) seg.pop();
     else if (T.segs.length > 1) T.segs.pop();
     else return;
@@ -10039,12 +10093,15 @@ ROUTES.register = async (el, args) => {
   $('#trNew', el).onclick = () => {
     if (T.segs[T.segs.length - 1].length < 2) return toast('Finish the current stretch first (at least two points).', 'bad');
     T.segs.push([]);
+    T.done = false;
     dropBand();
+    drawMap();
+    hintNow();
     toast('New stretch started. Click its first point.');
   };
   $('#trClear', el).onclick = async () => {
     if (T.segs.every(s => !s.length)) return;
-    if (await confirmBox({ title: 'Clear the tracing?', icon: 'trash', ok: 'Clear', okKind: 'accent' })) { T.segs = [[]]; traceDraftClear(); dropBand(); drawMap(); hintNow(); }
+    if (await confirmBox({ title: 'Clear the tracing?', icon: 'trash', ok: 'Clear', okKind: 'accent' })) { T.segs = [[]]; T.done = false; traceDraftClear(); dropBand(); drawMap(); hintNow(); }
   };
   $('#trLocate', el).onclick = () => {
     if (!navigator.geolocation) return toast('This device cannot share its location.', 'bad');
@@ -12647,6 +12704,58 @@ function siteGroup(d) {
   d.groups.sort((a, b) => (b.photos.length ? 1 : 0) - (a.photos.length ? 1 : 0) || a.w.name.localeCompare(b.w.name));
   d.days = Object.keys(days).sort();
   return d;
+}
+
+/* The photos of one waterway, day by day, in the collage chosen at the top (Artistic mix,
+   …) and at the size chosen there; the page redraws when either changes. */
+function waterwayDays(photos) {
+  const days = [];
+  photos.slice().sort((a, b) => (sitePhotoDay(a) < sitePhotoDay(b) ? 1 : sitePhotoDay(a) > sitePhotoDay(b) ? -1 : 0)).forEach(p => {
+    const raw = sitePhotoDay(p), day = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : '';
+    let x = days.find(y => y.date === day);
+    if (!x) { x = { date: day, photos: [] }; days.push(x); }
+    x.photos.push(p);
+  });
+  return days.sort((a, b) => (!a.date ? 1 : !b.date ? -1 : a.date < b.date ? 1 : -1));
+}
+/* the pictures at the top of a waterway's page, at the sizes the collage asks for them */
+function waterwayTopUrls(photos, most) {
+  const out = [];
+  waterwayDays(photos).some(x => {
+    let at = 0;
+    dpPlan(x.photos.length, DP.layout).forEach(r => { for (let j = 0; j < r.take && x.photos[at + j]; j++) out.push(x.photos[at + j].url + '=w' + dpPx(r.kind, j)); at += r.take; });
+    return out.length >= most;
+  });
+  return out.slice(0, most);
+}
+function waterwayPhotos(box, photos, reload) {
+  if (!photos.length) { box.innerHTML = '<div class="empty small">No photos yet.</div>'; return; }
+  const days = waterwayDays(photos);
+  let n = 8;
+  const draw = () => {
+    const N = dpCols(), narrow = box.clientWidth <= 700, shown = [];
+    let first = true;
+    const show = days.slice(0, n), rest = days.slice(n), restN = rest.reduce((a, x) => a + x.photos.length, 0);
+    box.innerHTML = '<div class="sp-days" style="--n:' + (narrow ? 1 : N) + '">' + show.map((x, di) => {
+      const items = x.photos.map(p => { shown.push(p); return { p: p, i: shown.length - 1 }; });
+      const span = narrow ? N : Math.max(1, Math.min(N, dpPlan(x.photos.length, DP.layout).length));
+      const by = Array.from(new Set(x.photos.map(p => p.office).filter(Boolean)));
+      const dated = !!x.date, parts = dated ? dayParts(x.date) : { wd: 'No', day: '–', long: '' };
+      const html = '<div class="sp-day"' + (narrow ? '' : ' style="grid-column:span ' + span + '"') + '><div class="sp-day-head"><span class="sp-cal"><small>' + parts.wd + '</small><b>' + parts.day + '</b></span>' +
+        '<div class="grow"><b>' + (dated ? esc(dateLabel(x.date)) : 'No date') + '</b><small>' + sitePlural(x.photos.length, 'photo') + (by.length ? ' · ' + esc(by.join(', ')) : '') + '</small></div>' +
+        '<button type="button" class="btn ghost sm icon" data-dzip="' + di + '" title="Download the photos of this day" aria-label="Download the photos of this day">' + ic('download') + '</button></div>' +
+        '<div class="pg-pics" style="' + dpSizeStyle() + '">' + dpCollage(items, DP.layout, first, span) + '</div></div>';
+      first = false;
+      return html;
+    }).join('') + '</div>' +
+      (rest.length ? '<button type="button" class="btn ghost sp-more" data-more>' + ic('chevd') + '<span>Show ' + sitePlural(rest.length, 'earlier day') + ' · ' + sitePlural(restN, 'photo') + '</span></button>' : '');
+    bindPhotoGrid(box, shown, reload);
+    $$('[data-dzip]', box).forEach(b => { b.onclick = () => { const x = show[+b.dataset.dzip]; zipWaterway(x.photos, x.date || 'no-date'); }; });
+    const more = $('[data-more]', box);
+    if (more) more.onclick = () => { const y = window.scrollY; n += 10; draw(); try { window.scrollTo(0, y); } catch (e) { /* ignore */ } };
+  };
+  box._draw = draw;
+  draw();
 }
 
 /* ---------------- one site ---------------- */
