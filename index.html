@@ -826,6 +826,48 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
 .dp-dates-btn:not(.on) svg{opacity:.55}
 .ph:hover .stamp,.ph:focus-visible .stamp{background:rgba(7,27,69,.82)}
 .photo-view{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr);gap:16px;align-items:start}
+/* ---- the photo viewer: the photo nearly full screen, its details in one row at the bottom ---- */
+.pv{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:rgba(4,11,26,.975);opacity:0;transition:opacity .35s var(--ease)}
+.pv.open{opacity:1}
+.pv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:pan-y}
+.pv-stage img{position:absolute;top:12px;left:76px;width:calc(100% - 152px);height:calc(100% - 22px);object-fit:contain;
+  transition:opacity .4s var(--ease),transform .5s var(--ease);user-select:none;-webkit-user-drag:none}
+.pv-stage .pv-img{opacity:0}
+.pv-stage .pv-img.in{opacity:1}
+.pv-stage.go-l img{transform:translateX(-36px);opacity:0}
+.pv-stage.go-r img{transform:translateX(36px);opacity:0}
+.pv:not(.open) .pv-stage img{transform:scale(.96)}
+.pv-x,.pv-nav{position:absolute;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:var(--navy-900);cursor:pointer;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .25s var(--ease),background .25s,color .25s}
+.pv-x{top:14px;right:16px;width:44px;height:44px;z-index:2}
+.pv-x svg{width:20px;height:20px}
+.pv-nav{top:50%;width:50px;height:50px;margin-top:-25px;z-index:2}
+.pv-nav svg{width:24px;height:24px}
+.pv-nav.prev{left:14px}
+.pv-nav.next{right:14px}
+.pv-x:hover,.pv-nav:hover{transform:scale(1.08);background:var(--orange);color:#fff}
+.pv-nav[disabled]{opacity:.3;pointer-events:none}
+.pv-count{position:absolute;top:18px;left:18px;z-index:2;padding:6px 12px;border-radius:999px;background:#fff;color:var(--navy-900);font-size:13px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.pv-msg{position:absolute;inset:0;display:none;place-items:center;color:#C9D6EC;font-size:15px}
+.pv-stage.broken .pv-msg{display:grid}
+.pv-bar{flex:0 0 auto;display:flex;align-items:center;background:#fff;box-shadow:0 -10px 30px rgba(0,0,0,.3);overflow-x:auto;scrollbar-width:thin;
+  transform:translateY(100%);transition:transform .5s var(--ease)}
+.pv.open .pv-bar{transform:none}
+.pv-title{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 14px;border-right:1px solid var(--line)}
+.pv-title b{display:block;font:800 19px/1.05 var(--head);letter-spacing:.3px;text-transform:uppercase;color:var(--navy-900);white-space:nowrap}
+.pv-title small{display:block;margin-top:2px;font-size:12px;color:var(--muted);white-space:nowrap}
+.pv-f{flex:0 0 auto;padding:10px 14px;border-right:1px solid var(--line-2)}
+.pv-f span{display:block;font-size:10px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.pv-f b{display:block;margin-top:3px;font-size:13.5px;font-weight:600;color:var(--navy-900);white-space:nowrap}
+.pv-f b a{color:var(--blue,#1D5FD0)}
+.pv-f b .soft{display:inline;font-size:inherit;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+.pv-acts{flex:0 0 auto;margin-left:auto;display:flex;gap:8px;padding:8px 14px;position:sticky;right:0;background:#fff;box-shadow:-14px 0 14px -10px rgba(7,27,69,.18)}
+@media(max-width:700px){
+  .pv-stage img{left:6px;top:58px;width:calc(100% - 12px);height:calc(100% - 66px)}
+  .pv-nav{top:auto;bottom:10px;margin-top:0;width:42px;height:42px}
+  .pv-title b{font-size:16px}
+  .pv-acts .btn span{display:none}
+}
 .photo-view .lightbox img{max-height:66vh}
 @media(max-width:820px){.photo-view{grid-template-columns:minmax(0,1fr)}.photo-view .lightbox img{max-height:46vh}}
 .xgrid td.nm.rg{min-width:150px}
@@ -3389,39 +3431,132 @@ function photoGrid(photos, start) {
 /* Click a thumbnail → the photo with its details. Administrators also get
    "Delete photo"; onDeleted(p) runs after a delete. */
 function bindPhotoGrid(root, photos, onDeleted) {
+  const thumbOf = i => { const im = root.querySelector('[data-ph="' + i + '"] img'); return im && im.complete && im.naturalWidth ? im.currentSrc || im.src : ''; };
   $$('[data-ph]', root).forEach(el => {
-    const open = () => openPhoto(photos[+el.dataset.ph], onDeleted);
+    const open = () => openPhoto(photos[+el.dataset.ph], onDeleted, { list: photos, thumbOf: thumbOf });
     el.onclick = open;
     el.onkeydown = e => { if (e.key === 'Enter') open(); };
   });
 }
-function openPhoto(p, onDeleted) {
-  const admin = S.me && S.me.role === 'ADMIN' && p.row;       // a view-only account opens the photo, without "Delete photo"
+/* The photo viewer. The photo fills the screen; its details sit in one row in a bar at the
+   bottom. With opts.list, ← / → (or the side buttons, or a swipe) move through the photos of
+   the page; opts.thumbOf(i) gives the picture already on the page, shown at once while the
+   sharp one comes in. */
+const PV_W = () => Math.min(2560, Math.max(1000, Math.round(Math.max(innerWidth, innerHeight * 1.5) * Math.min(2, window.devicePixelRatio || 1) / 160) * 160));
+function photoFields(p) {
+  const admin = S.me && S.me.role === 'ADMIN';
   const where = p.lat ? fmtNum(p.lat, 5) + ', ' + fmtNum(p.lng, 5) : 'No location';
-  return openModal({
-    title: p.name ? esc(titleCase(p.name)) : 'Photo', icon: 'image', wide: true,
-    sub: esc(dateLabel(p.taken || p.uploaded)) + (p.office ? ' · ' + esc(p.office) : ''),
-    body: '<div class="photo-view"><div class="lightbox"><img alt="" src="' + esc(p.url) + '=w1600" onerror="this.alt=\'Photo could not load\'"></div>' +
-      '<div>' + propTable([
-        [p.src === '247' ? 'Place' : 'Waterway', p.name ? esc(p.name) + (p.site ? ' · ' + esc(p.src === '247' ? p.site.replace(/^24\/7 flood report · /, '') : p.site) : '') : ''],
-        ['24/7 report', p.src === '247' ? 'Report no. ' + esc(p.report) + (p.stage ? ' · <b>' + esc(p.stage.charAt(0) + p.stage.slice(1).toLowerCase()) + '</b> photo' : '') : ''],
-        ['Region', esc(p.region || p.abbr || '')],
-        ['Office', esc(p.office || '')],
-        [p.src === '247' ? 'Prepared by' : 'Uploaded by', p.contact && p.contact.focal ? esc(p.contact.focal) + (p.contact.designation ? ' <span class="soft">· ' + esc(p.contact.designation) + '</span>' : '') : ''],
-        ['E-mail', p.contact && p.contact.email ? '<a href="mailto:' + esc(p.contact.email) + '">' + esc(p.contact.email) + '</a>' : ''],
-        ['Mobile', p.contact && p.contact.mobile ? '<a href="tel:' + esc(String(p.contact.mobile).replace(/[^\d+]/g, '')) + '">' + esc(p.contact.mobile) + '</a>' : ''],
-        ['Taken', p.taken ? esc(dateLabel(p.taken)) + (p.takenSource ? ' <span class="soft">(' + esc(p.takenSource) + ')</span>' : '') : ''],
-        [p.src === '247' ? 'Filed' : 'Uploaded', esc(dateLabel(p.uploaded))],
-        ['Location', esc(where)],
-        ['Submission no.', p.src === '247' ? '' : esc(p.sid || '')],
-        ['File', p.file ? esc(p.file) : ''],
-        ['Source', p.src === 'ssot' ? 'OKB SSOT · WaterwayvsPicture tab' + (S.me && S.me.role === 'ADMIN' ? ' <span class="soft">(remove it there)</span>' : '')
-          : p.src === '247' ? '24/7 Flood Monitoring Report' + (S.me && S.me.role === 'ADMIN' ? ' <span class="soft">(remove it there)</span>' : '') : (p.row ? 'Photo Uploading List' : '')],
-        ['Link', '<a target="_blank" rel="noopener" href="' + esc(p.url) + '">Open full size ' + ic('ext') + '</a>']
-      ]) + '</div></div>',
-    actions: admin ? [{ label: 'Delete photo', kind: 'danger', icon: 'trash', close: false,
-      onClick: m => { deletePhotoModal(p, () => { m.close(); if (onDeleted) onDeleted(p); }); return false; } }] : []
+  return [
+    ['24/7 report', p.src === '247' ? 'Report no. ' + esc(p.report) + (p.stage ? ' · ' + esc(p.stage.charAt(0) + p.stage.slice(1).toLowerCase()) + ' photo' : '') : ''],
+    ['Taken', p.taken ? esc(dateLabel(p.taken)) + (p.takenSource ? ' <span class="soft">(' + esc(p.takenSource) + ')</span>' : '') : ''],
+    [p.src === '247' ? 'Filed' : 'Uploaded', esc(dateLabel(p.uploaded))],
+    ['Region', esc(p.region || p.abbr || '')],
+    ['Office', esc(p.office || '')],
+    [p.src === '247' ? 'Prepared by' : 'Uploaded by', p.contact && p.contact.focal ? esc(p.contact.focal) + (p.contact.designation ? ' <span class="soft">· ' + esc(p.contact.designation) + '</span>' : '') : ''],
+    ['E-mail', p.contact && p.contact.email ? '<a href="mailto:' + esc(p.contact.email) + '">' + esc(p.contact.email) + '</a>' : ''],
+    ['Mobile', p.contact && p.contact.mobile ? '<a href="tel:' + esc(String(p.contact.mobile).replace(/[^\d+]/g, '')) + '">' + esc(p.contact.mobile) + '</a>' : ''],
+    ['Location', esc(where)],
+    ['Submission no.', p.src === '247' ? '' : esc(p.sid || '')],
+    ['File', p.file ? esc(p.file) : ''],
+    ['Source', p.src === 'ssot' ? 'OKB SSOT · WaterwayvsPicture tab' + (admin ? ' <span class="soft">(remove it there)</span>' : '')
+      : p.src === '247' ? '24/7 Flood Monitoring Report' + (admin ? ' <span class="soft">(remove it there)</span>' : '') : (p.row ? 'Photo Uploading List' : '')]
+  ].filter(f => f[1]);
+}
+function openPhoto(p, onDeleted, opts) {
+  opts = opts || {};
+  const list = opts.list && opts.list.length ? opts.list : [p];
+  let at = Math.max(0, list.indexOf(p)), cur = list[at] || p;
+  const thumbOf = opts.thumbOf || (() => '');
+  const back = document.createElement('div');
+  back.className = 'pv';
+  back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-label', 'Photo');
+  back.innerHTML = '<div class="pv-stage"><img class="pv-low" alt=""><img class="pv-img" alt=""><div class="pv-msg">This photo could not load.</div>' +
+    (list.length > 1 ? '<div class="pv-count" title="← and → move between the photos"></div>' +
+      '<button class="pv-nav prev" type="button" aria-label="Previous photo" title="Previous photo (←)">' + ic('chevl') + '</button>' +
+      '<button class="pv-nav next" type="button" aria-label="Next photo" title="Next photo (→)">' + ic('chev') + '</button>' : '') +
+    '<button class="pv-x" type="button" aria-label="Close" title="Close (Esc)">' + ic('x') + '</button></div><div class="pv-bar"></div>';
+  const stage = $('.pv-stage', back), low = $('.pv-low', back), img = $('.pv-img', back), bar = $('.pv-bar', back);
+  const big = q => q.url + '=w' + PV_W();
+  const m = { el: back, closed: false };
+  const drawBar = () => {
+    const q = cur, admin = S.me && S.me.role === 'ADMIN' && q.row;
+    const place = q.site ? (q.src === '247' ? q.site.replace(/^24\/7 flood report · /, '') : q.site) : '';
+    bar.innerHTML = '<div class="pv-title">' + tile('image', 'navy', 'sm') + '<div><b>' + esc(q.name ? titleCase(q.name) : 'Photo') + '</b>' +
+      (place ? '<small>' + esc(place) + '</small>' : '') + '</div></div>' +
+      photoFields(q).map(f => '<div class="pv-f"><span>' + f[0] + '</span><b>' + f[1] + '</b></div>').join('') +
+      '<div class="pv-acts"><a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(q.url) + '" title="Open the photo at full size in a new tab">' + ic('ext') + '<span>Full size</span></a>' +
+      (admin ? '<button class="btn danger sm" type="button" data-del>' + ic('trash') + '<span>Delete photo</span></button>' : '') + '</div>';
+    const del = $('[data-del]', bar);
+    if (del) del.onclick = () => deletePhotoModal(q, () => { m.close(); if (onDeleted) onDeleted(q); });
+    bar.scrollLeft = 0;
+  };
+  /* the details row scrolls sideways with the mouse wheel when it is wider than the screen */
+  bar.addEventListener('wheel', e => {
+    if (bar.scrollWidth <= bar.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    bar.scrollLeft += e.deltaY; e.preventDefault();
+  }, { passive: false });
+  const show = (i, dir) => {
+    at = i; cur = list[at];
+    const paint = () => {
+      stage.classList.remove('broken', 'go-l', 'go-r');
+      img.classList.remove('in');
+      const t = thumbOf(at);
+      low.style.display = t ? '' : 'none';
+      if (t) low.src = t; else low.removeAttribute('src');
+      const want = big(cur);
+      img.onload = () => { if (img.dataset.u === want) img.classList.add('in'); };
+      img.onerror = () => { if (img.dataset.u === want && !t) stage.classList.add('broken'); };
+      img.dataset.u = want;
+      img.src = want;
+      if (img.complete && img.naturalWidth) img.classList.add('in');
+      drawBar();
+      const n = $('.pv-count', back);
+      if (n) n.textContent = (at + 1) + ' / ' + list.length;
+      const pv = $('.pv-nav.prev', back), nx = $('.pv-nav.next', back);
+      if (pv) pv.disabled = at === 0;
+      if (nx) nx.disabled = at === list.length - 1;
+      /* the next and previous photos are fetched ahead */
+      [at + 1, at - 1].forEach(k => { if (list[k]) { const im = new Image(); im.decoding = 'async'; im.src = big(list[k]); } });
+    };
+    if (!dir || REDUCED) { paint(); return; }
+    stage.classList.add(dir > 0 ? 'go-l' : 'go-r');
+    setTimeout(() => {
+      paint();
+      stage.classList.add(dir > 0 ? 'go-r' : 'go-l');
+      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('go-l', 'go-r')));
+    }, 180);
+  };
+  const move = d => { const k = at + d; if (k >= 0 && k < list.length) show(k, d); };
+  const keys = e => {
+    if (MODALS[MODALS.length - 1] !== m) return;
+    if (e.key === 'ArrowRight') { move(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { move(-1); e.preventDefault(); }
+  };
+  m.close = () => {
+    if (m.closed) return;
+    m.closed = true;
+    back.classList.remove('open');
+    document.removeEventListener('keydown', keys);
+    const i = MODALS.indexOf(m); if (i >= 0) MODALS.splice(i, 1);
+    setTimeout(() => back.remove(), 400);
+  };
+  $('.pv-x', back).onclick = m.close;
+  if (list.length > 1) { $('.pv-nav.prev', back).onclick = () => move(-1); $('.pv-nav.next', back).onclick = () => move(1); }
+  /* a swipe moves to the next or previous photo */
+  let sx = null, sy = 0;
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; sx = e.clientX; sy = e.clientY; });
+  stage.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    sx = null;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 90) move(dx < 0 ? 1 : -1);
   });
+  document.addEventListener('keydown', keys);
+  $('#modals').appendChild(back);
+  MODALS.push(m);
+  show(at, 0);
+  requestAnimationFrame(() => requestAnimationFrame(() => back.classList.add('open')));
+  return m;
 }
 
 /* ---------------- Simple ⇄ Modern: a staged, cinematic switch ----------------
@@ -11706,7 +11841,7 @@ function dpDraw(el, key, d) {
   });
   const focusPin = g => {
     const shown = page._shown || [];
-    if (DP.view === 'list') { openPhoto(shown[g.idx[0]], afterDelete); return; }
+    if (DP.view === 'list') { openPhoto(shown[g.idx[0]], afterDelete, { list: shown }); return; }
     const tiles = g.idx.map(i => $('#dpBody .ph[data-ph="' + i + '"]', page)).filter(Boolean);
     if (!tiles.length) return;
     tiles[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -11840,7 +11975,7 @@ function dpDraw(el, key, d) {
         { key: 'lat', label: 'Location', cls: 'nw', html: p => (p.lat ? fmtNum(p.lat, 5) + ', ' + fmtNum(p.lng, 5) : '<span class="soft">none</span>') },
         { key: 'file', label: 'File' },
         { key: 'sid', label: 'No.', cls: 'nw' }
-      ], { rows: shown, limit: 200, sortKey: 'taken', sortDir: -1, onRow: p => openPhoto(p, afterDelete) });
+      ], { rows: shown, limit: 200, sortKey: 'taken', sortDir: -1, onRow: p => openPhoto(p, afterDelete, { list: shown }) });
       return;
     }
     /* pictures: one collage per waterway, newest upload first */
