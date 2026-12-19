@@ -1705,7 +1705,7 @@ body.classic .dp-map-card{border-radius:0;box-shadow:none;padding:6px}
 body.classic #dpMap{border-radius:0}
 /* the Collage button lives in the header; on a small phone it moves into the Daily photos bar, so the name keeps its room */
 #dpLayBtn,#dpDateBtn{display:none}
-@media(max-width:520px){
+@media(max-width:700px){
   #topDaily{display:none!important}
   #dpLayBtn,#dpDateBtn{display:inline-flex}
   #dpLayBtn span,#dpDateBtn span{display:none}
@@ -1743,11 +1743,14 @@ body.classic #dpMap{border-radius:0}
 }
 /* the − / + in the Daily photos bar: only on a phone, where the header has no room for it */
 .bar-sizer{display:none}
-/* phone: "Daily photos" on its own line, the tools (icons, and the size) in one row under it */
-@media(max-width:520px){
+/* a phone or a folded phone: the − / + sits in the Daily photos bar, so the header keeps the portal's name whole */
+@media(max-width:700px){
   .bar-sizer{display:inline-flex;height:34px}
   .bar-sizer button{width:28px}
   .bar-sizer b{min-width:36px;font-size:12px}
+}
+/* phone: "Daily photos" on its own line, the tools (icons, and the size) in one row under it */
+@media(max-width:520px){
   .dp-title{flex:1 1 100%!important}
   .dp-tools{flex:1 1 100%;margin-left:0}
 }
@@ -2577,6 +2580,10 @@ body.classic.side-mini .app{grid-template-columns:44px minmax(0,1fr)}
 body.classic.side-mini .side{padding:6px 4px 32px}
 body.classic.side-mini .nav a{padding:4px 2px}
 body.classic.side-mini .nav-sep{border-top:1px solid #C8C8C8;margin:6px 2px}
+/* "Icons only" is a choice for the side menu, which a phone does not show. A device that folds
+   (wide with the side menu, then narrow) keeps the choice; on the narrow screen the page must
+   still take the whole width, not the 80 px column the small menu had. */
+@media(max-width:960px){ body.side-mini .app,body.classic.side-mini .app{grid-template-columns:minmax(0,1fr)} }
 /* the header */
 .top-fold{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);display:grid;place-items:center;cursor:pointer;
   transition:transform .45s var(--ease),background .3s,color .3s}
