@@ -638,8 +638,11 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 @keyframes dpCardIn{from{opacity:0;transform:translate3d(var(--dx,0px),16px,0)}to{opacity:1;transform:none}}
 @keyframes dpTileIn{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
 @keyframes dpNumIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#dpBody.dp-enter>*{animation:dpCardIn .7s cubic-bezier(.16,1,.3,1) var(--dd,0s) both}
-#dpBody.dp-enter .ph,#dpBody.dp-enter tbody tr{animation:dpTileIn .75s cubic-bezier(.16,1,.3,1) var(--td,0s) both}
+.en-wait{opacity:0}
+.ph-enter .en-card{animation:dpCardIn .7s cubic-bezier(.16,1,.3,1) var(--dd,0s) both}
+.ph-enter .en-tile{animation:dpTileIn .75s cubic-bezier(.16,1,.3,1) var(--td,0s) both}
+.ph-enter.soft .en-tile{animation-name:dpTileSoft;animation-duration:.6s}
+@keyframes dpTileSoft{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 #dpBody.dp-leave>*{opacity:0;transform:translate3d(calc(var(--dx,0px) * -1),-8px,0);transition:opacity .26s ease,transform .32s ease;pointer-events:none}
 .dp-num-in .dp-stat b{animation:dpNumIn .55s cubic-bezier(.16,1,.3,1) both}
 .dp-num-in .dp-stat:nth-child(2) b{animation-delay:.05s} .dp-num-in .dp-stat:nth-child(3) b{animation-delay:.1s} .dp-num-in .dp-stat:nth-child(4) b{animation-delay:.15s}
@@ -3722,7 +3725,7 @@ function photoGrid(photos, start) {
   return '<div class="photos-grid">' + photos.map((p, i) => {
     const when = p.taken || p.uploaded, full = dateLabel(when);
     return '<div class="ph" data-ph="' + ((start || 0) + i) + '" tabindex="0"' + (when ? ' title="' + esc((p.taken ? 'Taken ' : 'Uploaded ') + full) + '"' : '') +
-      '><img loading="lazy" alt="" src="' + esc(p.url) + '=w400" onerror="this.parentNode.classList.add(\'broken\');this.remove()">' +
+      '><img class="fi" loading="lazy" alt="" src="' + esc(p.url) + '=w400" onload="this.classList.add(\'ld\')" onerror="this.parentNode.classList.add(\'broken\');this.remove()">' +
       '<div class="cap">' + esc(full.split(' · ')[0]) + '</div></div>';
   }).join('') + '</div>';
 }
@@ -9532,6 +9535,7 @@ ROUTES.photos = async (el, args) => {
       '<div class="small muted">' + Math.min(12, d.photos.length) + ' latest of ' + fmtNum(d.photos.length, 0) + '</div></div></div>' + photoGrid(d.photos.slice(0, 12)) + '</div>' +
     '</div></div>';
   bindPhotoGrid(el, d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p)), () => { dropWaterwayCache(w.name); route(); });
+  { const g = $('.photos-grid', el); if (g) { dpImgsReady(g); photosEnter(g, 0, { first: true, cards: 'self' }); } }
   /* when a batch of this waterway finishes uploading, show the new photos */
   onCleanup(outboxOn(ev => {
     if (!ev || !ev.item || norm(ev.item.title) !== norm(w.name)) return;
@@ -9582,6 +9586,10 @@ ROUTES.photos = async (el, args) => {
           '<button class="btn ghost xs icon" data-act="del" aria-label="Remove">' + ic('trash') + '</button></div>') +
         '</div></div>';
     }).join('');
+    const fresh = $$('.pcard', cards).filter(c => { const it = P.items.find(x => x.id === c.dataset.id); return it && !it._in; });
+    P.items.forEach(it => { it._in = true; });
+    if (fresh.length && !REDUCED && !isSimple()) fresh.forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(14px) scale(.97)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'none' }],
+      { duration: 650, delay: Math.min(k, 16) * 60, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
     $$('.pcard', cards).forEach(c => {
       const it = P.items.find(x => x.id === c.dataset.id);
       $$('[data-act]', c).forEach(b => {
@@ -13840,8 +13848,8 @@ function dpDraw(el, key, d) {
   $('#dpDate', page).onchange = e => goDay(e.target.value);
   const bindDays = () => $$('.dp-dates .day', page).forEach(b => { b.onclick = () => goDay(b.dataset.d); });
   bindDays();
-  $$('#dpView button', page).forEach(b => { b.onclick = () => { DP.view = b.dataset.v; $$('#dpView button', page).forEach(x => x.classList.toggle('on', x === b)); draw(); }; });
-  $('#dpRegion', page).onchange = e => { DP.abbr = e.target.value; draw(); };
+  $$('#dpView button', page).forEach(b => { b.onclick = () => { if (DP.view === b.dataset.v) return; DP.view = b.dataset.v; $$('#dpView button', page).forEach(x => x.classList.toggle('on', x === b)); draw('same'); }; });
+  $('#dpRegion', page).onchange = e => { DP.abbr = e.target.value; draw('same'); paintMap(); };
   $('#dpPdf', page).onclick = () => photoReportMenu(d, DP.abbr);
   $('#dpZip', page).onclick = () => zipDay(page._shown || [], d.date, DP.abbr, d.more);
   $('#dpLayBtn', page).onclick = () => dpLayoutNext();
@@ -14068,7 +14076,7 @@ function dpDraw(el, key, d) {
         (d.latest && d.latest !== d.date ? '<button class="btn primary" id="dpLatest">' + ic('image') + 'Show ' + esc(dateLabel(d.latest)) + '</button>' : '') + '</div></div>';
       const b = $('#dpLatest', page);
       if (b) b.onclick = () => go('/daily/' + d.latest);
-      if (enter) dpEnter(body, enter);
+      if (enter) photosEnter(body, typeof enter === 'number' ? enter : 0, { first: enter === 'first' });
       return;
     }
     if (DP.view === 'list') {
@@ -14083,7 +14091,7 @@ function dpDraw(el, key, d) {
         { key: 'file', label: 'File' },
         { key: 'sid', label: 'No.', cls: 'nw' }
       ], { rows: shown, limit: 200, sortKey: 'taken', sortDir: -1, onRow: p => openPhoto(p, afterDelete, { list: shown }) });
-      if (enter) dpEnter(body, enter);
+      if (enter) photosEnter(body, typeof enter === 'number' ? enter : 0, { first: enter === 'first' });
       return;
     }
     /* pictures: one collage per waterway, newest upload first */
@@ -14111,7 +14119,7 @@ function dpDraw(el, key, d) {
     page._sections = groups.map(g => g.items.map(x => x.i));
     page._focus = null;
     dpImgsReady(body);
-    if (enter) dpEnter(body, enter);
+    if (enter) photosEnter(body, typeof enter === 'number' ? enter : 0, { first: enter === 'first' });
     requestAnimationFrame(() => { markTall(); onScroll(); });
   };
 
@@ -14168,7 +14176,7 @@ function dpDraw(el, key, d) {
   page._rescroll = () => { window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', markTall); onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', markTall); }); page._focus = null; onScroll(); };
   page._draw = enter => { draw(enter); paintMap(); };
   mapClasses();
-  page._draw(1);
+  page._draw('first');
   /* ← and → on the keyboard: the day before / after with photos */
   page._arm = () => {
     const keys = e => {
@@ -14279,7 +14287,7 @@ function dpDraw(el, key, d) {
     if (d.days.some(x => x.date === target)) paintStrip(d, target, true);
     $$('.dp-dates .day', page).forEach(b => b.classList.toggle('busy', b.dataset.d === target));
     body.style.setProperty('--dx', (dir * 18) + 'px');
-    body.classList.remove('dp-enter'); body.classList.add('dp-leave');
+    clearTimeout(body._enterT); body.classList.remove('ph-enter', 'soft'); body.classList.add('dp-leave');
     const top = page.getBoundingClientRect().top + window.scrollY - 70;
     if (window.scrollY > top + 260) { try { window.scrollTo({ top: Math.max(0, top), behavior: REDUCED ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, top)); } }
     const leaveDone = sleep(REDUCED ? 0 : 260);
@@ -14336,34 +14344,80 @@ function dpInPlace() {
 function dpImgsReady(root) {
   $$('img.fi:not(.ld)', root).forEach(im => { if (im.complete && im.naturalWidth) im.classList.add('ld'); });
 }
-/* The entrance: each waterway card a moment after the one above it, and inside it each picture
-   in reading order (top row first, left to right). Only what is on screen waits its turn. */
-function dpEnter(body, dir) {
-  if (!body || REDUCED || isSimple()) return;
-  body.classList.remove('dp-enter', 'dp-leave');
-  body.style.setProperty('--dx', ((dir || 1) * 18) + 'px');
-  void body.offsetWidth;
-  const vh = innerHeight, cards = Array.from(body.children);
-  let last = 0;
-  cards.forEach((c, gi) => {
+/* The entrance of photos, wherever they show (Daily photos, a site, a waterway, Photo Uploading):
+   each card a moment after the one above it, and inside it each picture in reading order
+   (top row first, left to right). Only what is on screen waits its turn.
+   o.cards: which elements are the cards (default: the box's own children)
+   o.soft: the pictures only, a gentle fade (a new collage or size of the same photos)
+   o.first: the first drawing of a page; a quiet redraw of the same page is left still */
+function dpEnter(body, dir) { photosEnter(body, dir); }
+function photosEnter(box, dir, o) {
+  o = o || {};
+  if (!box || REDUCED || isSimple() || !document.body.contains(box)) return;
+  if (o.first && box.closest('.view.quiet')) return;
+  clearTimeout(box._enterT);
+  if (box._io) { box._io.disconnect(); box._io = null; }
+  $$('.en-wait', box).forEach(x => x.classList.remove('en-wait'));
+  box.classList.remove('ph-enter', 'soft', 'dp-leave');
+  $$('.en-card', box).forEach(c => c.classList.remove('en-card'));
+  $$('.en-tile', box).forEach(t => t.classList.remove('en-tile'));
+  box.style.setProperty('--dx', ((dir || 0) * 18) + 'px');
+  void box.offsetWidth;
+  const vh = innerHeight;
+  let cards = o.cards === 'self' ? [box] : o.cards ? $$(o.cards, box) : Array.from(box.children);
+  if (!cards.length) cards = [box];
+  let last = 0, gi = 0;
+  const later = [];                                          // below the screen: they come in when scrolled to
+  cards.forEach(c => {
     const r = c.getBoundingClientRect();
-    const seen = r.top < vh * 1.05;
-    const cd = seen ? Math.min(gi * 0.11, 0.44) : 0.3;
-    c.style.setProperty('--dd', cd.toFixed(3) + 's');
-    const tiles = $$('.ph, tbody tr', c).map(t => ({ t: t, r: t.getBoundingClientRect() }))
+    if (r.bottom < -40 || r.height === 0) return;            // above the screen or hidden: shown as it is
+    const seen = r.top < vh * 1.02;
+    const cd = o.soft || !seen ? 0 : Math.min(gi++ * 0.11, 0.44);
+    if (!o.soft && c !== box) {
+      if (seen) { c.style.setProperty('--dd', cd.toFixed(3) + 's'); c.classList.add('en-card'); }
+      else { c.classList.add('en-wait'); later.push(c); }
+    }
+    const tiles = $$('.ph, .pcard, tbody tr', c).map(t => ({ t: t, r: t.getBoundingClientRect() }))
+      .filter(x => x.r.bottom > -40)
       .sort((a, b) => (Math.round(a.r.top / 30) - Math.round(b.r.top / 30)) || (a.r.left - b.r.left));
     let k = 0;
     tiles.forEach(x => {
-      const on = x.r.top < vh * 1.05;
-      const td = cd + 0.14 + (on ? Math.min(k++, 18) * 0.055 : 0.2);
+      if (x.r.top >= vh * 1.02) { x.t.classList.add('en-wait'); later.push(x.t); return; }
+      const td = (o.soft ? 0 : cd + 0.14) + Math.min(k++, 18) * (o.soft ? 0.035 : 0.055);
       x.t.style.setProperty('--td', td.toFixed(3) + 's');
-      if (on) last = Math.max(last, td);
+      x.t.classList.add('en-tile');
+      last = Math.max(last, td);
     });
     last = Math.max(last, cd);
   });
-  body.classList.add('dp-enter');
-  clearTimeout(body._enterT);
-  body._enterT = setTimeout(() => body.classList.remove('dp-enter'), (last + 0.9) * 1000);
+  if (later.length) {
+    if (!('IntersectionObserver' in window)) later.forEach(x => x.classList.remove('en-wait'));
+    else {
+      const io = box._io = new IntersectionObserver(list => {
+        const now = list.filter(e => e.isIntersecting).map(e => ({ t: e.target, r: e.boundingClientRect }))
+          .sort((a, b) => (Math.round(a.r.top / 30) - Math.round(b.r.top / 30)) || (a.r.left - b.r.left));
+        let k = 0;
+        const cardIn = now.some(x => !x.t.classList.contains('ph') && !x.t.classList.contains('pcard') && x.t.tagName !== 'TR');
+        now.forEach(x => {
+          io.unobserve(x.t);
+          x.t.classList.remove('en-wait');
+          if (!document.body.contains(x.t)) return;
+          const card = !x.t.classList.contains('ph') && !x.t.classList.contains('pcard') && x.t.tagName !== 'TR';
+          const frames = card ? [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }]
+            : [{ opacity: 0, transform: 'translateY(14px) scale(.96)', filter: 'blur(5px)' }, { opacity: 1, transform: 'none', filter: 'none' }];
+          x.t.animate(frames, { duration: card ? 700 : 750, delay: card ? 0 : (cardIn ? 140 : 0) + Math.min(k++, 12) * 55, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+        });
+      }, { rootMargin: '0px 0px -6% 0px' });
+      later.forEach(x => io.observe(x));
+    }
+  }
+  box.classList.add('ph-enter');
+  if (o.soft) box.classList.add('soft');
+  box._enterT = setTimeout(() => {
+    box.classList.remove('ph-enter', 'soft');
+    $$('.en-card', box).forEach(c => c.classList.remove('en-card'));
+    $$('.en-tile', box).forEach(t => t.classList.remove('en-tile'));
+  }, (last + 0.95) * 1000);
 }
 /* the placeholder while a day is fetched: two cards with soft moving light */
 function dpSkeleton() {
@@ -14380,16 +14434,19 @@ function dpSizeStyle() {
   return '--cw:' + cols + ';--cp:' + phone + ';--pmax:' + (DP.size === 75 ? '75%' : '100%');
 }
 /* The "Collage" button at the top: each click moves to the next arrangement. */
-function dpRedraw() {
+function dpRedraw(soft) {
   const pg = $('.dp');
-  if (pg && pg._draw) { const y = window.scrollY; pg._draw(); try { window.scrollTo(0, y); } catch (e) { /* ignore */ } }
+  if (pg && pg._draw) {
+    const y = window.scrollY; pg._draw(); try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+    if (soft) photosEnter($('#dpBody', pg) || pg, 0, { soft: true, cards: '.pgroup, .sp-day' });
+  }
   dpButtons();
 }
 function dpLayoutNext() {
   const i = DP_LAYOUTS.findIndex(x => x.id === DP.layout);
   DP.layout = DP_LAYOUTS[(i + 1) % DP_LAYOUTS.length].id;
   try { localStorage.setItem('okb-dp-layout', DP.layout); } catch (e) { /* ignore */ }
-  dpRedraw();
+  dpRedraw(true);
   toast('Collage: ' + DP_LAYOUTS.find(x => x.id === DP.layout).label);
 }
 /* − / + : the size of the pictures */
@@ -14398,7 +14455,7 @@ function dpSizeStep(dir) {
   if (DP_SIZES[n] === DP.size) return;
   DP.size = DP_SIZES[n];
   try { localStorage.setItem('okb-dp-size', String(DP.size)); } catch (e) { /* ignore */ }
-  dpRedraw();
+  dpRedraw(true);
 }
 /* the header buttons show the current choice */
 function dpButtons() {
@@ -14946,6 +15003,8 @@ function waterwayPhotos(box, photos, reload) {
   };
   box._draw = draw;
   draw();
+  dpImgsReady(box);
+  photosEnter(box, 0, { first: true, cards: '.sp-day' });
 }
 
 /* ---------------- one site ---------------- */
@@ -15078,6 +15137,7 @@ async function sitePage(el, abbrIn, siteIn) {
 
   page._draw = draw;
   draw();
+  photosEnter(body, 0, { first: true });
   $$('#spJump .chip', page).forEach(c => {
     c.onclick = () => { const s = $$('#dpBody .pgroup', page)[+c.dataset.j]; if (s) s.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' }); };
   });
