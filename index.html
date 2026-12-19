@@ -829,6 +829,177 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
 .dp-dates-btn:not(.on) svg{opacity:.55}
 .ph:hover .stamp,.ph:focus-visible .stamp{background:rgba(7,27,69,.82)}
 .photo-view{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr);gap:16px;align-items:start}
+/* ---------- Admin ▸ Waterway requests ▸ Waiting: the approval queue ---------- */
+.aq{display:flex;flex-direction:column;gap:12px;min-width:0}
+.aq-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aq-top .h3{margin:0}
+.aq-n{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:rgba(255,255,255,.25);font-size:12px;font-weight:800}
+.btn.ghost .aq-n{background:#EEF3FB;color:var(--navy)}
+.aq-flagtxt{color:#B45309;font-weight:700}
+.aq-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.aq-bar .input{height:38px;font-size:13.5px}
+.aq-bar select.input{width:auto;min-width:140px;padding-right:30px}
+.aq-q{flex:1 1 260px;min-width:220px}
+.aq-tw{min-width:0}
+.aq-tbl{max-height:min(46vh,520px);overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(10,42,102,.06)}
+.aq-t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.aq-t thead th{position:sticky;top:0;z-index:2;background:#F3F6FB;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;text-align:left;
+  padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.aq-t td{padding:8px 10px;border-bottom:1px solid var(--line-2,#EDF1F7);white-space:nowrap;color:var(--navy-900);vertical-align:middle}
+.aq-t .r{text-align:right}
+.aq-t .c-n{width:30px;color:var(--muted);text-align:center;font-weight:700}
+.aq-t .c-s{width:30px;text-align:center}
+.aq-t .c-name{white-space:normal;min-width:200px;max-width:340px}
+.aq-t .c-name b{font-weight:800}
+.aq-t .c-dec{width:1%}
+.aq-t .mono,.aq .mono{font-family:ui-monospace,Consolas,monospace;font-weight:700;letter-spacing:.3px}
+.aq-t tbody tr{cursor:pointer;transition:background .2s,opacity .35s,transform .35s}
+.aq-t tbody tr:hover{background:#F7F9FD}
+.aq-t tbody tr.on{background:#E6F0FF}
+.aq-t tbody tr.on td:first-child{box-shadow:inset 3px 0 0 var(--navy)}
+.aq-t tbody tr.leaving{opacity:0;transform:translateX(24px)}
+.aq-compact .aq-t td{padding-top:4px;padding-bottom:4px}
+.aq-compact .aq-t .btn.sm{height:28px;font-size:12.5px}
+.aq-roomy .aq-t td{padding-top:14px;padding-bottom:14px}
+.aq-t input[type=checkbox],.aq-cards input[type=checkbox]{width:17px;height:17px;accent-color:var(--navy);cursor:pointer}
+.aq-btns{display:flex;gap:0;align-items:center}
+.aq-btns .btn{border-radius:0;height:32px}
+.aq-btns .btn:first-child{border-radius:10px 0 0 10px}
+.aq-btns .aq-dd{width:30px;padding:0;border-left:1px solid rgba(255,255,255,.35);border-radius:0 10px 10px 0}
+.aq-btns .btn.danger{margin-left:6px;border-radius:10px;gap:4px}
+.aq-btns .btn.danger .ico{width:15px;height:15px}
+.aq-dd .ico{width:15px;height:15px}
+.aq-wait{font-weight:700}
+.aq-wait.wait{color:#B45309}
+.aq-wait.bad{color:#B42318}
+.aq-chk{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;white-space:nowrap}
+.aq-chk .ico{width:14px;height:14px}
+.aq-chk.ok{color:#137A3A}
+.aq-chk.warn{color:#9A3412;font-weight:700;background:#FFF3DC;padding:2px 8px;border-radius:999px}
+.aq-chk.info{color:#1D4F7C}
+.aq-chk.none{color:var(--muted)}
+.aq-t td small{color:var(--muted)}
+.aq-cards{display:none}
+/* a laptop: the columns that can wait step aside so the Decision buttons stay in view */
+@media(max-width:1800px){
+  .aq-t th:nth-child(8),.aq-t td:nth-child(8),.aq-t th:nth-child(13),.aq-t td:nth-child(13){display:none}
+  .aq-t td:nth-child(9),.aq-t td:nth-child(12){white-space:normal;min-width:104px}
+  .aq-t .aq-btns .btn.danger span{display:none}
+  .aq-t .aq-btns .btn.danger{width:34px;padding:0;justify-content:center}
+}
+@media(max-width:1600px){
+  .aq-t th:nth-child(3),.aq-t td:nth-child(3),.aq-t th:nth-child(11),.aq-t td:nth-child(11){display:none}
+  .aq-t .c-name{min-width:160px}
+  .aq-t td,.aq-t th{padding-left:7px;padding-right:7px}
+}
+@media(max-width:1400px){
+  .aq-t th:nth-child(7),.aq-t td:nth-child(7){display:none}
+  .aq-t .c-name{min-width:140px}
+  .aq-t td:nth-child(9),.aq-t td:nth-child(12){min-width:90px}
+}
+
+.aq-attn{padding:0;overflow:hidden}
+.aq-attn-h{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.aq-attn-h>.ico{transition:transform .3s var(--ease)}
+.aq-attn.open .aq-attn-h>.ico{transform:rotate(180deg)}
+.aq-attn-b{display:none;padding:0 16px 12px}
+.aq-attn.open .aq-attn-b{display:block}
+.aq-attn-r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line-2,#EDF1F7)}
+.aq-attn-r>.ico{width:18px;height:18px;color:#B45309}
+.aq-attn-n{padding-top:8px;display:flex;gap:6px;align-items:center}
+.aq-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+.aq-left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.aq-mapc{position:sticky;top:calc(var(--hdr-h,76px) + 12px)}
+.aq-map{height:min(72vh,720px)!important;border-radius:14px}
+.aq-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+.aq-legend i{display:inline-block;width:18px;height:4px;border-radius:2px;background:#F26522;margin-right:5px;vertical-align:middle}
+.aq-legend i.sel{background:#D62828;height:5px}
+.aq-legend i.ex{background:#2F80FF;height:6px}
+.aq-pin{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#F26522;color:#fff;font:800 12px/1 var(--font);border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.aq-pin.on{background:#D62828;transform:scale(1.25)}
+.aq-title{font-size:20px!important;line-height:1.15}
+.aq-ids{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:13px}
+.aq-ids .aq-mail{color:var(--navy);font-weight:600}
+.aq-ids .btn.copied,.aq .btn.copied{background:#DCFCE7;border-color:#86EFAC;color:#137A3A}
+.aq-decide{margin-top:12px}
+.aq-decide .h4{font:800 16px/1.2 var(--head);text-transform:uppercase;letter-spacing:.3px;color:var(--navy-900)}
+.aq-decide .lbl{display:block;margin:10px 0 5px;font-size:12.5px;font-weight:700;color:var(--navy-900)}
+.aq-bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.aq-split-btn{display:flex}
+.aq-split-btn .btn:first-child{flex:1;border-radius:12px 0 0 12px}
+.aq-split-btn .aq-dd{width:44px;padding:0;border-radius:0 12px 12px 0;border-left:1px solid rgba(255,255,255,.35)}
+.aq-bigbtns .btn{height:44px;justify-content:center}
+.aq-tools{margin-top:10px;gap:8px}
+.aq-rename{display:none;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#F7F9FD}
+.aq-rename.open{display:block}
+.aq-rename .row{gap:8px;flex-wrap:wrap}
+.aq-rename .hint.bad{color:var(--bad)}
+.aq-props{width:100%;border-collapse:collapse;font-size:13px}
+.aq-props th{width:38%;text-align:left;font-weight:600;color:var(--muted);padding:7px 10px 7px 0;border-bottom:1px solid var(--line-2,#EDF1F7);vertical-align:top}
+.aq-props td{padding:7px 0;border-bottom:1px solid var(--line-2,#EDF1F7);color:var(--navy-900);word-break:break-word}
+.aq-menu{position:fixed;z-index:1200;width:280px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(10,42,102,.22);opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .2s,transform .2s}
+.aq-menu.open{opacity:1;pointer-events:auto;transform:none}
+.aq-menu button{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:0;border-radius:10px;background:none;font:600 14px var(--font);color:var(--navy-900);cursor:pointer;text-align:left}
+.aq-menu button:hover:not([disabled]){background:#EEF3FB}
+.aq-menu button[disabled]{opacity:.45;cursor:not-allowed}
+.aq-menu small{display:block;padding:0 10px 4px;color:var(--muted);font-size:12px}
+.aq-stack{position:fixed;left:16px;bottom:16px;z-index:1100;display:flex;flex-direction:column;gap:8px;width:min(400px,calc(100vw - 32px));pointer-events:none}
+.aq-u{position:relative;display:flex;align-items:center;gap:10px;padding:12px 12px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(10,42,102,.22);
+  pointer-events:auto;overflow:hidden;animation:aqIn .35s var(--ease) both;transition:opacity .4s,transform .4s}
+@keyframes aqIn{from{opacity:0;transform:translateY(12px)}}
+.aq-u.out{opacity:0;transform:translateX(-20px)}
+.aq-u .grow{min-width:0}
+.aq-u b{display:block;font-size:14px;color:var(--navy-900)}
+.aq-u span{display:block;font-size:12.5px;color:var(--navy-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aq-u small{display:block;font-size:11.5px;color:var(--muted)}
+.aq-u .tile.ok{background:linear-gradient(145deg,#22C55E,#15803D);color:#fff}
+.aq-u .tile.bad{background:linear-gradient(145deg,#F87171,#DC2626);color:#fff}
+.aq-u.failed{border-color:#F3C2C2}
+.aq-u.done{border-color:#86EFAC}
+.aq-u-line{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--orange);transform-origin:left;animation:aqLine 5s linear both}
+.aq-u.queued .aq-u-line,.aq-u.sending .aq-u-line,.aq-u.done .aq-u-line,.aq-u.failed .aq-u-line{display:none}
+@keyframes aqLine{to{transform:scaleX(0)}}
+.aq-blist{margin:0 0 12px;padding:0 0 0 22px;max-height:40vh;overflow:auto}
+.aq-blist li{padding:6px 0;border-bottom:1px solid var(--line-2,#EDF1F7)}
+.aq-blist li span{display:block;font-size:12.5px;color:var(--muted)}
+.aq-blist li .aq-chk{display:inline-flex;margin-top:4px}
+.aq-pdf-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.aq-opt{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.aq-steps{list-style:none;margin:0 0 12px;padding:0}
+.aq-steps li{display:flex;align-items:center;gap:10px;padding:7px 0;color:var(--muted);font-size:14px}
+.aq-steps li .ico{width:18px;height:18px}
+.aq-steps li.now{color:var(--navy-900);font-weight:700}
+.aq-steps li.done{color:#137A3A}
+.aq-steps em{font-style:normal;font-weight:500;color:var(--muted)}
+.aq-pbar{height:8px;border-radius:999px;background:#EEF3FB;overflow:hidden}
+.aq-pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--orange),#FF9A5C);transition:width .4s var(--ease)}
+@media(max-width:1100px){
+  .aq-split{grid-template-columns:minmax(0,1fr)}
+  .aq-mapc{position:static;order:-1}
+  .aq-map{height:52vh!important}
+}
+@media(max-width:820px){
+  .aq-tbl{display:none}
+  .aq-cards{display:flex;flex-direction:column;gap:10px}
+  .aq-card{display:flex;gap:10px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 16px rgba(10,42,102,.06);cursor:pointer}
+  .aq-card.on{border-color:var(--navy);box-shadow:0 0 0 2px rgba(13,71,161,.25)}
+  .aq-card .grow{min-width:0}
+  .aq-card .aq-btns{margin-top:10px}
+  .aq-cs{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .aq-cs i{font-style:normal;font-weight:800;color:var(--muted);font-size:12px}
+  .aq-bar select.input{flex:1 1 45%;min-width:0}
+  .aq-pdf-grid{grid-template-columns:1fr}
+  .aq-bigbtns{grid-template-columns:1fr}
+  .aq-top>.grow{flex:1 1 100%}
+  .aq-top>.row{flex:1 1 100%}
+  .aq-top>.row .btn{flex:1 1 auto;justify-content:center}
+  .aq-map{height:40vh!important}
+}
+body.classic .aq-tbl{border-radius:0;box-shadow:none}
+body.classic .aq-t thead th{background:#E8E8E8;color:#000}
+body.classic .aq-t tbody tr.on{background:#CDE3FF}
+body.classic .aq-u{border-radius:4px}
+
 /* ---- the photo viewer: the photo nearly full screen, its details in one row at the bottom ---- */
 .pv{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:rgba(4,11,26,.975);opacity:0;transition:opacity .35s var(--ease)}
 .pv.open{opacity:1}
@@ -10471,6 +10642,12 @@ async function viewMemo(a) {
 /* ---------------- waterway requests ---------------- */
 async function adminRequests(body, status) {
   const filters = [['PENDING', 'Waiting'], ['APPROVED', 'Approved'], ['REJECTED', 'Rejected'], ['ALL', 'All']];
+  if (status === 'PENDING') {
+    const chips = '<div class="filters"><div class="chips">' + filters.map(f => '<button class="chip' + (status === f[0] ? ' on' : '') + '" data-s="' + f[0] + '">' + f[1] + '</button>').join('') + '</div></div>';
+    await aqWorkspace(body, chips);
+    $$('.chip', body).forEach(c => { c.onclick = () => go('/admin/requests/' + c.dataset.s); });
+    return;
+  }
   /* Under "Waiting", the requests still in the Registration Portal's own list come second.
      They load by themselves, so this app's own list never waits for the other server. */
   const waiting = status === 'PENDING';
@@ -10989,7 +11166,7 @@ function rpDrawLink(el, d) {
       pass.value = '';
       toast('Linked. The Registration Portal\'s waiting list now shows here.', 'ok');
       S.cache.adminOverview = null;
-      regPortalSection(el);
+      if (el._after) el._after(); else regPortalSection(el);
     } catch (err) {
       btn.disabled = false;
       $('span', btn).textContent = 'Link';
@@ -11168,6 +11345,1744 @@ async function rpDecide(it, action, m, btn, sectionEl) {
   toast(error, 'bad', 8000);
   if (r && r.duplicate && nameBox) nameBox.focus();
   return false;
+}
+
+/* =====================================================================
+   WAITING FOR APPROVAL  (Admin console ▸ Waterway requests ▸ Waiting)
+   The approval page of the Registration Portal, brought into the portal:
+   one table of every request still waiting, from the Registration Portal
+   and from this portal, with filters, a map, the duplicate check, approve
+   or reject (5 seconds to undo, then saved one at a time), approve several
+   at once, and a PDF briefer for the approving authority.
+   Registration Portal requests are decided by its own server, through
+   adminRegPortalDecide, so its rules, receipts and SSOT copy stay the same.
+   ===================================================================== */
+const AQ = {
+  items: [], view: [], sel: '', skip: new Set(), attention: [], rp: null, rpError: '', own: [],
+  f: { q: '', region: '', type: '', mode: '', check: '', sort: 'oldest' },
+  asOf: 0, body: null, map: null, layer: null, segs: {}, segBusy: {},
+  Q: new Map(), line: [], lineBusy: false, seq: 0, dirty: false, timers: [], attnOpen: false, loading: false
+};
+const AQ_UNDO_MS = 5000;
+const AQ_ROWH = { compact: 'Compact', normal: 'Normal', roomy: 'Roomy' };
+function aqPref(k, d) { try { return localStorage.getItem('okb-aq-' + k) || d; } catch (e) { return d; } }
+function aqPrefSet(k, v) { try { localStorage.setItem('okb-aq-' + k, v); } catch (e) { /* private mode */ } }
+AQ.f.sort = aqPref('sort', 'oldest');
+AQ.rowh = aqPref('rowh', 'normal');
+
+/* ---------- one shape for both kinds of request ---------- */
+function aqFromRp(it) {
+  const g = it.geometry || {};
+  return {
+    key: 'rp:' + it.requestId, src: 'rp', raw: it, row: it.row, requestId: it.requestId, ref: it.ref || String(it.requestId).slice(0, 8).toUpperCase(),
+    name: it.name, region: it.region, abbr: it.regionAbbr, site: it.site, type: it.type, mode: it.mode === 'EXTENSION' ? 'EXTENSION' : 'NEW',
+    email: it.submitterEmail, phone: it.submitterPhone, office: '', appliedMs: it.appliedMs || 0, appliedLabel: it.appliedLabel,
+    lengthM: g.lengthM || 0, points: g.points || 0, segCount: g.segmentsCount || (g.segments || []).length, closed: !!g.closed, areaHa: g.areaHa || 0,
+    start: g.start, end: g.end, centroid: g.centroid, segments: g.segments || [], check: it.check || { level: 'none' },
+    emailed: !!it.approverEmailed, emailedAt: it.approverEmailedAt || ''
+  };
+}
+function aqFromOwn(r) {
+  const ms = r.submitted ? Date.parse(String(r.submitted).replace(' ', 'T') + ':00+08:00') || 0 : 0;
+  const segs = AQ.segs[r.id] || null;
+  const first = segs && segs.length ? segs[0][0] : null, lastSeg = segs && segs.length ? segs[segs.length - 1] : null;
+  return {
+    key: 'own:' + r.id, src: 'own', raw: r, requestId: r.id, ref: String(r.id).split('-').pop().slice(-8).toUpperCase(),
+    name: r.name, region: r.region, abbr: r.abbr, site: r.site, type: r.type, mode: r.mode === 'EXTENSION' ? 'EXTENSION' : 'NEW',
+    email: r.by, phone: '', office: r.office, appliedMs: ms, appliedLabel: r.submitted ? dateLabel(r.submitted) : '',
+    lengthM: r.length || 0, points: r.points || 0, segCount: r.segments || 1, closed: false, areaHa: 0,
+    start: first, end: lastSeg ? lastSeg[lastSeg.length - 1] : null, centroid: first, segments: segs, check: { level: 'none', portal: true },
+    parent: r.parent, city: r.city, province: r.province, newSite: r.newSite, remarks: r.remarks, emailed: false, emailedAt: ''
+  };
+}
+const aqDays = it => (it.appliedMs ? Math.max(0, Math.floor((Date.now() - it.appliedMs) / 86400000)) : null);
+const aqWaitShort = it => { const d = aqDays(it); return d === null ? '—' : d === 0 ? 'Today' : rpPlural(d, 'day'); };
+const aqWaitLong = it => { const d = aqDays(it); return d === null ? 'Date unknown' : d === 0 ? 'Filed today' : 'Waiting ' + rpPlural(d, 'day'); };
+const aqTone = it => { const d = aqDays(it); return d === null ? '' : d >= 14 ? 'bad' : d >= 7 ? 'wait' : ''; };
+const aqLen = it => (it.closed ? fmtNum(it.areaHa, 2) + ' ha' : it.lengthM >= 100000 ? fmtNum(it.lengthM / 1000, 0) + ' km' : fmtNum(it.lengthM / 1000, 2) + ' km');
+const aqFlagged = it => (it.check && it.check.level) === 'warn';
+const aqModeLabel = it => (it.mode === 'EXTENSION' ? 'Extension' : 'New');
+const aqCheckShort = it => (it.src === 'own' ? 'Not run (sent through this portal)' : rpCheckShort(it));
+const aqApplied = it => (it.appliedMs ? new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(it.appliedMs)) : (it.appliedLabel || '—'));
+const aqLive = () => AQ.items.filter(i => !AQ.Q.has(i.key));
+const aqCur = () => AQ.items.find(i => i.key === AQ.sel) || null;
+const aqPicked = () => AQ.view.filter(i => !AQ.skip.has(i.key));
+const aqName = v => String(v || '').trim().replace(/\s+/g, ' ').toUpperCase();
+
+/* The duplicate check in plain sentences, for the e-mail to the region (as on the approval page). */
+function aqCheckLines(it) {
+  const c = it.check || {}, out = [];
+  if (it.src === 'own') return ['This request was sent through the OKB Portal; the automated duplicate check runs only on Registration Portal requests.'];
+  if (c.level === 'unavailable') return ['The automated duplicate check could not be run for this request.'];
+  if (c.extension) {
+    const e = c.extension;
+    out.push('This is an extension of ' + e.name + ' (' + e.site + '), which already holds ' + rpPlural(e.points, 'point') + ' across ' + rpPlural(e.segments, 'segment') + '.');
+    if (e.gapMetres >= 0) out.push('The nearest end of the new line is about ' + e.gapMetres + ' m from the registered line' + (e.far ? ', further than ' + c.connectMetres + ' m. Please confirm that it is part of the same waterway.' : '.'));
+  }
+  if (c.unmapped) out.push(c.unmapped.name + ' is already listed under ' + c.unmapped.site + ' in the main file with no line yet; approval would add this line to that entry.');
+  if (c.registryDuplicate) out.push('The same site and name, ' + c.registryDuplicate.name + ' (' + c.registryDuplicate.site + (c.registryDuplicate.region ? ', ' + c.registryDuplicate.region : '') + '), already has a line in the main file. Approving would register it twice.');
+  if (c.overlap) {
+    const o = c.overlap;
+    out.push('About ' + o.percent + '% of the submitted line runs within ' + c.distanceMetres + ' m of ' + o.name + (o.sites && o.sites.length ? ' (' + o.sites.join(', ') + (o.regions && o.regions.length ? '; ' + o.regions.join(', ') : '') + ')' : '') + ', which is already registered in the main file.');
+    if (o.otherRegion) out.push('That existing line is registered under ' + o.otherRegion + ', not under ' + it.region + '. Please confirm that this request is not re-registering another region\'s waterway.');
+  }
+  if (!out.length) out.push('No duplicate or overlap with the main file was found automatically.');
+  return out;
+}
+/* A new message in the mail app, addressed to the submitter, with the details and the check filled in. */
+function aqMailto(it) {
+  const c = it.check || {};
+  const headline = c.level === 'warn' ? 'Possible duplicate / overlap' : c.level === 'info' ? (c.extension ? 'Extension of an existing waterway' : 'Existing entry, not yet mapped') : 'Pending approval';
+  const subject = 'OKB Waterway ' + (it.mode === 'EXTENSION' ? 'Extension' : 'Registration') + ' [' + it.ref + '] ' + it.name + ' - ' + it.site + ', ' + it.region + ' - ' + headline;
+  const lines = ['Good day,', '', 'This concerns the OKB waterway ' + (it.mode === 'EXTENSION' ? 'extension' : 'registration') + ' below, which is pending approval.', '',
+    'Reference: ' + it.ref, 'Name of waterway: ' + it.name, 'Type: ' + (it.type || '-') + (it.closed ? ' (enclosed area)' : ''), 'Site: ' + (it.site || '-'),
+    'Region: ' + it.region, 'Submission: ' + (it.mode === 'EXTENSION' ? 'Extension' : 'New registration'), 'Date and time applied: ' + aqApplied(it),
+    'Line: ' + aqLen(it) + ', ' + rpPlural(it.points || 0, 'point') + ', ' + rpPlural(it.segCount || 0, 'segment'), '',
+    'Reason for this message - duplicate check (' + headline + '):'].concat(aqCheckLines(it).map(s => '- ' + s)).concat(['',
+    c.level === 'warn' ? 'Before a decision is made, kindly review the submitted line against the existing one and reply with your confirmation or correction (withdraw, rename, or file as an extension).'
+      : 'Kindly reply if any of the details above need correcting.', '', 'Thank you.', '', 'OKB Secretariat', 'Bureau of Equipment, DPWH']);
+  return 'mailto:' + encodeURIComponent(it.email || '') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\r\n'));
+}
+async function aqCopy(text, what, btn) {
+  try { await navigator.clipboard.writeText(String(text)); }
+  catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (er) { /* ignore */ } t.remove(); }
+  toast(what + ' copied.', 'ok', 1800);
+  if (btn) { btn.classList.add('copied'); setTimeout(() => btn.classList.remove('copied'), 1300); }
+}
+
+/* ---------- loading ---------- */
+async function aqLoad(quiet, force) {
+  if (AQ.loading) return;
+  AQ.loading = true;
+  const body = AQ.body;
+  const rpP = cachedApi('adminRegPortalList', null, force ? 0 : 60000).then(d => { AQ.rp = d; AQ.rpError = ''; }, err => {
+    if (!/Unknown request/i.test(err.message)) AQ.rpError = err.message;
+  });
+  const ownP = cachedApi('adminRequests', { status: 'PENDING' }, force ? 0 : 60000).then(l => { AQ.own = l || []; }, () => {});
+  await Promise.all([rpP, ownP]);
+  AQ.loading = false;
+  if (!body || !document.body.contains(body)) return;
+  const rpOn = AQ.rp && AQ.rp.connected;
+  AQ.items = (rpOn ? AQ.rp.pending.map(aqFromRp) : []).concat(AQ.own.map(aqFromOwn));
+  AQ.attention = rpOn ? (AQ.rp.attention || []) : [];
+  AQ.asOf = Date.now();
+  if (AQ.rp) { S.cache.regPortal = Object.assign({}, AQ.rp, { _at: Date.now() }); refreshAdminBadge(); }
+  aqDrawLink();
+  aqRender(quiet);
+}
+
+/* The Registration Portal is not linked, or its list did not load */
+function aqDrawLink() {
+  const box = $('#aqLink', AQ.body);
+  if (!box) return;
+  if (AQ.rpError) {
+    box.innerHTML = '<div class="callout bad">' + ic('alert') + '<div class="grow"><b>The Registration Portal\'s list could not be loaded.</b><div class="small">' + esc(AQ.rpError) +
+      ' Requests sent through this portal still show below.</div></div><button class="btn ghost sm" id="aqRetry">' + ic('refresh') + 'Try again</button></div>';
+    $('#aqRetry', box).onclick = () => aqLoad(false, true);
+    return;
+  }
+  if (AQ.rp && AQ.rp.enabled && !AQ.rp.connected) {
+    box.innerHTML = '';
+    const el = document.createElement('div');
+    box.appendChild(el);
+    el._after = () => aqLoad(false, true);
+    rpDrawLink(el, AQ.rp);
+    return;
+  }
+  box.innerHTML = '';
+}
+
+/* ---------- the view: filters and order ---------- */
+function aqCompute() {
+  const f = AQ.f, q = norm(f.q);
+  AQ.view = aqLive().filter(it => {
+    if (f.region && (it.abbr || it.region) !== f.region) return false;
+    if (f.type && norm(it.type) !== norm(f.type)) return false;
+    if (f.mode && it.mode !== f.mode) return false;
+    if (f.check === 'flag' && !aqFlagged(it)) return false;
+    if (f.check === 'clear' && aqFlagged(it)) return false;
+    if (q && ![it.name, it.site, it.region, it.abbr, it.email, it.ref, it.office].some(v => norm(v || '').includes(q))) return false;
+    return true;
+  });
+  const by = {
+    oldest: (a, b) => (a.appliedMs || 0) - (b.appliedMs || 0),
+    newest: (a, b) => (b.appliedMs || 0) - (a.appliedMs || 0),
+    region: (a, b) => String(a.region).localeCompare(String(b.region)) || (a.appliedMs || 0) - (b.appliedMs || 0),
+    name: (a, b) => String(a.name).localeCompare(String(b.name)),
+    flagged: (a, b) => (aqFlagged(b) ? 1 : 0) - (aqFlagged(a) ? 1 : 0) || (a.appliedMs || 0) - (b.appliedMs || 0),
+    longest: (a, b) => (b.lengthM || 0) - (a.lengthM || 0)
+  }[f.sort] || ((a, b) => (a.appliedMs || 0) - (b.appliedMs || 0));
+  AQ.view.sort(by);
+}
+
+/* ---------- the page ---------- */
+async function aqWorkspace(body, chipsHtml) {
+  AQ.body = body;
+  AQ.map = null;
+  body.innerHTML = chipsHtml +
+    '<div class="aq aq-' + AQ.rowh + '">' +
+      '<div class="aq-top"><div class="grow"><div class="h3">Waiting for <em>approval</em></div><div class="small muted" id="aqAsOf">Loading the requests…</div></div>' +
+        '<button class="btn ghost sm" id="aqRefresh" type="button" title="Ask both lists again">' + ic('refresh') + '<span>Refresh</span></button>' +
+        '<button class="btn ghost sm" id="aqPdf" type="button" disabled title="A PDF briefer of the ticked requests for the approving authority">' + ic('download') + '<span>Download PDF</span><b class="aq-n" id="aqPdfN">0</b></button>' +
+        '<button class="btn ok sm" id="aqBulk" type="button" disabled title="Approve every ticked request as sent">' + ic('check') + '<span>Approve selected</span><b class="aq-n" id="aqBulkN">0</b></button></div>' +
+      '<div id="aqLink"></div>' +
+      '<div class="aq-bar">' +
+        '<div class="input-wrap aq-q">' + ic('search') + '<input class="input" id="aqQ" placeholder="Search waterway, site, region, e-mail or ref" value="' + esc(AQ.f.q) + '"></div>' +
+        '<select class="input" id="aqRegion" aria-label="Region"></select>' +
+        '<select class="input" id="aqType" aria-label="Type"></select>' +
+        '<select class="input" id="aqMode" aria-label="Submission"><option value="">New & extensions</option><option value="NEW">New only</option><option value="EXTENSION">Extensions only</option></select>' +
+        '<select class="input" id="aqCheck" aria-label="Duplicate check"><option value="">Flagged & clear</option><option value="flag">Flagged only</option><option value="clear">Clear only</option></select>' +
+        '<select class="input" id="aqSort" aria-label="Order"><option value="oldest">Waiting longest first</option><option value="newest">Newest first</option><option value="flagged">Flagged first</option>' +
+          '<option value="region">Region</option><option value="name">Name A–Z</option><option value="longest">Longest line first</option></select>' +
+        '<select class="input" id="aqRowh" aria-label="Row height">' + Object.keys(AQ_ROWH).map(k => '<option value="' + k + '">Rows: ' + AQ_ROWH[k].toLowerCase() + '</option>').join('') + '</select>' +
+        '<button class="btn ghost sm" id="aqClear" type="button">' + ic('x') + '<span>Clear all</span></button></div>' +
+      '<div class="aq-tw" id="aqTw"><div class="skel" style="height:220px"></div></div>' +
+      '<div id="aqAttn"></div>' +
+      '<div class="aq-split"><div class="aq-left"><section class="card aq-dec" id="aqDec"></section><section class="card aq-det" id="aqDet"></section></div>' +
+        '<section class="card aq-mapc"><div class="card-head">' + tile('layers', 'soft', 'sm') + '<div class="grow"><div class="h3">Map</div></div>' +
+        '<div class="aq-legend"><span><i class="sel"></i>Selected request</span><span><i></i>Other waiting</span><span id="aqLegEx" hidden><i class="ex"></i>Already in the main file</span></div></div>' +
+        '<div class="map aq-map" id="aqMap"></div></section></div>' +
+    '</div>';
+  $('#aqMode', body).value = AQ.f.mode;
+  $('#aqCheck', body).value = AQ.f.check;
+  $('#aqSort', body).value = AQ.f.sort;
+  $('#aqRowh', body).value = AQ.rowh;
+  const later = debounce(() => { AQ.f.q = $('#aqQ', body).value; aqRender(true); }, 160);
+  $('#aqQ', body).oninput = later;
+  $('#aqRegion', body).onchange = e => { AQ.f.region = e.target.value; aqRender(true); };
+  $('#aqType', body).onchange = e => { AQ.f.type = e.target.value; aqRender(true); };
+  $('#aqMode', body).onchange = e => { AQ.f.mode = e.target.value; aqRender(true); };
+  $('#aqCheck', body).onchange = e => { AQ.f.check = e.target.value; aqRender(true); };
+  $('#aqSort', body).onchange = e => { AQ.f.sort = e.target.value; aqPrefSet('sort', AQ.f.sort); aqRender(true); };
+  $('#aqRowh', body).onchange = e => {
+    AQ.rowh = e.target.value; aqPrefSet('rowh', AQ.rowh);
+    const w = $('.aq', body); Object.keys(AQ_ROWH).forEach(k => w.classList.toggle('aq-' + k, k === AQ.rowh));
+  };
+  $('#aqClear', body).onclick = () => {
+    AQ.f = Object.assign(AQ.f, { q: '', region: '', type: '', mode: '', check: '' });
+    $('#aqQ', body).value = ''; ['#aqMode', '#aqCheck'].forEach(s => { $(s, body).value = ''; });
+    aqRender(true);
+  };
+  $('#aqRefresh', body).onclick = () => { toast('Asking both lists again…', '', 1600); aqLoad(true, true); };
+  $('#aqBulk', body).onclick = aqOpenBulk;
+  $('#aqPdf', body).onclick = aqOpenPdf;
+  aqStack();
+  /* keep it fresh: every 2 minutes while nothing is being decided, and a running "updated … ago" */
+  AQ.timers.forEach(clearInterval);
+  AQ.timers = [
+    setInterval(() => {
+      if (!document.body.contains(body)) { AQ.timers.forEach(clearInterval); return; }
+      if (document.visibilityState !== 'visible' || AQ.Q.size || MODALS.length) return;
+      aqLoad(true, true);
+    }, 120000),
+    setInterval(() => { if (document.body.contains(body)) aqAsOf(); }, 30000)
+  ];
+  aqLoad(false);
+}
+function aqAsOf() {
+  const el = $('#aqAsOf', AQ.body);
+  if (!el || !AQ.asOf) return;
+  const mins = Math.floor((Date.now() - AQ.asOf) / 60000);
+  const stamp = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(AQ.asOf));
+  const live = aqLive(), flagged = live.filter(aqFlagged).length;
+  el.innerHTML = '<b>' + rpPlural(live.length, 'request') + '</b> waiting' + (flagged ? ' · <span class="aq-flagtxt">' + flagged + ' flagged</span>' : '') +
+    ' · as of ' + esc(stamp) + ' · updated ' + (mins < 1 ? 'just now' : rpPlural(mins, 'minute') + ' ago') + ' · refreshes every 2 min';
+}
+
+function aqRender(quiet) {
+  const body = AQ.body;
+  if (!body || !document.body.contains(body)) return;
+  /* the region and type lists follow what is waiting */
+  const live = aqLive();
+  const regions = Array.from(new Map(live.map(i => [i.abbr || i.region, i.region])).entries()).sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+  const types = Array.from(new Set(live.map(i => i.type).filter(Boolean))).sort();
+  const rs = $('#aqRegion', body), ts = $('#aqType', body);
+  rs.innerHTML = '<option value="">All regions</option>' + regions.map(r => '<option value="' + esc(r[0]) + '">' + esc(r[1]) + '</option>').join('');
+  ts.innerHTML = '<option value="">All types</option>' + types.map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
+  if (AQ.f.region && !regions.some(r => r[0] === AQ.f.region)) AQ.f.region = '';
+  if (AQ.f.type && types.indexOf(AQ.f.type) < 0) AQ.f.type = '';
+  rs.value = AQ.f.region; ts.value = AQ.f.type;
+  aqCompute();
+  if (!AQ.view.some(i => i.key === AQ.sel)) AQ.sel = AQ.view.length ? AQ.view[0].key : '';
+  aqAsOf();
+  aqTable();
+  aqAttn();
+  aqBarButtons();
+  aqDetail();
+  aqMapDraw(!quiet);
+}
+
+function aqBarButtons() {
+  const n = aqPicked().length;
+  const b = $('#aqBulk', AQ.body), p = $('#aqPdf', AQ.body);
+  if (!b) return;
+  $('#aqBulkN', AQ.body).textContent = n; $('#aqPdfN', AQ.body).textContent = n;
+  b.disabled = !n; p.disabled = !n;
+}
+
+/* ---------- the table (cards on a phone) ---------- */
+function aqTable() {
+  const tw = $('#aqTw', AQ.body);
+  const v = AQ.view;
+  if (!v.length) {
+    tw.innerHTML = '<div class="card"><div class="empty" style="padding:26px 16px">' + tile('check', 'soft', 'lg') +
+      (aqLive().length ? 'No request matches these filters. <button class="link" id="aqClear2" type="button">Clear the filters</button>' : 'No waterway request is waiting for approval.') + '</div></div>';
+    const c2 = $('#aqClear2', tw); if (c2) c2.onclick = () => $('#aqClear', AQ.body).click();
+    return;
+  }
+  const all = v.every(i => !AQ.skip.has(i.key));
+  const chk = it => {
+    const c = it.check || {};
+    return it.src === 'own' ? '<span class="aq-chk none">Not run</span>'
+      : c.level === 'warn' ? '<span class="aq-chk warn">' + ic('alert') + esc(rpCheckShort(it)) + '</span>'
+      : c.level === 'info' ? '<span class="aq-chk info">' + esc(rpCheckShort(it)) + '</span>'
+      : c.level === 'unavailable' ? '<span class="aq-chk none">Check unavailable</span>' : '<span class="aq-chk ok">No overlap found</span>';
+  };
+  const btns = it => '<div class="aq-btns"><button class="btn ok sm" type="button" data-a="approve" data-k="' + esc(it.key) + '">Approve</button>' +
+    '<button class="btn ok sm aq-dd" type="button" data-a="menu" data-k="' + esc(it.key) + '" aria-label="More ways to approve">' + ic('chevd') + '</button>' +
+    '<button class="btn danger sm" type="button" data-a="reject" data-k="' + esc(it.key) + '" title="Reject">' + ic('x') + '<span>Reject</span></button></div>';
+  tw.innerHTML =
+    '<div class="aq-tbl"><table class="aq-t"><thead><tr><th class="c-n"></th><th class="c-s"><input type="checkbox" id="aqAll" aria-label="Tick all"' + (all ? ' checked' : '') + '></th>' +
+      '<th>Ref</th><th class="c-name">Name of waterway</th><th>Region</th><th>Site</th><th>Type</th><th>Submission</th><th>Date &amp; time applied</th><th class="r">Waiting</th>' +
+      '<th class="r">Length</th><th>Duplicate check</th><th>Via</th><th class="c-dec">Decision</th></tr></thead><tbody>' +
+    v.map((it, i) => '<tr data-k="' + esc(it.key) + '" class="' + (it.key === AQ.sel ? 'on' : '') + (aqFlagged(it) ? ' flag' : '') + '">' +
+      '<td class="c-n">' + (i + 1) + '</td><td class="c-s"><input type="checkbox" data-pick="' + esc(it.key) + '" aria-label="Tick ' + esc(it.name) + '"' + (AQ.skip.has(it.key) ? '' : ' checked') + '></td>' +
+      '<td class="mono">' + esc(it.ref) + '</td><td class="c-name"><b>' + esc(it.name) + '</b></td><td title="' + esc(it.region) + '">' + esc(it.abbr ? regionShort(it.abbr) : it.region) + '</td><td>' + esc(it.site) + '</td>' +
+      '<td>' + esc(it.type || '—') + '</td><td>' + aqModeLabel(it) + '</td><td>' + esc(aqApplied(it)) + '</td>' +
+      '<td class="r"><span class="aq-wait ' + aqTone(it) + '">' + esc(aqWaitShort(it)) + '</span></td><td class="r">' + aqLen(it) + '</td><td>' + chk(it) + '</td>' +
+      '<td title="' + (it.src === 'rp' ? 'Registration Portal' + (it.emailed ? ' · approval e-mail sent' : '') : 'OKB Portal') + '">' + (it.src === 'rp' ? 'Reg. Portal' : 'OKB Portal') + '</td><td class="c-dec">' + btns(it) + '</td></tr>').join('') +
+    '</tbody></table></div>' +
+    '<div class="aq-cards">' + v.map((it, i) => '<div class="aq-card' + (it.key === AQ.sel ? ' on' : '') + '" data-k="' + esc(it.key) + '">' +
+      '<label class="aq-cs"><input type="checkbox" data-pick="' + esc(it.key) + '"' + (AQ.skip.has(it.key) ? '' : ' checked') + '><i>' + (i + 1) + '</i></label>' +
+      '<div class="grow"><b>' + esc(it.name) + '</b><div class="small muted">' + esc(it.site) + ' · ' + esc(it.abbr || it.region) + ' · ' + esc(it.type || '') + ' · ' + aqModeLabel(it) + ' · ' + aqLen(it) + '</div>' +
+      '<div class="row wrap mt-8"><span class="aq-wait ' + aqTone(it) + '">' + esc(aqWaitLong(it)) + '</span>' + chk(it) + '</div>' + btns(it) + '</div></div>').join('') + '</div>';
+  $('#aqAll', tw).onchange = e => { v.forEach(it => { if (e.target.checked) AQ.skip.delete(it.key); else AQ.skip.add(it.key); }); aqTable(); aqBarButtons(); };
+  $$('[data-pick]', tw).forEach(c => {
+    c.onclick = e => e.stopPropagation();
+    c.onchange = () => { if (c.checked) AQ.skip.delete(c.dataset.pick); else AQ.skip.add(c.dataset.pick); aqBarButtons(); const a = $('#aqAll', tw); if (a) a.checked = AQ.view.every(i => !AQ.skip.has(i.key)); };
+  });
+  $$('tr[data-k], .aq-card[data-k]', tw).forEach(r => { r.onclick = e => { if (e.target.closest('button,input,label')) return; aqSelect(r.dataset.k, { fly: true }); }; });
+  $$('[data-a]', tw).forEach(b => {
+    b.onclick = e => {
+      e.stopPropagation();
+      const k = b.dataset.k;
+      if (AQ.sel !== k) aqSelect(k, { fly: true });
+      if (b.dataset.a === 'approve') aqDecide('approve');
+      else if (b.dataset.a === 'reject') aqDecide('reject');
+      else aqMenu(b);
+    };
+  });
+}
+
+/* ---------- approved, but not in the main file yet ---------- */
+function aqAttn() {
+  const box = $('#aqAttn', AQ.body), list = AQ.attention;
+  if (!list.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="card aq-attn' + (AQ.attnOpen ? ' open' : '') + '"><button class="aq-attn-h" type="button" id="aqAttnBtn">' + tile('clock', 'orange', 'sm') +
+    '<div class="grow"><b>Approved, but not yet in the main file</b><div class="small muted">' + rpPlural(list.length, 'approved request') + (list.length === 1 ? ' still needs' : ' still need') + ' a look</div></div>' + ic('chevd') + '</button>' +
+    '<div class="aq-attn-b">' + list.map(a => {
+      const failed = a.stage === 'FAILED';
+      return '<div class="aq-attn-r">' + ic(failed ? 'alert' : 'clock') + '<div class="grow"><b>' + esc(a.name) + '</b><div class="small muted">' + esc(a.site) + ' · ' + esc(a.region) + ' · filed ' + esc(a.appliedLabel || '—') + ' · row ' + a.row + '</div></div>' +
+        '<span class="pill ' + (failed ? 'bad' : 'wait') + '">' + esc(a.status || a.stage || 'Waiting') + '</span></div>';
+    }).join('') + '<div class="tiny muted aq-attn-n">' + ic('info') + ' These are already approved, so they are not in the PDF. Check the Status column of RegisteredWaterways; the export bridge retries every minute.</div></div></div>';
+  $('#aqAttnBtn', box).onclick = () => { AQ.attnOpen = !AQ.attnOpen; $('.aq-attn', box).classList.toggle('open', AQ.attnOpen); };
+}
+
+/* ---------- choosing a request ---------- */
+function aqSelect(key, o) {
+  o = o || {};
+  AQ.sel = key || '';
+  $$('#aqTw [data-k]', AQ.body).forEach(el => { if (el.matches('tr,.aq-card')) el.classList.toggle('on', el.dataset.k === AQ.sel); });
+  aqDetail();
+  aqMapDraw(o.fly !== false);
+  if (o.scroll) { const el = $('#aqTw tr[data-k="' + CSS.escape(AQ.sel) + '"]', AQ.body); if (el) el.scrollIntoView({ block: 'nearest' }); }
+}
+/* the line of a request sent through this portal is asked for when it is chosen */
+async function aqNeedSegs(it) {
+  if (it.src !== 'own' || it.segments) return it;
+  if (!AQ.segBusy[it.requestId]) {
+    AQ.segBusy[it.requestId] = api('adminRequest', { requestId: it.requestId }).then(det => {
+      AQ.segs[it.requestId] = det.segments || [];
+      AQ.parent = AQ.parent || {}; AQ.parent[it.requestId] = det.parent || [];
+    }).catch(() => { AQ.segs[it.requestId] = []; });
+  }
+  await AQ.segBusy[it.requestId];
+  const fresh = aqFromOwn(it.raw);
+  Object.assign(it, { segments: fresh.segments, start: fresh.start, end: fresh.end, centroid: fresh.centroid });
+  return it;
+}
+
+function aqDetail() {
+  const dec = $('#aqDec', AQ.body), det = $('#aqDet', AQ.body);
+  if (!dec) return;
+  const it = aqCur();
+  if (!it) {
+    dec.innerHTML = '<div class="card-head">' + tile('check', 'soft', 'sm') + '<div class="grow"><div class="h3">Decision</div></div></div><div class="empty small">Choose a request in the list to see it here.</div>';
+    det.innerHTML = '';
+    return;
+  }
+  const n = AQ.view.indexOf(it) + 1;
+  const ext = it.mode === 'EXTENSION';
+  dec.innerHTML = '<div class="card-head">' + tile(ext ? 'spline' : 'route', aqFlagged(it) ? 'orange' : 'navy', 'sm') + '<div class="grow"><div class="label">Decision</div>' +
+      '<div class="h3 aq-title">' + (n ? '#' + n + ' ' : '') + esc(it.name) + '</div>' +
+      '<div class="small muted">' + esc(it.site) + ' · ' + esc(it.region) + ' · ' + (ext ? 'Extension' : 'New registration') + ' · ' + esc(aqWaitLong(it).toLowerCase()) +
+      (it.src === 'own' ? ' · sent through this portal by ' + esc(it.office || it.email) : '') + '</div></div></div>' +
+    '<div class="aq-ids"><span>Ref <b class="mono">' + esc(it.ref) + '</b></span><button class="btn ghost xs" type="button" data-copy="ref">' + ic('copy') + 'Copy</button>' +
+      (it.email ? '<span class="aq-mail">' + esc(it.email) + '</span>' + (it.email.indexOf('@') > 0 ? '<a class="btn ghost xs" href="' + esc(aqMailto(it)) + '" title="A new message in your mail app with the details and the duplicate check filled in">' + ic('mail') + 'Write e-mail</a>' : '') +
+        '<button class="btn ghost xs" type="button" data-copy="email">' + ic('copy') + 'Copy e-mail</button>' : '') +
+      (it.phone ? '<a href="tel:' + esc(String(it.phone).replace(/[^\d+]/g, '')) + '">' + esc(it.phone) + '</a><button class="btn ghost xs" type="button" data-copy="phone">' + ic('copy') + 'Copy phone</button>' : '') + '</div>' +
+    (it.src === 'rp' ? rpCheckPanel(it) : '<div class="callout">' + ic('info') + '<div class="small">Sent through the OKB Portal. The automated duplicate check runs only on Registration Portal requests; look at the map before deciding.' +
+      (it.newSite ? ' <b>New site:</b> approving adds ' + esc(it.site) + ' to SiteVsRegion.' : '') + '</div></div>') +
+    '<div class="aq-decide"><div class="h4">Decide on this request</div><div class="tiny muted">Takes effect right away, with 5 seconds to undo. ' +
+      (it.src === 'rp' ? 'The Registration Portal sends the receipts, the same as its approval e-mail.' : 'The office sees the decision in its Requests tab.') + '</div>' +
+      '<label class="lbl" for="aqRem">Remarks ' + (it.src === 'own' ? '(needed to reject)' : '(optional)') + '</label>' +
+      '<input class="input" id="aqRem" maxlength="500" placeholder="' + (it.src === 'rp' ? 'Saved in the sheet beside the decision' : 'Shown to the office') + '">' +
+      '<div class="aq-rename" id="aqRename"><label class="lbl" for="aqNewName">New name of the waterway</label>' +
+        '<div class="row"><input class="input grow" id="aqNewName" value="' + esc(it.name) + '" maxlength="160" style="text-transform:uppercase">' +
+        '<button class="btn ok" type="button" id="aqRenameGo">' + ic('check') + 'Approve with this name</button><button class="btn ghost" type="button" id="aqRenameX">Cancel</button></div>' +
+        '<div class="hint" id="aqNameHint"></div></div>' +
+      '<div class="aq-bigbtns"><div class="aq-split-btn"><button class="btn ok" type="button" id="aqApprove">' + ic('check') + 'Approve</button>' +
+        '<button class="btn ok aq-dd" type="button" id="aqApproveMenu" aria-label="More ways to approve">' + ic('chevd') + '</button></div>' +
+        '<button class="btn danger" type="button" id="aqReject">' + ic('x') + 'Reject</button></div>' +
+      '<div class="row wrap aq-tools"><button class="btn ghost sm" type="button" id="aqZoom">' + ic('locate') + 'Zoom to the line</button>' +
+        (it.centroid || it.start ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + (it.centroid || it.start).join(',') + '">' + ic('ext') + 'Open in Google Maps</a>' : '') +
+        (it.check && it.check.existing && it.check.existing.segments && it.check.existing.segments.length ? '<button class="btn ghost sm" type="button" id="aqBoth">' + ic('layers') + 'Show both lines</button>' : '') +
+        '<button class="btn ghost sm" type="button" id="aqUnsel">' + ic('x') + 'Unselect</button></div></div>';
+  const g = it;
+  const row = (k, v) => '<tr><th>' + esc(k) + '</th><td>' + v + '</td></tr>';
+  det.innerHTML = '<div class="card-head">' + tile('file', 'soft', 'sm') + '<div class="grow"><div class="h3">Details</div></div></div><table class="aq-props"><tbody>' +
+    row('Name of waterway', '<b>' + esc(it.name) + '</b>') + row('Submission', ext ? 'Extension' + (it.parent ? ' of ' + esc(it.parent) : '') : 'New registration') + row('Type', esc(it.type || '—')) +
+    row('Proponent (region)', esc(it.region)) + row('Site', esc(it.site) + (it.newSite ? ' <span class="pill wait">New site</span>' : '')) +
+    (it.city ? row('Place', esc(it.city + (it.province ? ', ' + it.province : ''))) : '') +
+    (it.office ? row('Office', esc(it.office)) : '') +
+    row('Submitted by', esc(it.email || '—')) + (it.phone ? row('Phone number', esc(it.phone)) : '') +
+    row('Date & time applied', esc(aqApplied(it))) + row('Waiting', esc(aqWaitLong(it))) +
+    row(it.closed ? 'Area' : 'Length', aqLen(it) + (it.closed ? ' · perimeter ' + fmtNum(it.lengthM / 1000, 2) + ' km' : '')) +
+    row('Points / segments', fmtNum(it.points || 0, 0) + ' / ' + fmtNum(it.segCount || 0, 0)) +
+    (g.start ? row('Start (A)', esc(rpCoord(g.start))) : '') + (g.end && !it.closed ? row('End (B)', esc(rpCoord(g.end))) : '') +
+    (it.src === 'rp' ? row('Approval e-mail', it.emailed ? 'Sent' + (it.emailedAt ? ', ' + esc(it.emailedAt) : '') : 'Not sent yet') : '') +
+    row('Duplicate check', esc(aqCheckShort(it))) + (it.remarks ? row('Remarks from the office', esc(it.remarks)) : '') +
+    row('Reference', '<b class="mono">' + esc(it.ref) + '</b>' + (it.src === 'rp' ? ' <span class="muted">(row ' + it.row + ' of RegisteredWaterways)</span>' : ' <span class="muted">(OKB Portal request)</span>')) +
+    '</tbody></table>';
+  $$('[data-copy]', dec).forEach(b => { b.onclick = () => { const w = b.dataset.copy; aqCopy(w === 'ref' ? it.ref : w === 'email' ? it.email : it.phone, w === 'ref' ? 'Reference' : w === 'email' ? 'E-mail' : 'Phone number', b); }; });
+  $('#aqApprove', dec).onclick = () => aqDecide('approve');
+  $('#aqReject', dec).onclick = () => aqDecide('reject');
+  $('#aqApproveMenu', dec).onclick = e => aqMenu(e.currentTarget);
+  $('#aqZoom', dec).onclick = () => aqMapDraw(true);
+  const both = $('#aqBoth', dec); if (both) both.onclick = () => aqMapDraw(true, true);
+  $('#aqUnsel', dec).onclick = () => { AQ.sel = ''; $$('#aqTw .on', AQ.body).forEach(x => x.classList.remove('on')); aqDetail(); aqMapDraw(false); };
+  $('#aqRenameX', dec).onclick = () => $('#aqRename', dec).classList.remove('open');
+  $('#aqNewName', dec).oninput = aqCheckName;
+  $('#aqRenameGo', dec).onclick = () => { const nm = aqCheckName(); if (nm) aqDecide('approve', nm); };
+  if (it.src === 'own' && !it.segments) aqNeedSegs(it).then(() => { if (aqCur() === it) { aqDetail(); aqMapDraw(true); } });
+}
+function aqCheckName() {
+  const it = aqCur(), input = $('#aqNewName', AQ.body), hint = $('#aqNameHint', AQ.body), go = $('#aqRenameGo', AQ.body);
+  if (!it || !input) return '';
+  const name = aqName(input.value);
+  let bad = '';
+  if (!name) bad = 'Type the new name.';
+  else if (name === aqName(it.name)) bad = 'That is the current name. Use Approve instead.';
+  else if (AQ.items.some(o => o.key !== it.key && aqName(o.name) === name)) bad = 'Another waiting request already uses this name.';
+  hint.className = 'hint' + (bad ? ' bad' : '');
+  hint.innerHTML = bad ? esc(bad) : 'Will be registered as <b>' + esc(name) + '</b>. The line, site, type and region stay as sent.';
+  go.disabled = !!bad;
+  return bad ? '' : name;
+}
+/* Approve ▾ */
+function aqMenu(anchor) {
+  const it = aqCur();
+  if (!it) return;
+  let m = $('#aqMenu');
+  if (!m) { m = document.createElement('div'); m.id = 'aqMenu'; m.className = 'aq-menu'; document.body.appendChild(m); }
+  if (m.classList.contains('open') && m.dataset.for === it.key) { m.classList.remove('open'); return; }
+  const ext = it.mode === 'EXTENSION';
+  m.innerHTML = '<button type="button" data-m="rename"' + (ext ? ' disabled' : '') + '>' + ic('edit') + 'Approve with a new name…</button>' +
+    '<small>' + (ext ? 'Not for an extension: it keeps the name of the waterway it extends.' : 'Correct the name of the waterway, then approve.') + '</small>';
+  m.dataset.for = it.key;
+  const r = anchor.getBoundingClientRect(), w = 280;
+  m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+  m.style.top = (r.bottom + 100 > innerHeight ? r.top - 96 : r.bottom + 6) + 'px';
+  m.classList.add('open');
+  $('[data-m="rename"]', m).onclick = () => {
+    m.classList.remove('open');
+    const box = $('#aqRename', AQ.body);
+    if (!box) return;
+    box.classList.add('open');
+    aqCheckName();
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    setTimeout(() => { const i = $('#aqNewName', AQ.body); if (i) { i.focus(); i.select(); } }, 200);
+  };
+  setTimeout(() => {
+    const off = e => { if (!e.target.closest('#aqMenu') && !e.target.closest('.aq-dd')) { m.classList.remove('open'); document.removeEventListener('click', off, true); } };
+    document.addEventListener('click', off, true);
+  }, 0);
+}
+
+/* ---------- the map ---------- */
+async function aqMapDraw(fly, both) {
+  const el = $('#aqMap', AQ.body);
+  if (!el) return;
+  if (!AQ.map || !document.body.contains(AQ.map.getContainer())) {
+    try { AQ.map = await makeMap(el, { maxZoom: 21 }); } catch (e) { return; }
+    AQ.layer = L.featureGroup().addTo(AQ.map);
+  }
+  const map = AQ.map, grp = AQ.layer;
+  grp.clearLayers();
+  const cur = aqCur();
+  const pin = (n, on) => L.divIcon({ className: '', html: '<div class="aq-pin' + (on ? ' on' : '') + '">' + n + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+  AQ.view.forEach((it, i) => {
+    if (it === cur) return;
+    (it.segments || []).forEach(s => { if (s.length > 1) L.polyline(s, { color: '#F26522', weight: 4, opacity: .9 }).on('click', () => aqSelect(it.key, { fly: true, scroll: true })).addTo(grp); });
+    const at = it.centroid || it.start;
+    if (at) L.marker(at, { icon: pin(i + 1, false), title: it.name }).on('click', () => aqSelect(it.key, { fly: true, scroll: true })).addTo(grp);
+  });
+  const legEx = $('#aqLegEx', AQ.body);
+  if (legEx) legEx.hidden = true;
+  const focus = L.featureGroup().addTo(grp);
+  if (cur) {
+    const ex = cur.check && cur.check.existing && cur.check.existing.segments && cur.check.existing.segments.length ? cur.check.existing : null;
+    if (ex) {
+      if (legEx) legEx.hidden = false;
+      ex.segments.forEach(s => { if (s.length > 1) { L.polyline(s, { color: '#fff', weight: 14, opacity: .55, interactive: false }).addTo(both ? focus : grp); L.polyline(s, { color: '#2F80FF', weight: 10, opacity: .95, interactive: false }).addTo(both ? focus : grp); } });
+    }
+    const par = cur.src === 'own' && AQ.parent && AQ.parent[cur.requestId];
+    if (par && par.length) {
+      let run = [];
+      const flush = () => { if (run.length > 1) L.polyline(run, { color: '#2F80FF', weight: 8, opacity: .9, interactive: false }).addTo(grp); run = []; };
+      par.forEach((p, i) => { if (i && p[2] !== par[i - 1][2]) flush(); run.push([p[0], p[1]]); });
+      flush();
+      if (legEx) legEx.hidden = false;
+    }
+    (cur.segments || []).forEach(s => {
+      if (s.length < 2) return;
+      L.polyline(s, { color: '#fff', weight: 10, opacity: .9, interactive: false }).addTo(focus);
+      L.polyline(s, { color: '#D62828', weight: 5.5, interactive: false }).addTo(focus);
+    });
+    const end = (p, c, t) => { if (p) L.circleMarker(p, { radius: 7, color: '#fff', weight: 2, fillColor: c, fillOpacity: 1 }).bindTooltip(t).addTo(focus); };
+    end(cur.start, '#1E7A46', 'Start (A)');
+    if (!cur.closed) end(cur.end, '#D62828', 'End (B)');
+    const n = AQ.view.indexOf(cur) + 1, at = cur.centroid || cur.start;
+    if (at && n) L.marker(at, { icon: pin(n, true), zIndexOffset: 1000, title: cur.name }).addTo(focus);
+  }
+  if (!fly) return;
+  const b = cur ? focus.getBounds() : grp.getBounds();
+  if (b.isValid()) map.flyToBounds(b, { padding: [40, 40], maxZoom: cur ? 18 : 12, duration: REDUCED ? 0 : 0.8 });
+  setTimeout(() => map.invalidateSize(), 300);
+}
+
+/* ---------- deciding: on screen at once, saved after 5 seconds, one at a time ---------- */
+function aqStack() {
+  let s = $('#aqStack');
+  if (!s) { s = document.createElement('div'); s.id = 'aqStack'; s.className = 'aq-stack'; document.body.appendChild(s); }
+  return s;
+}
+function aqDecide(action, newName) {
+  const it = aqCur();
+  if (!it || AQ.Q.has(it.key)) return;
+  const remBox = $('#aqRem', AQ.body);
+  const remarks = remBox ? remBox.value.trim() : '';
+  if (action === 'reject' && it.src === 'own' && remarks.length < 5) {
+    toast('Write the reason for the office in Remarks first (needed to reject).', 'bad');
+    if (remBox) remBox.focus();
+    return;
+  }
+  const job = { id: ++AQ.seq, key: it.key, item: it, action: action, newName: newName || '', remarks: remarks, state: 'waiting', due: Date.now() + AQ_UNDO_MS };
+  AQ.Q.set(it.key, job);
+  const row = $('#aqTw [data-k="' + CSS.escape(it.key) + '"]', AQ.body);
+  if (row) row.classList.add('leaving');
+  setTimeout(() => aqRender(false), REDUCED ? 0 : 380);
+  aqUndoCard(job);
+  job.timer = setTimeout(() => aqEnqueue(job), AQ_UNDO_MS);
+}
+function aqUndoCard(job) {
+  const approve = job.action === 'approve';
+  const el = document.createElement('div');
+  el.className = 'aq-u';
+  el.innerHTML = tile(approve ? (job.newName ? 'edit' : 'check') : 'x', approve ? 'ok' : 'bad', 'sm') +
+    '<div class="grow"><b>' + (approve ? (job.newName ? 'Approved · new name' : 'Approved') : 'Rejected') + '</b><span>' + esc(job.newName ? job.item.name + ' → ' + job.newName : job.item.name) + '</span>' +
+    '<small data-s>Saving in 5 s</small></div><button class="btn ghost sm" type="button" data-undo>' + ic('undo') + 'Undo</button><i class="aq-u-line"></i>';
+  $('[data-undo]', el).onclick = () => aqUndo(job);
+  aqStack().appendChild(el);
+  job.el = el;
+  job.tick = setInterval(() => {
+    const left = Math.max(0, Math.ceil((job.due - Date.now()) / 1000)), t = $('[data-s]', el);
+    if (job.state === 'waiting' && t) t.textContent = left ? 'Saving in ' + left + ' s' : 'Saving…';
+  }, 200);
+}
+function aqCard(job, state, text) {
+  if (!job.el) return;
+  job.el.classList.remove('queued', 'sending', 'done', 'failed');
+  job.el.classList.add(state);
+  $('[data-s]', job.el).textContent = text;
+  if (state === 'failed') { $('b', job.el).textContent = 'Not saved · still waiting'; }
+  if (state === 'done') $('b', job.el).textContent = (job.action === 'approve' ? (job.newName ? 'Approved · new name' : 'Approved') : 'Rejected') + ' ✓';
+  const b = $('[data-undo]', job.el); if (b && state !== 'queued') b.remove();
+}
+function aqDrop(job, delay) {
+  clearInterval(job.tick);
+  setTimeout(() => { if (!job.el) return; job.el.classList.add('out'); setTimeout(() => { if (job.el) job.el.remove(); }, 450); }, delay || 0);
+}
+function aqUndo(job) {
+  if (job.state !== 'waiting' && job.state !== 'queued') return;
+  clearTimeout(job.timer);
+  const at = AQ.line.indexOf(job); if (at >= 0) AQ.line.splice(at, 1);
+  job.state = 'undone';
+  AQ.Q.delete(job.key);
+  aqDrop(job, 0);
+  AQ.sel = job.key;
+  aqRender(false);
+  toast('Undone. ' + titleCase(job.item.name) + ' is back in the list.', 'ok');
+}
+function aqEnqueue(job) {
+  if (job.state !== 'waiting') return;
+  job.state = 'queued';
+  if (job.el) job.el.classList.add('queued');
+  AQ.line.push(job);
+  aqPump();
+  aqPaintLine();
+}
+function aqPaintLine() {
+  AQ.line.forEach((j, i) => {
+    if (j.state !== 'queued' || !j.el || j.batch) return;
+    const ahead = i + (AQ.lineBusy ? 1 : 0);
+    $('[data-s]', j.el).textContent = ahead ? 'In line · ' + rpPlural(ahead, 'decision') + ' ahead · you can still undo' : 'Next in line…';
+  });
+}
+async function aqPump() {
+  if (AQ.lineBusy) return;
+  const job = AQ.line.shift();
+  if (!job) { aqLineIdle(); return; }
+  AQ.lineBusy = true;
+  aqPaintLine();
+  try { await aqSend(job); } finally { AQ.lineBusy = false; aqPaintLine(); aqPump(); }
+}
+/* once the line is empty: the lists and the maps of the whole portal see the approvals */
+function aqLineIdle() {
+  if (!AQ.dirty) return;
+  AQ.dirty = false;
+  clearTimeout(AQ.reloadT);
+  AQ.reloadT = setTimeout(() => { S.region = null; S.maps = {}; dropSaved(); refreshAdminBadge(true); aqLoad(true, true); }, 800);
+}
+async function aqSend(job) {
+  if (job.state !== 'queued') return;
+  job.state = 'sending';
+  const it = job.item, approve = job.action === 'approve';
+  aqCard(job, 'sending', approve ? 'Saving the approval…' : 'Saving the rejection…');
+  let r;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      if (it.src === 'rp') {
+        r = await api('adminRegPortalDecide', { cid: newId('q'), row: it.row, requestId: it.requestId, action: job.action, remarks: job.remarks, newName: job.newName, name: it.name, ref: it.ref, regionAbbr: it.abbr });
+      } else {
+        const res = await api('adminDecideRequest', { requestId: it.requestId, decision: approve ? 'APPROVE' : 'REJECT', remarks: job.remarks, name: approve && it.mode === 'NEW' ? (job.newName || it.name) : '' });
+        r = { ok: true, renamed: !!job.newName, newName: job.newName, exported: res && res.exported };
+      }
+    } catch (err) {
+      const text = err.message || String(err);
+      r = { ok: false, error: text, busy: it.src === 'rp' && /lock|busy|timed? ?out/i.test(text) };
+    }
+    if (r && !r.ok && r.busy && attempt < 5) {
+      const secs = attempt * 3;
+      if (job.el) $('[data-s]', job.el).textContent = 'The other server is busy · trying again in ' + secs + ' s (try ' + (attempt + 1) + ' of 5)';
+      if (job.batch) aqBatchNote(job.batch, 'The other server is busy · trying again in ' + secs + ' s');
+      await sleep(secs * 1000);
+      continue;
+    }
+    break;
+  }
+  if (r && r.ok) {
+    job.state = 'done';
+    AQ.dirty = true;
+    aqCard(job, 'done', r.renamed ? 'Saved as ' + (r.newName || job.newName) + (it.src === 'rp' ? ' · receipts sent' : '') : it.src === 'rp' ? 'Saved · receipts sent' : 'Saved');
+    aqDrop(job, 2600);
+    if (job.batch) aqBatchStep(job.batch);
+    return;
+  }
+  job.state = 'failed';
+  job.error = (r && r.error) || 'Not saved.';
+  AQ.Q.delete(job.key);
+  if (job.batch) aqBatchStep(job.batch);
+  aqCard(job, 'failed', job.error);
+  aqDrop(job, 9000);
+  aqRender(true);
+  if (r && (r.alreadyDecided || r.changed)) { AQ.dirty = true; }
+}
+
+/* ---------- approve the ticked ones ---------- */
+function aqOpenBulk() {
+  const items = aqPicked().filter(it => !AQ.Q.has(it.key));
+  if (!items.length) return;
+  const nFlag = items.filter(aqFlagged).length;
+  openModal({
+    title: 'Approve ' + rpPlural(items.length, 'request') + '?', icon: 'check', iconKind: 'orange', wide: true,
+    body: '<ol class="aq-blist">' + items.map(it => '<li><b>' + esc(it.name) + '</b><span>' + esc(it.region) + ' · ' + esc(it.site) + ' · ' + (it.mode === 'EXTENSION' ? 'Extension' : 'New registration') + ' · filed ' + esc(aqApplied(it)) + '</span>' +
+      (aqFlagged(it) ? '<span class="aq-chk warn">' + ic('alert') + esc(rpCheckShort(it)) + '</span>' : '') + '</li>').join('') + '</ol>' +
+      '<div class="field"><label for="aqBRem">Remarks for all (optional)</label><input class="input" id="aqBRem" maxlength="500" placeholder="Saved beside each decision"></div>' +
+      '<div class="callout' + (nFlag ? ' warn' : '') + '" style="margin-bottom:0">' + ic('alert') + '<div class="small">' + (nFlag ? '<b>' + rpPlural(nFlag, 'request') + ' ' + (nFlag === 1 ? 'is' : 'are') + ' flagged by the duplicate check.</b> Look at ' + (nFlag === 1 ? 'it' : 'them') + ' on the map first. ' : '') +
+      'Each one is approved exactly as sent (no name changes) and saved one at a time, in this order. You get 5 seconds to undo all of them. To change a name, approve that one by itself with Approve ▾.</div></div>',
+    actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Approve ' + items.length, kind: 'ok', icon: 'check', onClick: mm => { aqBatch(items, $('#aqBRem', mm.el).value.trim()); } }]
+  });
+}
+function aqBatch(items, remarks) {
+  const batch = { jobs: [], state: 'waiting', due: Date.now() + AQ_UNDO_MS };
+  items.forEach((it, i) => {
+    const job = { id: ++AQ.seq, key: it.key, item: it, action: 'approve', newName: '', remarks: remarks, state: 'waiting', due: batch.due + i, batch: batch };
+    AQ.Q.set(it.key, job);
+    batch.jobs.push(job);
+    const row = $('#aqTw [data-k="' + CSS.escape(it.key) + '"]', AQ.body);
+    if (row) row.classList.add('leaving');
+  });
+  setTimeout(() => aqRender(false), REDUCED ? 0 : 380);
+  const n = items.length, el = document.createElement('div');
+  el.className = 'aq-u';
+  el.innerHTML = tile('check', 'ok', 'sm') + '<div class="grow"><b>Approved · ' + rpPlural(n, 'request') + '</b><span>' + esc(items.slice(0, 2).map(i => i.name).join(', ') + (n > 2 ? ' and ' + (n - 2) + ' more' : '')) + '</span>' +
+    '<small data-s>Saving in 5 s</small></div><button class="btn ghost sm" type="button" data-undo>' + ic('undo') + 'Undo all</button><i class="aq-u-line"></i>';
+  aqStack().appendChild(el);
+  batch.el = el;
+  $('[data-undo]', el).onclick = () => aqBatchUndo(batch);
+  batch.tick = setInterval(() => {
+    if (batch.state !== 'waiting') return;
+    const left = Math.max(0, Math.ceil((batch.due - Date.now()) / 1000));
+    $('[data-s]', el).textContent = left ? 'Saving in ' + left + ' s' : 'Saving…';
+  }, 200);
+  batch.timer = setTimeout(() => {
+    batch.state = 'running';
+    el.classList.add('queued');
+    const b = $('[data-undo]', el); if (b) b.innerHTML = ic('x') + 'Stop the rest';
+    batch.jobs.forEach(aqEnqueue);
+    aqBatchNote(batch);
+  }, AQ_UNDO_MS);
+}
+function aqBatchCounts(batch) {
+  const c = { done: 0, failed: 0, open: 0, stopped: 0 };
+  batch.jobs.forEach(j => { if (j.state === 'done') c.done++; else if (j.state === 'failed') c.failed++; else if (j.state === 'undone') c.stopped++; else c.open++; });
+  return c;
+}
+function aqBatchNote(batch, extra) {
+  if (!batch.el || batch.state !== 'running') return;
+  const c = aqBatchCounts(batch), total = batch.jobs.length - c.stopped, at = Math.min(total, c.done + c.failed + 1);
+  $('[data-s]', batch.el).textContent = extra || ('Saving ' + at + ' of ' + total + ' · one at a time' + (c.failed ? ' · ' + c.failed + ' not saved' : ''));
+}
+function aqBatchStep(batch) {
+  const c = aqBatchCounts(batch);
+  if (c.open) { aqBatchNote(batch); return; }
+  batch.state = 'finished';
+  clearInterval(batch.tick);
+  const el = batch.el, b = $('[data-undo]', el);
+  if (b) b.remove();
+  el.classList.remove('queued');
+  if (!c.failed) {
+    el.classList.add('done');
+    $('b', el).textContent = 'Approved · ' + rpPlural(c.done, 'request') + ' ✓';
+    $('[data-s]', el).textContent = 'All saved' + (c.stopped ? ' · ' + c.stopped + ' stopped and still waiting' : '');
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 450); }, 4000);
+  } else {
+    el.classList.add('failed');
+    $('b', el).textContent = c.done + ' approved · ' + c.failed + ' not saved';
+    $('[data-s]', el).textContent = batch.jobs.filter(j => j.state === 'failed').map(j => j.item.name + ': ' + j.error).join(' | ') + ' — these are back in the list.';
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 450); }, 12000);
+  }
+}
+function aqBatchUndo(batch) {
+  if (batch.state === 'waiting') {
+    clearTimeout(batch.timer); clearInterval(batch.tick);
+    batch.jobs.forEach(j => { j.state = 'undone'; AQ.Q.delete(j.key); });
+    batch.state = 'finished';
+    batch.el.classList.add('out'); setTimeout(() => batch.el.remove(), 450);
+    aqRender(false);
+    toast('Undone. ' + rpPlural(batch.jobs.length, 'request') + (batch.jobs.length === 1 ? ' is' : ' are') + ' back in the list.', 'ok');
+    return;
+  }
+  if (batch.state === 'running') {
+    let stopped = 0;
+    batch.jobs.forEach(j => {
+      if (j.state !== 'queued') return;
+      const at = AQ.line.indexOf(j); if (at >= 0) AQ.line.splice(at, 1);
+      j.state = 'undone'; AQ.Q.delete(j.key); stopped++;
+    });
+    const b = $('[data-undo]', batch.el); if (b) b.remove();
+    aqRender(false);
+    toast(stopped ? 'Stopped. ' + rpPlural(stopped, 'request') + ' not yet saved ' + (stopped === 1 ? 'is' : 'are') + ' back in the list.' : 'Nothing left to stop; the last one is already being saved.', 'ok');
+    aqBatchStep(batch);
+  }
+}
+/* leaving the portal with decisions still in their 5 seconds: they are sent now */
+window.addEventListener('pagehide', () => {
+  Array.from(AQ.Q.values()).forEach(j => { if (j.state === 'waiting') { clearTimeout(j.timer); if (j.batch && j.batch.state === 'waiting') { clearTimeout(j.batch.timer); j.batch.state = 'running'; } aqEnqueue(j); } });
+});
+/* ↑ / ↓ move through the list */
+document.addEventListener('keydown', e => {
+  if (!AQ.body || !document.body.contains(AQ.body) || MODALS.length) return;
+  if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const i = AQ.view.findIndex(x => x.key === AQ.sel), n = AQ.view.length;
+  if (!n) return;
+  e.preventDefault();
+  const k = Math.max(0, Math.min(n - 1, (i < 0 ? 0 : i + (e.key === 'ArrowDown' ? 1 : -1))));
+  aqSelect(AQ.view[k].key, { fly: true, scroll: true });
+});
+
+/* ---------- the PDF briefer for the approving authority ----------
+   The same document as the approval page made: a summary page (with an
+   overview map) and one page per request with a satellite map, the details
+   and a box for the approving authority's action. The maps are drawn here
+   from map tiles; the logos are the portal's own. */
+const AQ_PDF = (function () {
+  const TZ = 'Asia/Manila', PREVIEW = false;
+  const ICON = {
+  waves:'M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1',
+  drain:'M3 5h6a3 3 0 0 1 3 3v8a3 3 0 0 0 3 3h6M17 15l4 4-4 4',
+  pond:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0zM6.5 12.5c1.4 0 1.4-1.4 2.8-1.4s1.4 1.4 2.7 1.4 1.4-1.4 2.8-1.4 1.4 1.4 2.7 1.4',
+  calendar:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+  clock:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0zM12 6v6l4 2',
+  ruler:'M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0zM14.5 12.5l2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2',
+  mail:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6',
+  pin:'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  building:'M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18zM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4',
+  user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  phone:'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z',
+  layers:'M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
+  hash:'M4 9h16M4 15h16M10 3 8 21M16 3l-2 18',
+  check:'M20 6 9 17l-5-5',
+  alert:'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01',
+  file:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 13h6M9 17h6',
+  download:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
+  refresh:'M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5',
+  search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
+  logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  branch:'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9',
+  plus:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0zM12 8v8M8 12h8',
+  shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4',
+  target:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0zM22 12h-4M6 12H2M12 6V2M12 22v-4',
+  external:'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6',
+  key:'M15.5 7.5 19 4M21 2l-2 2 3 3-3.5 3.5-3-3M11.4 11.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8z',
+  map:'M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3zM9 3v15M15 6v15',
+  list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  x:'M18 6 6 18M6 6l12 12',
+  inbox:'M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z',
+  arrow:'M5 12h14M13 6l6 6-6 6',
+  chevron:'M6 9l6 6 6-6',
+  layout:'M3 3h18v18H3zM3 9h18M9 21V9',
+  undo:'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+  pen:'M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z',
+  font:'M4 7V4h16v3M9 20h6M12 4v16',
+  image:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21',
+  globe:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z',
+  copy:'M20 9h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1',
+  expand:'M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3',
+  shrink:'M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3'
+};
+const fmtKm = function (m) { return (m / 1000).toFixed(m >= 100000 ? 0 : 2); };
+const plural = function (n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); };
+function waitingText(days) {
+  if (days == null) return 'Date unknown';
+  if (days === 0) return 'Filed today';
+  return 'Waiting ' + plural(days, 'day');
+}
+function waitTone(days) { return days == null ? '' : days >= 14 ? 'danger' : days >= 7 ? 'warn' : ''; }
+function latlngText(p) {
+  if (!p) return '—';
+  return Math.abs(p[0]).toFixed(5) + '° ' + (p[0] >= 0 ? 'N' : 'S') + ', ' + Math.abs(p[1]).toFixed(5) + '° ' + (p[1] >= 0 ? 'E' : 'W');
+}
+function phDate(ms, opts) { return new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: TZ }, opts)).format(new Date(ms)); }
+function phStamp(ms) {
+  return phDate(ms, { month: 'long', day: 'numeric', year: 'numeric' }) + ' at ' + phDate(ms, { hour: 'numeric', minute: '2-digit' });
+}
+function iconFor(item) { return item.geometry && item.geometry.closed ? 'pond' : /drain/i.test(item.type) ? 'drain' : 'waves'; }
+function modeLabel(item) { return item.mode === 'EXTENSION' ? 'Extension' : 'New registration'; }
+
+function chk(item) { return (item && item.check) || { level: 'none' }; }
+function flagged(item) { return chk(item).level === 'warn'; }
+
+/* One short label, for the table cell and the list badge. */
+function checkShort(item) {
+  const c = chk(item);
+  if (c.level === 'unavailable') return 'Check unavailable';
+  if (c.level === 'warn') {
+    if (c.overlap) return c.overlap.percent + '% overlap with ' + c.overlap.name + (c.overlap.otherRegion ? ' (' + c.overlap.otherRegion + ')' : '');
+    if (c.registryDuplicate) return 'Same name already mapped';
+    if (c.extension && c.extension.far) return 'Starts ' + c.extension.gapMetres + ' m from the line it extends';
+    return 'Possible duplicate';
+  }
+  if (c.unmapped) return 'Maps an existing entry';
+  if (c.extension) return 'Meets the line it extends';
+  return 'No overlap found';
+}
+
+function fileStamp() {
+  const parts = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+    .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+  return parts.year + '-' + parts.month + '-' + parts.day + '_' + (parts.hour === '24' ? '00' : parts.hour) + parts.minute;
+}
+
+async function pool(list, size, worker) {
+  let index = 0;
+  const runners = [];
+  for (let i = 0; i < Math.min(size, list.length); i++) {
+    runners.push((async function () { while (index < list.length) { const item = list[index++]; await worker(item); } })());
+  }
+  await Promise.all(runners);
+}
+
+function loadImg(src) {
+  return new Promise(function (resolve) {
+    if (!src) { resolve(null); return; }
+    const img = new Image();
+    img.onload = function () { resolve(img); };
+    img.onerror = function () { resolve(null); };
+    img.src = src;
+  });
+}
+
+const FONT = {
+  cond: '"Barlow Condensed", "Arial Narrow", sans-serif',
+  semi: '"Barlow Semi Condensed", "Barlow Condensed", "Arial Narrow", sans-serif',
+  inter: 'Inter, "Segoe UI", Arial, sans-serif',
+  mono: '"IBM Plex Mono", Consolas, monospace'
+};
+async function loadFonts() {
+  if (!document.fonts || !document.fonts.load) return;
+  const faces = ['700 20px "Barlow Condensed"', '600 20px "Barlow Condensed"', '600 12px "Barlow Semi Condensed"', '700 12px "Barlow Semi Condensed"',
+    '400 12px Inter', '500 12px Inter', '600 12px Inter', '700 12px Inter', '800 12px Inter', '500 12px "IBM Plex Mono"'];
+  try {
+    await Promise.race([Promise.all(faces.map(function (f) { return document.fonts.load(f); })), new Promise(function (r) { setTimeout(r, 6000); })]);
+  } catch (_) {}
+}
+
+/* =====================================================================
+   PDF — drawing (A4, measured in points; every page is a canvas)
+   ===================================================================== */
+const PW = 595.28, PH = 841.89, SC = 2.4, MG = 36, CW = PW - MG * 2;
+const NAVY = '#0B1F3A', NAVY2 = '#132B4D', BLUE = '#0D47A1', ORANGE = '#F26522', MUTED = '#5B6B7A', LINE = '#E2E8F0';
+
+function f(family, weight, size) { return weight + ' ' + size + 'px ' + FONT[family]; }
+
+function newPage() {
+  const c = document.createElement('canvas');
+  c.width = Math.round(PW * SC);
+  c.height = Math.round(PH * SC);
+  const x = c.getContext('2d');
+  x.scale(SC, SC);
+  x.fillStyle = '#FFFFFF';
+  x.fillRect(0, 0, PW, PH);
+  x.fillStyle = '#EDF1F7';
+  for (let yy = 6; yy < PH; yy += 10) for (let xx = 6; xx < PW; xx += 10) { x.beginPath(); x.arc(xx, yy, 0.45, 0, Math.PI * 2); x.fill(); }
+  return { c: c, x: x };
+}
+
+function rr(x, X, Y, W, H, R) {
+  R = Math.max(0, Math.min(R, W / 2, H / 2));
+  x.beginPath();
+  x.moveTo(X + R, Y);
+  x.arcTo(X + W, Y, X + W, Y + H, R);
+  x.arcTo(X + W, Y + H, X, Y + H, R);
+  x.arcTo(X, Y + H, X, Y, R);
+  x.arcTo(X, Y, X + W, Y, R);
+  x.closePath();
+}
+function grad(x, X, Y, W, H, kind) {
+  const g = x.createLinearGradient(X, Y, X + W, Y + H);
+  if (kind === 'orange') { g.addColorStop(0, '#FF8F52'); g.addColorStop(0.55, '#F26522'); g.addColorStop(1, '#D4531A'); }
+  else { g.addColorStop(0, '#1658C2'); g.addColorStop(0.4, '#0D47A1'); g.addColorStop(1, '#082C66'); }
+  return g;
+}
+function box(x, X, Y, W, H, o) {
+  o = o || {};
+  const R = o.r == null ? 10 : o.r;
+  x.save();
+  if (o.shadow !== false) {
+    x.shadowColor = o.shadowColor || 'rgba(11,31,58,0.15)';
+    x.shadowBlur = (o.blur == null ? 9 : o.blur) * SC;
+    x.shadowOffsetY = (o.dy == null ? 3 : o.dy) * SC;
+  }
+  rr(x, X, Y, W, H, R);
+  x.fillStyle = o.fill || '#FFFFFF';
+  x.fill();
+  x.restore();
+  if (o.stroke) { rr(x, X, Y, W, H, R); x.strokeStyle = o.stroke; x.lineWidth = o.lw || 0.7; x.stroke(); }
+}
+function drawIcon(x, name, X, Y, size, color, lw) {
+  x.save();
+  x.translate(X, Y);
+  x.scale(size / 24, size / 24);
+  x.strokeStyle = color;
+  x.lineWidth = lw || 2;
+  x.lineCap = 'round';
+  x.lineJoin = 'round';
+  x.stroke(new Path2D(ICON[name]));
+  x.restore();
+}
+function iconTile(x, name, X, Y, size, kind, invert) {
+  if (invert) box(x, X, Y, size, size, { r: size * 0.28, fill: '#FFFFFF', blur: 5, dy: 1.5, shadowColor: 'rgba(0,0,0,0.18)' });
+  else box(x, X, Y, size, size, { r: size * 0.28, fill: grad(x, X, Y, size, size, kind), blur: 5, dy: 1.6, shadowColor: kind === 'orange' ? 'rgba(242,101,34,0.35)' : 'rgba(8,44,102,0.32)' });
+  drawIcon(x, name, X + size * 0.22, Y + size * 0.22, size * 0.56, invert ? (kind === 'orange' ? ORANGE : BLUE) : '#FFFFFF', 2.2);
+}
+function txt(x, s, X, Y, font, color, align) {
+  x.font = font;
+  x.fillStyle = color;
+  x.textAlign = align || 'left';
+  x.textBaseline = 'alphabetic';
+  x.fillText(s, X, Y);
+  return x.measureText(s).width;
+}
+function spaced(x, s, X, Y, font, color, sp, align) {
+  x.font = font;
+  x.fillStyle = color;
+  x.textAlign = 'left';
+  x.textBaseline = 'alphabetic';
+  const chars = Array.from(String(s));
+  let w = 0;
+  chars.forEach(function (ch) { w += x.measureText(ch).width + sp; });
+  w -= sp;
+  let cx = align === 'right' ? X - w : align === 'center' ? X - w / 2 : X;
+  chars.forEach(function (ch) { x.fillText(ch, cx, Y); cx += x.measureText(ch).width + sp; });
+  return w;
+}
+function wrap(x, s, maxW, font, maxLines) {
+  x.font = font;
+  const words = String(s || '').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  words.forEach(function (word) {
+    const test = line ? line + ' ' + word : word;
+    if (x.measureText(test).width <= maxW) { line = test; return; }
+    if (line) lines.push(line);
+    if (x.measureText(word).width > maxW) {
+      let part = '';
+      Array.from(word).forEach(function (ch) {
+        if (x.measureText(part + ch).width > maxW) { lines.push(part); part = ch; } else part += ch;
+      });
+      line = part;
+    } else line = word;
+  });
+  if (line) lines.push(line);
+  if (maxLines && lines.length > maxLines) {
+    const kept = lines.slice(0, maxLines);
+    kept[maxLines - 1] = clip(x, kept[maxLines - 1] + ' ' + lines.slice(maxLines).join(' '), maxW, font);
+    return kept;
+  }
+  return lines;
+}
+function clip(x, s, maxW, font) {
+  x.font = font;
+  s = String(s || '');
+  if (x.measureText(s).width <= maxW) return s;
+  while (s.length > 1 && x.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+  return s.replace(/\s+$/, '') + '…';
+}
+function fitSize(x, s, maxW, family, weight, max, min) {
+  for (let size = max; size >= min; size -= 0.5) {
+    x.font = f(family, weight, size);
+    if (x.measureText(s).width <= maxW) return size;
+  }
+  return 0;
+}
+function pill(x, s, X, Y, o) {
+  o = o || {};
+  const font = f('semi', 700, 7.6);
+  x.font = font;
+  const chars = Array.from(s);
+  let w = 0;
+  chars.forEach(function (ch) { w += x.measureText(ch).width + 0.6; });
+  const iconW = o.icon ? 11 : 0;
+  const W = w + 14 + iconW, H = 15;
+  if (o.outline) { rr(x, X, Y, W, H, H / 2); x.fillStyle = '#FFFFFF'; x.fill(); x.strokeStyle = o.outline; x.lineWidth = 0.8; x.stroke(); }
+  else box(x, X, Y, W, H, { r: H / 2, fill: o.fill === 'navy' || o.fill === 'orange' ? grad(x, X, Y, W, H, o.fill) : o.fill, shadow: !!o.shadow, blur: 3, dy: 1 });
+  if (o.icon) drawIcon(x, o.icon, X + 6, Y + 3.5, 8, o.color, 2.4);
+  spaced(x, s, X + 7 + iconW, Y + 10.3, font, o.color, 0.6);
+  return W;
+}
+function drawContain(x, img, X, Y, W, H) {
+  const r = Math.min(W / img.width, H / img.height);
+  const w = img.width * r, h = img.height * r;
+  x.drawImage(img, X + (W - w) / 2, Y + (H - h) / 2, w, h);
+}
+function drawCover(x, img, X, Y, W, H) {
+  const r = Math.max(W / img.width, H / img.height);
+  const sw = W / r, sh = H / r;
+  x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, X, Y, W, H);
+}
+
+function drawHeader(x, media, asOf) {
+  let X = MG;
+  const Y = 24;
+  [media.logos.dpwh, media.logos.okb].forEach(function (img) {
+    if (!img) return;
+    drawContain(x, img, X, Y, 38, 38);
+    X += 44;
+  });
+  if (X > MG) X += 4;
+  /* The right-hand block is drawn first so the department name can be sized to fit beside it. */
+  const labelW = spaced(x, 'WATERWAY APPROVAL QUEUE', PW - MG, Y + 12, f('semi', 700, 7), MUTED, 1.1, 'right');
+  const dateW = txt(x, asOf, PW - MG, Y + 28, f('cond', 700, 13), NAVY, 'right');
+  const room = PW - MG - Math.max(labelW, dateW) - 16 - X;
+  const dept = 'DEPARTMENT OF PUBLIC WORKS AND HIGHWAYS';
+  const deptSize = fitSize(x, dept, room, 'cond', 700, 14.5, 8) || 8;
+  spaced(x, 'REPUBLIC OF THE PHILIPPINES', X, Y + 10, f('inter', 600, 6.2), MUTED, 1);
+  txt(x, dept, X, Y + 26, f('cond', 700, deptSize), NAVY);
+  spaced(x, 'OPLAN KONTRA BAHA TASK FORCE', X, Y + 38, f('semi', 700, 7.4), ORANGE, 1);
+  x.fillStyle = '#D9E1EC';
+  x.fillRect(MG, 74, CW, 0.8);
+  rr(x, MG, 72.6, 96, 3.6, 1.8);
+  x.fillStyle = grad(x, MG, 72, 96, 4, 'orange');
+  x.fill();
+}
+
+function drawFooter(x, page, total, generated) {
+  x.fillStyle = '#D9E1EC';
+  x.fillRect(MG, PH - 36, CW, 0.7);
+  /* Right to left: page number, then the generated stamp, then whatever label still fits. */
+  const pageW = txt(x, 'Page ' + page + ' of ' + total, PW - MG, PH - 23, f('inter', 700, 7.2), NAVY, 'right');
+  const genW = txt(x, 'Generated ' + generated + '  ·  ', PW - MG - pageW, PH - 23, f('inter', 400, 6.8), '#8797A6', 'right');
+  const room = CW - pageW - genW - 14;
+  const long = 'OKB · WATERWAY REGISTRATIONS PENDING APPROVAL';
+  x.font = f('semi', 700, 6.8);
+  let w = 0;
+  Array.from(long).forEach(function (ch) { w += x.measureText(ch).width + 0.9; });
+  spaced(x, w <= room ? long : 'OKB APPROVAL QUEUE', MG, PH - 23, f('semi', 700, 6.8), MUTED, 0.9);
+}
+
+function drawWatermark(x) {
+  x.save();
+  x.translate(PW / 2, PH / 2);
+  x.rotate(-Math.PI / 6);
+  x.globalAlpha = 0.09;
+  spaced(x, 'SAMPLE DATA · PREVIEW', 0, 0, f('cond', 800, 64), ORANGE, 3, 'center');
+  x.restore();
+}
+
+function sectionTitle(x, a, b, X, Y) {
+  const w = txt(x, a + ' ', X, Y, f('cond', 700, 14), NAVY);
+  txt(x, b, X + w, Y, f('cond', 700, 14), ORANGE);
+}
+
+async function drawDocument(items, opts, media, progress) {
+  const pages = [];
+  const asOf = phDate(Date.now(), { month: 'short', day: 'numeric', year: 'numeric' }) + ' · ' + phDate(Date.now(), { hour: 'numeric', minute: '2-digit' });
+  const generated = phStamp(Date.now());
+  const totalKm = items.reduce(function (s, i) { return s + i.geometry.lengthM; }, 0) / 1000;
+  const oldest = items.reduce(function (m, i) { return i.daysWaiting != null && i.daysWaiting > m ? i.daysWaiting : m; }, 0);
+  const regionsCount = new Set(items.map(function (i) { return i.region; })).size;
+
+  /* ---------- summary page ---------- */
+  let pg = newPage();
+  let x = pg.x;
+  pages.push(pg);
+  drawHeader(x, media, asOf);
+  let y = 100;
+  spaced(x, 'FOR THE APPROVING AUTHORITY', MG, y, f('semi', 700, 8.4), ORANGE, 1.6);
+  txt(x, 'WATERWAY REGISTRATIONS', MG, y + 30, f('cond', 700, 31), NAVY);
+  txt(x, 'PENDING APPROVAL', MG, y + 59, f('cond', 700, 31), ORANGE);
+  const lead = plural(items.length, 'request') + (items.length === 1 ? ' is' : ' are') + ' waiting for a decision as of ' + generated + ' (Philippine time).';
+  txt(x, lead, MG, y + 78, f('inter', 400, 9.4), MUTED);
+  y += 92;
+
+  if (opts.toName || opts.toPos || opts.byName || opts.byPos) {
+    const w = (CW - 12) / 2;
+    [['FOR', opts.toName, opts.toPos, 'user', 'navy'], ['PREPARED BY', opts.byName, opts.byPos, 'pen', 'orange']].forEach(function (b, i) {
+      const X = MG + i * (w + 12);
+      box(x, X, y, w, 46, { r: 10, stroke: LINE });
+      iconTile(x, b[3], X + 10, y + 11, 24, b[4]);
+      spaced(x, b[0], X + 44, y + 16, f('semi', 700, 7), MUTED, 1.1);
+      txt(x, clip(x, b[1] || '—', w - 54, f('inter', 700, 9.6)), X + 44, y + 29, f('inter', 700, 9.6), NAVY);
+      if (b[2]) txt(x, clip(x, b[2], w - 54, f('inter', 400, 8)), X + 44, y + 40, f('inter', 400, 8), MUTED);
+    });
+    y += 58;
+  }
+
+  const kw = (CW - 30) / 4;
+  [
+    ['navy', 'inbox', String(items.length), '', items.length === 1 ? 'Request in this briefer' : 'Requests in this briefer'],
+    ['orange', 'clock', String(oldest), oldest === 1 ? 'day' : 'days', 'Longest wait so far'],
+    ['', 'ruler', totalKm.toFixed(totalKm >= 100 ? 0 : 1), 'km', 'Total length requested'],
+    ['', 'map', String(regionsCount), '', regionsCount === 1 ? 'Region involved' : 'Regions involved']
+  ].forEach(function (k, i) {
+    const X = MG + i * (kw + 10);
+    const filled = k[0] === 'navy' || k[0] === 'orange';
+    box(x, X, y, kw, 66, { r: 11, fill: filled ? grad(x, X, y, kw, 66, k[0]) : '#FFFFFF', stroke: filled ? '' : LINE, shadowColor: k[0] === 'orange' ? 'rgba(242,101,34,0.3)' : 'rgba(11,31,58,0.16)' });
+    iconTile(x, k[1], X + 11, y + 11, 22, k[0] === 'orange' ? 'orange' : 'navy', filled);
+    const color = filled ? '#FFFFFF' : NAVY;
+    const nw = txt(x, k[2], X + 40, y + 31, f('cond', 700, 25), color);
+    if (k[3]) txt(x, ' ' + k[3], X + 40 + nw, y + 31, f('cond', 700, 13), color);
+    txt(x, clip(x, k[4], kw - 22, f('inter', 600, 7.4)), X + 11, y + 54, f('inter', 600, 7.4), filled ? 'rgba(255,255,255,0.92)' : MUTED);
+  });
+  y += 80;
+
+  if (media.overview) {
+    sectionTitle(x, 'WHERE THE REQUESTS', 'ARE', MG, y + 10);
+    y += 18;
+    const h = Math.round(CW * 270 / 640);
+    box(x, MG, y, CW, h, { r: 12, blur: 10 });
+    x.save(); rr(x, MG, y, CW, h, 12); x.clip(); drawCover(x, media.overview, MG, y, CW, h); x.restore();
+    rr(x, MG, y, CW, h, 12); x.strokeStyle = '#FFFFFF'; x.lineWidth = 2; x.stroke();
+    if (items.length > 35) txt(x, 'Pins show the first 35 requests.', MG + 10, y + h - 8, f('inter', 600, 7), NAVY);
+    y += h + 14;
+  }
+
+  sectionTitle(x, 'SUMMARY OF', 'REQUESTS', MG, y + 10);
+  y += 18;
+
+  const cols = [
+    ['NO.', 24, 'center'], ['WATERWAY & SITE', 166], ['PROPONENT', 124], ['DATE & TIME APPLIED', 92],
+    ['LENGTH', 50, 'right'], ['WAITING', 40, 'right'], ['PAGE', 27, 'center']
+  ];
+  const headH = 20, rowH = 30, bottomLimit = PH - 52;
+  const firstRows = Math.max(1, Math.floor((bottomLimit - y - headH) / rowH));
+  const nextRows = Math.floor((bottomLimit - 100 - headH) / rowH);
+  const summaryPages = 1 + Math.max(0, Math.ceil((items.length - firstRows) / nextRows));
+
+  const drawTableHead = function (x, Y) {
+    rr(x, MG, Y, CW, headH, 7);
+    x.fillStyle = grad(x, MG, Y, CW, headH, 'navy');
+    x.fill();
+    let cx = MG;
+    cols.forEach(function (c) {
+      const X = c[2] === 'center' ? cx + c[1] / 2 : c[2] === 'right' ? cx + c[1] - 6 : cx + 7;
+      spaced(x, c[0], X, Y + 13.2, f('semi', 700, 6.8), '#FFFFFF', 0.8, c[2]);
+      cx += c[1];
+    });
+    return Y + headH;
+  };
+
+  let rowY = drawTableHead(x, y);
+  let onPage = 0;
+  items.forEach(function (it, i) {
+    if (onPage >= (pages.length === 1 ? firstRows : nextRows)) {
+      pg = newPage(); x = pg.x; pages.push(pg);
+      drawHeader(x, media, asOf);
+      sectionTitle(x, 'SUMMARY OF REQUESTS', '(CONTINUED)', MG, 100);
+      rowY = drawTableHead(x, 110);
+      onPage = 0;
+    }
+    if (i % 2 === 1) { x.fillStyle = '#F5F8FC'; x.fillRect(MG, rowY, CW, rowH); }
+    x.fillStyle = '#E6ECF3';
+    x.fillRect(MG, rowY + rowH - 0.5, CW, 0.5);
+    let cx = MG;
+    const g = it.geometry;
+    /* No. */
+    box(x, cx + 4, rowY + 7, 16, 16, { r: 4.5, fill: grad(x, cx + 4, rowY + 7, 16, 16, i % 2 ? 'orange' : 'navy'), blur: 3, dy: 1 });
+    txt(x, String(i + 1), cx + 12, rowY + 18.6, f('cond', 700, 10.5), '#FFFFFF', 'center');
+    cx += cols[0][1];
+    /* Waterway & site */
+    txt(x, clip(x, it.name, cols[1][1] - 12, f('inter', 700, 8.4)), cx + 7, rowY + 13, f('inter', 700, 8.4), NAVY);
+    txt(x, clip(x, it.site + ' · ' + (it.mode === 'EXTENSION' ? 'Extension' : 'New') + ' · ' + (it.type || ''), cols[1][1] - 12, f('inter', 400, 7)), cx + 7, rowY + 23.5, f('inter', 400, 7), MUTED);
+    cx += cols[1][1];
+    /* Proponent */
+    txt(x, clip(x, regWithAbbr(it), cols[2][1] - 12, f('inter', 600, 8)), cx + 7, rowY + 13, f('inter', 600, 8), NAVY);
+    txt(x, clip(x, it.submitterEmail || 'No email given', cols[2][1] - 12, f('inter', 400, 7)), cx + 7, rowY + 23.5, f('inter', 400, 7), MUTED);
+    cx += cols[2][1];
+    /* Applied */
+    const date = it.appliedMs ? phDate(it.appliedMs, { month: 'short', day: 'numeric', year: 'numeric' }) : (it.appliedDate || '—');
+    const time = it.appliedMs ? phDate(it.appliedMs, { hour: 'numeric', minute: '2-digit' }) : (it.appliedTime || '');
+    txt(x, date, cx + 7, rowY + 13, f('inter', 600, 8), NAVY);
+    txt(x, time, cx + 7, rowY + 23.5, f('inter', 400, 7), MUTED);
+    cx += cols[3][1];
+    /* Length */
+    txt(x, g.closed ? g.areaHa.toFixed(2) + ' ha' : fmtKm(g.lengthM) + ' km', cx + cols[4][1] - 6, rowY + 18.5, f('inter', 700, 8), NAVY, 'right');
+    cx += cols[4][1];
+    /* Waiting */
+    const days = it.daysWaiting == null ? '—' : it.daysWaiting + ' d';
+    txt(x, days, cx + cols[5][1] - 6, rowY + 18.5, f('inter', 700, 8), it.daysWaiting >= 14 ? '#B3432D' : it.daysWaiting >= 7 ? '#9A5B13' : NAVY, 'right');
+    cx += cols[5][1];
+    /* Page */
+    txt(x, String(summaryPages + i + 1), cx + cols[6][1] / 2, rowY + 18.5, f('inter', 700, 8), BLUE, 'center');
+    rowY += rowH;
+    onPage++;
+  });
+  const note = 'Each request follows on its own page with a satellite map of the submitted line' + (opts.optDecision ? ' and a box for the approving authority\'s action.' : '.');
+  if (rowY + 22 < bottomLimit + 8) {
+    drawIcon(x, 'file', MG, rowY + 9, 10, ORANGE, 2.2);
+    txt(x, note, MG + 15, rowY + 17, f('inter', 400, 7.8), MUTED);
+  }
+  if (PREVIEW) pages.forEach(function (p) { drawWatermark(p.x); });
+  progress(pages.length, pages.length + items.length);
+  await nextFrame();
+
+  /* ---------- one page per request ---------- */
+  for (let i = 0; i < items.length; i++) {
+    const p = newPage();
+    drawRequestPage(p.x, items[i], i + 1, items.length, opts, media, asOf);
+    if (PREVIEW) drawWatermark(p.x);
+    pages.push(p);
+    progress(pages.length, summaryPages + items.length);
+    await nextFrame();
+  }
+
+  pages.forEach(function (p, i) { drawFooter(p.x, i + 1, pages.length, generated); });
+  return pages;
+}
+
+function nextFrame() { return new Promise(function (r) { requestAnimationFrame(function () { setTimeout(r, 0); }); }); }
+
+function drawRequestPage(x, it, n, total, opts, media, asOf) {
+  const g = it.geometry;
+  const maps = media.maps[it.key] || {};
+  drawHeader(x, media, asOf);
+  let y = 96;
+  spaced(x, 'REQUEST ' + n + ' OF ' + total, MG, y, f('semi', 700, 8.4), ORANGE, 1.5);
+  spaced(x, 'REF ' + it.ref + (it.row ? '  ·  SHEET ROW ' + it.row : '  ·  OKB PORTAL REQUEST'), PW - MG, y, f('semi', 700, 7.6), MUTED, 0.9, 'right');
+
+  /* Title: one line if it fits at 18 pt or more, otherwise two lines. */
+  const name = String(it.name || '').toUpperCase();
+  let size = fitSize(x, name, CW, 'cond', 700, 30, 18);
+  let lines = [name];
+  if (!size) { size = 21; lines = wrap(x, name, CW, f('cond', 700, size), 2); }
+  lines.forEach(function (line) { y += size * 0.98; txt(x, line, MG, y, f('cond', 700, size), NAVY); });
+  y += 15;
+  txt(x, clip(x, (it.site || '—') + '  ·  ' + regWithAbbr(it), CW, f('inter', 500, 9.4)), MG, y, f('inter', 500, 9.4), MUTED);
+  y += 9;
+
+  let bx = MG;
+  bx += pill(x, it.mode === 'EXTENSION' ? 'EXTENSION OF A MAPPED WATERWAY' : 'NEW REGISTRATION', bx, y, { fill: it.mode === 'EXTENSION' ? 'orange' : 'navy', color: '#FFFFFF', icon: it.mode === 'EXTENSION' ? 'branch' : 'plus', shadow: true }) + 6;
+  bx += pill(x, String(it.type || 'TYPE NOT GIVEN').toUpperCase() + (g.closed ? ' · ENCLOSED AREA' : ''), bx, y, { outline: '#B8C4D4', color: NAVY2, icon: iconFor(it) }) + 6;
+  const tone = waitTone(it.daysWaiting);
+  bx += pill(x, waitingText(it.daysWaiting).toUpperCase(), bx, y, { fill: tone === 'danger' ? '#FBECE8' : tone === 'warn' ? '#FFF3DC' : '#EEF2F8', color: tone === 'danger' ? '#B3432D' : tone === 'warn' ? '#9A5B13' : NAVY2, icon: 'clock' }) + 6;
+  if (flagged(it)) bx += pill(x, 'POSSIBLE DUPLICATE / OVERLAP', bx, y, { fill: '#F6C35B', color: '#5A3600', icon: 'alert', shadow: true }) + 6;
+  y += 25;
+
+  /* The duplicate check's verdict, one line, so the approving authority sees it before the map. */
+  const c = chk(it);
+  if (c.level === 'warn' || c.level === 'info') {
+    const note = checkShort(it) + (c.overlap && c.overlap.otherRegion ? ' — that existing line belongs to ' + c.overlap.otherRegion + ', not to the proponent' : '') +
+      (c.level === 'warn' ? '. Automated warning only; review the map.' : '.');
+    const font = f('inter', c.level === 'warn' ? 700 : 500, 8);
+    const color = c.level === 'warn' ? '#8A4B00' : '#1D4F7C';
+    wrap(x, note, CW, font, 2).forEach(function (line) { y -= 3; txt(x, line, MG, y, font, color); y += 13; });
+    y += 2;
+  }
+
+  /* Space left decides the map height. */
+  const infoH = 92, detailH = 92, decisionH = opts.optDecision ? 116 : 0, gap = 12, bottom = PH - 46;
+  let mapH = bottom - y - infoH - detailH - decisionH - gap * (opts.optDecision ? 3 : 2);
+  mapH = Math.max(200, Math.min(CW * 368 / 640, mapH));
+  drawMapBlock(x, MG, y, CW, mapH, it, maps);
+  y += mapH + gap;
+
+  /* Three info cards */
+  const cw = (CW - 22) / 3;
+  const cards = [
+    { icon: 'building', kind: 'navy', label: 'PROPONENT', draw: function (X, Y) {
+      const lines = wrap(x, regWithAbbr(it), cw - 24, f('inter', 700, 9.6), 2);
+      lines.forEach(function (l, i) { txt(x, l, X, Y + i * 11.5, f('inter', 700, 9.6), NAVY); });
+      let yy = Y + lines.length * 11.5 + 2;
+      txt(x, clip(x, 'Site: ' + (it.site || '—'), cw - 24, f('inter', 400, 7.6)), X, yy, f('inter', 400, 7.6), MUTED);
+      yy += 10.5;
+      txt(x, clip(x, it.submitterEmail ? 'By: ' + it.submitterEmail : 'No submitter email given', cw - 24, f('inter', 400, 7.6)), X, yy, f('inter', 400, 7.6), MUTED);
+    } },
+    { icon: 'calendar', kind: 'orange', label: 'DATE & TIME APPLIED', draw: function (X, Y) {
+      const date = it.appliedMs ? phDate(it.appliedMs, { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase() : (it.appliedDate || '—');
+      const time = it.appliedMs ? phDate(it.appliedMs, { hour: 'numeric', minute: '2-digit' }) : (it.appliedTime || '');
+      const s = fitSize(x, date, cw - 24, 'cond', 700, 21, 13) || 13;
+      txt(x, date, X, Y + 8, f('cond', 700, s), NAVY);
+      txt(x, (time ? time + ' · ' : '') + 'Philippine time', X, Y + 21, f('inter', 600, 8), NAVY2);
+      txt(x, waitingText(it.daysWaiting), X, Y + 32, f('inter', 400, 7.6), tone === 'danger' ? '#B3432D' : tone === 'warn' ? '#9A5B13' : MUTED);
+    } },
+    { icon: g.closed ? 'pond' : 'ruler', kind: 'navy', label: g.closed ? 'SIZE OF THE AREA' : 'LENGTH OF THE LINE', draw: function (X, Y) {
+      const big = g.closed ? g.areaHa.toFixed(2) : fmtKm(g.lengthM);
+      const w = txt(x, big, X, Y + 10, f('cond', 700, 26), NAVY);
+      txt(x, g.closed ? ' ha' : ' km', X + w, Y + 10, f('cond', 700, 14), ORANGE);
+      txt(x, plural(g.points, 'point') + ' · ' + plural(g.segmentsCount, 'segment'), X, Y + 23, f('inter', 600, 8), NAVY2);
+      txt(x, g.closed ? 'Perimeter ' + fmtKm(g.lengthM) + ' km' : 'Measured along the submitted line', X, Y + 34, f('inter', 400, 7.6), MUTED);
+    } }
+  ];
+  cards.forEach(function (c, i) {
+    const X = MG + i * (cw + 11);
+    box(x, X, y, cw, infoH, { r: 11, stroke: LINE });
+    iconTile(x, c.icon, X + 11, y + 11, 24, c.kind);
+    spaced(x, c.label, X + 43, y + 26, f('semi', 700, 7.2), MUTED, 1.1);
+    c.draw(X + 12, y + 50);
+  });
+  y += infoH + gap;
+
+  /* Details: 2 columns x 3 rows */
+  box(x, MG, y, CW, detailH, { r: 11, stroke: LINE });
+  const half = (CW - 24) / 2;
+  const details = [
+    ['layers', 'SUBMISSION', it.mode === 'EXTENSION' ? 'Extension of a mapped waterway' : 'New registration'],
+    ['mail', 'APPROVAL EMAIL', it.portal ? 'Not used · OKB Portal request' : it.approverEmailed ? 'Sent' + (it.approverEmailedAt ? ' ' + it.approverEmailedAt : '') : 'Not sent yet'],
+    ['pin', 'START POINT (A)', latlngText(g.start)],
+    [g.closed ? 'pond' : 'target', g.closed ? 'SHAPE' : 'END POINT (B)', g.closed ? 'Closed area · the ends meet' : latlngText(g.end)],
+    ['hash', 'REFERENCE', it.ref + (it.row ? ' · row ' + it.row + ' of RegisteredWaterways' : ' · sent through the OKB Portal')],
+    ['user', 'SUBMITTED BY', (it.submitterEmail || 'No email given') + (it.submitterPhone ? ' · ' + it.submitterPhone : '')]
+  ];
+  details.forEach(function (d, i) {
+    const col = i % 2, row = Math.floor(i / 2);
+    const X = MG + 12 + col * (half + 0), Y = y + 12 + row * 26;
+    iconTile(x, d[0], X, Y, 18, i % 2 ? 'orange' : 'navy');
+    spaced(x, d[1], X + 25, Y + 7, f('semi', 700, 6.6), MUTED, 1);
+    txt(x, clip(x, d[2], half - 34, f('inter', 600, 8.2)), X + 25, Y + 17, f('inter', 600, 8.2), NAVY);
+  });
+  y += detailH + gap;
+
+  if (opts.optDecision) drawDecision(x, MG, y, CW, decisionH);
+}
+
+function drawMapBlock(x, X, Y, W, H, it, maps) {
+  box(x, X, Y, W, H, { r: 12, blur: 12, dy: 4, shadowColor: 'rgba(11,31,58,0.22)' });
+  x.save();
+  rr(x, X, Y, W, H, 12);
+  x.clip();
+  if (maps.main) drawCover(x, maps.main, X, Y, W, H);
+  else drawSchematic(x, X, Y, W, H, it.geometry);
+  x.restore();
+  rr(x, X, Y, W, H, 12);
+  x.strokeStyle = '#FFFFFF';
+  x.lineWidth = 2;
+  x.stroke();
+
+  /* Locator inset, top right */
+  if (maps.locator) {
+    const s = Math.min(118, H * 0.42), lx = X + W - s - 10, ly = Y + 10;
+    box(x, lx - 3, ly - 3, s + 6, s + 18, { r: 9, blur: 8, dy: 2, shadowColor: 'rgba(0,0,0,0.3)' });
+    x.save(); rr(x, lx, ly, s, s, 7); x.clip(); drawCover(x, maps.locator, lx, ly, s, s); x.restore();
+    spaced(x, 'LOCATION', lx + s / 2, ly + s + 11, f('semi', 700, 6.6), NAVY, 1.1, 'center');
+  }
+
+  /* Legend, bottom left */
+  const lx = X + 10, ly = Y + H - 26;
+  const items = [['#D62828', 'Requested line'], ['#1E7A46', 'A  start']];
+  if (it.geometry.end) items.push(['#D62828', 'B  end']);
+  let w = 14;
+  x.font = f('inter', 600, 7.4);
+  items.forEach(function (t, i) { w += (i === 0 ? 20 : 10) + x.measureText(t[1]).width + 12; });
+  box(x, lx, ly, w, 17, { r: 8.5, blur: 6, dy: 1.5, shadowColor: 'rgba(0,0,0,0.25)' });
+  let cx = lx + 9;
+  items.forEach(function (t, i) {
+    if (i === 0) { x.fillStyle = t[0]; rr(x, cx, ly + 7, 16, 3.2, 1.6); x.fill(); cx += 20; }
+    else { x.beginPath(); x.arc(cx + 3.5, ly + 8.6, 3.5, 0, Math.PI * 2); x.fillStyle = t[0]; x.fill(); cx += 10; }
+    cx += txt(x, t[1], cx, ly + 11.4, f('inter', 600, 7.4), NAVY) + 12;
+  });
+  if (!maps.main) {
+    /* Top centre: clear of the north arrow, the locator and the scale bar. */
+    const note = 'Simple drawing · the satellite picture was not available';
+    x.font = f('inter', 600, 7);
+    const nw = x.measureText(note).width + 16;
+    box(x, X + (W - nw) / 2, Y + 10, nw, 17, { r: 8.5, blur: 5, dy: 1 });
+    txt(x, note, X + W / 2, Y + 21.4, f('inter', 600, 7), MUTED, 'center');
+  }
+}
+
+function drawSchematic(x, X, Y, W, H, g) {
+  x.fillStyle = '#E9EFF6';
+  x.fillRect(X, Y, W, H);
+  x.strokeStyle = '#D3DDE9';
+  x.lineWidth = 0.5;
+  for (let gx = X; gx < X + W; gx += 18) { x.beginPath(); x.moveTo(gx, Y); x.lineTo(gx, Y + H); x.stroke(); }
+  for (let gy = Y; gy < Y + H; gy += 18) { x.beginPath(); x.moveTo(X, gy); x.lineTo(X + W, gy); x.stroke(); }
+  if (!g.bounds || !g.segments.length) {
+    txt(x, 'No coordinates were found for this request.', X + W / 2, Y + H / 2, f('inter', 600, 9), MUTED, 'center');
+    return;
+  }
+  const b = g.bounds, pad = 34;
+  const k = Math.cos(((b[0] + b[2]) / 2) * Math.PI / 180);
+  const spanX = Math.max((b[3] - b[1]) * k, 1e-5), spanY = Math.max(b[2] - b[0], 1e-5);
+  const scale = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
+  const ox = X + (W - spanX * scale) / 2, oy = Y + (H - spanY * scale) / 2;
+  const P = function (p) { return [ox + (p[1] - b[1]) * k * scale, oy + (b[2] - p[0]) * scale]; };
+  const stroke = function (color, width) {
+    x.strokeStyle = color; x.lineWidth = width; x.lineCap = 'round'; x.lineJoin = 'round';
+    g.segments.forEach(function (s) { x.beginPath(); s.forEach(function (p, i) { const q = P(p); if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.stroke(); });
+  };
+  stroke('rgba(214,40,40,0.22)', 12);
+  stroke('#FFFFFF', 5.5);
+  stroke('#D62828', 2.8);
+  const mark = function (p, color, label) {
+    const q = P(p);
+    x.beginPath(); x.arc(q[0], q[1], 6.5, 0, Math.PI * 2); x.fillStyle = '#FFFFFF'; x.fill();
+    x.beginPath(); x.arc(q[0], q[1], 5.2, 0, Math.PI * 2); x.fillStyle = color; x.fill();
+    txt(x, label, q[0], q[1] + 2.6, f('inter', 800, 6.6), '#FFFFFF', 'center');
+  };
+  if (g.start) mark(g.start, '#1E7A46', 'A');
+  if (g.end) mark(g.end, '#D62828', 'B');
+
+  /* North arrow */
+  const nx = X + 22, ny = Y + 22;
+  box(x, nx - 10, ny - 12, 20, 26, { r: 6, blur: 4, dy: 1 });
+  x.beginPath(); x.moveTo(nx, ny - 8); x.lineTo(nx + 5, ny + 4); x.lineTo(nx, ny + 1.5); x.lineTo(nx - 5, ny + 4); x.closePath(); x.fillStyle = NAVY; x.fill();
+  txt(x, 'N', nx, ny + 12, f('inter', 800, 6), NAVY, 'center');
+
+  /* Scale bar */
+  const metresPerPt = (111320 / scale);
+  const target = metresPerPt * W * 0.18;
+  const nice = [10, 20, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000];
+  let dist = nice[0];
+  nice.forEach(function (n) { if (n <= target) dist = n; });
+  const len = dist / metresPerPt;
+  const sx = X + W - len - 22, sy = Y + H - 20;
+  box(x, sx - 8, sy - 13, len + 16, 20, { r: 6, blur: 4, dy: 1 });
+  x.fillStyle = NAVY; x.fillRect(sx, sy, len, 2.2);
+  x.fillRect(sx, sy - 3, 1, 5.2); x.fillRect(sx + len - 1, sy - 3, 1, 5.2);
+  txt(x, dist >= 1000 ? (dist / 1000) + ' km' : dist + ' m', sx + len / 2, sy - 3.5, f('inter', 700, 6.6), NAVY, 'center');
+}
+
+function drawDecision(x, X, Y, W, H) {
+  box(x, X, Y, W, H, { r: 11, stroke: LINE });
+  iconTile(x, 'shield', X + 11, Y + 11, 24, 'orange');
+  txt(x, 'ACTION OF THE APPROVING AUTHORITY', X + 43, Y + 27.5, f('cond', 700, 13.5), NAVY);
+  let cx = X + 14;
+  const cy = Y + 46;
+  ['Approved', 'Disapproved', 'Returned for revision'].forEach(function (label) {
+    rr(x, cx, cy - 8.5, 11, 11, 2.5);
+    x.strokeStyle = NAVY; x.lineWidth = 1; x.stroke();
+    cx += 17;
+    cx += txt(x, label, cx, cy, f('inter', 600, 9), NAVY) + 26;
+  });
+  txt(x, 'Remarks', X + 14, Y + 66, f('inter', 600, 7.6), MUTED);
+  x.fillStyle = '#C9D3E0';
+  x.fillRect(X + 54, Y + 67, W - 68, 0.7);
+  x.fillRect(X + 14, Y + 82, W - 28, 0.7);
+  const sigW = W * 0.56;
+  x.fillStyle = NAVY;
+  x.fillRect(X + 14, Y + 101, sigW, 0.8);
+  x.fillRect(X + sigW + 40, Y + 101, W - sigW - 54, 0.8);
+  txt(x, 'Signature over printed name', X + 14, Y + 110, f('inter', 500, 7), MUTED);
+  txt(x, 'Date', X + sigW + 40, Y + 110, f('inter', 500, 7), MUTED);
+}
+
+/* =====================================================================
+   PDF — writer. Each page is one JPEG picture; no library needed.
+   ===================================================================== */
+function canvasJpeg(c) {
+  return new Promise(function (resolve) {
+    c.toBlob(function (b) { b.arrayBuffer().then(function (buf) { resolve(new Uint8Array(buf)); }); }, 'image/jpeg', 0.9);
+  });
+}
+function pdfText(s) { return '(' + String(s).replace(/[^\x20-\x7E]/g, '-').replace(/[\\()]/g, function (m) { return '\\' + m; }) + ')'; }
+
+async function pagesToPdf(pages, info) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  let pos = 0;
+  const offsets = [];
+  const push = function (data) { const b = typeof data === 'string' ? enc.encode(data) : data; chunks.push(b); pos += b.length; };
+  const obj = function (id, body) { offsets[id] = pos; push(id + ' 0 obj\n' + body + '\nendobj\n'); };
+
+  const n = pages.length;
+  const total = 3 + n * 3;
+  push('%PDF-1.4\n');
+  push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  const kids = [];
+  for (let i = 0; i < n; i++) kids.push((4 + i * 3) + ' 0 R');
+  obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
+  const d = new Date();
+  const p2 = function (v) { return String(v).padStart(2, '0'); };
+  const stamp = 'D:' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds());
+  obj(3, '<< /Title ' + pdfText(info.title) + ' /Author ' + pdfText(info.author) + ' /Subject ' + pdfText(info.subject) +
+    ' /Creator (OKB Waterway Approval Queue) /Producer (OKB Approval Queue) /CreationDate (' + stamp + ') >>');
+
+  for (let i = 0; i < n; i++) {
+    const pageId = 4 + i * 3, contentId = pageId + 1, imageId = pageId + 2;
+    const c = pages[i].c;
+    const jpeg = await canvasJpeg(c);
+    obj(pageId, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im' + i + ' ' + imageId + ' 0 R >> /ProcSet [/PDF /ImageC] >> /Contents ' + contentId + ' 0 R >>');
+    const content = 'q\n' + PW + ' 0 0 ' + PH + ' 0 0 cm\n/Im' + i + ' Do\nQ\n';
+    obj(contentId, '<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream');
+    offsets[imageId] = pos;
+    push(imageId + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + c.width + ' /Height ' + c.height +
+      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n');
+    push(jpeg);
+    push('\nendstream\nendobj\n');
+  }
+
+  const xref = pos;
+  let table = 'xref\n0 ' + (total + 1) + '\n0000000000 65535 f \n';
+  for (let id = 1; id <= total; id++) table += String(offsets[id]).padStart(10, '0') + ' 00000 n \n';
+  push(table);
+  push('trailer\n<< /Size ' + (total + 1) + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+
+  return {
+    build: async function (items, opts, media, progress) {
+      await loadFonts();
+      const pages = await drawDocument(items, opts, media, progress);
+      const blob = await pagesToPdf(pages, {
+        title: 'OKB Waterway Registrations Pending Approval', author: opts.byName || 'OKB Secretariat',
+        subject: plural(items.length, 'request') + ' pending approval'
+      });
+      return { blob: blob, pages: pages.length, name: 'OKB_Pending_Approvals_' + fileStamp() + '.pdf' };
+    },
+    loadImg: loadImg, pool: pool
+  };
+})();
+
+/* A view of the map tiles fitted around some points, as a canvas.
+   pts: [[lat,lng],…] · → { c, px(lat,lng) → [x,y], z } or null when no tiles could be read */
+/* "Region X - Northern Mindanao (X)" already carries its short form; add "(X)" only when it is missing */
+function regWithAbbr(it) {
+  const r = String(it.region || ''), a = String(it.regionAbbr || '');
+  return !a || r === a || r.indexOf('(' + a + ')') >= 0 ? r : r + ' (' + a + ')';
+}
+async function aqTileCanvas(pts, W, H, o) {
+  o = o || {};
+  pts = (pts || []).filter(p => p && isFinite(p[0]) && isFinite(p[1]));
+  if (!pts.length) return null;
+  const SCL = o.scale || 2, pad = o.pad == null ? 34 : o.pad;
+  const proj = (lat, lng, z) => {
+    const s = 256 * Math.pow(2, z), sin = Math.min(0.9999, Math.max(-0.9999, Math.sin(lat * Math.PI / 180)));
+    return [(lng + 180) / 360 * s, (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s];
+  };
+  const lats = pts.map(p => p[0]), lngs = pts.map(p => p[1]);
+  const n = Math.max.apply(null, lats), sLat = Math.min.apply(null, lats), w = Math.min.apply(null, lngs), e = Math.max.apply(null, lngs);
+  let z = o.zoom || 0;
+  if (!z) {
+    for (z = o.zmax || 17; z > 3; z--) {
+      const a = proj(n, w, z), b = proj(sLat, e, z);
+      if (b[0] - a[0] <= W - 2 * pad && b[1] - a[1] <= H - 2 * pad) break;
+    }
+  }
+  const a = proj(n, w, z), b = proj(sLat, e, z);
+  const left = (a[0] + b[0]) / 2 - W / 2, top = (a[1] + b[1]) / 2 - H / 2, N = Math.pow(2, z);
+  for (const key of [o.kind || 'sat', 'street', 'light']) {
+    const src = SR_TILES[key];
+    if (!src) continue;
+    const jobs = [];
+    for (let tx = Math.floor(left / 256); tx <= Math.floor((left + W) / 256); tx++) {
+      for (let ty = Math.floor(top / 256); ty <= Math.floor((top + H) / 256); ty++) {
+        if (ty < 0 || ty >= N) continue;
+        const xx = ((tx % N) + N) % N, at = { x: (tx * 256 - left) * SCL, y: (ty * 256 - top) * SCL };
+        const link = t => t.replace('{z}', z).replace('{x}', xx).replace('{y}', ty);
+        jobs.push(Object.assign({ url: link(src.base) }, at));
+        if (src.top && o.labels !== false) jobs.push(Object.assign({ url: link(src.top), top: true }, at));
+      }
+    }
+    const got = await Promise.all(jobs.map(j => prTile(j.url)));
+    const base = jobs.filter(j => !j.top).length, ok = jobs.filter((j, i) => !j.top && got[i]).length;
+    if (ok < base * 0.8) continue;
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * SCL); c.height = Math.round(H * SCL);
+    const g = c.getContext('2d');
+    g.fillStyle = '#E9EDF2'; g.fillRect(0, 0, c.width, c.height);
+    [false, true].forEach(t => jobs.forEach((j, i) => { if (!!j.top === t && got[i]) g.drawImage(got[i], j.x, j.y, 256 * SCL + 1, 256 * SCL + 1); }));
+    try { c.getContext('2d').getImageData(0, 0, 1, 1); } catch (err) { continue; }   // tiles that cannot be read back
+    return { c: c, g: g, z: z, scl: SCL, credit: src.credit, px: (lat, lng) => { const p = proj(lat, lng, z); return [(p[0] - left) * SCL, (p[1] - top) * SCL]; } };
+  }
+  return null;
+}
+function aqStroke(t, segs, color, width) {
+  const g = t.g;
+  g.save(); g.strokeStyle = color; g.lineWidth = width * t.scl; g.lineCap = 'round'; g.lineJoin = 'round';
+  (segs || []).forEach(s => { if (s.length < 2) return; g.beginPath(); s.forEach((p, i) => { const q = t.px(p[0], p[1]); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke(); });
+  g.restore();
+}
+function aqDot(t, p, fill, label, r) {
+  if (!p) return;
+  const g = t.g, q = t.px(p[0], p[1]), R = (r || 8) * t.scl;
+  g.save();
+  g.beginPath(); g.arc(q[0], q[1], R + 2 * t.scl, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+  g.beginPath(); g.arc(q[0], q[1], R, 0, Math.PI * 2); g.fillStyle = fill; g.fill();
+  if (label) { g.fillStyle = '#fff'; g.font = '800 ' + Math.round(R * 1.15) + 'px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, q[0], q[1] + 0.5); }
+  g.restore();
+}
+/* the satellite picture of one request, and a small locator around it */
+async function aqMapImages(it) {
+  const segs = it.segments || [], all = [].concat.apply([], segs);
+  const ex = it.check && it.check.existing && it.check.existing.segments ? it.check.existing.segments : [];
+  const main = await aqTileCanvas(all, 640, 368, { pad: 40, zmax: 18 });
+  if (main) {
+    if (ex.length) { aqStroke(main, ex, 'rgba(255,255,255,.7)', 11); aqStroke(main, ex, '#2F80FF', 7); }
+    aqStroke(main, segs, '#FFFFFF', 7.5);
+    aqStroke(main, segs, '#D62828', 4);
+    aqDot(main, it.start, '#1E7A46', 'A', 7);
+    if (!it.closed) aqDot(main, it.end, '#D62828', 'B', 7);
+  }
+  let locator = null;
+  if (main) {
+    locator = await aqTileCanvas(all, 240, 240, { zoom: Math.max(5, Math.min(12, main.z - 5)), labels: true, scale: 1.5 });
+    if (locator) { aqStroke(locator, segs, '#D62828', 3); aqDot(locator, it.centroid || it.start, '#D62828', '', 6); }
+  }
+  return { main: main && main.c, locator: locator && locator.c };
+}
+async function aqOverviewImage(items) {
+  const at = items.slice(0, 35).map(it => it.centroid || it.start).filter(Boolean);
+  const t = await aqTileCanvas(at, 640, 270, { pad: 30, zmax: 13, labels: true });
+  if (!t) return null;
+  items.slice(0, 35).forEach((it, i) => aqDot(t, it.centroid || it.start, i % 2 ? '#F26522' : '#0D47A1', String(i + 1), 9));
+  return t.c;
+}
+/* the old page's shape of a request, which the drawing code reads */
+function aqPdfItem(it) {
+  const segs = it.segments || [], all = [].concat.apply([], segs);
+  const lats = all.map(p => p[0]), lngs = all.map(p => p[1]);
+  const d = new Date(it.appliedMs || 0);
+  return {
+    key: it.key, name: it.name, site: it.site, region: it.region, regionAbbr: it.abbr, mode: it.mode === 'EXTENSION' ? 'EXTENSION' : 'REGISTRATION', type: it.type,
+    ref: it.ref, row: it.src === 'rp' ? it.row : 0, portal: it.src === 'own', submitterEmail: it.email, submitterPhone: it.phone,
+    appliedMs: it.appliedMs || 0, appliedDate: it.appliedMs ? '' : (it.appliedLabel || '—'), appliedTime: '', daysWaiting: aqDays(it),
+    approverEmailed: it.emailed, approverEmailedAt: it.emailedAt, check: it.check || { level: 'none' },
+    geometry: {
+      lengthM: it.lengthM || 0, closed: !!it.closed, areaHa: it.areaHa || 0, points: it.points || 0, segmentsCount: it.segCount || segs.length,
+      start: it.start, end: it.end, centroid: it.centroid, segments: segs,
+      bounds: all.length ? [Math.min.apply(null, lats), Math.min.apply(null, lngs), Math.max.apply(null, lats), Math.max.apply(null, lngs)] : null
+    }
+  };
+}
+function aqOpenPdf() {
+  const items = aqPicked().filter(it => !AQ.Q.has(it.key));
+  if (!items.length) return;
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('okb-aq-pdf') || '{}'); } catch (e) { /* none yet */ }
+  const fld = (id, label, ph) => '<div class="field"><label for="' + id + '">' + label + '</label><input class="input" id="' + id + '" value="' + esc(saved[id] || '') + '" placeholder="' + ph + '"></div>';
+  const m = openModal({
+    title: 'PDF for the approving <em>authority</em>', icon: 'download', iconKind: 'orange', wide: true,
+    sub: rpPlural(items.length, 'request') + ' in the order shown: ' + esc(items.slice(0, 4).map(i => i.name).join(', ')) + (items.length > 4 ? ' and ' + (items.length - 4) + ' more' : ''),
+    body: '<div id="aqPdfForm"><div class="aq-pdf-grid">' + fld('toName', 'For (name)', 'e.g. Usec. Charles T. Calima Jr.') + fld('toPos', 'Position', 'e.g. OKB Task Force Commander') +
+      fld('byName', 'Prepared by (name)', 'Your name') + fld('byPos', 'Position', 'e.g. Head, OKB Secretariat') + '</div>' +
+      '<label class="aq-opt"><input type="checkbox" id="optOverview"' + (saved.optOverview === false ? '' : ' checked') + '> An overview map of where the requests are</label>' +
+      '<label class="aq-opt"><input type="checkbox" id="optDecision"' + (saved.optDecision === false ? '' : ' checked') + '> A box on each page for the approving authority\'s action</label></div>' +
+      '<div id="aqPdfRun" hidden><ol class="aq-steps" id="aqSteps"></ol><div class="aq-pbar"><i id="aqPbar"></i></div><div class="small muted mt-8" id="aqPdfDone"></div></div>',
+    actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Build & download', kind: 'primary', icon: 'download', close: false, onClick: (mm, btn) => { aqPdfRun(mm, btn, items); return false; } }]
+  });
+  return m;
+}
+async function aqPdfRun(m, btn, items) {
+  const val = id => ($('#' + id, m.el).value || '').trim();
+  const opts = { toName: val('toName'), toPos: val('toPos'), byName: val('byName'), byPos: val('byPos'), optOverview: $('#optOverview', m.el).checked, optDecision: $('#optDecision', m.el).checked };
+  try { localStorage.setItem('okb-aq-pdf', JSON.stringify(opts)); } catch (e) { /* private mode */ }
+  $('#aqPdfForm', m.el).hidden = true; $('#aqPdfRun', m.el).hidden = false;
+  $$('.modal-foot .btn', m.el).forEach(b => { b.disabled = true; });
+  const STEPS = [['Getting the lines of the requests', 'route'], ['Getting the logos', 'image'], ['Making the satellite maps', 'globe'], ['Drawing the pages', 'file'], ['Saving the PDF', 'download']];
+  const step = (k, note, frac) => {
+    $('#aqSteps', m.el).innerHTML = STEPS.map((s, i) => '<li class="' + (i < k ? 'done' : i === k ? 'now' : '') + '">' + ic(i < k ? 'check' : s[1]) + '<span>' + s[0] + (i === k && note ? ' <em>' + esc(note) + '</em>' : '') + '</span></li>').join('');
+    $('#aqPbar', m.el).style.width = Math.round(Math.min(1, (k + (frac || 0)) / STEPS.length) * 100) + '%';
+  };
+  try {
+    step(0);
+    for (const it of items) if (it.src === 'own' && !it.segments) await aqNeedSegs(it);
+    step(1);
+    const logos = { dpwh: await AQ_PDF.loadImg(HDR_LOGO.dpwh), okb: await AQ_PDF.loadImg(HDR_LOGO.okb) };
+    step(2, '0 of ' + items.length, 0);
+    const maps = {};
+    let done = 0;
+    await AQ_PDF.pool(items, 3, async it => {
+      try { maps[it.key] = await aqMapImages(it); } catch (e) { maps[it.key] = {}; }
+      done++;
+      step(2, done + ' of ' + items.length, done / items.length);
+    });
+    const overview = opts.optOverview ? await aqOverviewImage(items).catch(() => null) : null;
+    step(3, '', 0);
+    const out = await AQ_PDF.build(items.map(aqPdfItem), opts, { logos: logos, maps: maps, overview: overview }, (n, total) => step(3, 'page ' + n + ' of ' + total, n / total));
+    step(4);
+    const url = URL.createObjectURL(out.blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = out.name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
+    step(5);
+    $('#aqPdfDone', m.el).innerHTML = '<b>' + esc(out.name) + '</b> · ' + rpPlural(out.pages, 'page') + ' · ' + fmtNum(out.blob.size / 1048576, 1) + ' MB. ' +
+      '<a href="' + url + '" download="' + esc(out.name) + '">Download again</a> · <a href="' + url + '" target="_blank" rel="noopener">Open</a>';
+    const foot = $$('.modal-foot .btn', m.el);
+    foot.forEach(b => { b.disabled = false; });
+    if (foot[1]) foot[1].hidden = true;
+    if (foot[0]) foot[0].querySelector('span') ? (foot[0].querySelector('span').textContent = 'Close') : (foot[0].textContent = 'Close');
+  } catch (err) {
+    toast('The PDF could not be built: ' + (err.message || err), 'bad', 7000);
+    $('#aqPdfForm', m.el).hidden = false; $('#aqPdfRun', m.el).hidden = true;
+    $$('.modal-foot .btn', m.el).forEach(b => { b.disabled = false; });
+  }
 }
 
 /* =====================================================================
