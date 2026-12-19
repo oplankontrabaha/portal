@@ -2341,7 +2341,24 @@ body.classic .top-fold{width:20px;height:20px;border-radius:2px;border-color:#A0
 /* Sites: the list on the left, the map on the right (it stays in view while the list scrolls) */
 .st-split{display:grid;grid-template-columns:minmax(0,1fr) 18px var(--st-mapw,clamp(340px,42%,720px));align-items:start}
 .st-left{min-width:0}
-.st-split .sites-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.st-split .sites-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+/* compact cards, so more sites fit on screen */
+.st-split .site-card{gap:7px;padding:11px 12px 10px;border-radius:15px}
+.st-split .site-card:hover,.st-split .site-card:focus-visible,.st-split .site-card.st-hot{transform:translateY(-2px)}
+.st-split .sc-top{gap:8px}
+.st-split .sc-top .tile{width:28px;height:28px;border-radius:9px}
+.st-split .sc-top .tile svg{width:15px;height:15px}
+.st-split .sc-name b{font-size:15px;line-height:1.08;overflow-wrap:break-word}
+.st-split .sc-name small{margin-top:2px;font-size:11px;line-height:1.3}
+.st-split .sc-go{display:none}
+.st-split .sc-pics{gap:5px;min-height:22px}
+.st-split .sc-pics b{font-size:21px}
+.st-split .sc-pics span{font-size:9.5px;letter-spacing:.8px}
+.st-split .sc-pics small{font-size:11px}
+.st-split .sc-pics .none{font-size:11.5px}
+.st-split .sc-bar{gap:8px}
+.st-split .sc-bar b{min-width:40px;font-size:13.5px}
+.st-split .sc-vol{font-size:11px;margin-top:-3px;line-height:1.3}
 .st-map{position:sticky;top:calc(var(--hdr-h,76px) + 12px);min-width:0}
 #stMap{height:calc(100vh - var(--hdr-h,76px) - 140px);min-height:360px;border-radius:14px;overflow:hidden;background:#E8EEF7}
 .st-map .legend{margin:10px 4px 2px}
@@ -3748,8 +3765,10 @@ function preKey(fn, args) { return fn + ':' + JSON.stringify(args || {}); }
 /* A list is also kept on the device, so after the browser reloads the page
    (a phone or iPad does this when the app was in the background) every tab
    opens at once from that copy while a fresh one is asked for. */
-function cachedApi(fn, args, maxAge) {
+function cachedApi(fn, args, maxAge, opts) {
   const k = preKey(fn, args), hit = PRE[k], owner = ownerKey();
+  /* opts.redrawIf: read ahead for another page; a newer copy redraws only while that page is open */
+  const mayRedraw = (bg, seq) => (opts && opts.redrawIf ? opts.redrawIf() : !bg && seq === ROUTE_SEQ);
   const fetchNow = () => {
     const p = api(fn, args).then(d => {
       if (ownerKey() === owner && PRE[k] && PRE[k].p === p) { PRE[k] = { d: d, at: Date.now() }; savedPut('pre:' + k, d); }
@@ -3772,10 +3791,10 @@ function cachedApi(fn, args, maxAge) {
   if (hit && hit.d !== undefined && maxAge !== 0 && Date.now() - hit.at < 3600000) {
     const fresh = hit.p || fetchNow(), seq = ROUTE_SEQ, bg = !!S.warming, old = hit.d;
     fresh.then(d => {
-      if (bg || seq !== ROUTE_SEQ || S.viewTouched || ownerKey() !== owner) return;
+      if (!mayRedraw(bg, seq) || S.viewTouched || ownerKey() !== owner) return;
       if (JSON.stringify(d) === JSON.stringify(old)) return;
       clearTimeout(S.freshT);
-      S.freshT = setTimeout(() => { if (seq === ROUTE_SEQ && !S.viewTouched && !MODALS.length) route(true); }, 300);
+      S.freshT = setTimeout(() => { if (mayRedraw(bg, seq) && !S.viewTouched && !MODALS.length) route(true); }, 300);
     }, () => {});
     return Promise.resolve(old);
   }
@@ -3788,10 +3807,10 @@ function cachedApi(fn, args, maxAge) {
       if (sv && sv.d !== undefined && Date.now() - sv.t < 86400000 && ownerKey() === owner) {
         if (PRE[k] && PRE[k].d === undefined) Object.assign(PRE[k], { d: sv.d, at: sv.t, dev: true });
         fresh.then(d => {
-          if (bg || seq !== ROUTE_SEQ || S.viewTouched || ownerKey() !== owner) return;
+          if (!mayRedraw(bg, seq) || S.viewTouched || ownerKey() !== owner) return;
           if (JSON.stringify(d) === JSON.stringify(sv.d)) return;
           clearTimeout(S.freshT);
-          S.freshT = setTimeout(() => { if (seq === ROUTE_SEQ && !S.viewTouched && !MODALS.length) route(true); }, 300);
+          S.freshT = setTimeout(() => { if (mayRedraw(bg, seq) && !S.viewTouched && !MODALS.length) route(true); }, 300);
         }, () => {});
         return sv.d;
       }
@@ -3830,7 +3849,13 @@ function warmUp(again) {
       () => ask('adminTargets', { abbr: abbr }),
       () => ask('adminRequests', { status: 'PENDING' }),
       () => ask('adminRegistrations', { status: 'PENDING' }),
-      () => ask('adminRegPortalList', null, 180000)
+      () => ask('adminRegPortalList', null, 180000),
+      /* Sites ▸ a site: the photo lists of the sites with the latest photos */
+      async () => {
+        const reg = await getRegion();
+        const sites = sitesFrom(reg).filter(x => x.photos).sort((a, b) => String(b.lastPhoto).localeCompare(String(a.lastPhoto))).slice(0, 8);
+        for (const x of sites) { if (!S.token || ownerKey() !== owner) break; await siteWarm(x, false); }
+      }
     );
   } else if (S.me.abbr) {
     steps.push(() => cachedApi('places', { abbr: S.me.abbr }, 3600000));   // Register Waterway
@@ -3838,7 +3863,7 @@ function warmUp(again) {
     steps.push(async () => {
       const reg = await getRegion();
       const sites = sitesFrom(reg).filter(x => x.photos).sort((a, b) => String(b.lastPhoto).localeCompare(String(a.lastPhoto))).slice(0, 6);
-      for (const x of sites) { if (!S.token || ownerKey() !== owner) break; try { await siteData(x.abbr, x.site); } catch (e) { /* opens when chosen */ } }
+      for (const x of sites) { if (!S.token || ownerKey() !== owner) break; await siteWarm(x, false); }
     });
   }
   (async () => {
@@ -12051,6 +12076,84 @@ ROUTES.sites = async (el, args) => {
   return sitesList(el);
 };
 
+/* ---------------- reading sites ahead ----------------
+   So a site opens complete: the photo list of every site in the list is asked for in the
+   background, two at a time, in the order shown. The pictures at the top of a site page are
+   fetched too for the sites on screen, the ones the pointer rests on, and the first few,
+   the same picture sizes the page asks for, so they come from the browser's store. */
+const SITE_AHEAD = { run: 0, pics: {}, data: {} };
+function siteTopUrls(d, most) {
+  const out = [];
+  d.groups.filter(g => g.photos.length).some(g => g.days.slice(0, SITE_FIRST_DAYS).some(x => {
+    let at = 0;
+    dpPlan(x.photos.length, DP.layout).forEach(r => { for (let j = 0; j < r.take && x.photos[at + j]; j++) out.push(x.photos[at + j].url + '=w' + dpPx(r.kind, j)); at += r.take; });
+    return out.length >= most;
+  }));
+  return out.slice(0, most);
+}
+function siteFetchPics(urls, high) {
+  return Promise.all(urls.map(u => new Promise(r => {
+    const im = new Image(); im.decoding = 'async';
+    try { im.fetchPriority = high ? 'high' : 'low'; } catch (e) { /* older browsers */ }
+    im.onload = im.onerror = r; im.src = u;
+  })));
+}
+const saveData = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
+/* one site: its photo list, then (pics) the pictures at the top of its page */
+async function siteWarm(x, pics, high) {
+  const k = siteKey(x.abbr, x.site);
+  let d = null;
+  const here = '#/sites/' + encodePath(x.abbr, x.site);
+  try { d = await (SITE_AHEAD.data[k] || (SITE_AHEAD.data[k] = siteData(x.abbr, x.site, false, { redrawIf: () => location.hash === here }).finally(() => { setTimeout(() => { delete SITE_AHEAD.data[k]; }, 1000); }))); }
+  catch (e) { return; }
+  if (!pics || saveData() || SITE_AHEAD.pics[k] === DP.layout + ':' + DP.size) return;
+  SITE_AHEAD.pics[k] = DP.layout + ':' + DP.size;
+  await siteFetchPics(siteTopUrls(d, 18), high);
+}
+function sitesAhead(list, box) {
+  const run = ++SITE_AHEAD.run, alive = () => run === SITE_AHEAD.run && document.body.contains(box);
+  const wanted = list.filter(x => x.photos), byKey = {};
+  wanted.forEach(x => { byKey[x.key] = x; });
+  const inView = new Set();
+  box._ahead = byKey;
+  /* the cards on screen: their pictures are fetched as soon as their list is in */
+  if (box._io) box._io.disconnect();
+  if ('IntersectionObserver' in window) {
+    box._io = new IntersectionObserver(es => es.forEach(e => {
+      const x = byKey[e.target.dataset.k];
+      if (!x) return;
+      if (e.isIntersecting) { inView.add(x.key); siteWarm(x, true); }
+      else inView.delete(x.key);
+    }), { rootMargin: '120px' });
+    $$('.site-card', box).forEach(c => box._io.observe(c));
+  }
+  /* the pointer resting on a card (or a finger on it): that site first, pictures included */
+  if (!box._hoverBound) {
+    box._hoverBound = true;
+    const hover = e => {
+      const c = e.target.closest && e.target.closest('.site-card');
+      if (!c || c === box._lastHover) return;
+      box._lastHover = c;
+      const x = box._ahead && box._ahead[c.dataset.k];
+      if (x) siteWarm(x, true, true);
+    };
+    box.addEventListener('pointerover', hover);
+    box.addEventListener('focusin', hover);
+    box.addEventListener('touchstart', hover, { passive: true });
+  }
+  (async () => {
+    let at = 0;
+    const worker = async () => {
+      while (at < wanted.length && alive()) {
+        const x = wanted[at], i = at++;
+        await siteWarm(x, i < 6 || inView.has(x.key));
+        await new Promise(r => setTimeout(r, 120));
+      }
+    };
+    await Promise.all([worker(), worker()]);
+  })();
+}
+
 /* ---------------- the list of sites ---------------- */
 async function sitesList(el) {
   if (!savedRegion()) el.innerHTML = regionPills() + '<div class="card"><div class="skel" style="height:320px"></div></div>';
@@ -12110,7 +12213,7 @@ async function sitesList(el) {
       '<a class="site-card" data-k="' + esc(s.key) + '" href="#/sites/' + encodePath(s.abbr, s.site) + '"><div class="sc-top">' + tile('site', s.photos ? 'orange' : 'soft') +
       '<div class="sc-name"><b>' + esc(s.site) + '</b><small>' + (withRegion && s.abbr ? esc(regionShort(s.abbr)) + ' · ' : '') + siteCountLine(s.nWw, s.nDr) + '</small></div>' + ic('chev', 'sc-go') + '</div>' +
       '<div class="sc-pics">' + (s.photos
-        ? '<b>' + fmtNum(s.photos, 0) + '</b><span>' + (s.photos === 1 ? 'photo' : 'photos') + '</span><small>latest ' + esc(dateLabel(s.lastPhoto).split(' · ')[0]) + '</small>'
+        ? '<b>' + fmtNum(s.photos, 0) + '</b><span>' + (s.photos === 1 ? 'photo' : 'photos') + '</span><small title="Latest photo">' + esc(dateLabel(s.lastPhoto).split(' · ')[0].replace(', ' + new Date().getFullYear(), '')) + '</small>'
         : '<span class="none">No photos yet</span>') + '</div>' +
       '<div class="sc-bar"><div class="bar thin grow ' + barClass(s.percent) + '"><i data-w="' + Math.min(100, s.percent || 0) + '"></i></div><b>' + fmtPct(s.percent) + '</b></div>' +
       '<div class="sc-vol">' + (s.planned ? fmtNum(s.accomplished, 0) + ' / ' + fmtNum(s.planned, 0) + ' m³' : s.accomplished ? fmtNum(s.accomplished, 0) + ' m³ · no target' : 'No target yet') +
@@ -12120,6 +12223,7 @@ async function sitesList(el) {
     animateBars(box);
     SM.bind(box);
     SM.only(items);
+    sitesAhead(items, box);
   };
   const later = debounce(draw, 140);
   $('#stQ', el).oninput = e => { SITES.q = e.target.value; later(); };
@@ -12296,9 +12400,11 @@ function splitGrip(split, grip, o) {
 /* ---------------- the data of one site ---------------- */
 /* Its photos: from the server in one call; a server one version behind has no
    such call, and then they are read waterway by waterway. */
-async function sitePhotosLoad(abbr, site, items) {
+async function sitePhotosLoad(abbr, site, items, force, opts) {
   if (!S.cache.noSiteApi) {
-    try { return await api('sitePhotos', { abbr: abbr, site: site }); }
+    /* the copy already here (this visit or on the device) is shown at once; a newer one is
+       asked for in the background and the page quietly redraws if it differs */
+    try { return await cachedApi('sitePhotos', { abbr: abbr, site: site }, force ? 0 : 600000, opts); }
     catch (err) {
       if (!/unknown request/i.test((err && err.message) || '')) throw err;
       S.cache.noSiteApi = true;
@@ -12321,15 +12427,15 @@ async function sitePhotosLoad(abbr, site, items) {
   return { photos: out, more: 0, asOf: '' };
 }
 /* → { abbr, site, region, items, photos, more, asOf, groups: [{ key, w, photos, days: [{ date, photos }] }], days: [dates] } */
-async function siteData(abbr, site, force) {
-  const key = 'site:' + siteKey(abbr, site), hit = S.cache[key];
-  if (!force && hit && Date.now() - hit._at < 120000) return hit;
+async function siteData(abbr, site, force, opts) {
+  const key = 'site:' + siteKey(abbr, site);
+  if (SITES.force === key) { SITES.force = ''; force = true; }     // the page's Refresh
   let reg = await getRegion();
   if (reg.abbr !== 'ALL' && norm(reg.abbr) !== norm(abbr)) reg = await cachedApi('regionData', { abbr: abbr }, 180000);
   const items = (reg.waterways || []).filter(w => norm(w.site) === norm(site) && (!abbr || norm(w.abbr) === norm(abbr)));
   if (!items.length) { const e = new Error('This site was not found in the SSOT.'); e.code = 'NOT_FOUND'; throw e; }
   const owner = ownerKey();
-  const got = await sitePhotosLoad(items[0].abbr, items[0].site, items);
+  const got = await sitePhotosLoad(items[0].abbr, items[0].site, items, force, opts);
   const d = { abbr: items[0].abbr, site: items[0].site, region: items[0].region || got.region || '', items: items,
     photos: got.photos || [], more: got.more || 0, asOf: got.asOf || reg.asOf || '', _at: Date.now() };
   siteGroup(d);
@@ -12391,7 +12497,7 @@ async function sitePage(el, abbrIn, siteIn) {
   el.innerHTML = '';
   el.appendChild(page);
 
-  const reload = () => { delete S.cache['site:' + key]; d.items.forEach(w => dropWaterwayCache(w.name)); dpForget(); route(true); };
+  const reload = () => { delete S.cache['site:' + key]; SITES.force = 'site:' + key; d.items.forEach(w => dropWaterwayCache(w.name)); dpForget(); route(true); };
   const body = $('#dpBody', page);
   const fig = (label, v) => '<span><b>' + v + '</b> ' + label + '</span>';
 
