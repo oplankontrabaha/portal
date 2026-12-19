@@ -11396,8 +11396,10 @@ function aqFromOwn(r) {
   };
 }
 const aqDays = it => (it.appliedMs ? Math.max(0, Math.floor((Date.now() - it.appliedMs) / 86400000)) : null);
-const aqWaitShort = it => { const d = aqDays(it); return d === null ? '—' : d === 0 ? 'Today' : rpPlural(d, 'day'); };
-const aqWaitLong = it => { const d = aqDays(it); return d === null ? 'Date unknown' : d === 0 ? 'Filed today' : 'Waiting ' + rpPlural(d, 'day'); };
+/* under a day: count the hours, so a request filed last night does not read "Today" */
+const aqHrs = it => Math.max(0, Math.floor((Date.now() - it.appliedMs) / 3600000));
+const aqWaitShort = it => { const d = aqDays(it); if (d === null) return '—'; if (d) return rpPlural(d, 'day'); const h = aqHrs(it); return h < 1 ? 'Just now' : h + (h === 1 ? ' hr' : ' hrs'); };
+const aqWaitLong = it => { const d = aqDays(it); if (d === null) return 'Date unknown'; if (d) return 'Waiting ' + rpPlural(d, 'day'); const h = aqHrs(it); return h < 1 ? 'Filed just now' : 'Waiting ' + rpPlural(h, 'hour'); };
 const aqTone = it => { const d = aqDays(it); return d === null ? '' : d >= 14 ? 'bad' : d >= 7 ? 'wait' : ''; };
 const aqLen = it => (it.closed ? fmtNum(it.areaHa, 2) + ' ha' : it.lengthM >= 100000 ? fmtNum(it.lengthM / 1000, 0) + ' km' : fmtNum(it.lengthM / 1000, 2) + ' km');
 const aqFlagged = it => (it.check && it.check.level) === 'warn';
