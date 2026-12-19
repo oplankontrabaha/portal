@@ -546,6 +546,9 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .tr-gap button.on{background:var(--navy-900);color:#fff}
 .vtx-mid:hover{transform:scale(1.3);opacity:1;background:var(--orange);color:#fff}
 .vtx{cursor:grab}
+/* tracing: a pen, not a hand; the hand comes back only while the map is being dragged */
+#trMap.leaflet-container,#trMap .leaflet-grab{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 25l2.2-7.4L19.6 3.2a2.4 2.4 0 0 1 3.4 0l1.8 1.8a2.4 2.4 0 0 1 0 3.4L10.4 22.8z' fill='%23F26522' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16.4 6.4l5.2 5.2' stroke='%23fff' stroke-width='1.4'/%3E%3Cpath d='M3 25l2.2-7.4 5.2 5.2z' fill='%23071B45' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 3 25,crosshair}
+.leaflet-dragging #trMap.leaflet-grab,.leaflet-dragging #trMap .leaflet-grab{cursor:grabbing}
 @keyframes vtxIn{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
 
 /* ---------- data tables that sort (Targets, Daily photos, Simple view lists) ---------- */
@@ -9682,10 +9685,27 @@ ROUTES.register = async (el, args) => {
     (lines[si] || []).forEach(l => l.setLatLngs(ll));
   };
   let dragged = false;
+  let dots = [], revealRun = 0;
+  /* the saved points appear one after another along the line, start to end */
+  const revealDots = () => {
+    const run = ++revealRun, list = dots.slice(), n = list.length, t0 = performance.now();
+    if (!n) return;
+    const dur = Math.min(1400, 500 + n * 1.2);
+    list.forEach(m => m.setStyle({ opacity: 0, fillOpacity: 0 }));
+    let shown = 0;
+    (function step(now) {
+      if (run !== revealRun) return;
+      const want = Math.min(n, Math.ceil(n * Math.min(1, (now - t0) / dur)));
+      for (; shown < want; shown++) list[shown].setStyle({ opacity: 1, fillOpacity: 1 });
+      if (shown < n) requestAnimationFrame(step);
+    })(t0);
+  };
   function drawMap(fit) {
     if (!layer) return;
     layer.clearLayers();
     lines = [];
+    dots = [];
+    revealRun++;
     if (T.mode === 'EXTENSION' && T.parentPts.length) {
       const pg = L.featureGroup().addTo(layer);
       buildSegments(T.parentPts, T.parentGap || 250).forEach(s => {
@@ -9701,9 +9721,13 @@ ROUTES.register = async (el, args) => {
           L.polyline(ll, { color: '#071B45', weight: 9, opacity: .5, interactive: false }).addTo(layer),
           L.polyline(ll, { color: '#F26522', weight: 5, interactive: false }).addTo(layer)
         ];
-        /* the points that will be saved, every 20 m along the line, once close enough to tell them apart */
-        if (zoom >= 16) densify(path, T.gap).forEach(p =>
-          L.circleMarker([p.lat, p.lng], { renderer: dotLayer, radius: 2.5, color: '#071B45', weight: 1, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(layer));
+        /* the points that will be saved, one every T.gap metres along the line, at every zoom */
+        /* sized to how far apart they are on screen: ringed dots when there is room, small white
+           beads on the line when zoomed out, so they never merge into a blot */
+        const mpp = 156543.03 * Math.cos(path[0].lat * Math.PI / 180) / Math.pow(2, zoom), px = T.gap / mpp;
+        const roomy = px >= 10, r = roomy ? Math.min(4.5, px * .3) : Math.max(1.2, Math.min(2.6, px * .32));
+        densify(path, T.gap).forEach(p => dots.push(
+          L.circleMarker([p.lat, p.lng], { renderer: dotLayer, radius: r, color: '#071B45', weight: roomy ? 1.3 : 0, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(layer)));
         /* a + halfway between every two points: click it to add a point there, or drag it to bend the line.
            Left out where the two points are too close on screen to fit one. */
         const spans = T.curve ? curveSpans(seg) : seg.slice(1).map((b, i) => [seg[i], b]);
@@ -9778,7 +9802,7 @@ ROUTES.register = async (el, args) => {
     if (!preset) { gapCustom.hidden = false; if (document.activeElement !== gapCustom) gapCustom.value = T.gap; }
     $('#trGapNote', el).textContent = 'A point is saved every ' + T.gap + ' m along your line' + (T.gap === OKB.TRACE_SPACING ? ', the same spacing as the SSOT.' : ' (the SSOT standard is ' + OKB.TRACE_SPACING + ' m).');
   };
-  const setGap = v => { T.gap = v; showGap(); drawMap(); };
+  const setGap = v => { T.gap = v; showGap(); drawMap(); revealDots(); };
   $$('button', gapBox).forEach(b => {
     b.onclick = () => {
       if (b.dataset.g === 'custom') { gapCustom.hidden = false; gapCustom.value = T.gap; gapCustom.focus(); gapCustom.select(); $$('button', gapBox).forEach(x => x.classList.toggle('on', x === b)); return; }
