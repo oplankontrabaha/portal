@@ -8899,7 +8899,7 @@ ROUTES.waterway = async (el, args) => {
     '<div class="small muted">' + (d.photos.length === 1 ? '1 photo' : fmtNum(d.photos.length, 0) + ' photos') + ', latest first · from the Photo list and the SSOT' + (admin ? ' · open a photo to delete it' : '') + '</div></div>' +
     '<div class="sp-tools">' + (d.photos.length ? '<button class="btn ghost sm dp-dates-btn" id="dpDateBtn" type="button">' + ic('calendar') + '<span>Dates</span></button>' +
       '<button class="btn ghost sm" id="dpLayBtn" type="button" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
-      '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + DP.size + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' : '') +
+      '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + dpSizeNow() + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' : '') +
       (viewer ? '' : '<a class="btn ghost sm" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a>') + '</div></div>' +
     '<div class="dp ww-dp" id="wPhotos"></div></div>';
   waterwayPhotos($('#wPhotos', el), d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p)), reload);
@@ -13559,7 +13559,7 @@ function deletePhotoModal(p, done) {
 }
 
 /* ---------------- DAILY PHOTOS ---------------- */
-const DP = { view: 'pictures', abbr: '', q: '', layout: dpLayoutSaved(), size: dpSizeSaved(), dates: dpDatesSaved(), mapWide: true, mapNarrow: false, mapW: dpMapWSaved() };
+const DP = { view: 'pictures', abbr: '', q: '', layout: dpLayoutSaved(), size: dpSizeSaved(), psize: dpPSizeSaved(), dates: dpDatesSaved(), mapWide: true, mapNarrow: false, mapW: dpMapWSaved() };
 /* How wide the map beside the pictures is, as a share of the page (0 = the usual width).
    Set by dragging the line between the pictures and the map; remembered on this device. */
 function dpMapWSaved() {
@@ -13570,6 +13570,17 @@ var DP_SIZES = [25, 33, 50, 75, 100];
 function dpSizeSaved() {
   try { const v = +localStorage.getItem('okb-dp-size'); return [25, 33, 50, 75, 100].indexOf(v) >= 0 ? v : 50; } catch (e) { return 50; }
 }
+/* A phone (or any page narrower than 700 px) has its own scale, kept apart from the computer's:
+   100% = two columns of collage rows (what was 50% before: the pictures fit and form a collage),
+   67% = three columns, 50% = four. A folding phone shows the one that fits the screen it is on. */
+var DP_PSIZES = [50, 67, 100];
+const DP_PCOLS = { 50: 4, 67: 3, 100: 2 };
+function dpPSizeSaved() {
+  try { const v = +localStorage.getItem('okb-dp-size-phone'); return DP_PSIZES.indexOf(v) >= 0 ? v : 100; } catch (e) { return 100; }
+}
+function dpNarrow() { const pg = $('.dp'); return pg && pg.clientWidth ? pg.clientWidth <= 700 : innerWidth <= 700; }
+const dpSizeNow = () => dpNarrow() ? DP.psize : DP.size;
+const dpSizeKey = () => dpNarrow() ? 'p' + DP.psize : String(DP.size);
 /* the date on each picture: shown or hidden (the "Dates" button), remembered on this device */
 function dpDatesSaved() {
   try { return localStorage.getItem('okb-dp-dates') !== 'off'; } catch (e) { return true; }
@@ -13648,9 +13659,7 @@ const DP_ROW_H = { a: 0.5, c: 0.5, d: 0.5, e: 0.5, hero: 0.5, b: 0.25, two: 0.37
 const DP_ROW_H_PHONE = { a: 1.25, c: 1.25, d: 1, e: 1, b: 1, hero: 0.75, two: 0.5, one: 0.75 };
 /* how many columns the pictures of one waterway take at this size and width */
 function dpCols() {
-  const pg = $('.dp');
-  const narrow = pg ? pg.clientWidth <= 700 : innerWidth <= 700;
-  return narrow ? ({ 25: 3, 33: 3, 50: 2, 75: 1, 100: 1 }[DP.size] || 2) : ({ 25: 4, 33: 3, 50: 2, 75: 1, 100: 1 }[DP.size] || 2);
+  return dpNarrow() ? (DP_PCOLS[DP.psize] || 2) : ({ 25: 4, 33: 3, 50: 2, 75: 1, 100: 1 }[DP.size] || 2);
 }
 /* The rows, shared out over n columns: each row goes to the column that is shortest so far.
    The columns are then stretched to the same height (each row grows in step with its own
@@ -13682,7 +13691,7 @@ function dpCollage(items, layout, first, ncol) {
 function dpPx(kind, j) {
   const big = kind === 'one' || kind === 'hero' || ((kind === 'a' || kind === 'c') && j === 0) || ((kind === 'd' || kind === 'e') && j > 0);
   const px = kind === 'hero' ? 1600 : big ? 1200 : kind === 'two' ? 1000 : 800;
-  return Math.max(400, Math.round(px * Math.max(0.45, DP.size / 100) / 100) * 100);
+  return Math.max(400, Math.round(px * Math.max(0.45, (dpNarrow() ? DP.psize / 2 : DP.size) / 100) / 100) * 100);
 }
 /* the picture links of one day, in the order the page shows them (for loading ahead) */
 function dpUrls(d) {
@@ -13721,7 +13730,7 @@ ROUTES.daily = async (el, args) => {
   const kept = S.cache.dailyKeep;
   if (kept && kept.key === key && kept.owner === ownerKey() && (asked || kept.d.date === dpManilaToday())) {
     el.appendChild(kept.page);
-    if ((kept.page._layout !== DP.layout || kept.page._size !== DP.size) && kept.page._draw) kept.page._draw();
+    if ((kept.page._layout !== DP.layout || kept.page._size !== dpSizeKey()) && kept.page._draw) kept.page._draw();
     if (kept.page._remap) kept.page._remap();
     if (kept.page._arm) kept.page._arm();
     if (kept.page._rescroll) kept.page._rescroll();
@@ -13832,7 +13841,7 @@ function dpDraw(el, key, d) {
     '<button class="btn ghost sm" id="dpMapBtn" title="Show or hide the map">' + ic('globe') + '<span>Map</span></button>' +
     '<button class="btn ghost sm dp-dates-btn" id="dpDateBtn" type="button">' + ic('calendar') + '<span>Dates</span></button>' +
     '<button class="btn ghost sm" id="dpLayBtn" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
-    '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + DP.size + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' +
+    '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + dpSizeNow() + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' +
     '<button class="btn ghost sm" id="dpZip" title="Download all the photos of this day in one .zip file, one folder per waterway">' + ic('archive') + '<span>ZIP</span></button>' +
     '<button class="btn accent sm" id="dpPdf" title="Download the photo report: a day, a week, last week, a month or your own dates">' + ic('download') + '<span>PDF</span></button></div></div>' +
     '<div class="dp-dates"><button class="btn ghost sm" id="dpPrev"' + (d.prevDay ? '' : ' disabled') + ' title="Earlier day with photos" aria-label="Earlier day with photos">' + ic('chevl') + '</button>' +
@@ -14065,7 +14074,7 @@ function dpDraw(el, key, d) {
     const shown = d.photos.filter(p => !DP.abbr || p.abbr === DP.abbr);
     page._shown = shown;
     page._layout = DP.layout;
-    page._size = DP.size;
+    page._size = dpSizeKey();
     const uniq = f => new Set(shown.map(f).filter(Boolean)).size;
     const count = (n, label) => '<div class="dp-stat"><b>' + fmtNum(n, 0) + '</b><span>' + label + '</span></div>';
     /* a count of 0 regions or offices says nothing (e.g. SSOT photos carry no office), so it is left out */
@@ -14177,7 +14186,7 @@ function dpDraw(el, key, d) {
   window.addEventListener('resize', markTall);
   /* a different width can mean a different number of columns: lay the pictures out again */
   let colsTimer = 0;
-  const reCols = () => { clearTimeout(colsTimer); colsTimer = setTimeout(() => { if (page._ncol && dpCols() !== page._ncol && page._draw) dpRedraw(); }, 150); };
+  const reCols = () => { clearTimeout(colsTimer); colsTimer = setTimeout(() => { if (page._ncol && dpCols() !== page._ncol && page._draw) dpRedraw(); else dpButtons(); }, 150); };
   window.addEventListener('resize', reCols);
   onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', markTall); window.removeEventListener('resize', reCols); });
   page._rescroll = () => { window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', markTall); onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', markTall); }); page._focus = null; onScroll(); };
@@ -14458,6 +14467,14 @@ function dpLayoutNext() {
 }
 /* − / + : the size of the pictures */
 function dpSizeStep(dir) {
+  if (dpNarrow()) {
+    const i = DP_PSIZES.indexOf(DP.psize), n = Math.max(0, Math.min(DP_PSIZES.length - 1, (i < 0 ? DP_PSIZES.length - 1 : i) + dir));
+    if (DP_PSIZES[n] === DP.psize) return;
+    DP.psize = DP_PSIZES[n];
+    try { localStorage.setItem('okb-dp-size-phone', String(DP.psize)); } catch (e) { /* ignore */ }
+    dpRedraw(true);
+    return;
+  }
   const i = DP_SIZES.indexOf(DP.size), n = Math.max(0, Math.min(DP_SIZES.length - 1, (i < 0 ? 2 : i) + dir));
   if (DP_SIZES[n] === DP.size) return;
   DP.size = DP_SIZES[n];
@@ -14469,9 +14486,10 @@ function dpButtons() {
   const lay = DP_LAYOUTS.find(x => x.id === DP.layout) || DP_LAYOUTS[0];
   const t = $('#topLayoutName'); if (t) t.textContent = lay.label;
   const b = $('#topLayout'); if (b) b.title = 'Collage: ' + lay.label + '. Click for the next arrangement.';
-  $$('#topSizeVal, #dpSizeVal').forEach(v => { v.textContent = DP.size + '%'; });
-  $$('#topSizeDown, #dpSizeDown').forEach(m => { m.disabled = DP.size === DP_SIZES[0]; });
-  $$('#topSizeUp, #dpSizeUp').forEach(p => { p.disabled = DP.size === DP_SIZES[DP_SIZES.length - 1]; });
+  const nw = dpNarrow(), cur = nw ? DP.psize : DP.size, list = nw ? DP_PSIZES : DP_SIZES;
+  $$('#topSizeVal, #dpSizeVal').forEach(v => { v.textContent = cur + '%'; });
+  $$('#topSizeDown, #dpSizeDown').forEach(m => { m.disabled = cur === list[0]; });
+  $$('#topSizeUp, #dpSizeUp').forEach(p => { p.disabled = cur === list[list.length - 1]; });
 }
 
 /* Load ahead: once the pictures of the day on screen have come in, the other days
@@ -14597,8 +14615,8 @@ async function siteWarm(x, pics, high) {
   const here = '#/sites/' + encodePath(x.abbr, x.site);
   try { d = await (SITE_AHEAD.data[k] || (SITE_AHEAD.data[k] = siteData(x.abbr, x.site, false, { redrawIf: () => location.hash === here }).finally(() => { setTimeout(() => { delete SITE_AHEAD.data[k]; }, 1000); }))); }
   catch (e) { return; }
-  if (!pics || saveData() || SITE_AHEAD.pics[k] === DP.layout + ':' + DP.size) return;
-  SITE_AHEAD.pics[k] = DP.layout + ':' + DP.size;
+  if (!pics || saveData() || SITE_AHEAD.pics[k] === DP.layout + ':' + dpSizeKey()) return;
+  SITE_AHEAD.pics[k] = DP.layout + ':' + dpSizeKey();
   await siteFetchPics(siteTopUrls(d, 18), high);
 }
 function sitesAhead(list, box) {
@@ -15038,7 +15056,7 @@ async function sitePage(el, abbrIn, siteIn) {
     stat(d.days.length, d.days.length === 1 ? 'Day' : 'Days') + (offices ? stat(offices, offices === 1 ? 'Office' : 'Offices') : '') + '</div>' +
     '<div class="sp-tools"><button class="btn ghost sm dp-dates-btn" id="dpDateBtn" type="button">' + ic('calendar') + '<span>Dates</span></button>' +
     '<button class="btn ghost sm" id="dpLayBtn" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
-    '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + DP.size + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' +
+    '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + dpSizeNow() + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' +
     '<button class="btn ghost sm" id="spZip" title="Download every photo of this site in one .zip file: a folder per waterway, then a folder per date"' + (d.photos.length ? '' : ' disabled') + '>' + ic('archive') + '<span>ZIP</span></button>' +
     '<button class="btn accent sm" id="dpPdf" title="Download the report of this site: each waterway with its map and its photos by date"' + (d.photos.length ? '' : ' disabled') + '>' + ic('download') + '<span>PDF<i class="wd"> report</i></span></button></div></div>' +
     (withPhotos.length > 1 ? '<div class="sp-jump" id="spJump">' + withPhotos.map((g, i) => '<button type="button" class="chip" data-j="' + i + '" title="Go to ' + esc(titleCase(g.w.name)) + '">' +
@@ -15055,7 +15073,7 @@ async function sitePage(el, abbrIn, siteIn) {
     const shown = [];
     let first = true;
     page._ncol = dpCols();
-    page._layout = DP.layout; page._size = DP.size;
+    page._layout = DP.layout; page._size = dpSizeKey();
     /* The days of a waterway sit side by side when they are small: at 50% a day with a few photos takes
        half the width, so two fit in a line, as two columns of a collage do. A day with more photos takes
        more columns. On a phone every day takes the full width. */
@@ -15137,7 +15155,7 @@ async function sitePage(el, abbrIn, siteIn) {
     });
   };
   let colsTimer = 0;
-  const reCols = () => { clearTimeout(colsTimer); colsTimer = setTimeout(() => { if (page._ncol && dpCols() !== page._ncol) dpRedraw(); else markTall(); }, 150); };
+  const reCols = () => { clearTimeout(colsTimer); colsTimer = setTimeout(() => { if (page._ncol && dpCols() !== page._ncol) dpRedraw(); else { markTall(); dpButtons(); } }, 150); };
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', reCols);
   onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', reCols); });
