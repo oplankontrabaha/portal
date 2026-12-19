@@ -3223,27 +3223,22 @@ function nearestDistance(pt, points) {
 /* ---------------- data shared by views ---------------- */
 /* One waterway with its points. A copy from this session is used when the
    server cannot be reached, so work can go on with a weak signal. */
-async function getWaterway(name, site, force) {
-  const key = norm(name) + '|' + norm(site);
-  const hit = S.cache[key];
-  if (!force && hit && Date.now() - hit._at < 120000) return hit;
-  const ik = 'ww:' + key;
-  if (!INFLIGHT[ik]) {
-    const owner = ownerKey();
-    const p = api('waterway', { name: name, site: site }).then(d => {
-      d._at = Date.now();
-      if (ownerKey() === owner) { S.cache[key] = d; savedPut(ik, d); }
-      return d;
-    });
-    INFLIGHT[ik] = p;
-    const clear = () => { if (INFLIGHT[ik] === p) delete INFLIGHT[ik]; };
-    p.then(clear, clear);
-  }
+/* One waterway's page data. The copy already here (this visit, or on the device up to a day
+   old) is shown at once and a newer one is asked for behind it; the waterway page quietly
+   redraws when it differs. After a change (dropWaterwayCache) the next call asks the server.
+   opts.page: the waterway page itself; anything else redraws nothing unless that page is open. */
+async function getWaterway(name, site, force, opts) {
+  const key = norm(name) + '|' + norm(site), ik = 'ww:' + key, owner = ownerKey();
+  if (S.wwFresh && S.wwFresh[norm(name)]) { force = true; delete S.wwFresh[norm(name)]; }
+  const here = '#/waterway/' + encodePath(name, site);
+  const how = opts && opts.page ? undefined : { redrawIf: () => location.hash === here };
   try {
-    return await INFLIGHT[ik];
+    const d = await cachedApi('waterway', { name: name, site: site }, force ? 0 : 600000, how);
+    if (d && typeof d === 'object') { if (!d._at) d._at = Date.now(); if (ownerKey() === owner) S.cache[key] = d; }
+    return d;
   } catch (err) {
     if (err.code) throw err;                       // the server answered: it is a real error
-    const kept = hit || ((await savedGet(ik)) || {}).d;
+    const kept = S.cache[key] || ((await savedGet(ik)) || {}).d;
     if (!kept) throw err;
     kept._offline = true;
     if (!kept._at) kept._at = 0;
@@ -3251,8 +3246,60 @@ async function getWaterway(name, site, force) {
     return kept;
   }
 }
+/* Reading waterways ahead: the page data, and (pics) the first photos of the waterway page,
+   at the size that page shows them, so "Open waterway" opens complete. */
+const WW_AHEAD = { pics: {}, busy: {} };
+async function waterwayWarm(name, site, pics, high) {
+  const k = norm(name) + '|' + norm(site);
+  let d;
+  try { d = await (WW_AHEAD.busy[k] || (WW_AHEAD.busy[k] = getWaterway(name, site).finally(() => { setTimeout(() => { delete WW_AHEAD.busy[k]; }, 1000); }))); }
+  catch (e) { return; }
+  if (!pics || saveData() || WW_AHEAD.pics[k] || !d || !d.photos) return;
+  WW_AHEAD.pics[k] = 1;
+  await siteFetchPics(d.photos.slice(0, 24).map(q => q.url + '=w400'), high);
+}
+/* the waterways linked from a page (a site page, Daily photos): read ahead two at a time */
+function waterwaysAhead(root) {
+  const seen = {}, list = [];
+  $$('a[href^="#/waterway/"]', root).forEach(a => {
+    const parts = a.getAttribute('href').slice(2).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    const k = norm(parts[1]) + '|' + norm(parts[2] || '');
+    if (parts[1] && !seen[k]) { seen[k] = 1; list.push({ name: parts[1], site: parts[2] || '' }); }
+  });
+  const run = (WW_AHEAD.run = (WW_AHEAD.run || 0) + 1);
+  let at = 0;
+  const worker = async () => {
+    while (at < list.length && run === WW_AHEAD.run && document.body.contains(root)) {
+      const x = list[at], i = at++;
+      await waterwayWarm(x.name, x.site, i < 3);
+      await new Promise(r => setTimeout(r, 120));
+    }
+  };
+  setTimeout(() => { worker(); worker(); }, 600);
+}
+/* the pointer resting on any "Open waterway" link (or a finger on it): that waterway first, its photos included */
+(() => {
+  let last = null;
+  const warm = e => {
+    const a = e.target.closest && e.target.closest('a[href^="#/waterway/"]');
+    if (!a || a === last || !S.token) return;
+    last = a;
+    const parts = a.getAttribute('href').slice(2).split('/').map(x => { try { return decodeURIComponent(x); } catch (er) { return x; } });
+    if (parts[1]) waterwayWarm(parts[1], parts[2] || '', true, true);
+  };
+  document.addEventListener('pointerover', warm);
+  document.addEventListener('focusin', warm);
+  document.addEventListener('touchstart', warm, { passive: true });
+})();
 function dropWaterwayCache(name) {
   Object.keys(S.cache).forEach(k => { if (k.indexOf(norm(name) + '|') === 0) delete S.cache[k]; });
+  /* the next look at this waterway asks the server, skipping every kept copy */
+  (S.wwFresh = S.wwFresh || {})[norm(name)] = true;
+  Object.keys(PRE).forEach(k => {
+    if (k.indexOf('waterway:') !== 0) return;
+    try { if (norm(JSON.parse(k.slice(9)).name) === norm(name)) delete PRE[k]; } catch (e) { /* not one of these */ }
+  });
+  Object.keys(WW_AHEAD.pics).forEach(k => { if (k.indexOf(norm(name) + '|') === 0) delete WW_AHEAD.pics[k]; });
   if (S.region) S.region._at = 0;
 }
 
@@ -8538,8 +8585,11 @@ function waterwayGrid(box, items, withRegion, onPick, full) {
 
 ROUTES.waterway = async (el, args) => {
   const [name, site] = args;
-  el.innerHTML = '<div class="card"><div class="skel" style="height:420px"></div></div>';
-  const d = await getWaterway(name, site);
+  /* the placeholder only shows if the data is not here within a moment */
+  const ph = setTimeout(() => { if (!el.childElementCount) el.innerHTML = '<div class="card"><div class="skel" style="height:420px"></div></div>'; }, 120);
+  el.innerHTML = '';
+  let d;
+  try { d = await getWaterway(name, site, false, { page: true }); } finally { clearTimeout(ph); }
   const w = d.waterway;
   const st = d.stats;
   const admin = isAdmin(), viewer = isViewer();
@@ -12680,6 +12730,7 @@ async function sitePage(el, abbrIn, siteIn) {
       (d.more ? '<div class="empty small">' + fmtNum(d.more, 0) + ' older photos of this site are not listed here.</div>' : '');
     page._shown = shown;
     bindPhotoGrid(body, shown, reload);
+    waterwaysAhead(body);
     $$('[data-zip]', body).forEach(b => { b.onclick = () => { const g = withPhotos[+b.dataset.zip]; siteZip(g.photos, d, g.w); }; });
     $$('[data-dzip]', body).forEach(b => { b.onclick = () => { const k = b.dataset.dzip.split(':'), x = withPhotos[+k[0]].days[+k[1]]; zipWaterway(x.photos, x.date || 'no-date'); }; });
     $$('[data-more]', body).forEach(b => {
