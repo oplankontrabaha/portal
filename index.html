@@ -538,6 +538,11 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .pin.cam{background:var(--navy)}
 .vtx{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--orange);box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .vtx.new{animation:vtxIn .35s var(--ease) both}
+/* the + halfway between two points: click it to add a point there, or drag it to bend the line */
+.vtx-mid{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.92);border:2px solid var(--orange);box-shadow:0 1px 4px rgba(0,0,0,.3);display:grid;place-items:center;color:var(--orange);font:800 13px/1 var(--font);cursor:copy;opacity:.8;transition:transform .2s var(--ease),opacity .2s}
+.vtx-mid::before{content:'+';margin-top:-1px}
+.vtx-mid:hover{transform:scale(1.3);opacity:1;background:var(--orange);color:#fff}
+.vtx{cursor:grab}
 @keyframes vtxIn{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
 
 /* ---------- data tables that sort (Targets, Daily photos, Simple view lists) ---------- */
@@ -2586,6 +2591,8 @@ const IC = {
   alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   spline: '<path d="M4 18c4-10 12-2 16-12"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/>',
+  curve: '<path d="M3 17c3.5 0 4-10 9-10s5.5 10 9 10"/>',
+  between: '<path d="M3 18L21 6"/><circle cx="3" cy="18" r="1.6"/><circle cx="21" cy="6" r="1.6"/><path d="M12 8.5v7M8.5 12h7"/>',
   locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
   copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v1"/>',
   phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
@@ -3085,6 +3092,47 @@ function densify(vertices, spacing) {
   const last = vertices[vertices.length - 1];
   const tail = out[out.length - 1];
   if (distM(tail, last) > 0.5) out.push({ lat: last.lat, lng: last.lng });
+  return out;
+}
+/* A curve that passes through every point (centripetal Catmull-Rom, worked
+   in metres). It returns one run of points per gap between two clicked points,
+   each run starting and ending on the clicked points, so the points still sit
+   on the line and the halfway handle of a gap can sit on the curve too. */
+function curveSpans(pts) {
+  const clean = [];
+  pts.forEach(p => { const q = clean[clean.length - 1]; if (!q || distM(p, q) > 0.05) clean.push(p); });
+  const n = clean.length;
+  if (n < 3) return clean.slice(1).map((b, i) => [clean[i], b]);
+  const lat0 = clean.reduce((t, p) => t + p.lat, 0) / n, k = Math.cos(lat0 * Math.PI / 180), M = 111320;
+  const xy = clean.map(p => ({ x: p.lng * M * k, y: p.lat * M }));
+  const back = q => ({ lat: q.y / M, lng: q.x / (M * k) });
+  const at = i => i < 0 ? { x: 2 * xy[0].x - xy[1].x, y: 2 * xy[0].y - xy[1].y }
+    : i >= n ? { x: 2 * xy[n - 1].x - xy[n - 2].x, y: 2 * xy[n - 1].y - xy[n - 2].y } : xy[i];
+  const knot = (a, b) => Math.max(Math.sqrt(Math.hypot(b.x - a.x, b.y - a.y)), 1e-6);
+  const mix = (a, b, ta, tb, t) => { const u = (t - ta) / (tb - ta); return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }; };
+  const spans = [];
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+    const t0 = 0, t1 = t0 + knot(p0, p1), t2 = t1 + knot(p1, p2), t3 = t2 + knot(p2, p3);
+    const len = Math.hypot(p2.x - p1.x, p2.y - p1.y), steps = Math.max(4, Math.min(120, Math.ceil(len / 4)));
+    const run = [clean[i]];
+    for (let j = 1; j < steps; j++) {
+      const t = t1 + (t2 - t1) * j / steps;
+      const a1 = mix(p0, p1, t0, t1, t), a2 = mix(p1, p2, t1, t2, t), a3 = mix(p2, p3, t2, t3, t);
+      const b1 = mix(a1, a2, t0, t2, t), b2 = mix(a2, a3, t1, t3, t);
+      run.push(back(mix(b1, b2, t1, t2, t)));
+    }
+    run.push(clean[i + 1]);
+    spans.push(run);
+  }
+  return spans;
+}
+/* the line as drawn and saved: straight between the points, or curved through them */
+function tracePath(pts, curved) {
+  if (pts.length < 2) return pts.slice();
+  if (!curved) return pts.slice();
+  const out = [];
+  curveSpans(pts).forEach((run, i) => run.forEach((p, j) => { if (i === 0 || j > 0) out.push(p); }));
   return out;
 }
 /* Same rule as the server and the Sketcher: neighbouring points of one
@@ -9418,6 +9466,8 @@ ROUTES.register = async (el, args) => {
   /* /register/map/<name>/<site>/<region>: the line of a waterway already in the OKB list (from Unmapped waterways) */
   const isMap = args[0] === 'map' && !!args[1];
   const T = { mode: isExt ? 'EXTENSION' : 'NEW', segs: [[]], parent: null, parentPts: [], places: null, abbr: '', form: {}, cid: '', snap: '' };
+  /* Curve is on unless this device turned it off */
+  T.curve = (() => { try { return localStorage.getItem('okb-tr-curve') !== '0'; } catch (e) { return true; } })();
   el.innerHTML = '<div class="split"><div class="card"><div class="skel" style="height:60vh"></div></div><div class="card"><div class="skel" style="height:420px"></div></div></div>';
   const d = await getRegion();
   const admin = isAdmin();
@@ -9473,6 +9523,7 @@ ROUTES.register = async (el, args) => {
         '<div class="map-tools"><div class="toolbar">' +
           '<button id="trUndo" title="Remove the last point">' + ic('undo') + '<span>Undo</span></button>' +
           '<button id="trNew" title="Start a separate stretch">' + ic('spline') + '<span>New stretch</span></button>' +
+          '<button id="trCurve" title="Curve the line smoothly through your points">' + ic('curve') + '<span>Curve</span></button>' +
           '<button id="trClear" title="Remove the tracing">' + ic('trash') + '<span>Clear</span></button>' +
           '<button id="trLocate" title="Go to my location">' + ic('locate') + '<span>Me</span></button>' +
         '</div></div>' +
@@ -9481,7 +9532,8 @@ ROUTES.register = async (el, args) => {
         '<div class="card"><div class="stat-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
           statBox('Length', '<span id="trLen">0</span>', 'm') + statBox('Stretches', '<span id="trSegs">0</span>', '') + statBox('Saved points', '<span id="trPts">0</span>', '') + '</div>' +
           '<button class="btn accent block mt-16" id="trSubmit" disabled>' + ic('send') + 'Send for approval</button>' +
-          '<p class="tiny muted mt-8">Points are saved every ' + OKB.TRACE_SPACING + ' m along your tracing, the same spacing as the SSOT.</p></div>' +
+          '<p class="tiny muted mt-8">Points are saved every ' + OKB.TRACE_SPACING + ' m along your tracing, the same spacing as the SSOT. ' +
+          'To add a point in between two points, click the <b>+</b> halfway between them (or drag it). To remove a point, right-click it (long-press on a phone).</p></div>' +
       '</div></div>';
 
   /* ---------- form ---------- */
@@ -9603,9 +9655,19 @@ ROUTES.register = async (el, args) => {
   }
   const vertexIcon = L.divIcon({ className: '', html: '<div class="vtx"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
   const vertexNew = L.divIcon({ className: '', html: '<div class="vtx new"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+  const midIcon = L.divIcon({ className: '', html: '<div class="vtx-mid"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+  const dotLayer = L.canvas({ padding: .3 });
+  let lines = [];
+  /* redraw only the lines of one stretch while a point is being dragged */
+  const refreshLine = si => {
+    const ll = tracePath(T.segs[si], T.curve).map(p => [p.lat, p.lng]);
+    (lines[si] || []).forEach(l => l.setLatLngs(ll));
+  };
+  let dragged = false;
   function drawMap(fit) {
     if (!layer) return;
     layer.clearLayers();
+    lines = [];
     if (T.mode === 'EXTENSION' && T.parentPts.length) {
       const pg = L.featureGroup().addTo(layer);
       buildSegments(T.parentPts, T.parentGap || 250).forEach(s => {
@@ -9613,20 +9675,49 @@ ROUTES.register = async (el, args) => {
       });
       if (fit) { const b = pg.getBounds(); if (b.isValid()) map.fitBounds(b, { padding: [40, 40], maxZoom: 17 }); }
     }
+    const zoom = map.getZoom();
     T.segs.forEach((seg, si) => {
       if (seg.length > 1) {
-        L.polyline(seg.map(p => [p.lat, p.lng]), { color: '#071B45', weight: 9, opacity: .5, interactive: false }).addTo(layer);
-        L.polyline(seg.map(p => [p.lat, p.lng]), { color: '#F26522', weight: 5, interactive: false }).addTo(layer);
+        const path = tracePath(seg, T.curve), ll = path.map(p => [p.lat, p.lng]);
+        lines[si] = [
+          L.polyline(ll, { color: '#071B45', weight: 9, opacity: .5, interactive: false }).addTo(layer),
+          L.polyline(ll, { color: '#F26522', weight: 5, interactive: false }).addTo(layer)
+        ];
+        /* the points that will be saved, every 20 m along the line, once close enough to tell them apart */
+        if (zoom >= 16) densify(path, OKB.TRACE_SPACING).forEach(p =>
+          L.circleMarker([p.lat, p.lng], { renderer: dotLayer, radius: 2.5, color: '#071B45', weight: 1, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(layer));
+        /* a + halfway between every two points: click it to add a point there, or drag it to bend the line.
+           Left out where the two points are too close on screen to fit one. */
+        const spans = T.curve ? curveSpans(seg) : seg.slice(1).map((b, i) => [seg[i], b]);
+        seg.slice(1).forEach((b, i) => {
+          const a = seg[i];
+          if (map.latLngToContainerPoint([a.lat, a.lng]).distanceTo(map.latLngToContainerPoint([b.lat, b.lng])) < 44) return;
+          const run = spans[i] || [a, b];
+          const mid = run.length > 2 ? run[Math.floor(run.length / 2)] : { lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 };
+          const h = L.marker([mid.lat, mid.lng], { icon: midIcon, draggable: true, zIndexOffset: -100, title: 'Add a point here' }).addTo(layer);
+          h.on('click', () => { if (dragged) return; seg.splice(i + 1, 0, { lat: mid.lat, lng: mid.lng }); drawMap(); hintNow(); });
+          h.on('dragstart', () => { dragged = true; seg.splice(i + 1, 0, { lat: mid.lat, lng: mid.lng }); });
+          h.on('drag', ev => { const q = ev.target.getLatLng(); seg[i + 1] = { lat: q.lat, lng: q.lng }; refreshLine(si); });
+          h.on('dragend', () => { drawMap(); hintNow(); setTimeout(() => { dragged = false; }, 50); });
+        });
       }
       seg.forEach((p, pi) => {
         const last = si === T.segs.length - 1 && pi === seg.length - 1;
-        const mk = L.marker([p.lat, p.lng], { icon: last ? vertexNew : vertexIcon, draggable: true }).addTo(layer);
+        const mk = L.marker([p.lat, p.lng], { icon: last ? vertexNew : vertexIcon, draggable: true, title: 'Drag to move · right-click to remove' }).addTo(layer);
+        mk.on('drag', ev => { const q = ev.target.getLatLng(); T.segs[si][pi] = { lat: q.lat, lng: q.lng }; refreshLine(si); });
         mk.on('dragend', ev => { const ll = ev.target.getLatLng(); T.segs[si][pi] = { lat: ll.lat, lng: ll.lng }; drawMap(); });
+        mk.on('contextmenu', ev => {
+          if (ev.originalEvent) L.DomEvent.preventDefault(ev.originalEvent);
+          T.segs[si].splice(pi, 1);
+          if (!T.segs[si].length && T.segs.length > 1) T.segs.splice(si, 1);
+          dropBand(); drawMap(); hintNow();
+        });
       });
     });
     updateStats();
     keepDraft();
   }
+  map.on('zoomend', () => drawMap());
   /* each click is a point; a dashed line from the last point follows the pointer,
      so it is clear where the next click draws */
   let band = null;
@@ -9636,8 +9727,9 @@ ROUTES.register = async (el, args) => {
     if (!h) return;
     h.textContent = n === 0 ? 'Click along the waterway, from one end to the other'
       : n === 1 ? 'First point placed. Click the next point along the waterway.'
-      : n + ' points · keep clicking along it, then Send for approval';
-    h.style.opacity = n >= 4 ? 0 : 1;
+      : n < 4 ? n + ' points · keep clicking along it, then Send for approval'
+      : 'Tip: click a + between two points to add one there · right-click a point to remove it';
+    h.style.opacity = n >= 7 ? 0 : 1;
   };
   map.on('click', e => {
     const seg = T.segs[T.segs.length - 1];
@@ -9661,6 +9753,15 @@ ROUTES.register = async (el, args) => {
     drawMap();
     hintNow();
   };
+  const curveBtn = $('#trCurve', el);
+  curveBtn.classList.toggle('on', T.curve);
+  curveBtn.onclick = () => {
+    T.curve = !T.curve;
+    curveBtn.classList.toggle('on', T.curve);
+    try { localStorage.setItem('okb-tr-curve', T.curve ? '1' : '0'); } catch (e) { /* private mode */ }
+    drawMap();
+    toast(T.curve ? 'Curve on: the line bends smoothly through your points.' : 'Curve off: straight lines between your points.');
+  };
   $('#trNew', el).onclick = () => {
     if (T.segs[T.segs.length - 1].length < 2) return toast('Finish the current stretch first (at least two points).', 'bad');
     T.segs.push([]);
@@ -9679,8 +9780,8 @@ ROUTES.register = async (el, args) => {
 
   function updateStats() {
     const segs = T.segs.filter(s => s.length > 1);
-    const len = segs.reduce((n, s) => n + pathLength(s), 0);
-    const pts = segs.reduce((n, s) => n + densify(s, OKB.TRACE_SPACING).length, 0);
+    const len = segs.reduce((n, s) => n + pathLength(tracePath(s, T.curve)), 0);
+    const pts = segs.reduce((n, s) => n + densify(tracePath(s, T.curve), OKB.TRACE_SPACING).length, 0);
     const lenEl = $('#trLen', el);
     if (!lenEl) return;
     lenEl.textContent = fmtNum(len, 0);
@@ -9690,7 +9791,7 @@ ROUTES.register = async (el, args) => {
   }
 
   $('#trSubmit', el).onclick = async () => {
-    const segments = T.segs.filter(s => s.length > 1).map(s => densify(s, OKB.TRACE_SPACING).map(p => ({ lat: +p.lat.toFixed(8), lng: +p.lng.toFixed(8) })));
+    const segments = T.segs.filter(s => s.length > 1).map(s => densify(tracePath(s, T.curve), OKB.TRACE_SPACING).map(p => ({ lat: +p.lat.toFixed(8), lng: +p.lng.toFixed(8) })));
     if (!segments.length) return toast('Tap at least two points along the waterway.', 'bad');
     const payload = { mode: T.mode, segments, remarks: ($('#trRem', el) || {}).value || '' };
     if (T.mode === 'EXTENSION') {
