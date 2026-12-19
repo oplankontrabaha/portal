@@ -579,7 +579,8 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .xgrid tr.changed td.rn{background:var(--orange);color:#fff;font-weight:700}
 .xgrid .empty-row{text-align:center;color:var(--muted);padding:30px 12px}
 .xgrid .bar{min-width:70px}
-.grid-more{text-align:center;padding:12px 0 2px}
+.grid-more{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px 0 2px}
+.grid-more [data-less] .ico{transform:rotate(180deg)}
 .thumb-s{width:44px;height:44px;border-radius:9px;object-fit:cover;display:block;background:#E9EFF8}
 .props{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .props th{width:34%;text-align:left;font-weight:600;color:var(--muted);font-size:13px;background:#F6F9FE;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
@@ -620,8 +621,33 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .day.zero span{color:var(--soft);font-weight:500}
 /* a short line under the count: longer on the days with more photos (kept inside the rounded corners) */
 .day i{position:absolute;left:9px;right:9px;bottom:3px;height:3px;border-radius:2px;background:linear-gradient(90deg,#FF8C4F,#E1521A);transform-origin:center;transition:transform .8s var(--ease)}
-.day.on{background:linear-gradient(150deg,#1559C1,#0A2A66 70%);border-color:transparent;box-shadow:0 10px 22px rgba(10,42,102,.28)}
+.day.on{border-color:transparent;box-shadow:0 10px 22px rgba(10,42,102,.28)}
+/* the navy of the chosen day is a layer that fades, so the light crosses from one day to the next */
+.day::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(150deg,#1559C1,#0A2A66 70%);opacity:0;transition:opacity .5s var(--ease)}
+.day.on::before{opacity:1}
+.day>small,.day>b,.day>span{position:relative;transition:color .45s var(--ease)}
+.day>i{z-index:1}
 .day.on b,.day.on small{color:#fff} .day.on span{color:#FFC3A3}
+/* waiting for the server: the line under the chosen day breathes */
+.day.busy i{animation:dayBusy 1s ease-in-out infinite alternate}
+@keyframes dayBusy{from{opacity:.35;transform:scaleX(.3)}to{opacity:1;transform:scaleX(1)}}
+.dp-dates .days{position:relative;clip-path:inset(-40px -10px -40px -10px)}
+.ph img.fi{opacity:0;transition:opacity .6s ease,transform .5s var(--ease)}
+.ph img.fi.ld{opacity:1}
+/* Daily photos: a new day comes in one card after another, and each picture a moment after the one before */
+@keyframes dpCardIn{from{opacity:0;transform:translate3d(var(--dx,0px),16px,0)}to{opacity:1;transform:none}}
+@keyframes dpTileIn{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes dpNumIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#dpBody.dp-enter>*{animation:dpCardIn .7s cubic-bezier(.16,1,.3,1) var(--dd,0s) both}
+#dpBody.dp-enter .ph,#dpBody.dp-enter tbody tr{animation:dpTileIn .75s cubic-bezier(.16,1,.3,1) var(--td,0s) both}
+#dpBody.dp-leave>*{opacity:0;transform:translate3d(calc(var(--dx,0px) * -1),-8px,0);transition:opacity .26s ease,transform .32s ease;pointer-events:none}
+.dp-num-in .dp-stat b{animation:dpNumIn .55s cubic-bezier(.16,1,.3,1) both}
+.dp-num-in .dp-stat:nth-child(2) b{animation-delay:.05s} .dp-num-in .dp-stat:nth-child(3) b{animation-delay:.1s} .dp-num-in .dp-stat:nth-child(4) b{animation-delay:.15s}
+.dp-pins-in .dp-pin{animation:pop .5s cubic-bezier(.34,1.56,.64,1) .45s both}
+.dp-skel-pics{display:grid;grid-template-columns:2fr 1fr 1fr;grid-auto-rows:120px;gap:8px}
+.dp-skel-pics .skel{border-radius:14px;height:auto}
+.dp-skel-pics .skel.big{grid-row:span 2}
+body.classic .day::before{display:none}
 .day.today small::after{content:' ·';color:var(--orange)}
 .pgroup{margin-bottom:14px}
 .pgroup-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -3201,7 +3227,9 @@ function mountGrid(el, cols, o) {
         '<td class="rn">' + (i + 1) + '</td>' + cols.map(c => '<td class="' + (c.num ? 'num ' : '') + (c.cls || '') + '">' + (c.html ? c.html(r) : esc(r[c.key])) + '</td>').join('') + '</tr>').join('')
         : '<tr><td class="empty-row" colspan="' + (cols.length + 1) + '">' + (o.empty || 'Nothing to show.') + '</td></tr>') +
       '</tbody></table></div>' +
-      (st.limit && rows.length > st.limit ? '<div class="grid-more"><button class="btn ghost sm" data-more>' + ic('chev') + 'Show ' + Math.min(200, rows.length - st.limit) + ' more of ' + (rows.length - st.limit) + '</button></div>' : '');
+      ((st.limit && rows.length > st.limit) || (o.limit && st.limit > o.limit && rows.length > o.limit) ? '<div class="grid-more">' +
+        (st.limit && rows.length > st.limit ? '<button class="btn ghost sm" data-more>' + ic('chevd') + 'Show ' + Math.min(200, rows.length - st.limit) + ' more of ' + (rows.length - st.limit) + '</button>' : '') +
+        (o.limit && st.limit > o.limit && rows.length > o.limit ? '<button class="btn ghost sm" data-less>' + ic('chevd') + 'Show fewer</button>' : '') + '</div>' : '');
     $$('th.sortable', el).forEach(th => {
       th.onclick = () => {
         if (st.key === th.dataset.k) st.dir = -st.dir; else { st.key = th.dataset.k; st.dir = cols.find(c => c.key === st.key).num ? -1 : 1; }
@@ -3222,11 +3250,46 @@ function mountGrid(el, cols, o) {
       });
     }
     const more = $('[data-more]', el);
-    if (more) more.onclick = () => { st.limit += 200; draw(); };
+    if (more) more.onclick = () => {
+      const fromH = el.offsetHeight, had = shown.length;
+      st.limit += 200; draw();
+      growOpen(el, fromH, $$('tr.grow', el).slice(had));
+    };
+    const less = $('[data-less]', el);
+    if (less) less.onclick = () => {
+      const cut = $$('tr.grow', el)[o.limit];
+      if (!cut || REDUCED || isSimple()) { st.limit = o.limit; draw(); return; }
+      const top = el.getBoundingClientRect().top, bar = $('.grid-more', el);
+      const toH = cut.getBoundingClientRect().top - top + (bar ? bar.offsetHeight : 0);
+      const hdr = ($('#topbar') || { getBoundingClientRect: () => ({ bottom: 64 }) }).getBoundingClientRect().bottom;
+      if (top < hdr) { try { window.scrollTo({ top: window.scrollY + top - hdr - 12, behavior: 'smooth' }); } catch (e) { /* ignore */ } }
+      growShut(el, toH, () => { st.limit = o.limit; draw(); });
+    };
     if (o.after) o.after(el, shown);
   };
   draw();
   return { redraw: draw, state: st, setRows(rows) { o.rows = rows; draw(); } };
+}
+/* A list that grows: its box opens smoothly to the new height while the new items rise in,
+   one after another (only the first ones wait their turn, so a long list is not slow). */
+function growOpen(box, fromH, items) {
+  if (!box || REDUCED || isSimple()) return;
+  const toH = box.offsetHeight, ease = 'cubic-bezier(.22,1,.36,1)';
+  if (toH > fromH + 2) {
+    box.style.overflow = 'hidden';
+    const a = box.animate([{ height: fromH + 'px' }, { height: toH + 'px' }], { duration: Math.round(Math.min(820, 380 + (toH - fromH) * 0.22)), easing: ease });
+    a.onfinish = a.oncancel = () => { box.style.overflow = ''; };
+  }
+  (items || []).forEach((it, k) => it.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 560, delay: 70 + Math.min(k, 14) * 38, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+}
+/* ...and closes the same way: it folds to the new height first, then the extra items are taken out */
+function growShut(box, toH, done) {
+  const fromH = box.offsetHeight;
+  if (!box || REDUCED || isSimple() || fromH <= toH + 2) { done(); return; }
+  box.style.overflow = 'hidden';
+  const a = box.animate([{ height: fromH + 'px' }, { height: Math.max(0, toH) + 'px' }], { duration: Math.round(Math.min(700, 340 + (fromH - toH) * 0.18)), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+  a.onfinish = () => { done(); a.cancel(); box.style.overflow = ''; };
 }
 
 /* Two-column table of labels and values (property sheet). */
@@ -3234,7 +3297,7 @@ function propTable(rows) {
   return '<table class="props">' + rows.filter(r => r && r[1] !== undefined && r[1] !== null && r[1] !== '')
     .map(r => '<tr><th>' + esc(r[0]) + '</th><td>' + r[1] + '</td></tr>').join('') + '</table>';
 }
-window.addEventListener('hashchange', () => route());
+window.addEventListener('hashchange', () => { if (typeof dpInPlace === 'function' && dpInPlace()) return; route(); });
 
 /* ---------------- maps ---------------- */
 function whenLeaflet(timeout) {
@@ -11687,7 +11750,12 @@ function aqAttn() {
       return '<div class="aq-attn-r">' + ic(failed ? 'alert' : 'clock') + '<div class="grow"><b>' + esc(a.name) + '</b><div class="small muted">' + esc(a.site) + ' · ' + esc(a.region) + ' · filed ' + esc(a.appliedLabel || '—') + ' · row ' + a.row + '</div></div>' +
         '<span class="pill ' + (failed ? 'bad' : 'wait') + '">' + esc(a.status || a.stage || 'Waiting') + '</span></div>';
     }).join('') + '<div class="tiny muted aq-attn-n">' + ic('info') + ' These are already approved, so they are not in the PDF. Check the Status column of RegisteredWaterways; the export bridge retries every minute.</div></div></div>';
-  $('#aqAttnBtn', box).onclick = () => { AQ.attnOpen = !AQ.attnOpen; $('.aq-attn', box).classList.toggle('open', AQ.attnOpen); };
+  $('#aqAttnBtn', box).onclick = () => {
+    AQ.attnOpen = !AQ.attnOpen;
+    const card = $('.aq-attn', box);
+    if (AQ.attnOpen) { const h0 = card.offsetHeight; card.classList.add('open'); growOpen(card, h0, $$('.aq-attn-r', card)); }
+    else growShut(card, $('.aq-attn-h', card).offsetHeight, () => card.classList.remove('open'));
+  };
 }
 
 /* ---------- choosing a request ---------- */
@@ -13616,8 +13684,8 @@ function dpTile(x, kind, j, first) {
   const px = dpPx(kind, j);
   const day = mdY(p.taken);
   const tip = (day ? day + ' · uploaded ' : 'Uploaded ') + timeLabel(p.uploaded) + (day ? '' : ' · no date in the photo');
-  return '<div class="ph" data-ph="' + x.i + '" tabindex="0" title="' + esc(tip) + '"><img ' + (first ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async" alt="" src="' + esc(p.url) + '=w' + px +
-    '" onerror="this.parentNode.classList.add(\'broken\');this.remove()">' + (day ? '<span class="stamp">' + day + '</span>' : '') + '</div>';
+  return '<div class="ph" data-ph="' + x.i + '" tabindex="0" title="' + esc(tip) + '"><img class="fi" ' + (first ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async" alt="" src="' + esc(p.url) + '=w' + px +
+    '" onload="this.classList.add(\'ld\')" onerror="this.parentNode.classList.add(\'broken\');this.remove()">' + (day ? '<span class="stamp">' + day + '</span>' : '') + '</div>';
 }
 
 /* The page is kept when you leave it: coming back shows the same pictures at once,
@@ -13685,6 +13753,8 @@ function dpCheck(el, key, asked, shown) {
   dpLoad(key, asked).then(d => {
     if (!document.body.contains(el) || currentRoute().name !== 'daily') return;
     if (dpSign(d) === dpSign(shown)) { shown._at = d._at; return; }
+    const pg = $('.dp.dp-day', el);
+    if (pg && pg._apply) { if (pg._key === key) pg._apply(d, key, 'quiet'); return; }
     const y = window.scrollY;
     el.innerHTML = '';
     dpDraw(el, key, d);
@@ -13695,6 +13765,8 @@ function dpCheck(el, key, asked, shown) {
 function dpHold(el, key, d, page) {
   onCleanup(() => {
     if (page.parentNode !== el) return;
+    /* the day may have been changed in place since: keep it under the day it shows now */
+    if (page._key) { key = page._key; d = page._d; }
     const y = window.scrollY;
     el.removeChild(page);
     /* after "Refresh", a deleted photo or any change that cleared the copies, the page is not kept */
@@ -13709,22 +13781,28 @@ function dpForget() {
 }
 
 function dpDraw(el, key, d) {
-  const max = Math.max(1, ...d.days.map(x => x.n));
-  const isToday = d.date === d.today;
-  const title = dayParts(d.date).long + ', ' + dateLabel(d.date);
-  const regions = Array.from(new Set(d.photos.map(p => p.abbr).filter(Boolean))).sort();
+  let max = Math.max(1, ...d.days.map(x => x.n));
+  let isToday = d.date === d.today;
+  let title = dayParts(d.date).long + ', ' + dateLabel(d.date);
+  let regions = Array.from(new Set(d.photos.map(p => p.abbr).filter(Boolean))).sort();
   if (DP.abbr && regions.indexOf(DP.abbr) < 0) DP.abbr = '';
   const page = document.createElement('div');
-  page.className = 'dp';
+  page.className = 'dp dp-day';
+  page._key = key; page._d = d;
 
   /* seven days around the day shown (three before, three after, where there are) */
-  function dpWeek(d) {
-    const all = d.days.slice().sort((a, b) => a.date < b.date ? -1 : 1);
-    let i = all.findIndex(x => x.date === d.date);
+  function dpWeek(src, sel) {
+    const all = src.days.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+    let i = all.findIndex(x => x.date === sel);
     if (i < 0) i = all.length - 1;
     const from = Math.max(0, Math.min(i - 3, all.length - 7));
     return all.slice(from, from + 7);
   }
+  const dayTip = x => dateLabel(x.date) + ' · ' + x.n + ' photo' + (x.n === 1 ? '' : 's');
+  const dayBar = (x, mx) => 'scaleX(' + (x.n ? Math.max(0.3, x.n / mx) : 0).toFixed(3) + ')';
+  const dayBtn = (x, sel, today, mx) => { const p = dayParts(x.date); return '<button type="button" class="day' + (x.date === sel ? ' on' : '') + (x.n ? '' : ' zero') + (x.date === today ? ' today' : '') +
+    '" data-d="' + x.date + '" title="' + esc(dayTip(x)) + '"><small>' + p.wd + '</small><b>' + p.day + '</b><span>' + (x.n ? fmtNum(x.n, 0) : '–') + '</span>' +
+    '<i style="transform:' + dayBar(x, mx) + '"></i></button>'; };
   /* One slim bar: the title, the four counts and the tools. Under it the dates, then the pictures. */
   page.innerHTML =
     '<div class="dp-top"><div class="dp-title" title="Every photo the offices uploaded, on the day it was taken. Open a photo to see its details' + (isAdmin() ? ' or delete it' : '') + '."><div class="label">OKB photo list</div>' +
@@ -13743,9 +13821,7 @@ function dpDraw(el, key, d) {
     '<button class="btn ghost sm" id="dpZip" title="Download all the photos of this day in one .zip file, one folder per waterway">' + ic('archive') + '<span>ZIP</span></button>' +
     '<button class="btn accent sm" id="dpPdf" title="Download the photo report: a day, a week, last week, a month or your own dates">' + ic('download') + '<span>PDF</span></button></div></div>' +
     '<div class="dp-dates"><button class="btn ghost sm" id="dpPrev"' + (d.prevDay ? '' : ' disabled') + ' title="Earlier day with photos" aria-label="Earlier day with photos">' + ic('chevl') + '</button>' +
-    '<div class="days">' + dpWeek(d).map(x => { const p = dayParts(x.date); return '<button type="button" class="day' + (x.date === d.date ? ' on' : '') + (x.n ? '' : ' zero') + (x.date === d.today ? ' today' : '') +
-      '" data-d="' + x.date + '" title="' + esc(dateLabel(x.date)) + ' · ' + x.n + ' photo' + (x.n === 1 ? '' : 's') + '"><small>' + p.wd + '</small><b>' + p.day + '</b><span>' + (x.n ? fmtNum(x.n, 0) : '–') + '</span>' +
-      '<i style="transform:scaleX(' + (x.n ? Math.max(0.3, x.n / max) : 0).toFixed(3) + ')"></i></button>'; }).join('') + '</div>' +
+    '<div class="days">' + dpWeek(d, d.date).map(x => dayBtn(x, d.date, d.today, max)).join('') + '</div>' +
     '<button class="btn ghost sm" id="dpNext"' + (d.nextDay ? '' : ' disabled') + ' title="Later day with photos" aria-label="Later day with photos">' + ic('chev') + '</button>' +
     '</div>' +
     '<div class="dp-split"><div id="dpBody"></div>' +
@@ -13756,11 +13832,14 @@ function dpDraw(el, key, d) {
   el.innerHTML = '';
   el.appendChild(page);
 
-  $('#dpPrev', page).onclick = () => go('/daily/' + d.prevDay);
-  $('#dpNext', page).onclick = () => go('/daily/' + d.nextDay);
-  $('#dpToday', page).onclick = () => go('/daily/' + d.today);
-  $('#dpDate', page).onchange = e => { if (e.target.value) go('/daily/' + e.target.value); };
-  $$('.day', page).forEach(b => { b.onclick = () => go('/daily/' + b.dataset.d); });
+  /* the day already shown (or on its way) is not asked for again: a second click does nothing */
+  const goDay = dt => { if (!dt || dt === (page._want || d.date)) return; go('/daily/' + dt); };
+  $('#dpPrev', page).onclick = () => goDay(d.prevDay);
+  $('#dpNext', page).onclick = () => goDay(d.nextDay);
+  $('#dpToday', page).onclick = () => goDay(d.today);
+  $('#dpDate', page).onchange = e => goDay(e.target.value);
+  const bindDays = () => $$('.dp-dates .day', page).forEach(b => { b.onclick = () => goDay(b.dataset.d); });
+  bindDays();
   $$('#dpView button', page).forEach(b => { b.onclick = () => { DP.view = b.dataset.v; $$('#dpView button', page).forEach(x => x.classList.toggle('on', x === b)); draw(); }; });
   $('#dpRegion', page).onchange = e => { DP.abbr = e.target.value; draw(); };
   $('#dpPdf', page).onclick = () => photoReportMenu(d, DP.abbr);
@@ -13904,8 +13983,11 @@ function dpDraw(el, key, d) {
     const placed = list.reduce((a, g) => a + g.idx.length, 0);
     page._mapSay = shown.length ? placed + ' of ' + shown.length + ' photo' + (shown.length === 1 ? '' : 's') + ' have a location' : 'No photos';
     $('#dpMapSay', page).textContent = page._mapSay;
+    const fly = page._fly && !REDUCED; page._fly = false;
+    if (fly) { mapEl.classList.remove('dp-pins-in'); void mapEl.offsetWidth; mapEl.classList.add('dp-pins-in'); clearTimeout(page._pinT); page._pinT = setTimeout(() => mapEl.classList.remove('dp-pins-in'), 1400); }
     try {
-      if (list.length) map.fitBounds(pins.getBounds(), { padding: [34, 34], maxZoom: 15 });
+      if (list.length) { const o = { padding: [34, 34], maxZoom: 15 }; if (fly && map.flyToBounds) map.flyToBounds(pins.getBounds(), Object.assign({ duration: 1.1 }, o)); else map.fitBounds(pins.getBounds(), o); }
+      else if (fly && map.flyTo) map.flyTo([12.4, 122.4], 6, { duration: 1.1 });
       else map.setView([12.4, 122.4], 6);
       if (page._focus !== null && page._focus !== undefined && page._focus >= 0) { const f = page._focus; page._focus = null; setTimeout(() => focusSection(f), 80); }
       setTimeout(() => { try { map.invalidateSize(); } catch (e) { /* ignore */ } }, 60);
@@ -13964,7 +14046,7 @@ function dpDraw(el, key, d) {
     const say = $('#dpMapSay', page); if (say && page._mapSay) say.textContent = page._mapSay;
   });
 
-  const draw = () => {
+  const draw = enter => {
     const shown = d.photos.filter(p => !DP.abbr || p.abbr === DP.abbr);
     page._shown = shown;
     page._layout = DP.layout;
@@ -13986,6 +14068,7 @@ function dpDraw(el, key, d) {
         (d.latest && d.latest !== d.date ? '<button class="btn primary" id="dpLatest">' + ic('image') + 'Show ' + esc(dateLabel(d.latest)) + '</button>' : '') + '</div></div>';
       const b = $('#dpLatest', page);
       if (b) b.onclick = () => go('/daily/' + d.latest);
+      if (enter) dpEnter(body, enter);
       return;
     }
     if (DP.view === 'list') {
@@ -14000,6 +14083,7 @@ function dpDraw(el, key, d) {
         { key: 'file', label: 'File' },
         { key: 'sid', label: 'No.', cls: 'nw' }
       ], { rows: shown, limit: 200, sortKey: 'taken', sortDir: -1, onRow: p => openPhoto(p, afterDelete, { list: shown }) });
+      if (enter) dpEnter(body, enter);
       return;
     }
     /* pictures: one collage per waterway, newest upload first */
@@ -14026,6 +14110,8 @@ function dpDraw(el, key, d) {
     $$('.pg-zip', body).forEach(btn => { btn.onclick = e => { e.preventDefault(); e.stopPropagation(); zipWaterway(groups[+btn.dataset.g].items.map(x => x.p), d.date); }; });
     page._sections = groups.map(g => g.items.map(x => x.i));
     page._focus = null;
+    dpImgsReady(body);
+    if (enter) dpEnter(body, enter);
     requestAnimationFrame(() => { markTall(); onScroll(); });
   };
 
@@ -14080,9 +14166,9 @@ function dpDraw(el, key, d) {
   window.addEventListener('resize', reCols);
   onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', markTall); window.removeEventListener('resize', reCols); });
   page._rescroll = () => { window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', markTall); onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', markTall); }); page._focus = null; onScroll(); };
-  page._draw = () => { draw(); paintMap(); };
+  page._draw = enter => { draw(enter); paintMap(); };
   mapClasses();
-  page._draw();
+  page._draw(1);
   /* ← and → on the keyboard: the day before / after with photos */
   page._arm = () => {
     const keys = e => {
@@ -14094,15 +14180,197 @@ function dpDraw(el, key, d) {
       const to = e.key === 'ArrowLeft' ? d.prevDay : d.nextDay;
       if (!to) return;
       e.preventDefault();
-      go('/daily/' + to);
+      goDay(to);
     };
     document.addEventListener('keydown', keys);
     onCleanup(() => document.removeEventListener('keydown', keys));
     dpAhead(d, page);
   };
   page._arm();
+
+  /* ---- another day, on this same page ----
+     The heading, the strip and the map stay. The chosen day lights up at once and glides to the
+     middle of the strip; the pictures of the old day fade away; the new day's waterways come in
+     one after another, each picture a moment after the one before it, and the map flies to them. */
+  const paintStrip = (src, sel, glide) => {
+    const box = $('.dp-dates .days', page);
+    if (!box) return;
+    const mx = Math.max(1, ...src.days.map(x => x.n));
+    const week = dpWeek(src, sel);
+    const btns = $$('.day', box).filter(b => !b.classList.contains('day-ghost'));
+    const same = btns.length === week.length && btns.every((b, i) => b.dataset.d === week[i].date);
+    if (same) {
+      week.forEach((x, i) => {
+        const b = btns[i];
+        b.classList.toggle('on', x.date === sel); b.classList.toggle('zero', !x.n); b.classList.toggle('today', x.date === src.today);
+        b.querySelector('span').textContent = x.n ? fmtNum(x.n, 0) : '–';
+        b.querySelector('i').style.transform = dayBar(x, mx);
+        b.title = dayTip(x);
+      });
+      return;
+    }
+    const was = {}, wasOn = (btns.find(b => b.classList.contains('on')) || {}).dataset;
+    if (glide) btns.forEach(b => { was[b.dataset.d] = b.getBoundingClientRect(); });
+    const boxR = box.getBoundingClientRect();
+    const keepOn = glide && wasOn && wasOn.d;          // the old day stays lit for a frame, then the light crosses over
+    box.innerHTML = week.map(x => dayBtn(x, keepOn || sel, src.today, mx)).join('');
+    bindDays();
+    if (keepOn) requestAnimationFrame(() => $$('.day', box).forEach(b => b.classList.toggle('on', b.dataset.d === sel)));
+    if (!glide || REDUCED || isSimple()) return;
+    const now = $$('.day', box);
+    let dx = null;
+    now.forEach(b => { const o = was[b.dataset.d]; if (o && dx === null) dx = o.left - b.getBoundingClientRect().left; });
+    const ease = 'cubic-bezier(.22,1,.36,1)';
+    if (dx === null) {      // a far day: none of the old ones stay, so the new ones rise in turn
+      now.forEach((b, i) => b.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: i * 35, easing: ease, fill: 'backwards' }));
+      return;
+    }
+    if (Math.abs(dx) < 1) return;
+    now.forEach(b => b.animate([{ transform: 'translateX(' + dx + 'px)', opacity: was[b.dataset.d] ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: ease }));
+    /* the days that leave slide out the other side */
+    btns.forEach(old => {
+      if (week.some(x => x.date === old.dataset.d)) return;
+      const r = was[old.dataset.d];
+      const g = old.cloneNode(true);
+      g.classList.add('day-ghost'); g.classList.remove('on');
+      g.style.cssText = 'position:absolute;margin:0;pointer-events:none;left:' + (r.left - boxR.left) + 'px;top:' + (r.top - boxR.top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+      box.appendChild(g);
+      const a = g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (-dx) + 'px)', opacity: 0 }], { duration: 620, easing: ease, fill: 'forwards' });
+      a.onfinish = () => g.remove();
+    });
+  };
+  /* put a day into this page. mode: 'swap' (the person chose it) or 'quiet' (a newer copy of the same day) */
+  const applyDay = (nd, nkey, mode, dir) => {
+    d = nd; key = nkey; page._key = nkey; page._d = nd;
+    max = Math.max(1, ...d.days.map(x => x.n));
+    isToday = d.date === d.today;
+    title = dayParts(d.date).long + ', ' + dateLabel(d.date);
+    regions = Array.from(new Set(d.photos.map(p => p.abbr).filter(Boolean))).sort();
+    if (DP.abbr && regions.indexOf(DP.abbr) < 0) DP.abbr = '';
+    const dt = $('#dpDate', page); dt.value = d.date; dt.max = d.today;
+    const tb = $('#dpToday', page); tb.classList.toggle('primary', isToday); tb.classList.toggle('ghost', !isToday);
+    $('#dpRegion', page).innerHTML = '<option value="">All regions</option>' + regions.map(r => '<option' + (r === DP.abbr ? ' selected' : '') + '>' + esc(r) + '</option>').join('');
+    $('#dpPrev', page).disabled = !d.prevDay; $('#dpNext', page).disabled = !d.nextDay;
+    paintStrip(d, d.date, mode === 'swap');
+    if (mode === 'quiet') {
+      const y = window.scrollY;
+      draw(); paintMap();
+      try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+    } else {
+      page._fly = true;
+      draw(dir || 1); paintMap();
+      const st = $('#dpStats', page);
+      if (st && !REDUCED && !isSimple()) { st.classList.remove('dp-num-in'); void st.offsetWidth; st.classList.add('dp-num-in'); }
+    }
+    dpAhead(d, page);
+  };
+  page._apply = applyDay;
+  let swapSeq = 0;
+  page._swapTo = async asked2 => {
+    asked2 = /^\d{4}-\d{2}-\d{2}$/.test(asked2 || '') ? asked2 : '';
+    const key2 = asked2 || 'today';
+    if (key2 === key) return;
+    const my = ++swapSeq;
+    const target = asked2 || d.today;
+    page._want = target;
+    const dir = target < d.date ? -1 : 1;
+    const body = $('#dpBody', page);
+    /* at once: the chosen day lights up and the strip moves, the old pictures fade away */
+    if (d.days.some(x => x.date === target)) paintStrip(d, target, true);
+    $$('.dp-dates .day', page).forEach(b => b.classList.toggle('busy', b.dataset.d === target));
+    body.style.setProperty('--dx', (dir * 18) + 'px');
+    body.classList.remove('dp-enter'); body.classList.add('dp-leave');
+    const top = page.getBoundingClientRect().top + window.scrollY - 70;
+    if (window.scrollY > top + 260) { try { window.scrollTo({ top: Math.max(0, top), behavior: REDUCED ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, top)); } }
+    const leaveDone = sleep(REDUCED ? 0 : 260);
+    let nd = S.cache['daily:' + key2];
+    if (!nd) {
+      const saved = await savedGet('daily:' + key2);
+      if (saved && saved.d && saved.d.date && (asked2 || saved.d.date === dpManilaToday())) { nd = saved.d; S.cache['daily:' + key2] = nd; }
+    }
+    if (!nd) {
+      /* not on hand: the old pictures make way for a soft placeholder while the server answers */
+      const slow = setTimeout(() => {
+        if (my !== swapSeq) return;
+        body.classList.remove('dp-leave');
+        body.innerHTML = dpSkeleton();
+        dpEnter(body, dir);
+      }, 420);
+      try { nd = await dpLoad(key2, asked2); }
+      catch (err) {
+        clearTimeout(slow);
+        if (my !== swapSeq || !document.body.contains(page)) return;
+        page._want = '';
+        $$('.dp-dates .day.busy', page).forEach(b => b.classList.remove('busy'));
+        paintStrip(d, d.date, true);
+        body.classList.remove('dp-leave');
+        if (!body.querySelector('.pgroup, .empty, .grid-wrap, table')) draw(1);
+        toast('Could not open that day: ' + (err.message || 'no signal'), 'bad', 3600);
+        history.replaceState(null, '', '#/daily/' + (key === 'today' ? '' : key));
+        return;
+      }
+      clearTimeout(slow);
+    }
+    await leaveDone;
+    if (my !== swapSeq || !document.body.contains(page)) return;
+    page._want = '';
+    $$('.dp-dates .day.busy', page).forEach(b => b.classList.remove('busy'));
+    body.classList.remove('dp-leave');
+    applyDay(nd, key2, 'swap', dir);
+    page._status();
+    dpCheck(el, key2, asked2, nd);
+  };
   dpButtons();
   dpHold(el, key, d, page);
+}
+
+/* the Daily photos page is open and only its day changed: change it in place (no reload of the page) */
+function dpInPlace() {
+  if (!S.token || currentRoute().name !== 'daily') return false;
+  const pg = document.querySelector('#view .dp.dp-day');
+  if (!pg || !pg._swapTo || !document.body.contains(pg) || $('.modal-back')) return false;
+  pg._swapTo(currentRoute().args[0] || '');
+  return true;
+}
+/* a picture shows itself softly once it has arrived (one already in the browser shows at once) */
+function dpImgsReady(root) {
+  $$('img.fi:not(.ld)', root).forEach(im => { if (im.complete && im.naturalWidth) im.classList.add('ld'); });
+}
+/* The entrance: each waterway card a moment after the one above it, and inside it each picture
+   in reading order (top row first, left to right). Only what is on screen waits its turn. */
+function dpEnter(body, dir) {
+  if (!body || REDUCED || isSimple()) return;
+  body.classList.remove('dp-enter', 'dp-leave');
+  body.style.setProperty('--dx', ((dir || 1) * 18) + 'px');
+  void body.offsetWidth;
+  const vh = innerHeight, cards = Array.from(body.children);
+  let last = 0;
+  cards.forEach((c, gi) => {
+    const r = c.getBoundingClientRect();
+    const seen = r.top < vh * 1.05;
+    const cd = seen ? Math.min(gi * 0.11, 0.44) : 0.3;
+    c.style.setProperty('--dd', cd.toFixed(3) + 's');
+    const tiles = $$('.ph, tbody tr', c).map(t => ({ t: t, r: t.getBoundingClientRect() }))
+      .sort((a, b) => (Math.round(a.r.top / 30) - Math.round(b.r.top / 30)) || (a.r.left - b.r.left));
+    let k = 0;
+    tiles.forEach(x => {
+      const on = x.r.top < vh * 1.05;
+      const td = cd + 0.14 + (on ? Math.min(k++, 18) * 0.055 : 0.2);
+      x.t.style.setProperty('--td', td.toFixed(3) + 's');
+      if (on) last = Math.max(last, td);
+    });
+    last = Math.max(last, cd);
+  });
+  body.classList.add('dp-enter');
+  clearTimeout(body._enterT);
+  body._enterT = setTimeout(() => body.classList.remove('dp-enter'), (last + 0.9) * 1000);
+}
+/* the placeholder while a day is fetched: two cards with soft moving light */
+function dpSkeleton() {
+  const card = n => '<section class="pgroup dp-skel"><header class="pg-head"><div class="skel" style="width:52px;height:52px;border-radius:16px"></div>' +
+    '<div class="pg-title"><div class="skel" style="height:24px;width:58%;border-radius:8px"></div><div class="skel" style="height:13px;width:26%;margin-top:9px;border-radius:6px"></div></div></header>' +
+    '<div class="dp-skel-pics">' + Array.from({ length: n }, (_, i) => '<div class="skel' + (i === 0 ? ' big' : '') + '"></div>').join('') + '</div></section>';
+  return card(5) + card(3);
 }
 
 /* 25% → four columns of collage rows, 33% → three, 50% → two, 75% → one narrower, 100% → one full */
@@ -14669,7 +14937,12 @@ function waterwayPhotos(box, photos, reload) {
     bindPhotoGrid(box, shown, reload);
     $$('[data-dzip]', box).forEach(b => { b.onclick = () => { const x = show[+b.dataset.dzip]; zipWaterway(x.photos, x.date || 'no-date'); }; });
     const more = $('[data-more]', box);
-    if (more) more.onclick = () => { const y = window.scrollY; n += 10; draw(); try { window.scrollTo(0, y); } catch (e) { /* ignore */ } };
+    if (more) more.onclick = () => {
+      const y = window.scrollY, fromH = box.offsetHeight, had = $$('.sp-day', box).length;
+      n += 10; draw();
+      try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+      growOpen(box, fromH, $$('.sp-day', box).slice(had));
+    };
   };
   box._draw = draw;
   draw();
@@ -14761,10 +15034,14 @@ async function sitePage(el, abbrIn, siteIn) {
     $$('[data-dzip]', body).forEach(b => { b.onclick = () => { const k = b.dataset.dzip.split(':'), x = withPhotos[+k[0]].days[+k[1]]; zipWaterway(x.photos, x.date || 'no-date'); }; });
     $$('[data-more]', body).forEach(b => {
       b.onclick = () => {
-        const g = withPhotos[+b.dataset.more], y = window.scrollY;
+        const gi = +b.dataset.more, g = withPhotos[gi], y = window.scrollY;
+        const secOf = () => { const z = $('[data-dzip^="' + gi + ':"]', body); return z && z.closest('section, .pgroup'); };
+        const sec0 = secOf(), fromH = sec0 ? sec0.offsetHeight : 0, had = sec0 ? $$('.sp-day', sec0).length : 0;
         open[g.key] = Math.max(SITE_FIRST_DAYS, open[g.key] || 0) + 10;
         draw();
         try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+        const sec = secOf();
+        if (sec) growOpen(sec, fromH, $$('.sp-day', sec).slice(had));
       };
     });
     requestAnimationFrame(() => { markTall(); onScroll(); });
