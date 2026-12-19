@@ -9536,7 +9536,7 @@ ROUTES.register = async (el, args) => {
     '<div class="split">' +
       '<div class="card pad-0" style="position:relative"><div class="map tall" id="trMap"></div>' +
         '<div class="map-tools"><div class="toolbar">' +
-          '<button id="trUndo" title="Remove the last point">' + ic('undo') + '<span>Undo</span></button>' +
+          '<button id="trUndo" title="Remove the last point (or right-click the map)">' + ic('undo') + '<span>Undo</span></button>' +
           '<button id="trNew" title="Start a separate stretch">' + ic('spline') + '<span>New stretch</span></button>' +
           '<button id="trCurve" title="Curve the line smoothly through your points">' + ic('curve') + '<span>Curve</span></button>' +
           '<button id="trClear" title="Remove the tracing">' + ic('trash') + '<span>Clear</span></button>' +
@@ -9551,7 +9551,7 @@ ROUTES.register = async (el, args) => {
           statBox('Length', '<span id="trLen">0</span>', 'm') + statBox('Stretches', '<span id="trSegs">0</span>', '') + statBox('Saved points', '<span id="trPts">0</span>', '') + '</div>' +
           '<button class="btn accent block mt-16" id="trSubmit" disabled>' + ic('send') + 'Send for approval</button>' +
           '<p class="tiny muted mt-8"><span id="trGapNote"></span> ' +
-          'To add a point in between two points, click the <b>+</b> halfway between them (or drag it). To remove a point, right-click it (long-press on a phone).</p></div>' +
+          'To add a point in between two points, click the <b>+</b> halfway between them (or drag it). Right-click the map to undo the last point; right-click a point to remove that one (long-press on a phone).</p></div>' +
       '</div></div>';
 
   /* ---------- form ---------- */
@@ -9770,7 +9770,7 @@ ROUTES.register = async (el, args) => {
     h.textContent = n === 0 ? 'Click along the waterway, from one end to the other'
       : n === 1 ? 'First point placed. Click the next point along the waterway.'
       : n < 4 ? n + ' points · keep clicking along it, then Send for approval'
-      : 'Tip: click a + between two points to add one there · right-click a point to remove it';
+      : 'Tip: right-click the map to undo · click a + between two points to add one there';
     h.style.opacity = n >= 7 ? 0 : 1;
   };
   map.on('click', e => {
@@ -9787,14 +9787,18 @@ ROUTES.register = async (el, args) => {
     else band = L.polyline(ll, { color: '#F26522', weight: 3, opacity: .9, dashArray: '6 8', interactive: false }).addTo(map);
   });
   map.on('mouseout', dropBand);
-  $('#trUndo', el).onclick = () => {
+  const undo = () => {
     const seg = T.segs[T.segs.length - 1];
     if (seg.length) seg.pop();
     else if (T.segs.length > 1) T.segs.pop();
+    else return;
     dropBand();
     drawMap();
     hintNow();
   };
+  $('#trUndo', el).onclick = undo;
+  /* right-click anywhere on the map (long-press on a phone) = Undo; right-click on a point still removes that point */
+  map.on('contextmenu', e => { if (e.originalEvent) L.DomEvent.preventDefault(e.originalEvent); undo(); });
   const gapBox = $('#trGap', el), gapCustom = $('#trGapCustom', el);
   const showGap = () => {
     const preset = [10, 15, 20, 25, 50].includes(T.gap);
