@@ -9478,7 +9478,13 @@ ROUTES.register = async (el, args) => {
     T.form = { trName: T.mapOf.name, trSite: T.mapOf.site, type: ww.type === 'Drainage' ? 'DRAINAGE' : 'WATERWAY' };
     if (admin && (args[3] || ww.abbr)) T.abbr = args[3] || ww.abbr;
   }
-  const draft = isExt || isMap ? null : traceDraftLoad();
+  /* a tracing in progress comes back after a reload: on the plain page, or on the page of the
+     same waterway from Unmapped waterways */
+  const draft = isExt ? null : (() => {
+    const got = traceDraftLoad();
+    if (!got || !isMap) return got;
+    return got.form && norm(got.form.trName || '') === norm(T.mapOf.name) ? got : null;
+  })();
   if (draft) {
     T.mode = draft.mode === 'EXTENSION' ? 'EXTENSION' : 'NEW';
     T.segs = draft.segs.map(seg => seg.map(p => ({ lat: +p[0], lng: +p[1] })));
@@ -9627,6 +9633,9 @@ ROUTES.register = async (el, args) => {
     layer = L.layerGroup().addTo(map);
     /* the tracing tools sit at the top left: the zoom buttons go to the bottom right */
     if (map.zoomControl) map.zoomControl.setPosition('bottomright');
+    /* a tracing that came back after a reload: start the view on it */
+    const had = [].concat(...T.segs).map(q => [q.lat, q.lng]);
+    if (had.length) map.fitBounds(L.latLngBounds(had), { padding: [60, 60], maxZoom: 17 });
   } catch (err) { drawForm(); return; }
   if (d.abbr !== 'ALL' || T.mapOf) {
     /* the region's waterways as a faint guide; loads in the background so tracing can start at once.
