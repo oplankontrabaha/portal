@@ -8754,15 +8754,8 @@ function accPdfDraw(d, rows, logos) {
   const brand = (parts, x, y, size) => parts.reduce((at, part) => at + pdf.text(part[0], at, y, { size: size, font: 'head', color: part[1] }), x);
   /* first page: the header of the portal, the title and the totals */
   pdf.page();
-  for (let dy = 20; dy <= 84; dy += 10) for (let dx = L + 2; dx <= R; dx += 10) pdf.rect(dx - 0.6, dy - 0.6, 1.2, 1.2, '#D6DEEA', 0.6);
   let x = L;
-  (logos || []).forEach((lg, i) => {
-    if (!lg) return;
-    const id = pdf.addRawImage(lg.rgb, lg.alpha, lg.w, lg.h, lg.packed);
-    const h = [42, 40, 38][i], w = h * lg.w / lg.h;
-    pdf.image(id, x, 54 - h / 2, w, h);
-    x += w + 7;
-  });
+  x = prLogoRow(pdf, logos, x);
   x += 10;
   brand([['OPLAN ', DEEP], ['KONTRA', ORANGE], [' BAHA', DEEP]], x, 55, 22);
   pdf.text('Department of Public Works and Highways', x, 69, { size: 9.5, color: MUTED });
@@ -13559,28 +13552,25 @@ function deletePhotoModal(p, done) {
 }
 
 /* ---------------- DAILY PHOTOS ---------------- */
-const DP = { view: 'pictures', abbr: '', q: '', layout: dpLayoutSaved(), size: dpSizeSaved(), psize: dpPSizeSaved(), dates: dpDatesSaved(), mapWide: true, mapNarrow: false, mapW: dpMapWSaved() };
+const DP = { view: 'pictures', abbr: '', q: '', layout: dpLayoutSaved(), size: dpSizeSaved(), dates: dpDatesSaved(), mapWide: true, mapNarrow: false, mapW: dpMapWSaved() };
 /* How wide the map beside the pictures is, as a share of the page (0 = the usual width).
    Set by dragging the line between the pictures and the map; remembered on this device. */
 function dpMapWSaved() {
   try { const v = +localStorage.getItem('okb-dp-mapw'); return v > 0.05 && v < 0.95 ? v : 0; } catch (e) { return 0; }
 }
 /* How big the pictures are drawn, as a share of the width (the − / + beside Collage). */
-var DP_SIZES = [25, 33, 50, 75, 100];
+/* One scale on every screen (computer, phone, folding phone):
+   100% (the default) = two columns of collage rows, so the pictures fit and form a collage;
+   67% = three columns; 50% = four. The one big column of before is now the print size:
+   the PDF reports always lay the photos out that way. */
+var DP_SIZES = [50, 67, 100];
+const DP_COLS = { 50: 4, 67: 3, 100: 2 };
 function dpSizeSaved() {
-  try { const v = +localStorage.getItem('okb-dp-size'); return [25, 33, 50, 75, 100].indexOf(v) >= 0 ? v : 50; } catch (e) { return 50; }
-}
-/* A phone (or any page narrower than 700 px) has its own scale, kept apart from the computer's:
-   100% = two columns of collage rows (what was 50% before: the pictures fit and form a collage),
-   67% = three columns, 50% = four. A folding phone shows the one that fits the screen it is on. */
-var DP_PSIZES = [50, 67, 100];
-const DP_PCOLS = { 50: 4, 67: 3, 100: 2 };
-function dpPSizeSaved() {
-  try { const v = +localStorage.getItem('okb-dp-size-phone'); return DP_PSIZES.indexOf(v) >= 0 ? v : 100; } catch (e) { return 100; }
+  try { const v = +localStorage.getItem('okb-dp-scale'); return DP_SIZES.indexOf(v) >= 0 ? v : 100; } catch (e) { return 100; }
 }
 function dpNarrow() { const pg = $('.dp'); return pg && pg.clientWidth ? pg.clientWidth <= 700 : innerWidth <= 700; }
-const dpSizeNow = () => dpNarrow() ? DP.psize : DP.size;
-const dpSizeKey = () => dpNarrow() ? 'p' + DP.psize : String(DP.size);
+const dpSizeNow = () => DP.size;
+const dpSizeKey = () => String(DP.size);
 /* the date on each picture: shown or hidden (the "Dates" button), remembered on this device */
 function dpDatesSaved() {
   try { return localStorage.getItem('okb-dp-dates') !== 'off'; } catch (e) { return true; }
@@ -13659,7 +13649,7 @@ const DP_ROW_H = { a: 0.5, c: 0.5, d: 0.5, e: 0.5, hero: 0.5, b: 0.25, two: 0.37
 const DP_ROW_H_PHONE = { a: 1.25, c: 1.25, d: 1, e: 1, b: 1, hero: 0.75, two: 0.5, one: 0.75 };
 /* how many columns the pictures of one waterway take at this size and width */
 function dpCols() {
-  return dpNarrow() ? (DP_PCOLS[DP.psize] || 2) : ({ 25: 4, 33: 3, 50: 2, 75: 1, 100: 1 }[DP.size] || 2);
+  return DP_COLS[DP.size] || 2;
 }
 /* The rows, shared out over n columns: each row goes to the column that is shortest so far.
    The columns are then stretched to the same height (each row grows in step with its own
@@ -13691,7 +13681,7 @@ function dpCollage(items, layout, first, ncol) {
 function dpPx(kind, j) {
   const big = kind === 'one' || kind === 'hero' || ((kind === 'a' || kind === 'c') && j === 0) || ((kind === 'd' || kind === 'e') && j > 0);
   const px = kind === 'hero' ? 1600 : big ? 1200 : kind === 'two' ? 1000 : 800;
-  return Math.max(400, Math.round(px * Math.max(0.45, (dpNarrow() ? DP.psize / 2 : DP.size) / 100) / 100) * 100);
+  return Math.max(400, Math.round(px * Math.max(0.45, DP.size / 200) / 100) * 100);
 }
 /* the picture links of one day, in the order the page shows them (for loading ahead) */
 function dpUrls(d) {
@@ -14443,11 +14433,10 @@ function dpSkeleton() {
   return card(5) + card(3);
 }
 
-/* 25% → four columns of collage rows, 33% → three, 50% → two, 75% → one narrower, 100% → one full */
+/* 100% → two columns of collage rows, 67% → three, 50% → four */
 function dpSizeStyle() {
-  const cols = { 25: 4, 33: 3, 50: 2, 75: 1, 100: 1 }[DP.size] || 2;
-  const phone = { 25: 3, 33: 3, 50: 2, 75: 1, 100: 1 }[DP.size] || 2;      // a phone: at most three side by side
-  return '--cw:' + cols + ';--cp:' + phone + ';--pmax:' + (DP.size === 75 ? '75%' : '100%');
+  const cols = DP_COLS[DP.size] || 2;
+  return '--cw:' + cols + ';--cp:' + cols + ';--pmax:100%';
 }
 /* The "Collage" button at the top: each click moves to the next arrangement. */
 function dpRedraw(soft) {
@@ -14467,18 +14456,10 @@ function dpLayoutNext() {
 }
 /* − / + : the size of the pictures */
 function dpSizeStep(dir) {
-  if (dpNarrow()) {
-    const i = DP_PSIZES.indexOf(DP.psize), n = Math.max(0, Math.min(DP_PSIZES.length - 1, (i < 0 ? DP_PSIZES.length - 1 : i) + dir));
-    if (DP_PSIZES[n] === DP.psize) return;
-    DP.psize = DP_PSIZES[n];
-    try { localStorage.setItem('okb-dp-size-phone', String(DP.psize)); } catch (e) { /* ignore */ }
-    dpRedraw(true);
-    return;
-  }
-  const i = DP_SIZES.indexOf(DP.size), n = Math.max(0, Math.min(DP_SIZES.length - 1, (i < 0 ? 2 : i) + dir));
+  const i = DP_SIZES.indexOf(DP.size), n = Math.max(0, Math.min(DP_SIZES.length - 1, (i < 0 ? DP_SIZES.length - 1 : i) + dir));
   if (DP_SIZES[n] === DP.size) return;
   DP.size = DP_SIZES[n];
-  try { localStorage.setItem('okb-dp-size', String(DP.size)); } catch (e) { /* ignore */ }
+  try { localStorage.setItem('okb-dp-scale', String(DP.size)); } catch (e) { /* ignore */ }
   dpRedraw(true);
 }
 /* the header buttons show the current choice */
@@ -14486,7 +14467,7 @@ function dpButtons() {
   const lay = DP_LAYOUTS.find(x => x.id === DP.layout) || DP_LAYOUTS[0];
   const t = $('#topLayoutName'); if (t) t.textContent = lay.label;
   const b = $('#topLayout'); if (b) b.title = 'Collage: ' + lay.label + '. Click for the next arrangement.';
-  const nw = dpNarrow(), cur = nw ? DP.psize : DP.size, list = nw ? DP_PSIZES : DP_SIZES;
+  const cur = DP.size, list = DP_SIZES;
   $$('#topSizeVal, #dpSizeVal').forEach(v => { v.textContent = cur + '%'; });
   $$('#topSizeDown, #dpSizeDown').forEach(m => { m.disabled = cur === list[0]; });
   $$('#topSizeUp, #dpSizeUp').forEach(p => { p.disabled = cur === list[list.length - 1]; });
@@ -15663,8 +15644,20 @@ function prThumb(url, px) {
   });
 }
 
-/* The three logos of the header (DPWH, Bagong Pilipinas, Oplan Kontra Baha), with
-   their see-through background kept, so the dots behind them show as in the portal. */
+/* The three logos of the header (DPWH, Bagong Pilipinas, Oplan Kontra Baha) on a plain white
+   header, each with a light shadow under it. The picture of each logo is made a little bigger
+   than the logo so the shadow fits; pad says by how much. */
+function prLogoRow(pdf, logos, x) {
+  (logos || []).forEach((lg, i) => {
+    if (!lg) return;
+    const id = pdf.addRawImage(lg.rgb, lg.alpha, lg.w, lg.h, lg.packed);
+    const ch = lg.ch || lg.h, cw = lg.cw || lg.w, pad = lg.pad || 0;
+    const h = [42, 40, 38][i], s = h / ch;
+    pdf.image(id, x - pad * s, 54 - h / 2 - pad * s, lg.w * s, lg.h * s);
+    x += cw * s + 7;
+  });
+  return x;
+}
 async function prDeflate(bytes) {
   if (typeof CompressionStream === 'undefined') return null;
   try {
@@ -15677,14 +15670,38 @@ async function prLogos() {
     const im = new Image();
     im.onload = async () => {
       try {
-        const h = 150, w = Math.round(im.naturalWidth * h / im.naturalHeight), c = document.createElement('canvas');
+        const ch = 150, cw = Math.round(im.naturalWidth * ch / im.naturalHeight), pad = 18;
+        /* a logo saved on a white square (not see-through): the white around it is taken away,
+           so the shadow follows the logo itself and never draws a square */
+        const src = document.createElement('canvas'); src.width = cw; src.height = ch;
+        const sg = src.getContext('2d'); sg.drawImage(im, 0, 0, cw, ch);
+        const sd = sg.getImageData(0, 0, cw, ch), q = sd.data;
+        const whiteAt = i => q[i + 3] > 200 && q[i] > 236 && q[i + 1] > 236 && q[i + 2] > 236;
+        const corners = [0, (cw - 1) * 4, (ch - 1) * cw * 4, ((ch - 1) * cw + cw - 1) * 4].filter(whiteAt).length;
+        if (corners >= 3) {
+          const seen = new Uint8Array(cw * ch), stack = [];
+          for (let xx = 0; xx < cw; xx++) { stack.push(xx, (ch - 1) * cw + xx); }
+          for (let yy = 0; yy < ch; yy++) { stack.push(yy * cw, yy * cw + cw - 1); }
+          while (stack.length) {
+            const n = stack.pop();
+            if (seen[n]) continue; seen[n] = 1;
+            if (!whiteAt(n * 4)) continue;
+            q[n * 4 + 3] = 0;
+            const xx = n % cw;
+            if (xx > 0) stack.push(n - 1); if (xx < cw - 1) stack.push(n + 1);
+            if (n >= cw) stack.push(n - cw); if (n < cw * (ch - 1)) stack.push(n + cw);
+          }
+          sg.putImageData(sd, 0, 0);
+        }
+        const w = cw + 2 * pad, h = ch + 2 * pad, c = document.createElement('canvas');
         c.width = w; c.height = h;
         const g = c.getContext('2d');
-        g.drawImage(im, 0, 0, w, h);
+        g.shadowColor = 'rgba(11,31,68,0.20)'; g.shadowBlur = 12; g.shadowOffsetY = 4;
+        g.drawImage(src, pad, pad, cw, ch);
         const px = g.getImageData(0, 0, w, h).data, rgb = new Uint8Array(w * h * 3), alpha = new Uint8Array(w * h);
         for (let i = 0, j = 0, k = 0; i < px.length; i += 4) { rgb[j++] = px[i]; rgb[j++] = px[i + 1]; rgb[j++] = px[i + 2]; alpha[k++] = px[i + 3]; }
         const a = await prDeflate(rgb), b = a ? await prDeflate(alpha) : null;
-        resolve(a && b ? { rgb: a, alpha: b, w: w, h: h, packed: true } : { rgb: rgb, alpha: alpha, w: w, h: h, packed: false });
+        resolve(Object.assign(a && b ? { rgb: a, alpha: b, w: w, h: h, packed: true } : { rgb: rgb, alpha: alpha, w: w, h: h, packed: false }, { cw: cw, ch: ch, pad: pad }));
       } catch (e) { resolve(null); }
     };
     im.onerror = () => resolve(null);
@@ -15736,12 +15753,10 @@ function prColumns(rows, cols, avail) {
 }
 
 /* ---------------- what goes in the report ---------------- */
-function prModel(range, gathered, abbr, d, layout, size) {
+function prModel(range, gathered, abbr, d, layout) {
   layout = layout || DP.layout;
-  size = size || DP.size || 100;
-  /* the size on the page: as on the screen, but at most three across on A4 */
-  const cols = { 25: 3, 33: 3, 50: 2, 75: 1, 100: 1 }[size] || 1;
-  const colW = cols > 1 ? (PR_W - (cols - 1) * PR_COLGAP) / cols : PR_W * (size === 75 ? 0.75 : 1);
+  /* the print size: the collage of the page, one row across the whole width of the paper */
+  const size = 100, cols = 1, colW = PR_W;
   const perWaterway = range.kind === 'day' ? 1e9 : range.kind === 'week' || (range.kind === 'custom' && prDays(range) <= 7) ? 12 : 6;
   const days = gathered.days.map(x => ({ date: x.date, more: x.more, photos: x.photos.filter(p => !abbr || p.abbr === abbr) })).filter(x => x.photos.length);
   const all = [].concat.apply([], days.map(x => x.photos));
@@ -15779,6 +15794,15 @@ function prModel(range, gathered, abbr, d, layout, size) {
   /* where the photos were taken: every geotag inside the Philippines, and the count by region */
   const inPH = p => { const a = +p.lat, b = +p.lng; return a > PR_PH.s && a < PR_PH.n && b > PR_PH.w && b < PR_PH.e; };
   const geo = all.filter(inPH).map(p => [+p.lat, +p.lng]);
+  /* the sites on the map: where their photos were taken (the middle of them) and how many */
+  const bySite = {};
+  all.filter(inPH).forEach(p => {
+    const k = norm(p.site || p.name || '') + '|' + Math.round(+p.lat * 2) + ',' + Math.round(+p.lng * 2);   // one site, one place
+    const g = bySite[k] || (bySite[k] = { site: p.site || p.name || '', abbr: p.abbr || '', n: 0, lat: 0, lng: 0 });
+    g.n++; g.lat += +p.lat; g.lng += +p.lng;
+  });
+  const sites = Object.keys(bySite).map(k => { const g = bySite[k]; return { site: g.site, abbr: g.abbr, n: g.n, lat: g.lat / g.n, lng: g.lng / g.n }; })
+    .sort((a, b) => b.n - a.n);
   const byReg = {};
   all.forEach(p => { const r = byReg[p.abbr || '—'] || (byReg[p.abbr || '—'] = { abbr: p.abbr || '—', n: 0, on: 0 }); r.n++; if (inPH(p)) r.on++; });
   const order = ((S.boot && S.boot.regions) || []).map(r => r.abbr);
@@ -15792,7 +15816,7 @@ function prModel(range, gathered, abbr, d, layout, size) {
     stats: [[all.length, all.length === 1 ? 'Photo' : 'Photos'], [uniq(p => (p.src === '247' ? '247|' : '') + p.abbr + '|' + norm(p.name)), 'Waterways'], [uniq(p => p.abbr), 'Regions'], [uniq(p => p.office), 'Offices']]
       .filter((s, i) => i < 2 || s[0] > 0).map(s => (s[0] === 1 && /s$/.test(s[1]) && s[1] !== 'Photos' ? [s[0], s[1].slice(0, -1)] : s)),
     perDay: span, cap: perWaterway < 1e9 ? perWaterway : 0, total: all.length,
-    geo: geo, byRegion: Object.keys(byReg).map(k => byReg[k]).sort((a, b) => rank(a.abbr) - rank(b.abbr) || String(a.abbr).localeCompare(String(b.abbr))),
+    geo: geo, sites: sites, byRegion: Object.keys(byReg).map(k => byReg[k]).sort((a, b) => rank(a.abbr) - rank(b.abbr) || String(a.abbr).localeCompare(String(b.abbr))),
     rows: Object.keys(rows).map(k => rows[k]).sort((a, b) => String(a.abbr).localeCompare(String(b.abbr), undefined, { numeric: true }) || b.n - a.n || a.name.localeCompare(b.name)),
     sections: sections, layout: layout, size: size, cols: cols, colW: colW,
     layoutLabel: (DP_LAYOUTS.find(x => x.id === layout) || DP_LAYOUTS[0]).label,
@@ -15876,15 +15900,8 @@ function prPdf(m, jpegs, logos, mapImg) {
 
   /* ---- first page: the header of the portal (dots, three logos, the name), then the title ---- */
   pdf.page();
-  for (let dy = 20; dy <= 84; dy += 10) for (let dx = L + 2; dx <= R; dx += 10) pdf.rect(dx - 0.6, dy - 0.6, 1.2, 1.2, '#D6DEEA', 0.6);
   let x = L;
-  (logos || []).forEach((lg, i) => {
-    if (!lg) return;
-    const id = pdf.addRawImage(lg.rgb, lg.alpha, lg.w, lg.h, lg.packed);
-    const h = [42, 40, 38][i], w = h * lg.w / lg.h;
-    pdf.image(id, x, 54 - h / 2, w, h);
-    x += w + 7;
-  });
+  x = prLogoRow(pdf, logos, x);
   x += 10;
   const brand = (parts, xx, yy, size) => parts.reduce((at, part) => at + pdf.text(part[0], at, yy, { size: size, font: 'head', color: part[1] }), xx);
   brand([['OPLAN ', DEEP], ['KONTRA', ORANGE], [' BAHA', DEEP]], x, 55, 22);
@@ -15978,7 +15995,7 @@ function prPdf(m, jpegs, logos, mapImg) {
   room(26);
   pdf.text((m.kind === 'day' ? 'Every photo on the following pages was taken on ' + prLong(m.range.from) : 'Each photo on the following pages was taken on the day of its section') +
     ', unless another date is printed on the picture.', L, y, { size: 7.5, color: MUTED });
-  pdf.text('The small number at the lower right of a picture is its submission number. Layout: ' + m.layoutLabel + ' · Size ' + m.size + '%.', L, y + 10, { size: 7.5, color: MUTED });
+  pdf.text('The small number at the lower right of a picture is its submission number. Layout: ' + m.layoutLabel + ', at print size.', L, y + 10, { size: 7.5, color: MUTED });
 
   /* ---- page 2: the map of the Philippines with a dot where each photo was taken ---- */
   if (m.total) {
@@ -16001,23 +16018,52 @@ function prPdf(m, jpegs, logos, mapImg) {
     }
     pdf.line(mx, my, mx + mw, my, LINE, 0.8); pdf.line(mx, my + mh, mx + mw, my + mh, LINE, 0.8);
     pdf.line(mx, my, mx, my + mh, LINE, 0.8); pdf.line(mx + mw, my, mx + mw, my + mh, LINE, 0.8);
-    /* the dots: red with a white rim; several photos at one spot make one dot */
-    const seen = {};
-    m.geo.forEach(([lat, lng]) => {
-      const pt = prMerc(lat, lng, mi.z), dx = mx + (pt[0] - mi.x0) * k, dy = my + (pt[1] - mi.y0) * k;
-      const key = Math.round(dx * 2) + ',' + Math.round(dy * 2);
-      if (seen[key]) return;
-      seen[key] = 1;
-      pdf.rect(dx - 3.1, dy - 3.1, 6.2, 6.2, '#FFFFFF', 3.1, 0.95);
-      pdf.rect(dx - 2.2, dy - 2.2, 4.4, 4.4, '#E11D2E', 2.2, 0.9);
+    /* one circle per site with the number of its photos, and the site's name beside it.
+       Bigger sites are drawn first and their names placed first; a name goes to the right of
+       its circle, or else to the left, above or below, wherever it does not cover another. */
+    const taken = [], inside = b => b[0] >= mx + 2 && b[1] >= my + 2 && b[0] + b[2] <= mx + mw - 2 && b[1] + b[3] <= my + mh - 2;
+    const hits = b => taken.some(t => b[0] < t[0] + t[2] && b[0] + b[2] > t[0] && b[1] < t[1] + t[3] && b[1] + b[3] > t[1]);
+    const marks = (m.sites || []).map(st => {
+      const pt = prMerc(st.lat, st.lng, mi.z);
+      const r = Math.min(13, 6.2 + Math.sqrt(st.n) * 1.15);
+      return { st: st, x: mx + (pt[0] - mi.x0) * k, y: my + (pt[1] - mi.y0) * k, r: r };
+    });
+    marks.forEach(c => taken.push([c.x - c.r - 1, c.y - c.r - 1, 2 * c.r + 2, 2 * c.r + 2]));
+    const nameSize = marks.length > 14 ? 6.4 : 7.4;
+    const labels = [];
+    marks.forEach(c => {
+      const text = titleCase(c.st.site).replace(/(?<= )(De|Del|Dela|De La)(?= )/g, w => w.toLowerCase()), tw = pdf.width(text, nameSize, true) + 6, th = nameSize + 4.5;
+      const tries = [[c.x + c.r + 3, c.y - th / 2], [c.x - c.r - 3 - tw, c.y - th / 2], [c.x - tw / 2, c.y - c.r - 3 - th], [c.x - tw / 2, c.y + c.r + 3],
+        [c.x + c.r + 3, c.y - th * 1.5 - 1], [c.x + c.r + 3, c.y + th / 2 + 1], [c.x - c.r - 3 - tw, c.y - th * 1.5 - 1], [c.x - c.r - 3 - tw, c.y + th / 2 + 1]];
+      let at = tries.find(t => { const b = [t[0], t[1], tw, th]; return inside(b) && !hits(b); });
+      if (!at) at = tries.find(t => inside([t[0], t[1], tw, th])) || tries[0];
+      taken.push([at[0], at[1], tw, th]);
+      labels.push({ text: text, x: at[0], y: at[1], w: tw, h: th });
+    });
+    /* the circles: a soft shadow, a white rim, then the orange disc with the number in white */
+    marks.slice().reverse().forEach(c => {
+      pdf.rect(c.x - c.r - 0.4, c.y - c.r + 0.9, 2 * c.r + 0.8, 2 * c.r + 0.8, '#071B45', c.r + 0.4, 0.16);
+      pdf.rect(c.x - c.r - 1.3, c.y - c.r - 1.3, 2 * c.r + 2.6, 2 * c.r + 2.6, '#FFFFFF', c.r + 1.3);
+      pdf.rect(c.x - c.r, c.y - c.r, 2 * c.r, 2 * c.r, ORANGE, c.r);
+      const num = fmtNum(c.st.n, 0), ns = num.length > 2 ? Math.max(5.2, c.r * 0.72) : Math.max(5.8, c.r * 0.92);
+      pdf.text(num, c.x, c.y + ns * 0.36, { size: ns, bold: true, color: '#FFFFFF', align: 'center' });
+    });
+    /* the names: navy on a white tag, so they read over land and sea */
+    labels.forEach(lb => {
+      pdf.rect(lb.x, lb.y, lb.w, lb.h, '#FFFFFF', lb.h / 2, 0.9);
+      pdf.text(lb.text, lb.x + 3, lb.y + lb.h / 2 + nameSize * 0.36, { size: nameSize, bold: true, color: DEEP });
     });
     if (mi.credit) pdf.text(mi.credit, mx + mw - 3, my + mh - 3, { size: 5.5, color: MUTED, align: 'right' });
     /* beside the map: the key and the count by region */
     const sx = L + mw + 14, sw = R - sx;
     let sy = my;
-    pdf.rect(sx, sy, 6.2, 6.2, '#E11D2E', 3.1);
-    pdf.text('Where a photo was taken', sx + 11, sy + 5.6, { size: 8, color: INK });
-    sy += 22;
+    pdf.rect(sx - 0.8, sy - 0.8, 13.6, 13.6, '#FFFFFF', 6.8); pdf.rect(sx, sy, 12, 12, ORANGE, 6);
+    pdf.text('5', sx + 6, sy + 8.6, { size: 7, bold: true, color: '#FFFFFF', align: 'center' });
+    const keyWords = 'A site, with the number of its photos that carry a location';
+    let kl = '', ky = sy + 5;
+    keyWords.split(' ').forEach(wd => { const t = kl ? kl + ' ' + wd : wd; if (pdf.width(t, 7.6) > sw - 18 && kl) { pdf.text(kl, sx + 18, ky, { size: 7.6, color: INK }); ky += 9.5; kl = wd; } else kl = t; });
+    if (kl) pdf.text(kl, sx + 18, ky, { size: 7.6, color: INK });
+    sy = Math.max(sy + 22, ky + 14);
     label('By region', sx, sy + 4); sy += 10;
     pdf.text('Photos', R - 36, sy + 7, { size: 6.8, bold: true, color: MUTED, align: 'right' });
     pdf.text('On map', R - 4, sy + 7, { size: 6.8, bold: true, color: MUTED, align: 'right' });
@@ -16192,7 +16238,7 @@ function photoReportMenu(d, abbr) {
   const m = openModal({
     title: 'Download the <em>photo report</em>', icon: 'download', iconKind: 'orange',
     sub: 'A PDF of the photos taken in that time, with the counts by waterway. ' + (abbr ? esc(regionShort(abbr)) + ' only.' : 'All regions.') +
-      ' Laid out as <b>' + esc((DP_LAYOUTS.find(x => x.id === DP.layout) || DP_LAYOUTS[0]).label) + ' · ' + DP.size + '%</b>, as set on this page.',
+      ' Laid out as <b>' + esc((DP_LAYOUTS.find(x => x.id === DP.layout) || DP_LAYOUTS[0]).label) + '</b>, as chosen on this page, at print size (one row across the page).',
     body: '<div class="list" id="prPick">' + kinds.map(r => '<button type="button" class="qa pr-opt" data-kind="' + r.key + '">' + tile(r.kind === 'day' ? 'image' : 'calendar', r.kind === 'day' ? 'orange' : '') +
       '<div class="grow"><b>' + name[r.key] + '</b><small>' + esc(sub(r)) + '</small></div>' + ic('download') + '</button>').join('') +
       '<div class="qa pr-custom" id="prCustom"><button type="button" class="pr-custom-head" id="prCustomOpen">' + tile('calendar', 'orange') +
@@ -16253,7 +16299,7 @@ function photoReportMenu(d, abbr) {
       try {
         const gathered = await prGather(range, d, say, () => stop);
         if (!gathered || stop) return;
-        const model = prModel(range, gathered, abbr, d, DP.layout, DP.size);
+        const model = prModel(range, gathered, abbr, d, DP.layout);
         if (!model.total) {
           const when = range.key === 'custom' ? prSpan(range.from, range.to) : range.key === 'lastweek' ? 'last week' : range.kind === 'day' ? 'this day' : 'this ' + range.kind;
           back('No photos were taken ' + (range.key === 'custom' ? 'on ' : 'in ') + when + (abbr ? ' for ' + regionShort(abbr) : '') + '.');
@@ -16365,9 +16411,8 @@ function srRange(kind, today, bounds, from, to) {
 /* ---------------- what goes in the report ---------------- */
 /* d: the site (siteData) · opt: { cap: photos of a waterway per day (0 = all), empty: also the waterways with no photos } */
 function srModel(d, range, opt) {
-  const layout = DP.layout, size = DP.size || 100;
-  const cols = { 25: 3, 33: 3, 50: 2, 75: 1, 100: 1 }[size] || 1;
-  const colW = cols > 1 ? (PR_W - (cols - 1) * PR_COLGAP) / cols : PR_W * (size === 75 ? 0.75 : 1);
+  /* the print size: the collage of the page, one row across the whole width of the paper */
+  const layout = DP.layout, size = 100, cols = 1, colW = PR_W;
   const inRange = p => (range.all ? true : !!p._day && p._day >= range.from && p._day <= range.to);
   const sections = [];
   d.groups.forEach(g => {
@@ -16572,15 +16617,8 @@ function srPdf(m, jpegs, logos) {
 
   /* ---- page 1: the header of the portal, then the title ---- */
   pdf.page();
-  for (let dy = 20; dy <= 84; dy += 10) for (let dx = L + 2; dx <= R; dx += 10) pdf.rect(dx - 0.6, dy - 0.6, 1.2, 1.2, '#D6DEEA', 0.6);
   let x = L;
-  (logos || []).forEach((lg, i) => {
-    if (!lg) return;
-    const id = pdf.addRawImage(lg.rgb, lg.alpha, lg.w, lg.h, lg.packed);
-    const h = [42, 40, 38][i], w = h * lg.w / lg.h;
-    pdf.image(id, x, 54 - h / 2, w, h);
-    x += w + 7;
-  });
+  x = prLogoRow(pdf, logos, x);
   x += 10;
   brand([['OPLAN ', DEEP], ['KONTRA', ORANGE], [' BAHA', DEEP]], x, 55, 22);
   pdf.text('Department of Public Works and Highways', x, 69, { size: 9.5, color: MUTED });
@@ -16673,7 +16711,7 @@ function srPdf(m, jpegs, logos) {
   pdf.text('Target, accomplished and progress are the figures of each waterway to date. Days and photos count the photos of this report.', L, y, { size: 7.5, color: MUTED });
   pdf.text('The pages that follow take the waterways one by one: the map, then the photos under the date they were taken' +
     (m.cap ? ' (up to ' + m.cap + ' of a waterway per day).' : '.'), L, y + 10, { size: 7.5, color: MUTED });
-  pdf.text('The small number at the lower right of a picture is its submission number. Layout: ' + m.layoutLabel + ' · Size ' + m.size + '%.', L, y + 20, { size: 7.5, color: MUTED });
+  pdf.text('The small number at the lower right of a picture is its submission number. Layout: ' + m.layoutLabel + ', at print size.', L, y + 20, { size: 7.5, color: MUTED });
 
   /* ---- one section per waterway ---- */
   const tag = (text, x0, y0, right, bold) => {
@@ -16926,7 +16964,7 @@ function siteReportMenu(d) {
   const m = openModal({
     title: 'Download the <em>site report</em>', icon: 'download', iconKind: 'orange',
     sub: 'A PDF of <b>' + esc(titleCase(d.site)) + '</b>: each waterway with its map (cleaned and not yet cleaned stretches, and where its photos were taken), then its photos under each date. ' +
-      'Laid out as <b>' + esc((DP_LAYOUTS.find(x => x.id === DP.layout) || DP_LAYOUTS[0]).label) + ' · ' + DP.size + '%</b>, as set on this page.',
+      'Laid out as <b>' + esc((DP_LAYOUTS.find(x => x.id === DP.layout) || DP_LAYOUTS[0]).label) + '</b>, as chosen on this page, at print size (one row across the page).',
     body: '<div id="srPick"><div class="sr-opts">' +
       '<div class="sr-opt"><span>Photos of a waterway per day</span>' + seg('srCap', [[6, '6'], [12, '12'], [0, 'All']], opt.cap) + '</div>' +
       '<div class="sr-opt"><span>Map</span>' + seg('srMap', [['sat', 'Satellite'], ['street', 'Street map']], opt.map) + '</div>' +
