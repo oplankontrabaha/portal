@@ -9501,6 +9501,38 @@ function drawStrip(canvas, segs) {
   });
 }
 
+/* A red pin that drops on a map at the spot of the photo the mouse is over and lifts when the
+   mouse leaves; the map slides over if the spot is out of view. getMap: () => the Leaflet map. */
+const canHoverPin = () => window.matchMedia ? matchMedia('(hover: hover) and (pointer: fine)').matches : true;
+function hoverPin(getMap) {
+  let pin = null, off = 0;
+  const icon = () => L.divIcon({ className: 'dp-hpin-wrap', iconSize: [30, 42], iconAnchor: [15, 41],
+    html: '<div class="dp-hpin"><i class="ring"></i><svg viewBox="0 0 30 42" width="30" height="42" aria-hidden="true">' +
+      '<path d="M15 40.5C13.6 33.5 3 25.6 3 15.4a12 12 0 1 1 24 0c0 10.2-10.6 18.1-12 25.1z" fill="#E11D2E" stroke="#fff" stroke-width="2.2"/>' +
+      '<circle cx="15" cy="15.4" r="4.6" fill="#fff"/></svg></div>' });
+  return {
+    drop(lat, lng) {
+      const map = getMap();
+      if (!map || !window.L) return;
+      clearTimeout(off);
+      const ll = [lat, lng];
+      if (!pin) pin = L.marker(ll, { icon: icon(), interactive: false, keyboard: false, zIndexOffset: 2000 }).addTo(map);
+      else pin.setLatLng(ll);
+      const e = pin.getElement && pin.getElement();
+      if (e) { e.classList.remove('drop', 'gone'); void e.offsetWidth; e.classList.add('drop'); }
+      try { if (!map.getBounds().pad(-0.12).contains(ll)) map.panTo(ll, { animate: true, duration: 0.6 }); } catch (err) { /* ignore */ }
+    },
+    lift() {
+      if (!pin) return;
+      const e = pin.getElement && pin.getElement();
+      if (e) e.classList.add('gone');
+      clearTimeout(off);
+      const was = pin;
+      off = setTimeout(() => { const map = getMap(); try { if (map) map.removeLayer(was); } catch (err) { /* ignore */ } if (pin === was) pin = null; }, 260);
+    }
+  };
+}
+
 /* =====================================================================
    PHOTO DESK
    Every photo needs a date taken and a location, like the Photo Desk:
@@ -9536,7 +9568,7 @@ ROUTES.photos = async (el, args) => {
       '<div class="upload-bar" id="phBar" hidden></div>' +
     '</div><div class="stack">' +
       '<div class="card"><div class="card-head">' + tile('pin', '', 'sm') + '<div class="grow"><div class="h3">Where the <em>photos</em> are</div>' +
-      '<div class="small muted">Blue pins: camera location · orange: pinned by hand</div></div></div><div class="map" id="phMap" style="height:340px"></div></div>' +
+      '<div class="small muted" id="phMapSay">Blue pins: camera location · orange: pinned by hand' + (canHoverPin() ? ' · point at a photo to see where it was taken' : '') + '</div></div></div><div class="map" id="phMap" style="height:340px"></div></div>' +
       '<div class="card"><div class="card-head">' + tile('image', 'soft', 'sm') + '<div class="grow"><div class="h3">Already <em>uploaded</em></div>' +
       '<div class="small muted">' + Math.min(12, d.photos.length) + ' latest of ' + fmtNum(d.photos.length, 0) + '</div></div></div>' + photoGrid(d.photos.slice(0, 12)) + '</div>' +
     '</div></div>';
@@ -9573,6 +9605,35 @@ ROUTES.photos = async (el, args) => {
         .bindTooltip('Photo ' + it.no, { className: 'okb-tip' }).addTo(pinLayer);
     });
   };
+
+  /* Point at a photo, an uploaded one or one about to be sent, and a red pin drops on the map
+     where it was taken (as on Daily photos); it lifts when the mouse leaves the photo. */
+  {
+    const hp = hoverPin(() => map), say = $('#phMapSay', el), base = say ? say.textContent : '';
+    const zone = $('.split', el);
+    let hotEl = null;
+    const show = t => {
+      if (t === hotEl) return;
+      hotEl = t;
+      if (!t) { hp.lift(); if (say) say.textContent = base; return; }
+      let lat = NaN, lng = NaN, label = '';
+      if (t.classList.contains('pcard')) {
+        const it = P.items.find(x => x.id === t.dataset.id);
+        if (!it) return;
+        lat = it.lat === null ? NaN : +it.lat; lng = it.lng === null ? NaN : +it.lng; label = 'Photo ' + it.no;
+      } else {
+        const ph = d.photos[+t.dataset.ph];
+        if (!ph) return;
+        lat = +ph.lat; lng = +ph.lng; label = 'Uploaded photo · ' + dateLabel(ph.taken || ph.uploaded).split(' · ')[0];
+      }
+      if (lat && lng && isFinite(lat) && isFinite(lng)) { hp.drop(lat, lng); if (say) say.textContent = label + ' · taken at the red pin'; }
+      else { hp.lift(); if (say) say.textContent = label + ' has no location yet'; }
+    };
+    if (zone && canHoverPin()) {
+      zone.addEventListener('mouseover', e => show(e.target.closest && e.target.closest('.photos-grid .ph[data-ph], .pcard')));
+      zone.addEventListener('mouseleave', () => show(null));
+    }
+  }
 
   const needs = it => !it.taken || it.lat === null;
   const draw = () => {
