@@ -3732,7 +3732,7 @@ function photoGrid(photos, start) {
   return '<div class="photos-grid">' + photos.map((p, i) => {
     const when = p.taken || p.uploaded, full = dateLabel(when);
     return '<div class="ph" data-ph="' + ((start || 0) + i) + '" tabindex="0"' + (when ? ' title="' + esc((p.taken ? 'Taken ' : 'Uploaded ') + full) + '"' : '') +
-      '><img class="fi" loading="lazy" alt="" src="' + esc(p.url) + '=w400" onload="this.classList.add(\'ld\')" onerror="this.parentNode.classList.add(\'broken\');this.remove()">' +
+      '><img class="fi" loading="lazy" alt="" src="' + esc(p.url) + '=w400" onload="phLd(this)" onerror="this.parentNode.classList.add(\'broken\');this.remove()">' +
       '<div class="cap">' + esc(full.split(' · ')[0]) + '</div></div>';
   }).join('') + '</div>';
 }
@@ -13721,7 +13721,7 @@ function dpTile(x, kind, j, first, n) {
   const day = mdY(p.taken);
   const tip = (day ? day + ' · uploaded ' : 'Uploaded ') + timeLabel(p.uploaded) + (day ? '' : ' · no date in the photo');
   return '<div class="ph" data-ph="' + x.i + '" tabindex="0" title="' + esc(tip) + '"><img class="fi" ' + (first ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async" alt="" src="' + esc(p.url) + '=w' + px +
-    '" onload="this.classList.add(\'ld\')" onerror="this.parentNode.classList.add(\'broken\');this.remove()">' + (day ? '<span class="stamp">' + day + '</span>' : '') + '</div>';
+    '" onload="phLd(this)" onerror="this.parentNode.classList.add(\'broken\');this.remove()">' + (day ? '<span class="stamp">' + day + '</span>' : '') + '</div>';
 }
 
 /* The page is kept when you leave it: coming back shows the same pictures at once,
@@ -14370,7 +14370,28 @@ function dpInPlace() {
 }
 /* a picture shows itself softly once it has arrived (one already in the browser shows at once) */
 function dpImgsReady(root) {
-  $$('img.fi:not(.ld)', root).forEach(im => { if (im.complete && im.naturalWidth) im.classList.add('ld'); });
+  $$('img.fi:not(.ld)', root).forEach(im => { if (im.complete && im.naturalWidth) phLd(im); });
+}
+/* A tile's picture fades in once it has arrived. A tile crops its picture to fill it, so a tall tile
+   showing a wide photo needs a picture taller than its width alone asks for (and a sharp screen needs
+   more picture pixels than page pixels). If the picture that arrived is smaller than the tile needs,
+   a bigger copy is fetched once and put in when it is ready, so a tile is as clear as the opened photo. */
+function phLd(im) {
+  im.classList.add('ld');
+  if (im.dataset.up || !im.naturalWidth || !im.naturalHeight) return;
+  const w = im.offsetWidth, h = im.offsetHeight;                         // the tile's size (not its hover zoom)
+  if (!w || !h) return;
+  const dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+  const need = Math.max(w * dpr / im.naturalWidth, h * dpr / im.naturalHeight);
+  if (need < 1.08) return;
+  const m = (im.getAttribute('src') || '').match(/^(.*)=w(\d+)$/);
+  if (!m) return;
+  const px = Math.min(2400, Math.ceil(im.naturalWidth * need * 1.04 / 100) * 100);
+  if (px <= +m[2]) return;
+  im.dataset.up = '1';
+  const big = new Image();
+  big.onload = () => { const put = () => { if (im.isConnected) im.src = big.src; }; big.decode ? big.decode().then(put, put) : put(); };
+  big.src = m[1] + '=w' + px;
 }
 /* The entrance of photos, wherever they show (Daily photos, a site, a waterway, Photo Uploading):
    each card a moment after the one above it, and inside it each picture in reading order
