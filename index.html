@@ -3739,9 +3739,15 @@ function photoGrid(photos, start) {
 /* Click a thumbnail → the photo with its details. Administrators also get
    "Delete photo"; onDeleted(p) runs after a delete. */
 function bindPhotoGrid(root, photos, onDeleted) {
-  const thumbOf = i => { const im = root.querySelector('[data-ph="' + i + '"] img'); return im && im.complete && im.naturalWidth ? im.currentSrc || im.src : ''; };
   $$('[data-ph]', root).forEach(el => {
-    const open = () => openPhoto(photos[+el.dataset.ph], onDeleted, { list: photos, thumbOf: thumbOf });
+    const open = () => {
+      /* the photos in the order of the page: the pictures of one waterway card, one after another,
+         then those of the next card (the page's order, not the order the server sent them) */
+      const els = $$('[data-ph]', root).filter(t => photos[+t.dataset.ph]);
+      const order = els.map(t => photos[+t.dataset.ph]);
+      const thumbOf = i => { const im = els[i] && els[i].querySelector('img'); return im && im.complete && im.naturalWidth ? im.currentSrc || im.src : ''; };
+      openPhoto(photos[+el.dataset.ph], onDeleted, { list: order, thumbOf: thumbOf });
+    };
     el.onclick = open;
     el.onkeydown = e => { if (e.key === 'Enter') open(); };
   });
@@ -13655,14 +13661,14 @@ function dpCols() {
    The columns are then stretched to the same height (each row grows in step with its own
    height), so all columns end on one line, "pantay". */
 function dpCollage(items, layout, first, ncol) {
-  let at = 0;
+  let at = 0, n = 1;
   const rows = dpPlan(items.length, layout).map(r => {
     const html = (g) => '<div class="mos mos-' + r.kind + '"' + (g ? ' style="flex-grow:' + g + '"' : '') + '>' +
-      items.slice(r.at, r.at + r.take).map((x, j) => dpTile(x, r.kind, j, first && r.at + j < 6)).join('') + '</div>';
+      items.slice(r.at, r.at + r.take).map((x, j) => dpTile(x, r.kind, j, first && r.at + j < 6, n)).join('') + '</div>';
     r.at = at; at += r.take; r.html = html;
     return r;
   });
-  const n = Math.max(1, Math.min(ncol || 1, rows.length));
+  n = Math.max(1, Math.min(ncol || 1, rows.length));
   if (n === 1) return rows.map(r => r.html(0)).join('');
   const H = window.matchMedia && matchMedia('(max-width:700px)').matches ? DP_ROW_H_PHONE : DP_ROW_H;
   const cols = Array.from({ length: n }, () => ({ h: 0, rows: [] }));
@@ -13677,25 +13683,41 @@ function dpCollage(items, layout, first, ncol) {
   return '<div class="pg-cols" style="--n:' + n + ';aspect-ratio:' + n + ' / ' + tall.toFixed(3) + '">' + cols.map(c => '<div class="pg-col">' +
     c.rows.map(r => r.html(Math.round((H[r.kind] || 0.5) * 1000))).join('') + '</div>').join('') + '</div>';
 }
-/* the picture size a tile asks for: a bigger tile (or a bigger size setting) asks for a bigger picture */
-function dpPx(kind, j) {
-  const big = kind === 'one' || kind === 'hero' || ((kind === 'a' || kind === 'c') && j === 0) || ((kind === 'd' || kind === 'e') && j > 0);
-  const px = kind === 'hero' ? 1600 : big ? 1200 : kind === 'two' ? 1000 : 800;
-  return Math.max(400, Math.round(px * Math.max(0.45, DP.size / 200) / 100) * 100);
+/* The picture size a tile asks for: as wide as the tile really is on this screen, times the
+   screen's sharpness (a 1.5× laptop screen needs 1.5 picture pixels per page pixel), so a picture
+   on the page is as clear as when it is opened. n: how many columns the waterway's collage has.
+   Sizes go up in steps of 100 px, so the pictures loaded ahead are the same ones the page asks for. */
+function dpAreaW() {
+  const b = $('#dpBody') || $('.dp');
+  const w = b && b.clientWidth > 200 ? b.clientWidth - 40 : 0;          // the card's own padding
+  if (w) DP.areaW = w;
+  return DP.areaW || Math.max(300, (innerWidth > 1040 ? innerWidth * 0.62 : innerWidth) - 60);
 }
+function dpPx(kind, j, n) {
+  const phone = window.matchMedia && matchMedia('(max-width:700px)').matches;
+  const big = kind === 'one' || kind === 'hero' || ((kind === 'a' || kind === 'c') && j === 0) || ((kind === 'd' || kind === 'e') && j > 0);
+  const area = dpAreaW() / Math.max(1, n || 1);
+  const frac = phone ? (big ? 1 : 0.5)
+    : kind === 'hero' ? 1 : kind === 'one' ? Math.min(1, 620 / area) : big ? 0.67 : kind === 'two' ? 0.5 : 0.34;
+  const dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+  return Math.max(400, Math.min(2400, Math.ceil(area * frac * dpr * 1.08 / 100) * 100));
+}
+/* how many columns a waterway's collage of these rows takes (as dpCollage decides) */
+const dpNcol = rows => Math.max(1, Math.min(dpCols(), rows.length));
 /* the picture links of one day, in the order the page shows them (for loading ahead) */
 function dpUrls(d) {
   const out = [], groups = {};
   d.photos.forEach(p => { const k = p.name + '|' + (p.site || ''); (groups[k] = groups[k] || []).push(p); });
   Object.keys(groups).forEach(k => {
     let at = 0;
-    dpPlan(groups[k].length).forEach(r => { for (let j = 0; j < r.take; j++) out.push(groups[k][at + j].url + '=w' + dpPx(r.kind, j)); at += r.take; });
+    const plan = dpPlan(groups[k].length, DP.layout), n = dpNcol(plan);
+    plan.forEach(r => { for (let j = 0; j < r.take && groups[k][at + j]; j++) out.push(groups[k][at + j].url + '=w' + dpPx(r.kind, j, n)); at += r.take; });
   });
   return out;
 }
-function dpTile(x, kind, j, first) {
+function dpTile(x, kind, j, first, n) {
   const p = x.p;
-  const px = dpPx(kind, j);
+  const px = dpPx(kind, j, n);
   const day = mdY(p.taken);
   const tip = (day ? day + ' · uploaded ' : 'Uploaded ') + timeLabel(p.uploaded) + (day ? '' : ' · no date in the photo');
   return '<div class="ph" data-ph="' + x.i + '" tabindex="0" title="' + esc(tip) + '"><img class="fi" ' + (first ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async" alt="" src="' + esc(p.url) + '=w' + px +
@@ -14576,7 +14598,8 @@ function siteTopUrls(d, most) {
   const out = [];
   d.groups.filter(g => g.photos.length).some(g => g.days.slice(0, SITE_FIRST_DAYS).some(x => {
     let at = 0;
-    dpPlan(x.photos.length, DP.layout).forEach(r => { for (let j = 0; j < r.take && x.photos[at + j]; j++) out.push(x.photos[at + j].url + '=w' + dpPx(r.kind, j)); at += r.take; });
+    const plan = dpPlan(x.photos.length, DP.layout), n = dpNcol(plan);
+    plan.forEach(r => { for (let j = 0; j < r.take && x.photos[at + j]; j++) out.push(x.photos[at + j].url + '=w' + dpPx(r.kind, j, n)); at += r.take; });
     return out.length >= most;
   }));
   return out.slice(0, most);
@@ -14971,7 +14994,8 @@ function waterwayTopUrls(photos, most) {
   const out = [];
   waterwayDays(photos).some(x => {
     let at = 0;
-    dpPlan(x.photos.length, DP.layout).forEach(r => { for (let j = 0; j < r.take && x.photos[at + j]; j++) out.push(x.photos[at + j].url + '=w' + dpPx(r.kind, j)); at += r.take; });
+    const plan = dpPlan(x.photos.length, DP.layout), n = dpNcol(plan);
+    plan.forEach(r => { for (let j = 0; j < r.take && x.photos[at + j]; j++) out.push(x.photos[at + j].url + '=w' + dpPx(r.kind, j, n)); at += r.take; });
     return out.length >= most;
   });
   return out.slice(0, most);
