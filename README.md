@@ -26,6 +26,7 @@ Only `index.html` changed. Nothing changes in Apps Script.
 | **Waterways** | The list takes the left half and the map of the region the right half. Each waterway is a line in the colour of its status with a dot on it. Pointing at a row rings its line; pointing at a line marks its row; a click opens the waterway. Searching or filtering fades the others and the map closes in on what is left. The line between list and map can be dragged. |
 | **Photo Uploading** | The same two columns: photos on the left 70%, the map and "Already uploaded" on the right 30%. The key to the pins is under the map. |
 | **Daily photos** | The map takes 30% of the width by itself (it was capped at 500 px). A width set by dragging is kept. |
+| **Keyboard on a phone** | Once the 4th digit of a right PIN is in (or a right password), the keyboard closes by itself, so the portal is seen whole as it comes in. A wrong PIN keeps the keyboard and the first box is ready again. The "Set your own password?" question that follows does not bring the keyboard back; tapping a box does. |
 
 ---
 

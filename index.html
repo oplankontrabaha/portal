@@ -5622,7 +5622,19 @@ function showGate(tab, preset) {
    The portal is drawn (out of sight) at step 1, so its lists start loading
    while the dots fly. The Simple view, and devices that ask for less motion,
    go straight in as before. */
+/* A phone or tablet shows its keyboard on the screen while a box is being typed in. Once a sign-in is
+   accepted (the 4th digit of a right PIN, a right password or code) the box lets go, so the keyboard
+   closes by itself and the portal is seen whole as it comes in. A wrong PIN keeps the keyboard: the
+   boxes are emptied and the first one is ready to be typed in again. */
+function dropKeyboard() {
+  const a = document.activeElement;
+  if (a && a !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && typeof a.blur === 'function') { try { a.blur(); } catch (e) { /* ignore */ } }
+}
+/* true where the keyboard is on the screen (a finger is the pointer) */
+const softKeyboard = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+
 function leaveGate() {
+  dropKeyboard();
   const fx = typeof SignFx !== 'undefined' && SignFx.running;
   if (!fx || isSimple() || REDUCED) { if (fx) SignFx.end(true); enterApp(true); return; }
   $('#gate').classList.add('leaving');
@@ -6233,7 +6245,9 @@ function offerOwnPassword(pin) {
       } }
     ])
   });
-  setTimeout(() => { const f = $('#ownPw', m.el); if (f) f.focus(); }, 120);
+  /* with a keyboard on the desk the first box is ready to be typed in; on a phone the keyboard stays away
+     until a box is tapped, so the three choices are seen whole (the question can be answered with a button) */
+  if (!softKeyboard()) setTimeout(() => { const f = $('#ownPw', m.el); if (f) f.focus(); }, 120);
 }
 
 async function signInOffice() {
