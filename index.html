@@ -7836,7 +7836,7 @@ playing = true; last = performance.now(); raf = requestAnimationFrame(loop);
    Philippine Geographic Database ("DPWH Offices and Officers"), kept as
    memo/offices.json beside the portal.
    ===================================================================== */
-const MEMO_BASE = (/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? '' : 'https://oplankontrabaha.github.io/portal/') + 'memo/';
+const MEMO_BASE = (/(^|\.)github\.io$|(^|\.)oplankontrabaha\.online$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? '' : 'https://oplankontrabaha.github.io/portal/') + 'memo/';
 const MEMO = { offices: null, fonts: null, imgs: {}, faces: false };
 const MEMO_TITLES = ['Engr.', 'Arch.', 'Atty.', 'Dr.', 'Mr.', 'Ms.', ''];
 const MEMO_FOR = {
