@@ -733,7 +733,7 @@ body.classic .day::before{display:none}
 .pg-pics .mos:last-child{margin-bottom:0}
 .dp #dpBody>.empty{width:100%}
 /* the pictures on the left, the map on the right (it stays in view while the pictures scroll) */
-.dp-split{display:grid;grid-template-columns:minmax(0,1fr) 18px var(--dp-mapw,clamp(300px,31%,500px));gap:0;align-items:start}
+.dp-split{display:grid;grid-template-columns:minmax(0,1fr) 18px var(--dp-mapw,max(300px,30%));gap:0;align-items:start}
 .dp.map-hide .dp-split{grid-template-columns:minmax(0,1fr)}
 .dp.map-hide .dp-map,.dp.map-hide .dp-grip{display:none}
 /* the line between the pictures and the map: drag it to give the map more room (or the pictures) */
@@ -2692,6 +2692,49 @@ body.classic .top-fold{width:20px;height:20px;border-radius:2px;border-color:#A0
   .st-grip{display:none}
   .st-map{position:static;order:-1;margin-bottom:14px}
   #stMap{height:340px;min-height:0}
+}
+/* Photos beside their map: the photos on the left (70%), the map on the right (30%). The map stays in
+   view while the photos scroll by, so pointing at a photo can show where it was taken. Used by a
+   waterway's page and by Photo Uploading. Below 1100 px the two come one under the other. */
+.ww-split{display:grid;grid-template-columns:minmax(0,1fr) max(300px,30%);gap:16px;align-items:start}
+.ww-main{min-width:0}
+.ww-side{position:sticky;top:calc(var(--hdr-h,76px) + 12px);min-width:0;display:flex;flex-direction:column;gap:16px;height:calc(100vh - var(--hdr-h,76px) - 60px);min-height:420px}
+.ww-side>.card{min-height:0}
+.ww-map-card{flex:1 1 auto;display:flex;flex-direction:column}
+.ww-map-card>.map{flex:1 1 auto;height:auto;min-height:200px}
+.ww-log-card{flex:0 1 auto;display:flex;flex-direction:column;max-height:34%}
+.ww-log-card>.entries,.ww-log-card>.photos-grid{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
+.ww-log-card>.photos-grid{padding:3px;margin:-3px;grid-auto-rows:max-content}   /* its rows keep their height when the card is short: the card scrolls instead */
+.ww-side .tl.entry{grid-template-columns:auto minmax(0,1fr)}
+.ww-side .tl.entry .acts{grid-column:2;justify-content:flex-start}
+/* the line under a map's title changes when a photo is pointed at: always one line, so nothing moves */
+.say-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ww-head{flex-wrap:wrap}
+.ww-head>.grow{flex:1 1 260px;min-width:0}
+.ww-head>.sp-tools{flex:0 1 auto}
+.sp-tools .seg{padding:3px;border-radius:12px}
+.sp-tools .seg button{height:30px;padding:0 10px;border-radius:9px;font-size:13px;white-space:nowrap}
+body.classic .ww-split,body.classic .ww-side{gap:8px}
+@media(max-width:1100px){
+  .ww-split{grid-template-columns:minmax(0,1fr)}
+  .ww-side{position:static;order:-1;height:auto;min-height:0}
+  .ph-split>.ww-side{order:0}
+  .ww-map-card>.map{flex:0 0 auto;height:340px}
+  .ww-log-card{max-height:none}
+  .ww-log-card>.entries{max-height:440px}
+  .ww-log-card>.photos-grid{overflow:visible}
+}
+/* Waterways: the list on the left half, the map of the region on the right half */
+.wl-split{grid-template-columns:minmax(0,1fr) 18px var(--wl-mapw,calc(50% - 9px))}
+#wlMap{height:calc(100vh - var(--hdr-h,76px) - 140px);min-height:360px;border-radius:14px;overflow:hidden;background:#E8EEF7}
+.ww.wl-hot{border-color:var(--orange);box-shadow:0 0 0 3px rgba(242,101,34,.22),var(--sh-2)}
+#wfList tr.wl-hot td{background:#FFF1E8}
+.wl-ring-wrap{background:none;border:0;pointer-events:none}
+.wl-ring{display:block;width:36px;height:36px;box-sizing:border-box;border-radius:50%;border:3px solid var(--orange);box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 7px rgba(242,101,34,.22);animation:wlRing 1.3s var(--ease) infinite alternate}
+@keyframes wlRing{from{transform:scale(.72)}to{transform:scale(1.08)}}
+@media(max-width:1180px){
+  .wl-split{grid-template-columns:minmax(0,1fr)}
+  #wlMap{height:340px;min-height:0}
 }
 /* Output & Sketch: the map, with the search box on it */
 .op-card{position:relative;overflow:visible}
@@ -9365,8 +9408,15 @@ ROUTES.waterways = async el => {
       '<button class="chip' + (WF.type === x[0] ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
     '<div class="chips" id="wfStatus">' + [['', 'Any status'], ['ONGOING', 'Ongoing'], ['COMPLETED', 'Completed'], ['NOT YET STARTED', 'Not started'], ['NO TARGET', 'No target']].map(x =>
       '<button class="chip' + (WF.status === x[0] ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div>' +
-    '<div class="list" id="wfList"></div>';
+    /* the list on the left half, the map of the region on the right half; the line between them is dragged to share the room */
+    '<div class="st-split wl-split" id="wlSplit"><div class="st-left"><div class="list" id="wfList"></div></div>' +
+    '<div class="dp-grip st-grip" id="wlGrip" role="separator" aria-orientation="vertical" aria-label="Width of the map" tabindex="0" title="Drag to make the map wider or narrower · double-click to reset"><i></i></div>' +
+    '<aside class="st-map"><div class="dp-map-card"><div class="dp-map-head">' + tile('layers', 'navy', 'sm') +
+    '<div><b>Map</b><small id="wlMapSub">Loading the lines…</small></div></div><div id="wlMap"></div>' +
+    '<div class="legend"><span><i style="background:#22C55E"></i>Completed</span><span><i style="background:#F26522"></i>Ongoing</span>' +
+    '<span><i style="background:#38BDF8"></i>Not started</span><span><i style="background:#CBD5E1"></i>No target</span></div></div></aside></div>';
   const open = w => go('/waterway/' + encodePath(w.name, w.site));
+  const WM = waterwaysMap(el, d, open);
   let shownNow = [];
   const draw = () => {
     const q = norm(WF.q);
@@ -9382,11 +9432,12 @@ ROUTES.waterways = async el => {
     if (isSimple()) {
       box.className = '';
       waterwayGrid(box, items, d.abbr === 'ALL', open, true);
+      WM.only(items);
       return;
     }
     box.className = 'list';
     box.innerHTML = items.length ? items.slice(0, 300).map(w =>
-      '<div class="ww" data-w="' + esc(w.name) + '" data-s="' + esc(w.site) + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '') +
+      '<div class="ww" data-w="' + esc(w.name) + '" data-s="' + esc(w.site) + '" data-k="' + esc(norm(w.name) + '|' + norm(w.site)) + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '') +
       '<div style="min-width:0"><div class="t">' + esc(titleCase(w.name)) + '</div><div class="meta"><span>' + esc(w.site) + '</span>' +
       (d.abbr === 'ALL' ? '<span class="pill navy">' + esc(w.abbr) + '</span>' : '') +
       '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + pendingPill(w.name) +
@@ -9397,6 +9448,8 @@ ROUTES.waterways = async el => {
       : '<div class="empty">' + tile('search', 'soft', 'lg') + 'No waterway matches these filters.</div>';
     $$('.ww', el).forEach(r => { r.onclick = () => go('/waterway/' + encodePath(r.dataset.w, r.dataset.s)); });
     animateBars(el);
+    WM.only(items);
+    WM.bind(box);
   };
   const later = debounce(draw, 140);
   $('#wfQ', el).oninput = e => { WF.q = e.target.value; later(); };
@@ -9407,6 +9460,154 @@ ROUTES.waterways = async el => {
   $('#wfPdf', el).onclick = () => accPdf(d, shownNow, $('#wfPdf', el));
   draw();
 };
+
+/* The map beside the list of waterways: every waterway of the region as a line in the colour of its
+   status, with a dot on it so that a short one can still be found. Pointing at a row rings its line
+   on the map (the map moves there if it is out of view); pointing at a line marks its row; a click on
+   a line or a dot opens the waterway. The waterways the search or the filters leave out fade, and the
+   map closes in on the ones that are left (until the map has been moved by hand). */
+function waterwaysMap(el, d, open) {
+  const st = { map: null, layer: null, dots: null, groups: {}, hot: null, shown: null, ready: false, ring: null };
+  const keyOf = (name, site) => norm(name) + '|' + norm(site), wOf = {};
+  d.waterways.forEach(w => { wOf[keyOf(w.name, w.site)] = w; });
+  const seen = k => !st.shown || st.shown.has(k);
+  const style = (k, on) => {
+    const g = st.groups[k];
+    if (!g) return;
+    const vis = seen(k);
+    g.lines.forEach(x => {
+      x.pl.setStyle({ opacity: vis ? 0.95 : 0.1, weight: on ? 6.5 : 4 });
+      x.halo.setStyle({ opacity: vis ? (on ? 0.7 : 0.45) : 0.05, weight: on ? 10 : 7 });
+      if (on) { x.halo.bringToFront(); x.pl.bringToFront(); }
+    });
+    g.dot.setStyle({ opacity: vis ? 1 : 0.12, fillOpacity: vis ? 1 : 0.12 });
+    g.dot.setRadius(on ? 7 : 4.5);
+    if (on) g.dot.bringToFront();
+  };
+  const mark = () => $$('#wfList [data-k]', el).forEach(c => c.classList.toggle('wl-hot', c.dataset.k === st.hot));
+  const say = () => {
+    const sub = $('#wlMapSub', el);
+    if (!sub || !st.ready) return;
+    const keys = Object.keys(st.groups), all = d.waterways.length;
+    sub.textContent = st.shown ? keys.filter(seen).length + ' of the ' + st.shown.size + ' in the list ' + (st.shown.size === 1 ? 'has' : 'have') + ' a line on the map'
+      : keys.length + ' of ' + all + (all === 1 ? ' waterway has' : ' waterways have') + ' a line · point at one to find it';
+  };
+  const hot = (k, fromList) => {
+    k = k || null;
+    if (st.hot === k) return;
+    const was = st.hot;
+    st.hot = k;
+    mark();
+    if (!st.ready) return;
+    if (was) style(was, false);
+    const g = k ? st.groups[k] : null;
+    if (!g) { if (st.ring) { st.map.removeLayer(st.ring); st.ring = null; } return; }
+    style(k, true);
+    if (!st.ring) st.ring = L.marker(g.at, { icon: L.divIcon({ className: 'wl-ring-wrap', html: '<i class="wl-ring"></i>', iconSize: [36, 36], iconAnchor: [18, 18] }), interactive: false, keyboard: false, zIndexOffset: 1500 }).addTo(st.map);
+    else st.ring.setLatLng(g.at);
+    if (fromList && !st.map.getBounds().contains(g.at)) st.map.flyToBounds(g.bounds.pad(0.6), { duration: 0.6, maxZoom: 15 });
+  };
+  let fitAll = false, moved = false, fitCtl = null;
+  const refit = smooth => {
+    if (!st.ready) return;
+    const runs = [];
+    Object.keys(st.groups).filter(seen).forEach(k => st.groups[k].lines.forEach(x => runs.push(x.pl.getLatLngs())));
+    const fb = mainBounds(runs);
+    if (fitCtl) fitCtl.show(fb.partial, fitAll, fb.left);
+    if (fb.all) st.map.fitBounds(fitAll ? fb.all : fb.main, { padding: [26, 26], maxZoom: 15, animate: !!smooth });
+  };
+  const build = (data, renderer) => {
+    if (st.layer) st.layer.remove();
+    if (st.dots) st.dots.remove();
+    if (st.ring) { st.map.removeLayer(st.ring); st.ring = null; }
+    st.layer = L.featureGroup().addTo(st.map);
+    st.dots = L.featureGroup().addTo(st.map);
+    st.groups = {};
+    const tip = (layer, w) => layer.bindTooltip('<b>' + esc(titleCase(w.name)) + '</b><br>' + esc(w.site) + ' · ' + fmtPct(w.percent) + ' · ' + statusLabel(w.status), { sticky: true, className: 'okb-tip' });
+    (data.lines || []).forEach(line => {
+      const k = keyOf(line.n, line.s), w = wOf[k];
+      if (!w) return;
+      const g = st.groups[k] || (st.groups[k] = { w: w, lines: [], pts: [], best: [] });
+      (line.r || []).forEach(run => {
+        if (run.length < 2) return;
+        const halo = L.polyline(run, { renderer, color: '#071B45', weight: 7, opacity: 0.45, interactive: false }).addTo(st.layer);
+        const pl = L.polyline(run, { renderer, color: statusColor(w.status), weight: 4, opacity: 0.95 }).addTo(st.layer);
+        tip(pl, w);
+        pl.on('mouseover', () => hot(k)); pl.on('mouseout', () => hot(null)); pl.on('click', () => open(w));
+        g.lines.push({ pl: pl, halo: halo });
+        g.pts = g.pts.concat(run);
+        if (run.length > g.best.length) g.best = run;
+      });
+    });
+    Object.keys(st.groups).forEach(k => {
+      const g = st.groups[k];
+      if (!g.pts.length) { delete st.groups[k]; return; }
+      g.bounds = L.latLngBounds(g.pts);
+      g.at = L.latLng(g.best[Math.floor(g.best.length / 2)]);
+      g.dot = L.circleMarker(g.at, { renderer, radius: 4.5, color: '#fff', weight: 1.5, fillColor: statusColor(g.w.status), fillOpacity: 1 }).addTo(st.dots);
+      tip(g.dot, g.w);
+      g.dot.on('mouseover', () => hot(k)); g.dot.on('mouseout', () => hot(null)); g.dot.on('click', () => open(g.w));
+    });
+    st.ready = true;
+    const now = st.hot;
+    st.hot = null;
+    Object.keys(st.groups).forEach(k => style(k, false));
+    if (now) hot(now);
+    say();
+  };
+  (async () => {
+    const box = $('#wlMap', el);
+    if (!box) return;
+    let map;
+    try { map = await makeMap(box); } catch (err) { return; }
+    st.map = map;
+    let first;
+    try { first = await regionMapData(); } catch (err) { const sub = $('#wlMapSub', el); if (sub) sub.textContent = 'The lines could not load: ' + err.message; return; }
+    if (!document.body.contains(box)) return;
+    const renderer = L.canvas({ padding: 0.3 });
+    fitCtl = mapFitControl(map, () => { fitAll = !fitAll; refit(true); });
+    map.on('dragstart zoomstart', e => { if (e && e.originalEvent) moved = true; });
+    map.getContainer().addEventListener('wheel', () => { moved = true; }, { passive: true });
+    build(first.data, renderer);
+    refit(false);
+    /* a saved copy was drawn first: the fresh lines take its place when they arrive */
+    if (first.fresh) first.fresh.then(data => { if (data && document.body.contains(box)) { build(data, renderer); if (!moved) refit(false); } }).catch(() => {});
+    /* the map follows the width of its column */
+    if (window.ResizeObserver) {
+      let t = 0;
+      const ro = new ResizeObserver(() => {
+        if (!document.body.contains(box)) { ro.disconnect(); return; }
+        clearTimeout(t);
+        t = setTimeout(() => { if (!map._mapPane) return; map.invalidateSize(false); if (!moved) refit(false); }, 120);
+      });
+      ro.observe(box);
+    }
+  })();
+  splitGrip($('#wlSplit', el), $('#wlGrip', el), { prop: '--wl-mapw', store: 'okb-wl-mapw', side: 'right', min: 300, other: 360 });
+  let lastSig = '';
+  return {
+    /* the rows light up their waterway on the map */
+    bind(root) {
+      $$('[data-k]', root).forEach(c => {
+        c.addEventListener('mouseenter', () => hot(c.dataset.k, true));
+        c.addEventListener('mouseleave', () => hot(null));
+      });
+      mark();
+    },
+    /* the search and the filters: the waterways left out fade, and the map closes in on the rest */
+    only(items) {
+      const all = items.length === d.waterways.length;
+      const sig = all ? '' : items.map(w => keyOf(w.name, w.site)).join('\n');
+      if (sig === lastSig && (st.shown === null) === all) return;
+      lastSig = sig;
+      st.shown = all ? null : new Set(items.map(w => keyOf(w.name, w.site)));
+      if (!st.ready) return;
+      Object.keys(st.groups).forEach(k => style(k, k === st.hot));
+      say();
+      if (!moved) refit(true);
+    }
+  };
+}
 
 /* ---------------- the accomplishments table, to download ----------------
    The waterways the list shows (its search and filters), as CSV for Excel or as a PDF. */
@@ -9593,27 +9794,49 @@ ROUTES.waterway = async (el, args) => {
       statBox('Progress', w.percent === null ? '—' : fmtNum(w.percent, 1), '%') +
       statBox('Cleaned stretches', fmtNum(st.segmentsCleaned, 0) + '<small>/ ' + fmtNum(st.segmentsTotal, 0) + '</small>', '') +
     '</div>' +
-    '<div class="split"><div class="card"><div class="card-head">' + tile('layers', 'soft', 'sm') + '<div class="grow"><div class="h3">Cleaned <em>stretches</em></div>' +
-    '<div class="small muted">' + fmtNum(segPct, 1) + '% of ' + fmtNum(st.segmentsTotal, 0) + ' stretches cleaned · ' + fmtNum(st.pointsTotal, 0) + ' mapped points</div></div></div>' +
-    '<div class="map" id="wMap"></div><div class="legend"><span><i style="background:#F26522"></i>Cleaned</span><span><i style="background:#38BDF8"></i>Not yet cleaned</span><span><i style="background:#0D47A1;height:10px;width:10px;border-radius:50%"></i>Photo</span></div></div>' +
-    '<div class="stack"><div class="card"><div class="card-head">' + tile('chart', '', 'sm') + '<div class="grow"><div class="h3">Volume <em>entries</em></div>' +
-    (admin ? '<div class="small muted">Correct or delete a wrong entry; the totals follow.</div>' : '') + '</div></div>' +
-    entriesBlock(d.logs, admin) +
-    '</div></div></div>' +
-    '<div class="card mt-16"><div class="card-head">' + tile('camera', 'orange', 'sm') + '<div class="grow"><div class="h3">Field <em>photos</em></div>' +
+    /* the photos on the left (70%), the map on the right (30%): the map stays in view while the photos scroll by */
+    '<div class="ww-split"><div class="ww-main"><div class="card"><div class="card-head ww-head">' + tile('camera', 'orange', 'sm') + '<div class="grow"><div class="h3">Field <em>photos</em></div>' +
     '<div class="small muted">' + (d.photos.length === 1 ? '1 photo' : fmtNum(d.photos.length, 0) + ' photos') + ', latest first · from the Photo list and the SSOT' + (admin ? ' · open a photo to delete it' : '') + '</div></div>' +
-    '<div class="sp-tools">' + (d.photos.length ? '<button class="btn ghost sm dp-dates-btn" id="dpDateBtn" type="button">' + ic('calendar') + '<span>Dates</span></button>' +
+    '<div class="sp-tools">' + (d.photos.length ? '<span class="seg" id="wGroup" role="group" aria-label="How the photos are arranged">' +
+      '<button type="button" data-g="1" title="The photos under the day they were taken">By date</button>' +
+      '<button type="button" data-g="0" title="All the photos as one gallery, latest first, with no date headings">One gallery</button></span>' +
+      '<button class="btn ghost sm dp-dates-btn" id="dpDateBtn" type="button">' + ic('calendar') + '<span>Dates</span></button>' +
       '<button class="btn ghost sm" id="dpLayBtn" type="button" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
       '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + dpSizeNow() + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' : '') +
       (viewer ? '' : '<a class="btn ghost sm" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a>') + '</div></div>' +
-    '<div class="dp ww-dp" id="wPhotos"></div></div>';
-  waterwayPhotos($('#wPhotos', el), d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p)), reload);
+    '<div class="dp ww-dp" id="wPhotos"></div></div></div>' +
+    '<aside class="ww-side"><div class="card ww-map-card"><div class="card-head">' + tile('layers', 'soft', 'sm') + '<div class="grow"><div class="h3">Cleaned <em>stretches</em></div>' +
+    '<div class="small muted say-line" id="wMapSay">' + fmtNum(segPct, 1) + '% of ' + fmtNum(st.segmentsTotal, 0) + ' stretches cleaned · ' + fmtNum(st.pointsTotal, 0) + ' mapped points</div></div></div>' +
+    '<div class="map" id="wMap"></div><div class="legend"><span><i style="background:#F26522"></i>Cleaned</span><span><i style="background:#38BDF8"></i>Not yet cleaned</span><span><i style="background:#0D47A1;height:10px;width:10px;border-radius:50%"></i>Photo</span>' +
+      (canHoverPin() && d.photos.some(p => p.lat && p.lng) ? '<span><i style="background:#E11D2E;height:10px;width:10px;border-radius:50%"></i>The photo pointed at</span>' : '') + '</div></div>' +
+    '<div class="card ww-log-card"><div class="card-head">' + tile('chart', '', 'sm') + '<div class="grow"><div class="h3">Volume <em>entries</em></div>' +
+    (admin ? '<div class="small muted">Correct or delete a wrong entry; the totals follow.</div>' : '') + '</div></div>' +
+    entriesBlock(d.logs, admin) +
+    '</div></aside></div>';
+  const wBox = $('#wPhotos', el), wList = d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p));
+  waterwayPhotos(wBox, wList, reload);
   if (d.photos.length) {
     $('#dpLayBtn', el).onclick = () => dpLayoutNext();
     $('#dpDateBtn', el).onclick = () => dpDatesToggle();
     $('#dpSizeDown', el).onclick = () => dpSizeStep(-1);
     $('#dpSizeUp', el).onclick = () => dpSizeStep(1);
     dpButtons();
+    /* By date: the photos under their day. One gallery: all of them, latest first, with no date headings. */
+    const paintGroup = () => $$('#wGroup button', el).forEach(b => {
+      const on = (b.dataset.g === '1') === WW_VIEW.byDate;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#wGroup button', el).forEach(b => {
+      b.onclick = () => {
+        const by = b.dataset.g === '1';
+        if (by === WW_VIEW.byDate) return;
+        WW_VIEW.byDate = by;
+        try { localStorage.setItem('okb-ww-bydate', by ? 'on' : 'off'); } catch (e) { /* ignore */ }
+        paintGroup();
+        dpRedraw(true);
+      };
+    });
+    paintGroup();
   }
   if (admin) {
     $('#wTarget', el).onclick = () => editTargetModal(w, reload);
@@ -9625,8 +9848,29 @@ ROUTES.waterway = async (el, args) => {
     ['Accomplished', w.accomplished === null ? '—' : fmtNum(w.accomplished, 0) + ' m³'], ['Progress', fmtPct(w.percent)],
     ['Stretches', fmtNum(st.segmentsCleaned, 0) + ' / ' + fmtNum(st.segmentsTotal, 0)]]);
   const pts = pointsFromServer(d.points);
+  /* Pointing at a photo drops a red pin on the map where it was taken (as on Daily photos) and
+     the line under the map's title says when; the pin lifts when the pointer leaves the photo. */
+  let wMap = null, hotPh = -1;
+  const hp = hoverPin(() => wMap), say = $('#wMapSay', el), sayBase = say ? say.textContent : '';
+  const sayNow = t => { if (say) { say.textContent = t; say.title = t; } };
+  sayNow(sayBase);
+  if (canHoverPin() && d.photos.length) {
+    wBox.addEventListener('mouseover', e => {
+      const t = e.target.closest && e.target.closest('.ph[data-ph]'), i = t ? +t.dataset.ph : -1;
+      if (i === hotPh) return;
+      hotPh = i;
+      const ph = i >= 0 ? (wBox._shown || [])[i] : null;
+      if (!ph) { hp.lift(); sayNow(sayBase); return; }
+      const lat = +ph.lat, lng = +ph.lng;
+      if (!lat || !lng) { hp.lift(); sayNow('This photo has no location'); return; }
+      sayNow('Photo · ' + dateLabel(ph.taken || ph.uploaded));
+      hp.drop(lat, lng);
+    });
+    wBox.addEventListener('mouseleave', () => { if (hotPh < 0) return; hotPh = -1; hp.lift(); sayNow(sayBase); });
+  }
   try {
     const map = await makeMap($('#wMap', el));
+    wMap = map;
     const renderer = L.canvas({ padding: 0.3 });
     const group = L.featureGroup().addTo(map);
     const segs = buildSegments(pts, st.gapThreshold);
@@ -9636,9 +9880,29 @@ ROUTES.waterway = async (el, args) => {
     cleanRuns(pts, segs).forEach(run => {
       L.polyline(run.ll, { renderer, color: run.cleaned ? '#F26522' : '#38BDF8', weight: 5, interactive: false }).addTo(group);
     });
-    d.photos.forEach(p => { if (p.lat && p.lng) L.circleMarker([p.lat, p.lng], { renderer, radius: 5, color: '#fff', weight: 2, fillColor: '#0D47A1', fillOpacity: 1 }).addTo(group); });
+    /* a photo's dot: its date when pointed at; a click brings the photo into view on the left */
+    wList.forEach(p => {
+      if (!p.lat || !p.lng) return;
+      L.circleMarker([p.lat, p.lng], { renderer, radius: 5, color: '#fff', weight: 2, fillColor: '#0D47A1', fillOpacity: 1 })
+        .bindTooltip(esc(dateLabel(p.taken || p.uploaded)) + '<br><span style="opacity:.8">Click to see the photo</span>', { className: 'okb-tip', direction: 'top', offset: [0, -6] })
+        .on('click', () => { if (wBox._reveal) wBox._reveal(p); }).addTo(group);
+    });
     const b = group.getBounds();
     if (b.isValid()) map.fitBounds(b, { padding: [24, 24], maxZoom: 18 });
+    /* the map follows its box: the column changes size with the window and with the menu at the side */
+    if (window.ResizeObserver) {
+      const mapBox = $('#wMap', el);
+      let t = 0, last = mapBox.clientWidth + 'x' + mapBox.clientHeight;
+      const ro = new ResizeObserver(() => {
+        if (!document.body.contains(mapBox)) { ro.disconnect(); return; }
+        const k = mapBox.clientWidth + 'x' + mapBox.clientHeight;
+        if (k === last) return;
+        last = k;
+        clearTimeout(t);
+        t = setTimeout(() => { if (map._mapPane) map.invalidateSize(false); }, 120);
+      });
+      ro.observe(mapBox);
+    }
   } catch (err) { /* message already shown in the map box */ }
 };
 
@@ -10279,18 +10543,19 @@ ROUTES.photos = async (el, args) => {
     '<div class="page-head"><div class="grow"><div class="label">Photo Uploading · ' + esc(w.site) + '</div><h1 class="h1">' + esc(w.name) + '</h1>' +
     '<p>Photos go to the OKB photo list and appear in the OKB Magazine.</p></div></div>' +
     '<div id="phNote">' + pendingNote(w.name) + '</div>' +
-    '<div class="split"><div class="stack">' +
+    '<div class="ww-split ph-split"><div class="ww-main stack">' +
       '<label class="drop" id="phDrop">' + tile('camera', 'orange', 'lg') + '<b>Add photos</b>' +
       '<div class="small muted">Take new ones or choose from the gallery · up to 60 at a time</div>' +
       '<input type="file" id="phInput" accept="image/*" multiple hidden></label>' +
       '<div class="pcards" id="phCards"></div>' +
       '<div class="upload-bar" id="phBar" hidden></div>' +
-    '</div><div class="stack">' +
-      '<div class="card"><div class="card-head">' + tile('pin', '', 'sm') + '<div class="grow"><div class="h3">Where the <em>photos</em> are</div>' +
-      '<div class="small muted" id="phMapSay">Blue pins: camera location · orange: pinned by hand' + (canHoverPin() ? ' · point at a photo to see where it was taken' : '') + '</div></div></div><div class="map" id="phMap" style="height:340px"></div></div>' +
-      '<div class="card"><div class="card-head">' + tile('image', 'soft', 'sm') + '<div class="grow"><div class="h3">Already <em>uploaded</em></div>' +
+    '</div><aside class="ww-side">' +
+      '<div class="card ww-map-card"><div class="card-head">' + tile('pin', '', 'sm') + '<div class="grow"><div class="h3">Where the <em>photos</em> are</div>' +
+      '<div class="small muted say-line" id="phMapSay">' + (canHoverPin() ? 'Point at a photo to see where it was taken' : 'Where the photos were taken') + '</div></div></div><div class="map" id="phMap"></div>' +
+      '<div class="legend"><span><i style="background:#0D47A1;height:10px;width:10px;border-radius:50%"></i>Camera location</span><span><i style="background:#F26522;height:10px;width:10px;border-radius:50%"></i>Pinned by hand</span></div></div>' +
+      '<div class="card ww-log-card"><div class="card-head">' + tile('image', 'soft', 'sm') + '<div class="grow"><div class="h3">Already <em>uploaded</em></div>' +
       '<div class="small muted">' + Math.min(12, d.photos.length) + ' latest of ' + fmtNum(d.photos.length, 0) + '</div></div></div>' + photoGrid(d.photos.slice(0, 12)) + '</div>' +
-    '</div></div>';
+    '</aside></div>';
   bindPhotoGrid(el, d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p)), () => { dropWaterwayCache(w.name); route(); });
   { const g = $('.photos-grid', el); if (g) { dpImgsReady(g); photosEnter(g, 0, { first: true, cards: 'self' }); } }
   /* when a batch of this waterway finishes uploading, show the new photos */
@@ -10329,7 +10594,7 @@ ROUTES.photos = async (el, args) => {
      where it was taken (as on Daily photos); it lifts when the mouse leaves the photo. */
   {
     const hp = hoverPin(() => map), say = $('#phMapSay', el), base = say ? say.textContent : '';
-    const zone = $('.split', el);
+    const zone = $('.ww-split', el);
     let hotEl = null;
     const show = t => {
       if (t === hotEl) return;
@@ -10345,7 +10610,7 @@ ROUTES.photos = async (el, args) => {
         if (!ph) return;
         lat = +ph.lat; lng = +ph.lng; label = 'Uploaded photo · ' + dateLabel(ph.taken || ph.uploaded).split(' · ')[0];
       }
-      if (lat && lng && isFinite(lat) && isFinite(lng)) { hp.drop(lat, lng); if (say) say.textContent = label + ' · taken at the red pin'; }
+      if (lat && lng && isFinite(lat) && isFinite(lng)) { hp.drop(lat, lng); if (say) say.textContent = label + ' · at the red pin'; }
       else { hp.lift(); if (say) say.textContent = label + ' has no location yet'; }
     };
     if (zone && canHoverPin()) {
@@ -14655,7 +14920,9 @@ function dpWide(kind, measured) {
   if (measured > 120) DP_W[key] = Math.round(measured);
   if (DP_W[key]) return DP_W[key];
   const small = innerWidth <= 960;
-  return Math.max(240, view - (kind === 'ww' ? (small ? 34 : 42) : (small ? 26 : 46)));
+  /* from 1100 px up a waterway's Field photos share the row with the map: 30% (at least 300 px) and a 16 px gap go to the map */
+  const room = kind === 'ww' && innerWidth > 1100 ? view - 16 - Math.max(300, view * 0.3) : view;
+  return Math.max(240, Math.round(room - (kind === 'ww' ? (small ? 34 : 42) : (small ? 26 : 46))));
 }
 /* The width of one day's pictures on a waterway or site page: the box is shared out in N columns
    16 px apart and a day takes "span" of them; on a narrow box every day is a row of its own. */
@@ -14854,7 +15121,7 @@ function dpDraw(el, key, d) {
     '<div class="dp-grip" id="dpGrip" role="separator" aria-orientation="vertical" aria-label="Width of the map" tabindex="0" ' +
     'title="Drag to make the map wider or narrower. Double-click to set it back."><i></i></div>' +
     '<aside class="dp-map" id="dpMapBox"><div class="dp-map-card"><div class="dp-map-head">' + tile('pin', 'navy', 'sm') +
-    '<div class="grow"><b>Map</b><small id="dpMapSay">Where the photos were taken</small></div></div><div id="dpMap"></div></div></aside></div>';
+    '<div class="grow"><b>Map</b><small id="dpMapSay" class="say-line">Where the photos were taken</small></div></div><div id="dpMap"></div></div></aside></div>';
   el.innerHTML = '';
   el.appendChild(page);
 
@@ -15560,7 +15827,7 @@ function dpAhead(d, page) {
    ===================================================================== */
 
 const SITES = { q: '', sort: 'latest', open: {} };
-const SITE_FIRST_DAYS = 3;        // days of each waterway shown at first; the rest open with "Show earlier days"
+const SITE_FIRST_DAYS = 3;        // days of each waterway shown at first; "Show earlier days" then opens all the rest at once
 
 function siteKey(abbr, site) { return norm(abbr) + '|' + norm(site); }
 /* A photo belongs to the day it was taken; one with no date taken, to the day it was uploaded (as on Daily photos). */
@@ -16002,6 +16269,11 @@ function siteGroup(d) {
   return d;
 }
 
+/* How the Field photos of a waterway are arranged: under the day they were taken (By date) or as one
+   gallery, latest first, with no date headings (One gallery). Remembered on this device. */
+const WW_VIEW = { byDate: (() => { try { return localStorage.getItem('okb-ww-bydate') !== 'off'; } catch (e) { return true; } })() };
+const WW_FIRST_DAYS = 8;          // days of a waterway shown at first; "Show earlier days" then opens all the rest at once
+
 /* The photos of one waterway, day by day, in the collage chosen at the top (Artistic mix,
    …) and at the size chosen there; the page redraws when either changes. */
 function waterwayDays(photos) {
@@ -16017,6 +16289,10 @@ function waterwayDays(photos) {
 /* the pictures at the top of a waterway's page, at the sizes the collage asks for them */
 function waterwayTopUrls(photos, most) {
   const out = [], N = dpCols(), box = dpWide('ww'), narrow = box <= 700;
+  if (!WW_VIEW.byDate) {
+    const flat = waterwayDays(photos).reduce((a, x) => a.concat(x.photos), []);
+    return dpSizes(flat, DP.layout, N, box).slice(0, most).map((px, i) => flat[i].url + '=w' + px);
+  }
   waterwayDays(photos).some(x => {
     const span = narrow ? N : Math.max(1, Math.min(N, dpPlan(x.photos.length, DP.layout).length));
     dpSizes(x.photos, DP.layout, span, spDayW(box, N, narrow, span)).forEach((px, i) => out.push(x.photos[i].url + '=w' + px));
@@ -16027,9 +16303,19 @@ function waterwayTopUrls(photos, most) {
 function waterwayPhotos(box, photos, reload) {
   if (!photos.length) { box.innerHTML = '<div class="empty small">No photos yet.</div>'; return; }
   const days = waterwayDays(photos);
-  let n = 8;
+  const flat = days.reduce((a, x) => a.concat(x.photos), []);                 // every photo, latest first
+  let n = WW_FIRST_DAYS;
   const draw = () => {
     const N = dpCols(), narrow = box.clientWidth <= 700, shown = [], bw = dpWide('ww', box.clientWidth);
+    box._shown = shown;                                                        // the photos on the page, by the number on their tile
+    if (!WW_VIEW.byDate) {
+      /* One gallery: every photo, latest first, with no date headings */
+      const items = flat.map(p => { shown.push(p); return { p: p, i: shown.length - 1 }; });
+      box.innerHTML = '<div class="sp-days sp-flat" style="--n:1"><div class="sp-day"><div class="pg-pics" style="' + dpSizeStyle() + '">' +
+        dpCollage(items, DP.layout, true, N, bw) + '</div></div></div>';
+      bindPhotoGrid(box, shown, reload);
+      return;
+    }
     let first = true;
     const show = days.slice(0, n), rest = days.slice(n), restN = rest.reduce((a, x) => a + x.photos.length, 0);
     box.innerHTML = '<div class="sp-days" style="--n:' + (narrow ? 1 : N) + '">' + show.map((x, di) => {
@@ -16048,12 +16334,26 @@ function waterwayPhotos(box, photos, reload) {
     bindPhotoGrid(box, shown, reload);
     $$('[data-dzip]', box).forEach(b => { b.onclick = () => { const x = show[+b.dataset.dzip]; zipWaterway(x.photos, x.date || 'no-date'); }; });
     const more = $('[data-more]', box);
-    if (more) more.onclick = () => {
-      const y = window.scrollY, fromH = box.offsetHeight, had = $$('.sp-day', box).length;
-      n += 10; draw();
-      try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
-      growOpen(box, fromH, $$('.sp-day', box).slice(had));
-    };
+    if (more) more.onclick = () => openAll(true);
+  };
+  /* "Show earlier days": one click opens every day that is left */
+  const openAll = grow => {
+    if (n >= days.length) return;
+    const y = window.scrollY, fromH = box.offsetHeight, had = $$('.sp-day', box).length;
+    n = days.length; draw();
+    if (!grow) return;
+    try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+    growOpen(box, fromH, $$('.sp-day', box).slice(had));
+  };
+  /* brings a photo into view and marks it for a moment (a click on its dot on the map) */
+  box._reveal = p => {
+    let i = (box._shown || []).indexOf(p);
+    if (i < 0 && WW_VIEW.byDate) { openAll(false); i = (box._shown || []).indexOf(p); }
+    const t = i >= 0 ? $('.ph[data-ph="' + i + '"]', box) : null;
+    if (!t) return;
+    t.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
+    t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
+    setTimeout(() => t.classList.remove('flash'), 2200);
   };
   box._draw = draw;
   draw();
@@ -16153,7 +16453,7 @@ async function sitePage(el, abbrIn, siteIn) {
         const gi = +b.dataset.more, g = withPhotos[gi], y = window.scrollY;
         const secOf = () => { const z = $('[data-dzip^="' + gi + ':"]', body); return z && z.closest('section, .pgroup'); };
         const sec0 = secOf(), fromH = sec0 ? sec0.offsetHeight : 0, had = sec0 ? $$('.sp-day', sec0).length : 0;
-        open[g.key] = Math.max(SITE_FIRST_DAYS, open[g.key] || 0) + 10;
+        open[g.key] = g.days.length;                                          // one click opens every day that is left
         draw();
         try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
         const sec = secOf();

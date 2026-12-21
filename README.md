@@ -13,6 +13,22 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 22 December 2026: photos beside their map
+
+Only `index.html` changed. Nothing changes in Apps Script.
+
+| New | What it does |
+|---|---|
+| **A waterway's page** | The Field photos take the left 70% and the map the right 30%. The map stays in view while the photos scroll by. Volume entries sit under the map and scroll inside their card. On a narrow window or a phone the map comes first and the photos under it, as before. |
+| **Where a photo was taken** | Pointing at a photo drops a red pin on the map and the line under the map's title gives its date and time. A photo's dot on the map names its date; a click on the dot brings that photo into view. |
+| **Show earlier days** | One click opens every day that is left (it used to open ten days at a time). The same on a site's page. |
+| **By date / One gallery** | Beside "Field photos". By date keeps the photos under their day. One gallery shows them all, latest first, with no date headings. The choice is remembered on the device. |
+| **Waterways** | The list takes the left half and the map of the region the right half. Each waterway is a line in the colour of its status with a dot on it. Pointing at a row rings its line; pointing at a line marks its row; a click opens the waterway. Searching or filtering fades the others and the map closes in on what is left. The line between list and map can be dragged. |
+| **Photo Uploading** | The same two columns: photos on the left 70%, the map and "Already uploaded" on the right 30%. The key to the pins is under the map. |
+| **Daily photos** | The map takes 30% of the width by itself (it was capped at 500 px). A width set by dragging is kept. |
+
+---
+
 ## What is new on 3 December 2026: Daily photos and the header
 
 Only `index.html` changed. The version number stays 1.2.0 and nothing changes in Apps Script.
