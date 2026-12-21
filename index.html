@@ -4551,7 +4551,7 @@ async function aheadLanding(fn, args) {
   if (!AHEAD.flying[id] || (PRE[id] && PRE[id].d !== undefined)) return;
   const sv = await savedGet('pre:' + id);
   if (sv && sv.d !== undefined && Date.now() - sv.t < 86400000) return;
-  if (AHEAD.flying[id]) await aheadWait(id);
+  if (AHEAD.flying[id]) await Promise.race([aheadWait(id), sleep(9000)]);      // not for ever: after that it is asked for alone
 }
 function ahDone(j) {
   if (AHEAD.jobs[j.id] === j) delete AHEAD.jobs[j.id];
@@ -4655,7 +4655,12 @@ async function ahNext(first) {
     if (AHEAD.jobs[j.id] !== j) { stale.push(j); continue; }    // left over from a line that was cleared: dropped
     if (AHEAD.noBatch) {
       /* one request each: a page that is on hand and was read in the last hours is not asked for again */
-      if (h && j.heavy && Date.now() - (h.t || 0) < 21600000) { skip.push(j); continue; }
+      if (h && j.heavy && Date.now() - (h.t || 0) < 21600000) {
+        /* a day of Daily photos kept on the device moves into this visit, so its page does not ask for it again */
+        if (h.dev && j.kind === 'day' && !S.cache['daily:' + j.date]) { h.d._at = h.t; S.cache['daily:' + j.date] = h.d; }
+        skip.push(j);
+        continue;
+      }
       if (out.length >= 4) break;
     }
     const jw = h && h.sig ? Math.max(0.4, j.w * 0.05) : j.w;     // a reply the server will most likely call "same" is small
