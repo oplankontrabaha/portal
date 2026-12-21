@@ -2912,12 +2912,13 @@ function tile(name, kind, size) {
 }
 
 /* ---------------- server calls ---------------- */
-const API_READS = new Set(['ping', 'bootstrap', 'me', 'regionData', 'regionMap', 'waterway', 'places', 'myRequests', 'activity', 'sitePhotos',
+const API_READS = new Set(['ping', 'bootstrap', 'me', 'regionData', 'regionMap', 'waterway', 'places', 'myRequests', 'activity', 'sitePhotos', 'batch',
   'adminOverview', 'adminRegistrations', 'adminRequests', 'adminRequest', 'adminMemo', 'adminTargets', 'adminDailyPhotos', 'adminRegPortalList', 'adminUsers']);
 const API_ONCE = new Set(['submitWaterwayRequest', 'adminRegPortalDecide']);
 const API_TIMEOUT = { uploadPhoto: 240000, submitOutput: 240000, regionMap: 200000, adminDecideRequest: 240000,
   submitRegistration: 180000, adminMemo: 120000, submitWaterwayRequest: 120000, regionData: 120000,
   adminTargets: 120000, adminSetTargets: 180000, adminChangeEntry: 120000, adminDailyPhotos: 120000, adminDeletePhoto: 90000, sitePhotos: 150000,
+  batch: 240000,
   /* these wait for the Registration Portal's own server */
   adminRegPortalList: 150000, adminRegPortalDecide: 180000, adminRegPortalConnect: 90000 };
 
@@ -2994,7 +2995,7 @@ function loadSession() {
 }
 function clearSession() {
   outboxStop();
-  S.token = ''; S.me = null; S.expires = 0; S.region = null; S.cache = {}; S.maps = {}; S.regionAbbr = ''; S.warmAt = 0; if (typeof dropPre === 'function') dropPre();
+  S.token = ''; S.me = null; S.expires = 0; S.region = null; S.cache = {}; S.maps = {}; S.regionAbbr = ''; S.warmAt = 0; if (typeof dropPre === 'function') dropPre('all');
   try { localStorage.removeItem(OKB.SESSION_KEY); } catch (e) { /* ignore */ }
 }
 function sessionEnded(msg) {
@@ -3099,6 +3100,15 @@ function busy(text, sub) {
   api_.set(text, sub);
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
   return api_;
+}
+
+/* A grey placeholder that only shows when the data of the page is not on hand within a moment
+   (a copy kept on the device takes a few milliseconds to read: no flash of grey for that).
+   → call the function it returns when the data is in. */
+function skelSoon(box, html) {
+  box.innerHTML = '';
+  const t = setTimeout(() => { if (!box.childElementCount) box.innerHTML = html; }, 120);
+  return () => clearTimeout(t);
 }
 
 function errorCard(err, retry) {
@@ -3335,7 +3345,10 @@ async function makeMap(el, opts) {
   const satellite = L.layerGroup([sat, labels]).addTo(map);
   L.control.layers({ Satellite: satellite, Streets: streets }, null, { position: 'topright' }).addTo(map);
   map.setView([12.4, 122.4], 6);
-  onCleanup(() => { try { map.remove(); } catch (e) { /* ignore */ } });
+  /* a timer may still ask a map to measure itself after its page was left: nothing to do then */
+  const measure = map.invalidateSize;
+  map.invalidateSize = function () { return this._mapPane ? measure.apply(this, arguments) : this; };
+  onCleanup(() => { try { map._animatingZoom = false; map.remove(); } catch (e) { /* ignore */ } });
   setTimeout(() => { try { map.invalidateSize(); } catch (e) { /* ignore */ } }, 300);
   return map;
 }
@@ -3488,13 +3501,36 @@ function nearestDistance(pt, points) {
    old) is shown at once and a newer one is asked for behind it; the waterway page quietly
    redraws when it differs. After a change (dropWaterwayCache) the next call asks the server.
    opts.page: the waterway page itself; anything else redraws nothing unless that page is open. */
+/* The name and site of a waterway as the list of waterways spells them. A photo or a link may
+   spell them another way (small letters, no site); asked for under one spelling, every link to
+   a waterway reads the same kept copy. Like the server: the site decides between waterways of
+   one name, and without a match the first of that name. */
+const WW_CANON = { src: null, at: {}, byName: {} };
+function wwCanon(name, site) {
+  const list = (AHEAD.whole && AHEAD.whole.waterways) || (S.region && S.region.waterways) || null;
+  if (list && WW_CANON.src !== list) {
+    WW_CANON.src = list; WW_CANON.at = {}; WW_CANON.byName = {};
+    list.forEach(w => {
+      const n = norm(w.name), k = n + '|' + norm(w.site);
+      if (!WW_CANON.at[k]) WW_CANON.at[k] = w;
+      if (!WW_CANON.byName[n]) WW_CANON.byName[n] = w;
+    });
+  }
+  const n = norm(name), w = WW_CANON.at[n + '|' + norm(site)] || WW_CANON.byName[n];
+  return w ? { name: w.name, site: w.site } : { name: name, site: site || '' };
+}
+/* opts.page: the page on screen is this waterway's own (it redraws when a newer copy differs);
+   opts.keep: any copy on hand will do to start with, up to a day old (Output & Sketch, which
+   then asks the server again itself: wwRecheck). */
 async function getWaterway(name, site, force, opts) {
   const key = norm(name) + '|' + norm(site), ik = 'ww:' + key, owner = ownerKey();
   if (S.wwFresh && S.wwFresh[norm(name)]) { force = true; delete S.wwFresh[norm(name)]; }
   const here = '#/waterway/' + encodePath(name, site);
   const how = opts && opts.page ? undefined : { redrawIf: () => location.hash === here };
+  const as = wwCanon(name, site);
   try {
-    const d = await cachedApi('waterway', { name: name, site: site }, force ? 0 : 600000, how);
+    if (!force) await aheadLanding('waterway', { name: as.name, site: as.site });
+    const d = await cachedApi('waterway', { name: as.name, site: as.site }, force ? 0 : opts && opts.keep ? 86400000 : 600000, how);
     if (d && typeof d === 'object') { if (!d._at) d._at = Date.now(); if (ownerKey() === owner) S.cache[key] = d; }
     return d;
   } catch (err) {
@@ -3507,26 +3543,48 @@ async function getWaterway(name, site, force, opts) {
     return kept;
   }
 }
+/* A page that drew the copy on hand and must work from the latest (Output & Sketch): the server
+   is asked again now, unless that copy just came from it. When the new copy differs: the page is
+   drawn again if nothing was touched yet, else a note offers it. */
+function wwRecheck(name, site, shown, note) {
+  const as = wwCanon(name, site), args = { name: as.name, site: as.site }, e = PRE[preKey('waterway', args)], seq = ROUTE_SEQ;
+  if (e && e.d === shown && !e.p && !e.old && Date.now() - e.at < 20000) return;
+  ((e && e.p) || cachedApi('waterway', args, 0)).then(fresh => {
+    if (seq !== ROUTE_SEQ || sameData(fresh, shown)) return;
+    if (!S.viewTouched && !MODALS.length) route(true);
+    else showFreshNote(note);
+  }, () => { /* no signal: the copy on hand stays */ });
+}
 /* Reading waterways ahead: the page data, and (pics) the first photos of the waterway page,
    at the size that page shows them, so "Open waterway" opens complete. */
 const WW_AHEAD = { pics: {}, busy: {} };
-async function waterwayWarm(name, site, pics, high) {
-  const k = norm(name) + '|' + norm(site);
+async function waterwayWarm(name, site, pics, high, most) {
+  const as = wwCanon(name, site), k = norm(as.name) + '|' + norm(as.site), id = preKey('waterway', { name: as.name, site: as.site });
   let d;
-  try { d = await (WW_AHEAD.busy[k] || (WW_AHEAD.busy[k] = getWaterway(name, site).finally(() => { setTimeout(() => { delete WW_AHEAD.busy[k]; }, 1000); }))); }
+  /* when the line of requests is about to bring it (one request for many waterways), wait for that
+     instead of asking for it alone; the pointer resting on a link (high) only waits if it is on its way */
+  const first = aheadCan(id) && (!high || AHEAD.flying[id]) ? aheadWait(id) : Promise.resolve();
+  try { d = await (WW_AHEAD.busy[k] || (WW_AHEAD.busy[k] = first.then(() => getWaterway(name, site)).finally(() => { setTimeout(() => { delete WW_AHEAD.busy[k]; }, 1000); }))); }
   catch (e) { return; }
-  if (!pics || saveData() || WW_AHEAD.pics[k] || !d || !d.photos) return;
-  WW_AHEAD.pics[k] = 1;
-  await siteFetchPics(waterwayTopUrls(d.photos, 18), high);
+  if (!pics || saveData() || (WW_AHEAD.pics[k] || 0) >= (most || 18) || !d || !d.photos) return;
+  WW_AHEAD.pics[k] = most || 18;
+  await siteFetchPics(waterwayTopUrls(d.photos, most || 18), high);
 }
-/* the waterways linked from a page (a site page, Daily photos): read ahead two at a time */
-function waterwaysAhead(root) {
+/* the waterways a piece of the page links to: [{ name, site }], each once, in the order of the page */
+function waterwayLinks(root) {
   const seen = {}, list = [];
   $$('a[href^="#/waterway/"]', root).forEach(a => {
     const parts = a.getAttribute('href').slice(2).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
-    const k = norm(parts[1]) + '|' + norm(parts[2] || '');
-    if (parts[1] && !seen[k]) { seen[k] = 1; list.push({ name: parts[1], site: parts[2] || '' }); }
+    if (!parts[1]) return;
+    const as = wwCanon(parts[1], parts[2] || ''), k = norm(as.name) + '|' + norm(as.site);
+    if (!seen[k]) { seen[k] = 1; list.push(as); }
   });
+  return list;
+}
+/* the waterways linked from a page (a site page, Daily photos): read ahead two at a time */
+function waterwaysAhead(root) {
+  const list = waterwayLinks(root);
+  aheadWant(list.map(x => ahWw(x)));          // to the front of the line of requests
   const run = (WW_AHEAD.run = (WW_AHEAD.run || 0) + 1);
   let at = 0;
   const worker = async () => {
@@ -3554,8 +3612,9 @@ function waterwaysAhead(root) {
 })();
 function dropWaterwayCache(name) {
   Object.keys(S.cache).forEach(k => { if (k.indexOf(norm(name) + '|') === 0) delete S.cache[k]; });
-  /* the next look at this waterway asks the server, skipping every kept copy */
-  (S.wwFresh = S.wwFresh || {})[norm(name)] = true;
+  /* the next look at this waterway asks the server, skipping every kept copy
+     (the time is kept: what the line of requests asked for before it is not used) */
+  (S.wwFresh = S.wwFresh || {})[norm(name)] = Date.now();
   Object.keys(PRE).forEach(k => {
     if (k.indexOf('waterway:') !== 0) return;
     try { if (norm(JSON.parse(k.slice(9)).name) === norm(name)) delete PRE[k]; } catch (e) { /* not one of these */ }
@@ -4133,18 +4192,25 @@ async function dbDel(store, ids) {
 
 /* ---------------- saved copies of what the server sent ---------------- */
 function savedId(key) { return key === 'boot' ? 'boot' : ownerKey() + '::' + key; }
+/* The pages of waterways and the photo lists of sites are read ahead for all of them: too much to
+   throw away each time something is saved. Those copies stay; they still open at once, and the
+   server is asked again behind them (see dropPre and "Everything read ahead"). */
+const PRE_KEEP = /^(waterway|sitePhotos):/;
 async function savedGet(key) {
   try {
     const r = await dbGet('cache', savedId(key));
     if (!r || !r.d) return null;
-    if (key !== 'boot' && r.t <= (S.savedCut || 0)) return null;      // dropped a moment ago
-    if (key.indexOf('pre:') === 0 && r.t <= (S.preCut || 0)) return null;
-    return { t: r.t, d: r.d };
+    const kept = key.indexOf('pre:') === 0 && PRE_KEEP.test(key.slice(4));
+    if (!kept && key !== 'boot' && r.t <= (S.savedCut || 0)) return null;      // dropped a moment ago
+    if (!kept && key.indexOf('pre:') === 0 && r.t <= (S.preCut || 0)) return null;
+    return { t: r.t, d: r.d, sig: r.sig || '' };
   } catch (e) { return null; }
 }
-function savedPut(key, d) {
-  const id = savedId(key);
-  return dbPut('cache', { id: id, t: Date.now(), d: d }).then(() => { if (key.indexOf('ww:') === 0) savedTrim(id); else if (key.indexOf('daily:') === 0) savedTrim(id, 'okb-portal-days', 20); })
+/* sig: the server's fingerprint of this reply, kept beside it (see "Everything read ahead") */
+function savedPut(key, d, sig) {
+  const id = savedId(key), rec = { id: id, t: Date.now(), d: d };
+  if (sig) rec.sig = sig;
+  return dbPut('cache', rec).then(() => { if (key.indexOf('ww:') === 0) savedTrim(id); else if (key.indexOf('daily:') === 0) savedTrim(id, 'okb-portal-days', 20); })
     .catch(() => { /* no room: the page simply asks the server next time */ });
 }
 /* Copies of single waterways add up: only the 40 opened most recently are kept. */
@@ -4164,8 +4230,9 @@ function dropSaved() {
   S.savedCut = Date.now();
   S.maps = {};
   dropPre();
-  const mine = ownerKey() + '::';
-  dbKeys('cache').then(keys => dbDel('cache', keys.filter(k => String(k).indexOf(mine) === 0))).catch(() => {});
+  const mine = ownerKey() + '::', keep = mine + 'pre:';
+  dbKeys('cache').then(keys => dbDel('cache', keys.filter(k => String(k).indexOf(mine) === 0 &&
+    !(String(k).indexOf(keep) === 0 && PRE_KEEP.test(String(k).slice(keep.length)))))).catch(() => {});
 }
 
 /* ---------------- region figures: shown at once, refreshed quietly ---------------- */
@@ -4230,9 +4297,15 @@ function preKey(fn, args) { return fn + ':' + JSON.stringify(args || {}); }
 /* A list is also kept on the device, so after the browser reloads the page
    (a phone or iPad does this when the app was in the background) every tab
    opens at once from that copy while a fresh one is asked for. */
+/* the same reply? What a page adds to a copy for itself (_at, _day, …) does not count. */
+function sameData(a, b) {
+  const plain = (k, v) => (k.charCodeAt(0) === 95 ? undefined : v);
+  try { return JSON.stringify(a, plain) === JSON.stringify(b, plain); } catch (e) { return false; }
+}
 function cachedApi(fn, args, maxAge, opts) {
   const k = preKey(fn, args), hit = PRE[k], owner = ownerKey();
-  /* opts.redrawIf: read ahead for another page; a newer copy redraws only while that page is open */
+  /* opts.redrawIf: read ahead for another page; a newer copy redraws only while that page is open.
+     opts.bg: asked in the background (warm-up): the page on screen is not redrawn for it. */
   const mayRedraw = (bg, seq) => (opts && opts.redrawIf ? opts.redrawIf() : !bg && seq === ROUTE_SEQ);
   const fetchNow = () => {
     const p = api(fn, args).then(d => {
@@ -4246,18 +4319,19 @@ function cachedApi(fn, args, maxAge, opts) {
     return p;
   };
   /* maxAge 0: a Refresh button — skip every kept copy and ask the server */
-  if (hit && hit.d !== undefined && maxAge !== 0 && Date.now() - hit.at < (maxAge || 300000)) {
+  if (hit && hit.d !== undefined && maxAge !== 0 && !hit.old && Date.now() - hit.at < (maxAge || 300000)) {
     /* shown at once; past a minute old, a newer copy is asked for the next visit */
     if (!hit.p && Date.now() - hit.at > 60000) fetchNow().catch(() => {});
     return Promise.resolve(hit.d);
   }
-  /* older than wanted, but less than an hour: shown at once all the same, and the page
-     quietly redraws when the fresh copy comes in and differs (no waiting on a tab) */
-  if (hit && hit.d !== undefined && maxAge !== 0 && Date.now() - hit.at < 3600000) {
-    const fresh = hit.p || fetchNow(), seq = ROUTE_SEQ, bg = !!S.warming, old = hit.d;
+  /* older than wanted (up to a day), or kept after something was saved (old): shown at once all
+     the same, and the page quietly redraws when the fresh copy comes in and differs. Nothing
+     that is on hand makes anyone wait. */
+  if (hit && hit.d !== undefined && maxAge !== 0 && (hit.old || Date.now() - hit.at < 86400000)) {
+    const fresh = hit.p || fetchNow(), seq = ROUTE_SEQ, bg = !!(opts && opts.bg), old = hit.d;
     fresh.then(d => {
       if (!mayRedraw(bg, seq) || S.viewTouched || ownerKey() !== owner) return;
-      if (JSON.stringify(d) === JSON.stringify(old)) return;
+      if (sameData(d, old)) return;
       clearTimeout(S.freshT);
       S.freshT = setTimeout(() => { if (mayRedraw(bg, seq) && !S.viewTouched && !MODALS.length) route(true); }, 300);
     }, () => {});
@@ -4267,13 +4341,13 @@ function cachedApi(fn, args, maxAge, opts) {
   if (!hit && maxAge !== 0) {
     /* nothing in this visit yet: the copy on the device (up to a day old) is shown
        at once; when the newer one comes in and differs, the page quietly redraws */
-    const fresh = fetchNow(), seq = ROUTE_SEQ, bg = !!S.warming;
+    const fresh = fetchNow(), seq = ROUTE_SEQ, bg = !!(opts && opts.bg);
     return savedGet('pre:' + k).then(sv => {
       if (sv && sv.d !== undefined && Date.now() - sv.t < 86400000 && ownerKey() === owner) {
         if (PRE[k] && PRE[k].d === undefined) Object.assign(PRE[k], { d: sv.d, at: sv.t, dev: true });
         fresh.then(d => {
           if (!mayRedraw(bg, seq) || S.viewTouched || ownerKey() !== owner) return;
-          if (JSON.stringify(d) === JSON.stringify(sv.d)) return;
+          if (sameData(d, sv.d)) return;
           clearTimeout(S.freshT);
           S.freshT = setTimeout(() => { if (mayRedraw(bg, seq) && !S.viewTouched && !MODALS.length) route(true); }, 300);
         }, () => {});
@@ -4284,14 +4358,447 @@ function cachedApi(fn, args, maxAge, opts) {
   }
   return fetchNow();
 }
-/* forget = 'saved' also throws away the device copies (after a change was made) */
+/* forget = 'saved' also throws away the device copies (after a change was made).
+   The copies read ahead for every waterway and site (PRE_KEEP) are not thrown away: they are
+   marked old. An old copy still opens at once; the server is asked again behind it, and the line
+   of requests reads them all again a moment later. forget = 'all' (signing out) keeps nothing. */
 function dropPre(forget) {
-  Object.keys(PRE).forEach(k => { delete PRE[k]; });
+  Object.keys(PRE).forEach(k => {
+    const e = PRE[k];
+    if (forget !== 'all' && PRE_KEEP.test(k) && e.d !== undefined) PRE[k] = { d: e.d, at: e.at, old: true };
+    else delete PRE[k];
+  });
   if (forget === 'saved' && S.me) {
     const mine = ownerKey() + '::pre:';
     S.preCut = Date.now();
-    dbKeys('cache').then(keys => dbDel('cache', keys.filter(k => String(k).indexOf(mine) === 0))).catch(() => {});
+    dbKeys('cache').then(keys => dbDel('cache', keys.filter(k => String(k).indexOf(mine) === 0 && !PRE_KEEP.test(String(k).slice(mine.length))))).catch(() => {});
   }
+  if (typeof aheadStop === 'function') {
+    aheadStop();
+    if (forget !== 'all') aheadSoon();
+    else {                                    // another account may sign in: nothing of this one's stays
+      clearTimeout(AHEAD.soonT);
+      AHEAD.soonMode = ''; AHEAD.whole = null; AHEAD.doneAt = 0; AHEAD.picsAt = 0;
+      WW_CANON.src = null; WW_CANON.at = {}; WW_CANON.byName = {};
+    }
+  }
+}
+
+/* =====================================================================
+   EVERYTHING READ AHEAD
+   As soon as the first page is up, the portal asks the server, one request after another (a
+   line of requests), for everything a click can lead to:
+     • the lists of the other tabs (Activity, Requests, the Admin console, Targets);
+     • the other days of Daily photos;
+     • the page of EVERY waterway, the ones linked from the page on screen first, then the ones
+       with the newest photos, then the rest (Waterways, Output & Sketch, Photo Uploading);
+     • the photo list of every site (Sites);
+     • the figures, the map lines and the targets of every region (the pills at the top);
+     • last, the pictures at the top of the pages most likely to be opened.
+   Opening any of them then shows at once from the copy on hand; cachedApi still asks the server
+   behind it and the page quietly redraws if something changed.
+
+   One request carries many reads ('batch' on the server): a waterway alone takes the server
+   4 to 9 seconds, a hundred of them in one request about as long. The server sends a short
+   fingerprint (sig) with each reply; the next time, the page sends the fingerprint back and the
+   server answers "same" instead of sending the reply again. So after the first time, reading
+   everything again costs a few small requests. A server one version behind has no 'batch'
+   request: then the line asks for one thing at a time, only what is not on hand.
+
+   A job: { id, kind, fn, args, w }. kind says where its reply is kept (AH_KIND):
+   'pre' = cachedApi's store · 'region' · 'map' · 'day' (Daily photos). w: rough size in KB.
+   ===================================================================== */
+const AH_FRESH = 600000;          // on hand and read less than 10 minutes ago: not asked for again by the line
+const AH_EVERY = 1200000;         // while someone is at work, everything is read again every 20 minutes
+const AH_WEIGHT = 1500;           // the replies of one request, roughly, in KB
+const AH_CALLS = 300;             // the most reads in one request
+const AHEAD = { on: false, mode: '', again: '', cur: 0, run: 0, doneAt: 0, failAt: 0, noBatch: false, queue: [], jobs: {}, flying: {}, wait: {},
+  soonT: 0, soonMode: '', seen: Date.now(), whole: null, picsRun: 0, picsAt: 0, log: [] };
+const AHEAD_SIG = new WeakMap();  // a reply on hand → its fingerprint from the server
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { AHEAD.seen = Date.now(); }, true));
+
+function ahPre(fn, args, w) { args = args || {}; return { id: preKey(fn, args), kind: 'pre', fn: fn, args: args, w: w || 5 }; }
+/* heavy: a page of its own (a waterway, a site, a day, a region). A server one version behind is
+   asked for these only when they are not on hand; the lists of the tabs are small and stay fresh. */
+function ahWw(x) { return Object.assign(ahPre('waterway', { name: x.name, site: x.site || '' }, 9 + (x.photos || 0) * 0.45), { ww: norm(x.name), heavy: true }); }
+function ahSite(x) { return Object.assign(ahPre('sitePhotos', { abbr: x.abbr, site: x.site }, 2 + (x.photos || 0) * 0.45), { heavy: true }); }
+function ahRegion(abbr, n) { return { id: 'region:' + abbr, kind: 'region', heavy: true, abbr: abbr, fn: 'regionData', args: { abbr: seesAll() && abbr !== 'ALL' ? abbr : '' }, w: 6 + (n || 30) * 0.35 }; }
+function ahMap(abbr) { return { id: 'map:' + abbr, kind: 'map', heavy: true, abbr: abbr, fn: 'regionMap', args: { abbr: seesAll() && abbr !== 'ALL' ? abbr : '' }, w: abbr === 'ALL' ? 160 : 60 }; }
+function ahDay(date, n) { return { id: 'daily:' + date, kind: 'day', heavy: true, date: date, fn: 'adminDailyPhotos', args: { date: date }, w: 3 + (n || 0) * 0.45 }; }
+/* the other days of the date row of a day of Daily photos, nearest first */
+function ahDays(d) {
+  if (!d || !d.days) return [];
+  const t0 = Date.parse(d.date), n = {};
+  d.days.forEach(x => { n[x.date] = x.n; });
+  const out = d.days.filter(x => x.n && x.date !== d.date).map(x => x.date);
+  [d.prevDay, d.nextDay].forEach(x => { if (x && out.indexOf(x) < 0) out.push(x); });
+  return out.sort((a, b) => Math.abs(Date.parse(a) - t0) - Math.abs(Date.parse(b) - t0) || (a < b ? 1 : -1)).map(day => ahDay(day, n[day] || 0));
+}
+
+/* Where each kind of reply is kept. dev: its name on the device · cur: the copy on hand ·
+   at: when that copy was read · put: a new reply · same: the server says the copy on hand
+   (d: from this visit, or from the device) is current. put may return false: not kept. */
+const AH_KIND = {
+  pre: {
+    dev: j => 'pre:' + j.id,
+    cur: j => { const e = PRE[j.id]; return e && e.d !== undefined ? e.d : undefined; },
+    at: j => { const e = PRE[j.id]; return e ? e.at || 0 : 0; },
+    old: j => { const e = PRE[j.id]; return !!(e && e.old); },      // kept after something was saved: to be read again
+    put: (j, d) => { const e = PRE[j.id]; PRE[j.id] = e && e.p ? { p: e.p, d: d, at: Date.now() } : { d: d, at: Date.now() }; },
+    same: (j, d) => { const e = PRE[j.id]; PRE[j.id] = e && e.p ? { p: e.p, d: d, at: Date.now() } : { d: d, at: Date.now() }; }
+  },
+  region: {
+    dev: j => j.id,
+    cur: j => (S.region && S.region.abbr === j.abbr ? S.region : undefined),
+    at: j => (S.region && S.region.abbr === j.abbr ? S.region._at || 0 : 0),
+    put: (j, d) => {
+      d._at = Date.now();
+      if (wantedRegion() === j.abbr) {
+        const before = S.region && S.region.abbr === j.abbr ? regionSig(S.region) : null;
+        S.region = d;
+        if (before !== null && regionSig(d) !== before) freshArrived();
+      }
+      if (seesAll() && j.abbr !== 'ALL') PRE[preKey('regionData', { abbr: j.abbr })] = { d: d, at: Date.now() };     // a site of another region, Register Waterway
+    },
+    same: (j, d) => {
+      d._at = Date.now();
+      if (wantedRegion() === j.abbr && !S.region) S.region = d;
+      if (seesAll() && j.abbr !== 'ALL') PRE[preKey('regionData', { abbr: j.abbr })] = { d: d, at: Date.now() };
+    }
+  },
+  map: {
+    dev: j => j.id,
+    cur: j => S.maps[j.abbr],
+    at: j => (S.maps[j.abbr] ? S.maps[j.abbr]._at || 0 : 0),
+    put: (j, m) => { m._at = Date.now(); S.maps[j.abbr] = m; },
+    same: (j, m) => { m._at = Date.now(); S.maps[j.abbr] = m; }
+  },
+  day: {
+    dev: j => j.id,
+    cur: j => S.cache['daily:' + j.date],
+    at: j => { const c = S.cache['daily:' + j.date]; return c ? c._at || 0 : 0; },
+    put: (j, d) => {
+      const pg = $('.dp.dp-day'), cur = S.cache['daily:' + j.date];
+      if (cur && pg && document.body.contains(pg) && pg._d === cur) return false;      // the day on screen asks again by itself (dpCheck)
+      d._at = Date.now();
+      S.cache['daily:' + j.date] = d;
+      if (!j.date && d.date) { if (!S.cache['daily:' + d.date]) S.cache['daily:' + d.date] = d; savedPut('daily:' + d.date, d); }
+    },
+    same: (j, d) => { d._at = Date.now(); if (!S.cache['daily:' + j.date]) S.cache['daily:' + j.date] = d; }
+  }
+};
+function ahFresh(j, ms) {
+  const K = AH_KIND[j.kind], c = K.cur(j);
+  return c !== undefined && c !== null && !(K.old && K.old(j)) && Date.now() - K.at(j) < (ms || AH_FRESH);
+}
+
+/* the list of every waterway this account can open (all regions for an administrator or a view-only account) */
+async function regionWhole() {
+  const want = seesAll() ? 'ALL' : S.me.abbr;
+  if (wantedRegion() === want) return getRegion();
+  const hit = await savedGet('region:' + want);
+  if (hit && hit.d && hit.d.abbr === want && Date.now() - hit.t < 86400000) return hit.d;
+  const d = await api('regionData', { abbr: '' });
+  d._at = Date.now();
+  savedPut('region:' + want, d);
+  return d;
+}
+function wwListed() { return !!((AHEAD.whole && AHEAD.whole.waterways) || (S.region && S.region.waterways)); }
+
+/* to the back of the line, once; not what is on hand and was read a moment ago.
+   top: among what is most likely to be opened. A server one version behind answers one request
+   at a time (a few seconds each), so only the top of the line is read ahead there. */
+function ahAdd(j, ms) {
+  if (!j || AHEAD.jobs[j.id] || ahFresh(j, ms) || (AHEAD.noBatch && !j.top)) return;
+  AHEAD.jobs[j.id] = j;
+  AHEAD.queue.push(j);
+}
+/* What a page is about to need (the waterways it links to, the days of its date row, the sites of
+   its list): to the FRONT of the line, in the order given. Starts the line when it is standing. */
+function aheadWant(list) {
+  if (!S.token || !S.me || !list || !list.length) return;
+  const front = [];
+  list.forEach(j => {
+    const known = AHEAD.jobs[j.id];
+    if (known) { known.top = true; if (!AHEAD.flying[j.id] && front.indexOf(known) < 0) front.push(known); return; }
+    if (ahFresh(j)) return;
+    j.top = true;
+    AHEAD.jobs[j.id] = j;
+    front.push(j);
+  });
+  if (!front.length) return;
+  AHEAD.queue = front.concat(AHEAD.queue.filter(j => front.indexOf(j) < 0));
+  if (!AHEAD.on) aheadSoon(AHEAD.doneAt ? 150 : 50, AHEAD.doneAt ? 'part' : 'all');
+}
+/* is the line about to bring this? (then a page waits for it instead of asking for it alone) */
+function aheadCan(id) {
+  if (!AHEAD.jobs[id]) return false;
+  if (AHEAD.noBatch) return !!AHEAD.flying[id];
+  return (AHEAD.on && AHEAD.cur === AHEAD.run) || !!AHEAD.soonMode;
+}
+function aheadWait(id) {
+  return new Promise(r => {
+    if (!AHEAD.jobs[id]) return r();
+    (AHEAD.wait[id] = AHEAD.wait[id] || []).push(r);
+    setTimeout(r, 60000);
+  });
+}
+/* A page is opened while its reply is on its way with the line (one request for many): with
+   nothing on hand, not even on the device, that reply is waited for. It lands sooner than the
+   same thing asked for alone. */
+async function aheadLanding(fn, args) {
+  const id = preKey(fn, args);
+  if (!AHEAD.flying[id] || (PRE[id] && PRE[id].d !== undefined)) return;
+  const sv = await savedGet('pre:' + id);
+  if (sv && sv.d !== undefined && Date.now() - sv.t < 86400000) return;
+  if (AHEAD.flying[id]) await aheadWait(id);
+}
+function ahDone(j) {
+  if (AHEAD.jobs[j.id] === j) delete AHEAD.jobs[j.id];
+  delete AHEAD.flying[j.id];
+  const w = AHEAD.wait[j.id];
+  if (w) { delete AHEAD.wait[j.id]; w.forEach(f => f()); }
+}
+function ahWake() {
+  const w = AHEAD.wait;
+  AHEAD.wait = {}; AHEAD.jobs = {}; AHEAD.flying = {};
+  Object.keys(w).forEach(k => w[k].forEach(f => f()));
+}
+/* something was saved (or the account changed): the line stops, and what it was bringing is not used */
+function aheadStop() {
+  AHEAD.run++;
+  AHEAD.picsRun++;
+  AHEAD.queue = [];
+  ahWake();
+}
+/* start the line in a moment (after something was saved: once the page's own requests have gone out) */
+function aheadSoon(ms, mode) {
+  mode = mode || 'all';
+  AHEAD.soonMode = mode === 'all' || AHEAD.soonMode === 'all' ? 'all' : mode;
+  clearTimeout(AHEAD.soonT);
+  AHEAD.soonT = setTimeout(() => { const m = AHEAD.soonMode || 'all'; AHEAD.soonMode = ''; aheadRun(m); }, ms === undefined ? 4000 : ms);
+}
+/* time to read everything again? Only for someone at work: a page left open reads nothing. */
+function aheadDue() { return Date.now() - (AHEAD.doneAt || 0) > AH_EVERY && Date.now() - AHEAD.seen < 900000; }
+
+/* The whole line, in order. Replies may add to it (the days of the date row, the details of the requests waiting). */
+async function ahFill(mode, alive) {
+  const all = seesAll(), admin = isAdmin(), viewer = isViewer();
+  const ms = mode === 'lists' ? 120000 : AH_FRESH, add = j => ahAdd(j, ms), top = j => { j.top = true; ahAdd(j, ms); };
+  /* 1 · the lists of the other tabs */
+  if (!viewer) { top(ahPre('activity', {}, 25)); top(ahPre('myRequests', {}, 10)); }
+  if (admin) {
+    top(ahPre('adminOverview', {}, 8));
+    top(ahPre('adminTargets', { abbr: S.regionAbbr && S.regionAbbr !== 'ALL' ? S.regionAbbr : '' }, 120));
+    top(Object.assign(ahPre('adminRequests', { status: 'PENDING' }, 25),
+      { after: list => (Array.isArray(list) ? list : []).slice(0, 40).forEach(r => { if (r && r.id) ahAdd(ahPre('adminRequest', { requestId: r.id }, 30)); }) }));
+    top(ahPre('adminRegistrations', { status: 'PENDING' }, 15));
+    if (isSecretariat()) top(ahPre('adminUsers', {}, 10));
+  } else if (!viewer && S.me.abbr) top(ahPre('places', { abbr: S.me.abbr }, 15));
+  if (mode === 'lists' || saveData()) return;
+  /* 2 · Daily photos: today's page when it is not on hand, then the other days of its date row */
+  if (all) {
+    const t = S.cache['daily:'];
+    if (t) ahDays(t).forEach(top);
+    else top(Object.assign(ahDay('', 60), { after: d => ahDays(d).forEach(j => { j.top = true; ahAdd(j); }) }));
+  }
+  let reg = null;
+  try { reg = await regionWhole(); } catch (e) { reg = null; }
+  if (!alive() || !reg || !reg.waterways) return;
+  AHEAD.whole = reg;
+  /* 3 · every waterway and every site: what the page on screen links to goes to the front; then
+     the 40 waterways and the 12 sites with the newest photos; then all the rest */
+  const linked = waterwayLinks($('#view'));
+  aheadWant(linked.map(x => ahWw(x)));
+  const latest = (a, b) => (b.photos ? 1 : 0) - (a.photos ? 1 : 0) || String(b.lastPhoto || '').localeCompare(String(a.lastPhoto || ''));
+  const ww = reg.waterways.slice().sort(latest), sites = sitesFrom(reg).sort(latest);
+  ww.slice(0, 40).forEach(w => top(ahWw(w)));
+  sites.slice(0, 12).forEach(x => top(ahSite(x)));
+  ww.slice(40).forEach(w => add(ahWw(w)));
+  sites.slice(12).forEach(x => add(ahSite(x)));
+  /* 4 · every region (the pills at the top of Home, Waterways, Sites and Targets): its figures,
+     its map lines, its targets; then the other lists of the Admin console and the places of
+     Register Waterway */
+  if (all) {
+    const count = {}, want = wantedRegion(), regions = ((S.boot && S.boot.regions) || []).map(r => r.abbr);
+    reg.waterways.forEach(w => { count[w.abbr] = (count[w.abbr] || 0) + 1; });
+    ['ALL'].concat(regions).forEach(a => {
+      if (a !== want) { add(ahRegion(a, a === 'ALL' ? reg.waterways.length : count[a] || 0)); add(ahMap(a)); }
+      if (admin) add(ahPre('adminTargets', { abbr: a === 'ALL' ? '' : a }, a === 'ALL' ? 120 : 6 + (count[a] || 0) * 0.3));
+    });
+    if (admin) {
+      ['APPROVED', 'REJECTED', 'ALL'].forEach(st => add(ahPre('adminRequests', { status: st }, 30)));
+      ['ACTIVE', 'REJECTED', 'REVOKED', 'SUPERSEDED', 'ALL'].forEach(st => add(ahPre('adminRegistrations', { status: st }, 20)));
+      regions.forEach(a => add(ahPre('places', { abbr: a }, 12)));
+    }
+  }
+}
+
+/* what is on hand for a job: from this visit, or from the device → { d, sig, t, dev } */
+async function ahHave(j) {
+  const K = AH_KIND[j.kind], cur = K.cur(j);
+  if (cur !== undefined && cur !== null) return { d: cur, sig: j.noSig ? '' : AHEAD_SIG.get(cur) || '', t: K.at(j) };
+  if (j.noSig) return null;
+  const rec = await savedGet(K.dev(j));
+  return rec && rec.d ? { d: rec.d, sig: rec.sig || '', t: rec.t, dev: true } : null;
+}
+/* the next request: as many reads from the front of the line as fit (first: the first request of
+   a line is kept smaller, so that what is nearest at hand lands sooner) */
+async function ahNext(first) {
+  const most = first ? AH_WEIGHT * 0.45 : AH_WEIGHT;
+  const cand = AHEAD.queue.slice(0, AHEAD.noBatch ? 24 : AH_CALLS);
+  const haves = await Promise.all(cand.map(ahHave));
+  const out = [], skip = [], stale = [];
+  let w = 0;
+  for (let i = 0; i < cand.length; i++) {
+    const j = cand[i], h = haves[i];
+    if (AHEAD.jobs[j.id] !== j) { stale.push(j); continue; }    // left over from a line that was cleared: dropped
+    if (AHEAD.noBatch) {
+      /* one request each: a page that is on hand and was read in the last hours is not asked for again */
+      if (h && j.heavy && Date.now() - (h.t || 0) < 21600000) { skip.push(j); continue; }
+      if (out.length >= 4) break;
+    }
+    const jw = h && h.sig ? Math.max(0.4, j.w * 0.05) : j.w;     // a reply the server will most likely call "same" is small
+    if (out.length && w + jw > most) break;
+    w += jw;
+    out.push({ j: j, have: h });
+  }
+  const gone = out.map(b => b.j).concat(skip, stale);
+  AHEAD.queue = AHEAD.queue.filter(j => gone.indexOf(j) < 0);
+  skip.forEach(ahDone);
+  return out;
+}
+/* one reply of the line: kept, or (same) the copy on hand marked current → false when there was nothing to mark */
+function ahApply(j, r, have, sentAt) {
+  const K = AH_KIND[j.kind];
+  let d;
+  if (r.same) {
+    d = K.cur(j);
+    if (d === undefined || d === null) d = have && have.d;
+    if (d === undefined || d === null) return false;
+    if (r.asOf && typeof d === 'object' && typeof d.asOf === 'string') d.asOf = r.asOf;
+    K.same(j, d);
+    if (r.sig && typeof d === 'object') AHEAD_SIG.set(d, r.sig);
+    if (have && have.dev && Date.now() - have.t > 10800000) savedPut(K.dev(j), d, r.sig);     // the copy on the device is good for another day
+  } else {
+    d = r.result;
+    if (d === undefined || d === null) return true;
+    /* a waterway changed here after this was asked: left for its page to ask again */
+    if (j.ww && S.wwFresh && S.wwFresh[j.ww]) { if (S.wwFresh[j.ww] >= sentAt) return true; delete S.wwFresh[j.ww]; }
+    if (K.put(j, d) === false) return true;
+    if (r.sig && typeof d === 'object') AHEAD_SIG.set(d, r.sig);
+    savedPut(K.dev(j), d, r.sig);
+  }
+  if (j.after) { try { j.after(d); } catch (e) { /* ignore */ } }
+  return true;
+}
+async function ahSend(batch, alive) {
+  const sentAt = Date.now(), later = [], note = { at: sentAt, n: batch.length, same: 0, full: 0, kb: 0, ms: 0 };
+  batch.forEach(b => { AHEAD.flying[b.j.id] = 1; });
+  const settle = (b, r) => {
+    if (r && r.ok) {
+      if (r.same) note.same++; else note.full++;
+      if (ahApply(b.j, r, b.have, sentAt)) return ahDone(b.j);
+      b.j.noSig = true;                                         // "same", but nothing was on hand after all: asked again in full
+      delete AHEAD.flying[b.j.id];
+      return later.push(b.j);
+    }
+    if (r && r.code === 'LATER') { delete AHEAD.flying[b.j.id]; return later.push(b.j); }
+    ahDone(b.j);                                                // not for this account, or not found: left out
+  };
+  const back = () => { batch.forEach(b => { delete AHEAD.flying[b.j.id]; }); AHEAD.queue = batch.map(b => b.j).filter(j => AHEAD.jobs[j.id] === j).concat(AHEAD.queue); };
+  if (!AHEAD.noBatch) {
+    let res;
+    try {
+      res = await api('batch', { calls: batch.map(b => (b.have && b.have.sig ? { fn: b.j.fn, args: b.j.args, sig: b.have.sig } : { fn: b.j.fn, args: b.j.args })) });
+    } catch (err) {
+      if (!alive()) return;
+      back();
+      if (!/unknown request/i.test((err && err.message) || '')) throw err;      // no signal, or the server is busy: the line stops and starts again later
+      AHEAD.noBatch = true;                                     // a server one version behind: one request each from here on,
+      AHEAD.queue = AHEAD.queue.filter(j => j.top || (ahDone(j), false));      // and only for the top of the line
+      return;
+    }
+    if (!alive()) return;
+    const results = (res && res.results) || [];
+    note.ms = Date.now() - sentAt;
+    for (let i = 0; i < batch.length; i++) {
+      settle(batch[i], results[i]);
+      if (i % 20 === 19 && i < batch.length - 1) { await sleep(0); if (!alive()) return; }      // a breath for the page between pieces
+    }
+  } else {
+    let at = 0;
+    const worker = async () => {
+      while (at < batch.length && alive()) {
+        const b = batch[at++];
+        let r;
+        try { r = { ok: true, result: await api(b.j.fn, b.j.args) }; } catch (err) { r = { ok: false, code: err.code || 'NET' }; }
+        if (!alive()) return;
+        settle(b, r);
+      }
+    };
+    await Promise.all([worker(), worker()]);
+    if (!alive()) return;
+    note.ms = Date.now() - sentAt;
+  }
+  if (later.length) AHEAD.queue = later.concat(AHEAD.queue);
+  AHEAD.log.push(note);
+  if (AHEAD.log.length > 60) AHEAD.log.shift();
+}
+/* mode: 'all' the whole line · 'lists' only the lists of the other tabs (every few minutes) ·
+   'part' only what pages asked for (aheadWant) */
+function aheadRun(mode) {
+  mode = mode || 'all';
+  if (!S.token || !S.me) return;
+  if (AHEAD.on) {
+    /* a line is going. One that was stopped (something was saved) starts over when it has wound
+       down; a bigger one asked for meanwhile starts when this one ends. */
+    if (AHEAD.cur !== AHEAD.run || (mode === 'all' && AHEAD.mode !== 'all')) AHEAD.again = mode === 'all' || AHEAD.again === 'all' ? 'all' : mode;
+    return;
+  }
+  if (mode !== 'part' && Date.now() - AHEAD.failAt < 30000) return;      // the server could not be reached a moment ago
+  AHEAD.on = true; AHEAD.mode = mode; AHEAD.again = '';
+  const run = ++AHEAD.run, owner = ownerKey();
+  AHEAD.cur = run;
+  const alive = () => run === AHEAD.run && !!S.token && ownerKey() === owner;
+  (async () => {
+    let filled = mode === 'part', ok = true, sent = 0;
+    if (!filled) ahFill(mode, alive).catch(() => {}).then(() => { filled = true; });
+    try {
+      /* a moment for the line to form (the list of waterways is usually on the device) */
+      for (let i = 0; i < 3 && !filled && alive(); i++) await sleep(100);
+      while (alive()) {
+        if (!AHEAD.queue.length) { if (filled) break; await sleep(120); continue; }
+        const batch = await ahNext(!sent);
+        if (!alive()) break;
+        if (batch.length) { sent++; await ahSend(batch, alive); }
+        if (alive()) await sleep(100);
+      }
+    } catch (e) { ok = false; AHEAD.failAt = Date.now(); }
+    const done = ok && alive();
+    AHEAD.on = false; AHEAD.mode = '';
+    if (done && mode === 'all') { AHEAD.doneAt = Date.now(); ahPics(owner); }
+    if (!ok && run === AHEAD.run) { ahWake(); AHEAD.queue = []; aheadSoon(60000, mode === 'part' ? 'all' : mode); }
+    const again = AHEAD.again;
+    AHEAD.again = '';
+    if (again && S.token) setTimeout(() => aheadRun(again), 150);
+  })();
+}
+/* Last, the pictures at the top of the pages most likely to be opened next: the sites and the
+   waterways with the newest photos. They are in the browser's own store when the page opens.
+   Not on a phone line or with "data saver" on. */
+async function ahPics(owner) {
+  const c = navigator.connection || {};
+  if (saveData() || c.type === 'cellular' || /2g|3g/.test(c.effectiveType || '') || Date.now() - AHEAD.picsAt < 3600000) return;
+  const reg = AHEAD.whole;
+  if (!reg || !reg.waterways) return;
+  const mine = ++AHEAD.picsRun, alive = () => mine === AHEAD.picsRun && !!S.token && ownerKey() === owner;
+  const latest = (a, b) => String(b.lastPhoto || '').localeCompare(String(a.lastPhoto || ''));
+  const sites = sitesFrom(reg).filter(x => x.photos).sort(latest).slice(0, 8);
+  const ww = reg.waterways.filter(w => w.photos).sort(latest).slice(0, 30);
+  for (const x of sites) { if (!alive()) return; await Promise.race([siteWarm(x, true), sleep(8000)]); await sleep(150); }
+  for (const w of ww) { if (!alive()) return; await Promise.race([waterwayWarm(w.name, w.site, true, false, 8), sleep(8000)]); await sleep(150); }
+  if (alive()) AHEAD.picsAt = Date.now();
 }
 
 /* After the first page is up: fetch, one at a time, what the other tabs need. */
@@ -4299,38 +4806,17 @@ function warmUp(again) {
   if (S.warming || !S.token || !S.me) return;
   S.warming = true;
   const owner = ownerKey();
-  /* again: the copies are a few minutes old, so each list is asked for anew (in the background) */
-  const ask = (fn, args, age) => cachedApi(fn, args, again ? 1 : age);
+  /* again: the copies are a few minutes old, so each list is asked for anew (in the background).
+     Everything else a click can lead to (the other tabs' lists, every waterway, every site, every
+     region, the days of Daily photos) is read by the line of requests: see "Everything read ahead". */
   const steps = [
     () => (again ? getRegion(true) : getRegion()),         // Home, Waterways, Sites, Output & Sketch, Photo Desk
+    () => { aheadRun(again && !aheadDue() ? 'lists' : 'all'); },
     () => whenLeaflet(),                                   // the map library
     () => regionMapData().then(r => r.fresh)               // the lines on the Home, Sites and Output maps
   ];
-  if (!isViewer()) steps.push(() => ask('activity'), () => ask('myRequests'));     // a view-only account has no such pages
-  if (isAdmin()) {
-    const abbr = S.regionAbbr && S.regionAbbr !== 'ALL' ? S.regionAbbr : '';
-    steps.push(
-      () => ask('adminOverview', null, 120000),
-      () => ask('adminTargets', { abbr: abbr }),
-      () => ask('adminRequests', { status: 'PENDING' }),
-      () => ask('adminRegistrations', { status: 'PENDING' }),
-      () => ask('adminRegPortalList', null, 180000),
-      /* Sites ▸ a site: the photo lists of the sites with the latest photos */
-      async () => {
-        const reg = await getRegion();
-        const sites = sitesFrom(reg).filter(x => x.photos).sort((a, b) => String(b.lastPhoto).localeCompare(String(a.lastPhoto))).slice(0, 8);
-        for (const x of sites) { if (!S.token || ownerKey() !== owner) break; await siteWarm(x, false); }
-      }
-    );
-  } else if (S.me.abbr) {
-    steps.push(() => cachedApi('places', { abbr: S.me.abbr }, 3600000));   // Register Waterway
-    /* an office has few sites: their photo pages are read ahead too (Sites ▸ a site) */
-    steps.push(async () => {
-      const reg = await getRegion();
-      const sites = sitesFrom(reg).filter(x => x.photos).sort((a, b) => String(b.lastPhoto).localeCompare(String(a.lastPhoto))).slice(0, 6);
-      for (const x of sites) { if (!S.token || ownerKey() !== owner) break; await siteWarm(x, false); }
-    });
-  }
+  /* the waiting list of the Registration Portal comes from that portal's own server: asked for by itself */
+  if (isAdmin()) steps.push(() => cachedApi('adminRegPortalList', null, again ? 1 : 180000, { bg: true }));
   (async () => {
     for (const step of steps) {
       if (!S.token || ownerKey() !== owner) break;
@@ -4380,15 +4866,19 @@ function freshArrived() {
   const r = currentRoute().name;
   if (r !== 'home' && r !== 'waterways') return;          // other pages read the figures when they open
   if (!S.viewTouched && !MODALS.length) { route(true); return; }
+  showFreshNote('New figures are in · show them');
+}
+/* a small button at the bottom of the page: newer data came in while the page was in use */
+function showFreshNote(text) {
   let n = document.getElementById('freshNote');
   if (!n) {
     n = document.createElement('button');
     n.id = 'freshNote';
     n.type = 'button';
     n.className = 'fresh-note';
-    n.innerHTML = ic('refresh') + '<span>New figures are in · show them</span>';
     document.body.appendChild(n);
   }
+  n.innerHTML = ic('refresh') + '<span>' + esc(text) + '</span>';
   n.onclick = () => { hideFreshNote(); route(true); };
   requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add('show')));
 }
@@ -8616,7 +9106,7 @@ async function drawRegionMap(el, d, ask) {
       if (k === last) return;
       last = k;
       clearTimeout(t);
-      t = setTimeout(() => { map.invalidateSize(false); if (!moved) refit(); }, 120);
+      t = setTimeout(() => { if (!map._mapPane) return; map.invalidateSize(false); if (!moved) refit(); }, 120);
     });
     ro.observe(el);
   }
@@ -8969,8 +9459,9 @@ function statBox(label, value, unit) {
 
 /* ---------------- REQUESTS ---------------- */
 ROUTES.requests = async el => {
-  el.innerHTML = '<div class="card"><div class="skel" style="height:260px"></div></div>';
-  const list = await cachedApi('myRequests');
+  const here = skelSoon(el, '<div class="card"><div class="skel" style="height:260px"></div></div>');
+  let list;
+  try { list = await cachedApi('myRequests'); } finally { here(); }
   const scope = isAdmin() ? 'All waterway requests' : S.me.role === 'RO' ? 'Waterway requests of ' + S.me.abbr : 'Waterway requests of ' + S.me.officeShort;
   el.innerHTML = '<div class="page-head"><div class="grow"><div class="label">' + esc(scope) + '</div><h1 class="h1">Re<em>quests</em></h1>' +
     '<p>New waterways and extensions wait here until an OKB administrator approves them.</p></div><a class="btn accent" href="#/register">' + ic('plus') + 'New request</a></div>' +
@@ -8990,8 +9481,9 @@ function requestCard(r) {
 
 /* ---------------- ACTIVITY ---------------- */
 ROUTES.activity = async el => {
-  el.innerHTML = '<div class="card"><div class="skel" style="height:260px"></div></div>';
-  const list = await cachedApi('activity');
+  const here = skelSoon(el, '<div class="card"><div class="skel" style="height:260px"></div></div>');
+  let list;
+  try { list = await cachedApi('activity'); } finally { here(); }
   const scope = isAdmin() ? 'Everything on the portal' : S.me.role === 'RO' ? 'Offices of ' + S.me.abbr : S.me.officeShort;
   el.innerHTML = '<div class="page-head"><div class="grow"><div class="label">' + esc(scope) + '</div><h1 class="h1">Acti<em>vity</em></h1>' +
     '<p>The latest submissions and decisions.</p></div></div><div id="actBody"></div>';
@@ -9108,8 +9600,16 @@ const CLEAN = '#F26522', WATER = '#38BDF8';
 ROUTES.output = async (el, args) => {
   const [name, site] = args;
   if (!name) return outputPicker(el);
-  el.innerHTML = '<div class="sketch"><div class="card"><div class="skel" style="height:60vh"></div></div><div class="card"><div class="skel" style="height:300px"></div></div></div>';
-  const d = await getWaterway(name, site, true);
+  /* the placeholder only shows if the waterway is not on hand within a moment */
+  const ph = setTimeout(() => { if (!el.childElementCount) el.innerHTML = '<div class="sketch"><div class="card"><div class="skel" style="height:60vh"></div></div><div class="card"><div class="skel" style="height:300px"></div></div></div>'; }, 120);
+  el.innerHTML = '';
+  /* The copy on hand is drawn at once, so nobody waits for the map. The server is asked again
+     behind it: marks must start from the latest. If it differs, the page is drawn again, or,
+     once marks were made, a note offers the newer data. (The server checks every mark against
+     what it holds when the output is sent, so nothing is saved over newer work.) */
+  let d;
+  try { d = await getWaterway(name, site, false, { page: true, keep: true }); } finally { clearTimeout(ph); }
+  wwRecheck(name, site, d, 'This waterway has newer data · show it');
   const w = d.waterway;
   /* marks and volumes still waiting in the outbox are shown as already made */
   const pend = applyPending(d);
@@ -9549,8 +10049,11 @@ ROUTES.photos = async (el, args) => {
       onPick: w => go('/photos/' + encodePath(w.name, w.site))
     });
   }
-  el.innerHTML = '<div class="card"><div class="skel" style="height:360px"></div></div>';
-  const d = await getWaterway(name, site);
+  /* the placeholder only shows if the waterway is not on hand within a moment */
+  const ph = setTimeout(() => { if (!el.childElementCount) el.innerHTML = '<div class="card"><div class="skel" style="height:360px"></div></div>'; }, 120);
+  el.innerHTML = '';
+  let d;
+  try { d = await getWaterway(name, site, false, { page: true }); } finally { clearTimeout(ph); }
   const w = d.waterway;
   const line = pointsFromServer(d.points);
   const P = { items: [], seq: 0 };
@@ -10523,9 +11026,10 @@ ROUTES.admin = async (el, args) => {
     [['overview', 'Overview', 'chart'], ['registrations', 'Registrations', 'building'], ['requests', 'Waterway requests', 'route']]
       .concat(isSecretariat() ? [['accounts', 'Accounts', 'users']] : []).map(t =>
       '<button data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + ic(t[2]) + ' ' + t[1] + '</button>').join('') + '</div>' +
-    '<div id="adBody"><div class="card"><div class="skel" style="height:320px"></div></div></div>';
+    '<div id="adBody"></div>';
   $$('#adTabs button', el).forEach(b => { b.onclick = () => go('/admin/' + b.dataset.t); });
   const body = $('#adBody', el);
+  skelSoon(body, '<div class="card"><div class="skel" style="height:320px"></div></div>');
   if (tab === 'registrations') return adminRegistrations(body, args[1] || 'PENDING');
   if (tab === 'requests') return adminRequests(body, args[1] || 'PENDING');
   if (tab === 'accounts') return adminAccounts(body);
@@ -10802,9 +11306,11 @@ async function adminRequests(body, status) {
 }
 
 async function reviewRequest(id) {
-  const b = busy('Loading the request…');
+  /* read ahead with the list: the window opens at once; "Loading" only shows when it is not on hand */
+  const kept = PRE[preKey('adminRequest', { requestId: id })];
+  const b = kept && kept.d !== undefined ? { close() {} } : busy('Loading the request…');
   let det;
-  try { det = await api('adminRequest', { requestId: id }); } catch (err) { b.close(); return toast(err.message, 'bad'); }
+  try { det = await cachedApi('adminRequest', { requestId: id }, 300000); } catch (err) { b.close(); return toast(err.message, 'bad'); }
   b.close();
   const r = det.request;
   const m = openModal({
@@ -10922,7 +11428,7 @@ async function adminAccounts(body) {
   if (!isSecretariat()) { go('/admin'); return; }
   let list;
   try {
-    list = (await api('adminUsers')).users || [];
+    list = (await cachedApi('adminUsers', null, 60000)).users || [];
   } catch (err) {
     /* a server one version behind does not have this tab yet */
     if (!/unknown request/i.test(err.message)) throw err;
@@ -11846,7 +12352,7 @@ function aqSelect(key, o) {
 async function aqNeedSegs(it) {
   if (it.src !== 'own' || it.segments) return it;
   if (!AQ.segBusy[it.requestId]) {
-    AQ.segBusy[it.requestId] = api('adminRequest', { requestId: it.requestId }).then(det => {
+    AQ.segBusy[it.requestId] = cachedApi('adminRequest', { requestId: it.requestId }, 300000).then(det => {
       AQ.segs[it.requestId] = det.segments || [];
       AQ.parent = AQ.parent || {}; AQ.parent[it.requestId] = det.parent || [];
     }).catch(() => { AQ.segs[it.requestId] = []; });
@@ -13271,9 +13777,11 @@ function targetCanon(text) {
 const TG = { edits: {}, q: '', show: 'all' };
 ROUTES.targets = async el => {
   if (!isAdmin()) { go('/home'); return; }
-  el.innerHTML = regionPills() + '<div class="card"><div class="skel" style="height:360px"></div></div>';
+  el.innerHTML = regionPills() + '<div id="tgWait"></div>';
+  const here = skelSoon($('#tgWait', el), '<div class="card"><div class="skel" style="height:360px"></div></div>');
   const abbr = S.regionAbbr || 'ALL';
-  const d = await cachedApi('adminTargets', { abbr: abbr === 'ALL' ? '' : abbr });
+  let d;
+  try { d = await cachedApi('adminTargets', { abbr: abbr === 'ALL' ? '' : abbr }); } finally { here(); }
   const all = d.abbr === 'ALL';
   const keyOf = it => norm(it.name) + '|' + norm(it.site);
   const byKey = {};
@@ -13721,16 +14229,15 @@ function dpCols() {
 /* The rows, shared out over n columns: each row goes to the column that is shortest so far.
    The columns are then stretched to the same height (each row grows in step with its own
    height), so all columns end on one line, "pantay". */
-function dpCollage(items, layout, first, ncol) {
-  let at = 0, n = 1;
-  const rows = dpPlan(items.length, layout).map(r => {
-    const html = (g) => '<div class="mos mos-' + r.kind + '"' + (g ? ' style="flex-grow:' + g + '"' : '') + '>' +
-      items.slice(r.at, r.at + r.take).map((x, j) => dpTile(x, r.kind, j, first && r.at + j < 6, n)).join('') + '</div>';
-    r.at = at; at += r.take; r.html = html;
-    return r;
-  });
-  n = Math.max(1, Math.min(ncol || 1, rows.length));
-  if (n === 1) return rows.map(r => r.html(0)).join('');
+/* How a collage of `count` pictures is laid out: its rows (dpPlan) → { kind, take, at, grow },
+   shared out over n columns, and for each row how much taller it is made (grow) so that all
+   columns end on one line. One place for it: the collage is drawn from it, and the size of every
+   picture is worked out from it, also for the pictures fetched ahead of a page. */
+function dpShape(count, layout, ncol) {
+  let at = 0;
+  const rows = dpPlan(count, layout).map(r => { const x = { kind: r.kind, take: r.take, at: at, grow: 1 }; at += r.take; return x; });
+  const n = Math.max(1, Math.min(ncol || 1, rows.length)), sh = { rows: rows, n: n, cols: null, tall: 0, H: null };
+  if (n === 1) return sh;
   const H = window.matchMedia && matchMedia('(max-width:700px)').matches ? DP_ROW_H_PHONE : DP_ROW_H;
   const cols = Array.from({ length: n }, () => ({ h: 0, rows: [] }));
   rows.forEach(r => {
@@ -13738,47 +14245,102 @@ function dpCollage(items, layout, first, ncol) {
     c.rows.push(r);
     c.h += (H[r.kind] || 0.5) + 0.02;
   });
-  /* the block is as tall as its tallest column; every column fills it, each row taking its share
-     (grow factors in thousandths: below 1 in total, flexbox would hand out only part of the room) */
-  const tall = Math.max(...cols.map(c => c.h));
-  return '<div class="pg-cols" style="--n:' + n + ';aspect-ratio:' + n + ' / ' + tall.toFixed(3) + '">' + cols.map(c => '<div class="pg-col">' +
-    c.rows.map(r => r.html(Math.round((H[r.kind] || 0.5) * 1000))).join('') + '</div>').join('') + '</div>';
+  /* the block is as tall as its tallest column; every column fills it, each row taking its share */
+  sh.tall = Math.max(...cols.map(c => c.h));
+  cols.forEach(c => c.rows.forEach(r => { r.grow = sh.tall / c.h; }));
+  sh.cols = cols; sh.H = H;
+  return sh;
+}
+function dpCollage(items, layout, first, ncol, wide) {
+  const sh = dpShape(items.length, layout, ncol);
+  const html = (r, g) => '<div class="mos mos-' + r.kind + '"' + (g ? ' style="flex-grow:' + g + '"' : '') + '>' +
+    items.slice(r.at, r.at + r.take).map((x, j) => dpTile(x, r.kind, j, first && r.at + j < 6, sh.n, wide, r.grow)).join('') + '</div>';
+  if (sh.n === 1) return sh.rows.map(r => html(r, 0)).join('');
+  /* (grow factors in thousandths: below 1 in total, flexbox would hand out only part of the room) */
+  return '<div class="pg-cols" style="--n:' + sh.n + ';aspect-ratio:' + sh.n + ' / ' + sh.tall.toFixed(3) + '">' + sh.cols.map(c => '<div class="pg-col">' +
+    c.rows.map(r => html(r, Math.round((sh.H[r.kind] || 0.5) * 1000))).join('') + '</div>').join('') + '</div>';
+}
+/* The picture sizes of a collage, picture by picture: [px, …] (for the pictures fetched ahead:
+   the very sizes dpCollage asks for with the same width). */
+function dpSizes(photos, layout, ncol, wide) {
+  const sh = dpShape(photos.length, layout, ncol), out = [];
+  sh.rows.forEach(r => { for (let j = 0; j < r.take && photos[r.at + j]; j++) out.push(dpPx(r.kind, j, sh.n, wide, r.grow, photos[r.at + j].url)); });
+  return out;
 }
 /* The picture size a tile asks for: as wide as the tile really is on this screen, times the
    screen's sharpness (a 1.5× laptop screen needs 1.5 picture pixels per page pixel), so a picture
-   on the page is as clear as when it is opened. n: how many columns the waterway's collage has.
-   Sizes go up in steps of 100 px, so the pictures loaded ahead are the same ones the page asks for. */
+   on the page is as clear as when it is opened. n: how many columns the collage has; wide: how
+   wide the collage is (left out: a waterway card of Daily photos). Sizes go up in steps of
+   100 px, and the pictures fetched ahead for a page are worked out the same way, with the width
+   that page will have (dpWide), so they are the very ones the page asks for. */
 function dpAreaW() {
-  const b = $('#dpBody') || $('.dp');
-  const w = b && b.clientWidth > 200 ? b.clientWidth - 40 : 0;          // the card's own padding
+  const b = $('.dp.dp-day #dpBody') || $('#dpBody');
+  const w = b && b.clientWidth > 200 ? b.clientWidth - (innerWidth <= 960 ? 26 : 46) : 0;      // less the card's own padding
   if (w) DP.areaW = w;
   return DP.areaW || Math.max(300, (innerWidth > 1040 ? innerWidth * 0.62 : innerWidth) - 60);
 }
-function dpPx(kind, j, n) {
-  const phone = window.matchMedia && matchMedia('(max-width:700px)').matches;
-  const big = kind === 'one' || kind === 'hero' || ((kind === 'a' || kind === 'c') && j === 0) || ((kind === 'd' || kind === 'e') && j > 0);
-  const area = dpAreaW() / Math.max(1, n || 1);
-  const frac = phone ? (big ? 1 : 0.5)
-    : kind === 'hero' ? 1 : kind === 'one' ? Math.min(1, 620 / area) : big ? 0.67 : kind === 'two' ? 0.5 : 0.34;
-  const dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
-  return Math.max(400, Math.min(2400, Math.ceil(area * frac * dpr * 1.08 / 100) * 100));
+/* How wide the block of pictures is on the page of a waterway ('ww': its Field photos box) or of
+   a site ('site': the days of a waterway card). Measured when that page is drawn (measured: px)
+   and remembered for this window width; before that, worked out from the window. */
+const DP_W = {};
+function dpWide(kind, measured) {
+  const view = ($('#view') || {}).clientWidth || innerWidth, key = kind + ':' + view;
+  if (measured > 120) DP_W[key] = Math.round(measured);
+  if (DP_W[key]) return DP_W[key];
+  const small = innerWidth <= 960;
+  return Math.max(240, view - (kind === 'ww' ? (small ? 34 : 42) : (small ? 26 : 46)));
 }
-/* how many columns a waterway's collage of these rows takes (as dpCollage decides) */
-const dpNcol = rows => Math.max(1, Math.min(dpCols(), rows.length));
+/* The width of one day's pictures on a waterway or site page: the box is shared out in N columns
+   16 px apart and a day takes "span" of them; on a narrow box every day is a row of its own. */
+function spDayW(boxW, N, narrow, span) {
+  return narrow ? boxW : (boxW - 16 * (N - 1)) / N * span + 16 * (span - 1);
+}
+/* The shape of a tile: [its width, its height] as shares of the width of its collage column, for
+   each kind of row (see the .mos-… styles; a phone has its own shapes). j: its place in the row;
+   the first picture of a row is the large one in a, c, d and e. */
+function dpTileBox(kind, j, phone, col, cols) {
+  if (phone) {
+    if (kind === 'a' || kind === 'c') return j === 0 ? [1, 0.75] : [0.5, 0.5];
+    if (kind === 'b') return j === 0 ? [0.5, 1] : [0.5, 0.5];
+    if (kind === 'd' || kind === 'e') return j === 0 ? [1 / 3, 1] : [2 / 3, 0.5];
+    if (kind === 'two') return [0.5, 0.5];
+    return [1, 0.75];                                                     // one, hero
+  }
+  if (kind === 'a' || kind === 'c') return j === 0 ? [2 / 3, 0.5] : [1 / 3, 0.25];
+  if (kind === 'd' || kind === 'e') return j === 0 ? [1 / 3, 0.5] : [2 / 3, 0.25];
+  if (kind === 'b') return [1 / 3, 0.25];
+  if (kind === 'two') return [0.5, 0.375];
+  if (kind === 'hero') return [1, 0.5];
+  const w = cols > 1 ? 1 : Math.min(1, 620 / col);                        // one: at most 620 px wide when it stands alone
+  return [w, w * 0.75];
+}
+/* the shape (width / height) of the pictures already seen in this visit; a landscape photo until then */
+const PIC_AR = {};
+/* grow: how much taller its row is made to level the columns (dpShape); url: the picture, when
+   its own shape may be known. A tile crops its picture to fill it, so a tile taller than the
+   picture's shape needs a wider picture than its own width: asked for at once, not after a first,
+   smaller one turned out soft. */
+function dpPx(kind, j, n, wide, grow, url) {
+  const phone = window.matchMedia && matchMedia('(max-width:700px)').matches;
+  n = Math.max(1, n || 1);
+  const col = Math.max(60, ((wide || dpAreaW()) - 8 * (n - 1)) / n);        // one column of the collage (8 px between columns)
+  const box = dpTileBox(kind, j, phone, col, n), ar = (url && PIC_AR[url]) || 4 / 3;
+  const need = Math.max(box[0], box[1] * (grow || 1) * ar) * col;
+  const dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+  return Math.max(400, Math.min(2400, Math.ceil(need * dpr * 1.05 / 100) * 100));
+}
 /* the picture links of one day, in the order the page shows them (for loading ahead) */
 function dpUrls(d) {
   const out = [], groups = {};
   d.photos.forEach(p => { const k = p.name + '|' + (p.site || ''); (groups[k] = groups[k] || []).push(p); });
   Object.keys(groups).forEach(k => {
-    let at = 0;
-    const plan = dpPlan(groups[k].length, DP.layout), n = dpNcol(plan);
-    plan.forEach(r => { for (let j = 0; j < r.take && groups[k][at + j]; j++) out.push(groups[k][at + j].url + '=w' + dpPx(r.kind, j, n)); at += r.take; });
+    dpSizes(groups[k], DP.layout, dpCols()).forEach((px, i) => out.push(groups[k][i].url + '=w' + px));
   });
   return out;
 }
-function dpTile(x, kind, j, first, n) {
+function dpTile(x, kind, j, first, n, wide, grow) {
   const p = x.p;
-  const px = dpPx(kind, j, n);
+  const px = dpPx(kind, j, n, wide, grow, p.url);
   const day = mdY(p.taken);
   const tip = (day ? day + ' · uploaded ' : 'Uploaded ') + timeLabel(p.uploaded) + (day ? '' : ' · no date in the photo');
   return '<div class="ph" data-ph="' + x.i + '" tabindex="0" title="' + esc(tip) + '"><img class="fi" ' + (first ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async" alt="" src="' + esc(p.url) + '=w' + px +
@@ -14439,7 +15001,10 @@ function dpImgsReady(root) {
    a bigger copy is fetched once and put in when it is ready, so a tile is as clear as the opened photo. */
 function phLd(im) {
   im.classList.add('ld');
-  if (im.dataset.up || !im.naturalWidth || !im.naturalHeight) return;
+  if (!im.naturalWidth || !im.naturalHeight) return;
+  const at = (im.getAttribute('src') || '').match(/^(.*)=w\d+$/);
+  if (at) PIC_AR[at[1]] = im.naturalWidth / im.naturalHeight;          // its own shape, for the next time it is sized
+  if (im.dataset.up) return;
   const w = im.offsetWidth, h = im.offsetHeight;                         // the tile's size (not its hover zoom)
   if (!w || !h) return;
   const dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
@@ -14596,11 +15161,17 @@ function dpAhead(d, page) {
   [d.prevDay, d.nextDay].forEach(x => { if (x && order.indexOf(x) < 0) order.push(x); });
   const t0 = Date.parse(d.date);
   order.sort((a, b) => Math.abs(Date.parse(a) - t0) - Math.abs(Date.parse(b) - t0) || (a < b ? 1 : -1));
+  /* straight away, to the front of the line of requests: the waterways of the day on screen
+     ("Open waterway"), then the other days; one request brings them all */
+  const nOf = {}; d.days.forEach(x => { nOf[x.date] = x.n; });
+  aheadWant((wwListed() ? waterwayLinks(page).map(x => ahWw(x)) : []).concat(order.map(day => ahDay(day, nOf[day] || 0))));
   Promise.race([shown, wait(6000)]).then(async () => {
     page._ahead = { run: run, done: [] };
     for (const day of order) {
       if (!alive()) return;
       let x = S.cache['daily:' + day];
+      if (!x && aheadCan('daily:' + day)) { await aheadWait('daily:' + day); x = S.cache['daily:' + day]; }
+      if (!alive()) return;
       if (!x) { try { x = await dpLoad(day, day, true); } catch (e) { continue; } }
       if (!alive()) return;
       await Promise.race([pics(dpUrls(x), 9), wait(8000)]);
@@ -14677,11 +15248,10 @@ ROUTES.sites = async (el, args) => {
    the same picture sizes the page asks for, so they come from the browser's store. */
 const SITE_AHEAD = { run: 0, pics: {}, data: {} };
 function siteTopUrls(d, most) {
-  const out = [];
+  const out = [], N = dpCols(), box = dpWide('site'), narrow = (($('#view') || {}).clientWidth || innerWidth) <= 700;
   d.groups.filter(g => g.photos.length).some(g => g.days.slice(0, SITE_FIRST_DAYS).some(x => {
-    let at = 0;
-    const plan = dpPlan(x.photos.length, DP.layout), n = dpNcol(plan);
-    plan.forEach(r => { for (let j = 0; j < r.take && x.photos[at + j]; j++) out.push(x.photos[at + j].url + '=w' + dpPx(r.kind, j, n)); at += r.take; });
+    const span = narrow ? N : Math.max(1, Math.min(N, dpPlan(x.photos.length, DP.layout).length));
+    dpSizes(x.photos, DP.layout, span, spDayW(box, N, narrow, span)).forEach((px, i) => out.push(x.photos[i].url + '=w' + px));
     return out.length >= most;
   }));
   return out.slice(0, most);
@@ -14696,10 +15266,12 @@ function siteFetchPics(urls, high) {
 const saveData = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
 /* one site: its photo list, then (pics) the pictures at the top of its page */
 async function siteWarm(x, pics, high) {
-  const k = siteKey(x.abbr, x.site);
+  const k = siteKey(x.abbr, x.site), id = preKey('sitePhotos', { abbr: x.abbr, site: x.site });
   let d = null;
   const here = '#/sites/' + encodePath(x.abbr, x.site);
-  try { d = await (SITE_AHEAD.data[k] || (SITE_AHEAD.data[k] = siteData(x.abbr, x.site, false, { redrawIf: () => location.hash === here }).finally(() => { setTimeout(() => { delete SITE_AHEAD.data[k]; }, 1000); }))); }
+  /* as for a waterway: when the line of requests is about to bring it, wait for that */
+  const first = aheadCan(id) && (!high || AHEAD.flying[id]) ? aheadWait(id) : Promise.resolve();
+  try { d = await (SITE_AHEAD.data[k] || (SITE_AHEAD.data[k] = first.then(() => siteData(x.abbr, x.site, false, { redrawIf: () => location.hash === here })).finally(() => { setTimeout(() => { delete SITE_AHEAD.data[k]; }, 1000); }))); }
   catch (e) { return; }
   if (!pics || saveData() || SITE_AHEAD.pics[k] === DP.layout + ':' + dpSizeKey()) return;
   SITE_AHEAD.pics[k] = DP.layout + ':' + dpSizeKey();
@@ -14709,6 +15281,7 @@ function sitesAhead(list, box) {
   const run = ++SITE_AHEAD.run, alive = () => run === SITE_AHEAD.run && document.body.contains(box);
   const wanted = list.filter(x => x.photos), byKey = {};
   wanted.forEach(x => { byKey[x.key] = x; });
+  aheadWant(wanted.map(x => ahSite(x)));      // the sites of this list, in its order, to the front of the line of requests
   const inView = new Set();
   box._ahead = byKey;
   /* the cards on screen: their pictures are fetched as soon as their list is in */
@@ -14917,7 +15490,7 @@ function siteMap(el, d, sites) {
       const ro = new ResizeObserver(() => {
         if (!document.body.contains(box)) { ro.disconnect(); return; }
         clearTimeout(t);
-        t = setTimeout(() => { map.invalidateSize(false); if (!moved) refit(false); }, 120);
+        t = setTimeout(() => { if (!map._mapPane) return; map.invalidateSize(false); if (!moved) refit(false); }, 120);
       });
       ro.observe(box);
     }
@@ -14999,7 +15572,10 @@ async function sitePhotosLoad(abbr, site, items, force, opts) {
   if (!S.cache.noSiteApi) {
     /* the copy already here (this visit or on the device) is shown at once; a newer one is
        asked for in the background and the page quietly redraws if it differs */
-    try { return await cachedApi('sitePhotos', { abbr: abbr, site: site }, force ? 0 : 600000, opts); }
+    try {
+      if (!force) await aheadLanding('sitePhotos', { abbr: abbr, site: site });
+      return await cachedApi('sitePhotos', { abbr: abbr, site: site }, force ? 0 : 600000, opts);
+    }
     catch (err) {
       if (!/unknown request/i.test((err && err.message) || '')) throw err;
       S.cache.noSiteApi = true;
@@ -15073,11 +15649,10 @@ function waterwayDays(photos) {
 }
 /* the pictures at the top of a waterway's page, at the sizes the collage asks for them */
 function waterwayTopUrls(photos, most) {
-  const out = [];
+  const out = [], N = dpCols(), box = dpWide('ww'), narrow = box <= 700;
   waterwayDays(photos).some(x => {
-    let at = 0;
-    const plan = dpPlan(x.photos.length, DP.layout), n = dpNcol(plan);
-    plan.forEach(r => { for (let j = 0; j < r.take && x.photos[at + j]; j++) out.push(x.photos[at + j].url + '=w' + dpPx(r.kind, j, n)); at += r.take; });
+    const span = narrow ? N : Math.max(1, Math.min(N, dpPlan(x.photos.length, DP.layout).length));
+    dpSizes(x.photos, DP.layout, span, spDayW(box, N, narrow, span)).forEach((px, i) => out.push(x.photos[i].url + '=w' + px));
     return out.length >= most;
   });
   return out.slice(0, most);
@@ -15087,7 +15662,7 @@ function waterwayPhotos(box, photos, reload) {
   const days = waterwayDays(photos);
   let n = 8;
   const draw = () => {
-    const N = dpCols(), narrow = box.clientWidth <= 700, shown = [];
+    const N = dpCols(), narrow = box.clientWidth <= 700, shown = [], bw = dpWide('ww', box.clientWidth);
     let first = true;
     const show = days.slice(0, n), rest = days.slice(n), restN = rest.reduce((a, x) => a + x.photos.length, 0);
     box.innerHTML = '<div class="sp-days" style="--n:' + (narrow ? 1 : N) + '">' + show.map((x, di) => {
@@ -15098,7 +15673,7 @@ function waterwayPhotos(box, photos, reload) {
       const html = '<div class="sp-day"' + (narrow ? '' : ' style="grid-column:span ' + span + '"') + '><div class="sp-day-head"><span class="sp-cal"><small>' + parts.wd + '</small><b>' + parts.day + '</b></span>' +
         '<div class="grow"><b>' + (dated ? esc(dateLabel(x.date)) : 'No date') + '</b><small>' + sitePlural(x.photos.length, 'photo') + (by.length ? ' · ' + esc(by.join(', ')) : '') + '</small></div>' +
         '<button type="button" class="btn ghost sm icon" data-dzip="' + di + '" title="Download the photos of this day" aria-label="Download the photos of this day">' + ic('download') + '</button></div>' +
-        '<div class="pg-pics" style="' + dpSizeStyle() + '">' + dpCollage(items, DP.layout, first, span) + '</div></div>';
+        '<div class="pg-pics" style="' + dpSizeStyle() + '">' + dpCollage(items, DP.layout, first, span, spDayW(bw, N, narrow, span)) + '</div></div>';
       first = false;
       return html;
     }).join('') + '</div>' +
@@ -15121,9 +15696,10 @@ function waterwayPhotos(box, photos, reload) {
 
 /* ---------------- one site ---------------- */
 async function sitePage(el, abbrIn, siteIn) {
-  el.innerHTML = '<div class="card"><div class="skel" style="height:420px"></div></div>';
+  const here = skelSoon(el, '<div class="card"><div class="skel" style="height:420px"></div></div>');
   const abbr = seesAll() ? abbrIn : S.me.abbr;
-  const d = await siteData(abbr, siteIn);
+  let d;
+  try { d = await siteData(abbr, siteIn); } finally { here(); }
   if (!document.body.contains(el)) return;
   const key = siteKey(d.abbr, d.site);
   const open = SITES.open[key] || (SITES.open[key] = {});
@@ -15165,6 +15741,8 @@ async function sitePage(el, abbrIn, siteIn) {
        half the width, so two fit in a line, as two columns of a collage do. A day with more photos takes
        more columns. On a phone every day takes the full width. */
     const N = page._ncol, narrow = page.clientWidth <= 700;
+    /* how wide the days of a waterway card are: measured once the page has been drawn, worked out before */
+    const dBox = dpWide('site', ($('.sp-days', body) || {}).clientWidth || (page.clientWidth > 200 ? page.clientWidth - (innerWidth <= 960 ? 26 : 46) : 0));
     body.innerHTML = (withPhotos.length ? withPhotos.map((g, gi) => {
       const w = g.w, n = Math.max(SITE_FIRST_DAYS, open[g.key] || 0), days = g.days.slice(0, n), rest = g.days.slice(n);
       const restN = rest.reduce((a, x) => a + x.photos.length, 0);
@@ -15186,7 +15764,7 @@ async function sitePage(el, abbrIn, siteIn) {
             '<div class="grow"><b title="' + (dated ? esc(parts.long + ', ' + dateLabel(x.date)) : 'No date') + '">' + (dated ? esc(dateLabel(x.date)) : 'No date') + '</b><small>' + sitePlural(x.photos.length, 'photo') + (by.length ? ' · ' + esc(by.join(', ')) : '') + '</small></div>' +
             (dated && seesAll() ? '<a class="btn ghost sm icon" href="#/daily/' + x.date + '" title="Open this day in Daily photos" aria-label="Open this day in Daily photos">' + ic('calendar') + '</a>' : '') +
             '<button type="button" class="btn ghost sm icon" data-dzip="' + gi + ':' + di + '" title="Download the photos of this day" aria-label="Download the photos of this day">' + ic('download') + '</button></div>' +
-            '<div class="pg-pics" style="' + dpSizeStyle() + '">' + dpCollage(items, DP.layout, first, span) + '</div></div>';
+            '<div class="pg-pics" style="' + dpSizeStyle() + '">' + dpCollage(items, DP.layout, first, span, spDayW(dBox, N, narrow, span)) + '</div></div>';
           first = false;
           return html;
         }).join('') + '</div>' +
