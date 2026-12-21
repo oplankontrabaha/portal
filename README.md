@@ -4,7 +4,7 @@ One app for every Oplan Kontra Baha report. Regional Offices and District Engine
 
 - **Output & Sketch**: report the volume dredged and paint the cleaned stretches on the map.
 - **Photo Desk**: upload field photos. The date and location come from the camera, or the office enters the date and pins the spot.
-- **Register Waterway**: trace a new waterway or an extension. It goes to an administrator for approval.
+- **Register Waterway**: trace a new waterway or an extension, in one line or in several separate segments (click the last point again to end a segment, then click where the next one starts). It goes to an administrator for approval.
 - Open the **24/7 Flood Report**, which is linked for now and not yet merged into the app.
 
 **Administrators** (the OKB Secretariat, the **OKB Task Force** and the **Bureau of Equipment**) see every region and can enter targets, correct or delete entries, see the photos uploaded each day, and approve registrations. They also see, and can decide on, the requests that still wait in the **Registration Portal**.
@@ -150,7 +150,7 @@ Administrators are: e-mails in `ADMIN_EMAILS` (the Secretariat), and accounts of
 **Since version 1.4 the e-mailed code is switched off.** Offices sign in with their office and a password. The e-mail is still registered (notices go there); checking it with a code comes back later.
 
 1. **Register office**: choose the region and then the Regional Office or DEO, from the PGD's "DPWH DEOs" tab.
-2. Type the **official @dpwh.gov.ph e-mail** and **create a password** (at least 8 characters, with letters and numbers).
+2. Type the **official @dpwh.gov.ph e-mail** and **create a password** (at least 4 characters; letters are not required, so a 4-digit PIN is enough).
 3. Enter the focal person, designation and mobile number.
 4. Attach the **scanned memorandum** to the Task Force Commander that names that e-mail (PDF, JPG or PNG, up to 10 MB). A sample text is in the app.
 5. An administrator opens the memo in **Admin console ▸ Registrations** and approves or rejects it. The office gets an e-mail either way.
