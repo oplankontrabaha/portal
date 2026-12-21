@@ -4238,7 +4238,22 @@ function dropSaved() {
 /* ---------------- region figures: shown at once, refreshed quietly ---------------- */
 const INFLIGHT = {};
 function wantedRegion() { return seesAll() ? (S.regionAbbr || 'ALL') : S.me.abbr; }
-function savedRegion() { return !!(S.region && S.region.abbr === wantedRegion()); }
+/* The regions read in this visit (shown before, or read ahead by the line of requests), by their
+   abbreviation. A pill at the top of Home, Waterways, Sites or Targets then shows its region in
+   the same instant: nothing is read from the device first, so not even a placeholder is drawn.
+   Emptied whenever something was saved or "Reload data" was pressed (dropPre); a reply that was
+   asked for before that is not kept (REGIONS_CUT counts the times). */
+const REGIONS = {};
+let REGIONS_CUT = 0;
+function regionKeep(d) { if (d && typeof d.abbr === 'string' && Array.isArray(d.waterways)) REGIONS[d.abbr] = d; }
+function regionKept(want) { const d = REGIONS[want]; return d && d.abbr === want ? d : null; }
+function savedRegion() {
+  const want = wantedRegion();
+  if (S.region && S.region.abbr === want) return true;
+  const kept = regionKept(want);
+  if (kept) S.region = kept;
+  return !!kept;
+}
 function regionSig(d) {
   const t = d.totals || {};
   return [d.version, d.waterways.length, t.planned, t.accomplished, t.photos, t.avgPercent, t.completed,
@@ -4247,11 +4262,12 @@ function regionSig(d) {
 function fetchRegion(want) {
   const k = 'region:' + want;
   if (INFLIGHT[k]) return INFLIGHT[k];
-  const owner = ownerKey();
+  const owner = ownerKey(), cut = REGIONS_CUT;
   const p = api('regionData', { abbr: seesAll() && want !== 'ALL' ? want : '' }).then(d => {
     d._at = Date.now();
     if (ownerKey() === owner) {
       if (wantedRegion() === want) S.region = d;
+      if (REGIONS_CUT === cut) regionKeep(d);             // not a reply asked for before something was saved
       savedPut(k, d);
     }
     return d;
@@ -4276,10 +4292,17 @@ async function getRegion(force) {
     return mem;
   }
   if (!force) {
+    const kept = regionKept(want);
+    if (kept) {
+      S.region = kept;
+      if (Date.now() - (kept._at || 0) > 180000) refreshRegion();
+      return kept;
+    }
     const hit = await savedGet('region:' + want);
     if (hit && wantedRegion() === want && hit.d && hit.d.abbr === want) {
       hit.d._at = hit.t;
       S.region = hit.d;
+      regionKeep(hit.d);
       if (Date.now() - hit.t > 45000) refreshRegion();
       return hit.d;
     }
@@ -4378,6 +4401,8 @@ function cachedApi(fn, args, maxAge, opts) {
    marked old. An old copy still opens at once; the server is asked again behind it, and the line
    of requests reads them all again a moment later. forget = 'all' (signing out) keeps nothing. */
 function dropPre(forget) {
+  REGIONS_CUT++;
+  Object.keys(REGIONS).forEach(k => { delete REGIONS[k]; });
   Object.keys(PRE).forEach(k => {
     const e = PRE[k];
     if (forget !== 'all' && PRE_KEEP.test(k) && e.d !== undefined) PRE[k] = { d: e.d, at: e.at, old: true };
@@ -4473,6 +4498,7 @@ const AH_KIND = {
     at: j => (S.region && S.region.abbr === j.abbr ? S.region._at || 0 : 0),
     put: (j, d) => {
       d._at = Date.now();
+      regionKeep(d);
       if (wantedRegion() === j.abbr) {
         const before = S.region && S.region.abbr === j.abbr ? regionSig(S.region) : null;
         S.region = d;
@@ -4482,6 +4508,7 @@ const AH_KIND = {
     },
     same: (j, d) => {
       d._at = Date.now();
+      regionKeep(d);
       if (wantedRegion() === j.abbr && !S.region) S.region = d;
       if (seesAll() && j.abbr !== 'ALL') PRE[preKey('regionData', { abbr: j.abbr })] = { d: d, at: Date.now() };
     }
@@ -4516,10 +4543,14 @@ function ahFresh(j, ms) {
 async function regionWhole() {
   const want = seesAll() ? 'ALL' : S.me.abbr;
   if (wantedRegion() === want) return getRegion();
+  const kept = regionKept(want);
+  if (kept) return kept;
   const hit = await savedGet('region:' + want);
-  if (hit && hit.d && hit.d.abbr === want && Date.now() - hit.t < 86400000) return hit.d;
+  if (hit && hit.d && hit.d.abbr === want && Date.now() - hit.t < 86400000) { if (!hit.d._at) hit.d._at = hit.t; regionKeep(hit.d); return hit.d; }
+  const cut = REGIONS_CUT;
   const d = await api('regionData', { abbr: '' });
   d._at = Date.now();
+  if (REGIONS_CUT === cut) regionKeep(d);
   savedPut('region:' + want, d);
   return d;
 }
