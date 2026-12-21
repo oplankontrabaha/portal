@@ -4307,6 +4307,20 @@ function cachedApi(fn, args, maxAge, opts) {
   /* opts.redrawIf: read ahead for another page; a newer copy redraws only while that page is open.
      opts.bg: asked in the background (warm-up): the page on screen is not redrawn for it. */
   const mayRedraw = (bg, seq) => (opts && opts.redrawIf ? opts.redrawIf() : !bg && seq === ROUTE_SEQ);
+  /* Read ahead for another page (the pointer on a link, the cards of a list, the pictures of the
+     pages likely to be opened next): a copy on hand is taken as it is. A newer one comes with the
+     line of requests (one request for many), never by a request of its own: a list of forty cards
+     would otherwise send forty requests at the same moment, each a few seconds of the server.
+     Only the page that shows a copy asks for a newer one behind it. (A server one version behind
+     has no such line: there each is asked for as before.) */
+  const lined = !!(opts && opts.redrawIf) && (fn === 'waterway' || fn === 'sitePhotos') && !AHEAD.noBatch;
+  const viaLine = d => {
+    const n = d && Array.isArray(d.photos) ? d.photos.length : Array.isArray(d) ? d.length : 0;
+    const j = ahPre(fn, args, fn === 'waterway' ? 6 + n * 0.3 : 2 + n * 0.41);
+    j.heavy = true;
+    if (fn === 'waterway') j.ww = norm(args.name);
+    aheadWant([j]);
+  };
   const fetchNow = () => {
     const p = api(fn, args).then(d => {
       if (ownerKey() === owner && PRE[k] && PRE[k].p === p) { PRE[k] = { d: d, at: Date.now() }; savedPut('pre:' + k, d); }
@@ -4321,13 +4335,14 @@ function cachedApi(fn, args, maxAge, opts) {
   /* maxAge 0: a Refresh button — skip every kept copy and ask the server */
   if (hit && hit.d !== undefined && maxAge !== 0 && !hit.old && Date.now() - hit.at < (maxAge || 300000)) {
     /* shown at once; past a minute old, a newer copy is asked for the next visit */
-    if (!hit.p && Date.now() - hit.at > 60000) fetchNow().catch(() => {});
+    if (!hit.p && Date.now() - hit.at > 60000) { if (lined) viaLine(hit.d); else fetchNow().catch(() => {}); }
     return Promise.resolve(hit.d);
   }
   /* older than wanted (up to a day), or kept after something was saved (old): shown at once all
      the same, and the page quietly redraws when the fresh copy comes in and differs. Nothing
      that is on hand makes anyone wait. */
   if (hit && hit.d !== undefined && maxAge !== 0 && (hit.old || Date.now() - hit.at < 86400000)) {
+    if (lined && !hit.p) { viaLine(hit.d); return Promise.resolve(hit.d); }
     const fresh = hit.p || fetchNow(), seq = ROUTE_SEQ, bg = !!(opts && opts.bg), old = hit.d;
     fresh.then(d => {
       if (!mayRedraw(bg, seq) || S.viewTouched || ownerKey() !== owner) return;
@@ -4410,8 +4425,11 @@ function dropPre(forget) {
    ===================================================================== */
 const AH_FRESH = 600000;          // on hand and read less than 10 minutes ago: not asked for again by the line
 const AH_EVERY = 1200000;         // while someone is at work, everything is read again every 20 minutes
-const AH_WEIGHT = 1500;           // the replies of one request, roughly, in KB
-const AH_CALLS = 300;             // the most reads in one request
+/* One request costs the server about 6 seconds before its first reply (it opens the list of
+   photos and the tab of coordinates once) and a few hundredths of a second for each waterway
+   after that: so few requests, each as full as the server takes (2,600 KB, 400 reads). */
+const AH_WEIGHT = 2300;           // the replies of one request, roughly, in KB
+const AH_CALLS = 380;             // the most reads in one request
 const AHEAD = { on: false, mode: '', again: '', cur: 0, run: 0, doneAt: 0, failAt: 0, noBatch: false, queue: [], jobs: {}, flying: {}, wait: {},
   soonT: 0, soonMode: '', seen: Date.now(), whole: null, picsRun: 0, picsAt: 0, log: [] };
 const AHEAD_SIG = new WeakMap();  // a reply on hand → its fingerprint from the server
@@ -4420,10 +4438,12 @@ const AHEAD_SIG = new WeakMap();  // a reply on hand → its fingerprint from th
 function ahPre(fn, args, w) { args = args || {}; return { id: preKey(fn, args), kind: 'pre', fn: fn, args: args, w: w || 5 }; }
 /* heavy: a page of its own (a waterway, a site, a day, a region). A server one version behind is
    asked for these only when they are not on hand; the lists of the tabs are small and stay fresh. */
-function ahWw(x) { return Object.assign(ahPre('waterway', { name: x.name, site: x.site || '' }, 9 + (x.photos || 0) * 0.45), { ww: norm(x.name), heavy: true }); }
-function ahSite(x) { return Object.assign(ahPre('sitePhotos', { abbr: x.abbr, site: x.site }, 2 + (x.photos || 0) * 0.45), { heavy: true }); }
+function ahWw(x) { return Object.assign(ahPre('waterway', { name: x.name, site: x.site || '' }, 6 + (x.photos || 0) * 0.3), { ww: norm(x.name), heavy: true }); }
+function ahSite(x) { return Object.assign(ahPre('sitePhotos', { abbr: x.abbr, site: x.site }, 2 + (x.photos || 0) * 0.41), { heavy: true }); }
 function ahRegion(abbr, n) { return { id: 'region:' + abbr, kind: 'region', heavy: true, abbr: abbr, fn: 'regionData', args: { abbr: seesAll() && abbr !== 'ALL' ? abbr : '' }, w: 6 + (n || 30) * 0.35 }; }
-function ahMap(abbr) { return { id: 'map:' + abbr, kind: 'map', heavy: true, abbr: abbr, fn: 'regionMap', args: { abbr: seesAll() && abbr !== 'ALL' ? abbr : '' }, w: abbr === 'ALL' ? 160 : 60 }; }
+/* slow: when no one asked for map lines in the last half hour the server draws them all again,
+   which takes most of a minute. They ride in a request of their own, so nothing else waits for that. */
+function ahMap(abbr) { return { id: 'map:' + abbr, kind: 'map', heavy: true, slow: true, abbr: abbr, fn: 'regionMap', args: { abbr: seesAll() && abbr !== 'ALL' ? abbr : '' }, w: abbr === 'ALL' ? 210 : 45 }; }
 function ahDay(date, n) { return { id: 'daily:' + date, kind: 'day', heavy: true, date: date, fn: 'adminDailyPhotos', args: { date: date }, w: 3 + (n || 0) * 0.45 }; }
 /* the other days of the date row of a day of Daily photos, nearest first */
 function ahDays(d) {
@@ -4622,15 +4642,15 @@ async function ahFill(mode, alive) {
   if (all) {
     const count = {}, want = wantedRegion(), regions = ((S.boot && S.boot.regions) || []).map(r => r.abbr);
     reg.waterways.forEach(w => { count[w.abbr] = (count[w.abbr] || 0) + 1; });
-    ['ALL'].concat(regions).forEach(a => {
-      if (a !== want) { add(ahRegion(a, a === 'ALL' ? reg.waterways.length : count[a] || 0)); add(ahMap(a)); }
-      if (admin) add(ahPre('adminTargets', { abbr: a === 'ALL' ? '' : a }, a === 'ALL' ? 120 : 6 + (count[a] || 0) * 0.3));
-    });
+    const each = ['ALL'].concat(regions);
+    each.forEach(a => { if (a !== want) add(ahRegion(a, a === 'ALL' ? reg.waterways.length : count[a] || 0)); });
     if (admin) {
+      each.forEach(a => add(ahPre('adminTargets', { abbr: a === 'ALL' ? '' : a }, a === 'ALL' ? 120 : 6 + (count[a] || 0) * 0.3)));
       ['APPROVED', 'REJECTED', 'ALL'].forEach(st => add(ahPre('adminRequests', { status: st }, 30)));
       ['ACTIVE', 'REJECTED', 'REVOKED', 'SUPERSEDED', 'ALL'].forEach(st => add(ahPre('adminRegistrations', { status: st }, 20)));
       regions.forEach(a => add(ahPre('places', { abbr: a }, 12)));
     }
+    each.forEach(a => { if (a !== want) add(ahMap(a)); });      // the map lines of every region: last (see ahMap)
   }
 }
 
@@ -4645,7 +4665,7 @@ async function ahHave(j) {
 /* the next request: as many reads from the front of the line as fit (first: the first request of
    a line is kept smaller, so that what is nearest at hand lands sooner) */
 async function ahNext(first) {
-  const most = first ? AH_WEIGHT * 0.45 : AH_WEIGHT;
+  const most = first ? AH_WEIGHT * 0.3 : AH_WEIGHT;
   const cand = AHEAD.queue.slice(0, AHEAD.noBatch ? 24 : AH_CALLS);
   const haves = await Promise.all(cand.map(ahHave));
   const out = [], skip = [], stale = [];
@@ -4664,7 +4684,7 @@ async function ahNext(first) {
       if (out.length >= 4) break;
     }
     const jw = h && h.sig ? Math.max(0.4, j.w * 0.05) : j.w;     // a reply the server will most likely call "same" is small
-    if (out.length && w + jw > most) break;
+    if (out.length && (w + jw > most || !!j.slow !== !!out[0].j.slow)) break;
     w += jw;
     out.push({ j: j, have: h });
   }
