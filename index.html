@@ -5716,8 +5716,21 @@ function officeReady(o) { return !!o && (o.status === 'ACTIVE' || pinsOn()); }
 /* a central office with PINs on: blank e-mail = the shared office PIN */
 function coEmailOk(v) { v = String(v || '').trim(); return EMAIL_RE.test(v) || (pinsOn() && v === ''); }
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+/* The password rule is the server's. From 22 Dec 2026 the server says the shortest password it takes
+   (app.pwMin = 4): any characters, letters not required, so a PIN of 4 digits is enough and an office may
+   keep a PIN. A server from before that (no pwMin) wants 8 characters with letters and numbers; the page
+   then says and checks exactly that, as before. */
+function pwMin() { const n = S.boot && S.boot.app ? Number(S.boot.app.pwMin) : 0; return n > 0 ? n : 0; }
+function pwWeak(pw) {            // '' when the password is long enough, otherwise what to tell the person
+  const min = pwMin(); pw = String(pw === null || pw === undefined ? '' : pw);
+  if (min) return pw.trim().length < min ? 'Use at least ' + min + ' characters. A ' + min + '-digit PIN is enough.' : '';
+  return pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw) ? 'Use at least 8 characters, with letters and numbers.' : '';
+}
+function pwHint() { const min = pwMin(); return min ? 'At least ' + min + ' characters. Numbers alone are fine, so a ' + min + '-digit PIN works.' : 'Letters and numbers, at least 8 characters.'; }
+function pwHolder() { return 'At least ' + (pwMin() || 8) + ' characters'; }
 function pwProblem(pw, email) {
-  if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Use a password of at least 8 characters, with letters and numbers.';
+  const weak = pwWeak(pw);
+  if (weak) return weak;
   if (pw.length > 100) return 'That password is too long.';
   if (email && pw.toLowerCase() === String(email).trim().toLowerCase()) return 'The password must not be the same as the e-mail.';
   return '';
@@ -6137,34 +6150,45 @@ function renderSignInPw(body) {
   draw();
 }
 
-/* After signing in with the office PIN: "Set your own password?" with Skip for now.
-   It is asked again at the next PIN sign-in until an own password is set. */
+/* After signing in with the office PIN: "Set your own password?"
+   · Skip for now: nothing changes; it is asked again at the next PIN sign-in.
+   · Keep this PIN (22 Dec 2026, with a server that says pwMin): the office keeps the PIN it was given as its
+     own; it is not asked again. (The same happens when that PIN is typed in the two boxes.)
+   · Save password: a PIN or password of its own; letters are not required. */
 function offerOwnPassword(pin) {
   if (!S.token || !S.me || $('#ownPwForm')) return;
+  const any = pwMin() > 0;
+  const save = async (mm, b, pw, kept) => {
+    $$('.modal-foot .btn', mm.el).forEach(x => { x.disabled = true; });
+    try {
+      const res = await api('setPassword', { current: pin, password: pw });
+      if (res && res.token) { S.token = res.token; S.expires = res.expires; saveSession(); }
+      S.me.hasPassword = true; S.me.pinDefault = false;
+      mm.close();
+      toast(kept ? 'The PIN stays as your password. You will not be asked again.' : 'Password saved. Use it next time you sign in.', 'ok');
+    } catch (err) { $$('.modal-foot .btn', mm.el).forEach(x => { x.disabled = false; }); toast(err.message, 'bad'); }
+    return false;
+  };
   const m = openModal({
     title: 'Set your own <em>password</em>?', icon: 'key', iconKind: 'orange',
-    sub: esc(S.me.officeShort) + ' signed in with an assigned 4-digit PIN. You can set a password of your own now, or keep the PIN for now.',
+    sub: esc(S.me.officeShort) + ' signed in with an assigned 4-digit PIN. ' +
+      (any ? 'You can keep that PIN, or set a PIN or password of your own.' : 'You can set a password of your own now, or keep the PIN for now.'),
     body: '<form id="ownPwForm" onsubmit="return false"><input type="text" name="username" autocomplete="username" value="' + esc(S.me.officeShort) + '" hidden>' +
-      '<div class="g2 grid" style="gap:10px"><div class="field"><label for="ownPw">New password</label><input class="input" id="ownPw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>' +
+      '<div class="g2 grid" style="gap:10px"><div class="field"><label for="ownPw">New ' + (any ? 'PIN or password' : 'password') + '</label><input class="input" id="ownPw" type="password" autocomplete="new-password" placeholder="' + pwHolder() + '"></div>' +
       '<div class="field"><label for="ownPw2">Type it again</label><input class="input" id="ownPw2" type="password" autocomplete="new-password"></div></div>' +
-      '<p class="tiny muted" style="margin:0">Letters and numbers, at least 8 characters. The PIN stops working once it is set. You can also do this later under <b>Account</b>.</p></form>',
+      '<p class="tiny muted" style="margin:0">' + (any
+        ? 'At least ' + pwMin() + ' characters. Numbers alone are fine, so a PIN of your own works. The assigned PIN stops working once a new one is saved.'
+        : 'Letters and numbers, at least 8 characters. The PIN stops working once it is set.') + ' You can also do this later under <b>Account</b>.</p></form>',
     actions: [
-      { label: 'Skip for now', kind: 'ghost', icon: 'clock' },
-      { label: 'Save password', kind: 'accent', icon: 'check', onClick: async (mm, b) => {
-        const a = $('#ownPw', mm.el).value, c = $('#ownPw2', mm.el).value;
-        if (a.length < 8 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) { toast('Use at least 8 characters, with letters and numbers.', 'bad'); $('#ownPw', mm.el).focus(); return false; }
-        if (a !== c) { toast('The two passwords do not match.', 'bad'); $('#ownPw2', mm.el).focus(); return false; }
-        b.disabled = true;
-        try {
-          const res = await api('setPassword', { current: pin, password: a });
-          if (res && res.token) { S.token = res.token; S.expires = res.expires; saveSession(); }
-          S.me.hasPassword = true; S.me.pinDefault = false;
-          mm.close();
-          toast('Password saved. Use it next time you sign in.', 'ok');
-        } catch (err) { b.disabled = false; toast(err.message, 'bad'); }
-        return false;
+      { label: 'Skip for now', kind: 'ghost', icon: 'clock' }
+    ].concat(any && pin ? [{ label: 'Keep this PIN', kind: 'ghost', icon: 'lock', id: 'ownPwKeep', onClick: (mm, b) => save(mm, b, pin, true) }] : [], [
+      { label: 'Save password', kind: 'accent', icon: 'check', id: 'ownPwSave', onClick: async (mm, b) => {
+        const a = $('#ownPw', mm.el).value, c = $('#ownPw2', mm.el).value, weak = pwWeak(a);
+        if (weak) { toast(weak, 'bad'); $('#ownPw', mm.el).focus(); return false; }
+        if (a !== c) { toast('The two ' + (any ? 'entries' : 'passwords') + ' do not match.', 'bad'); $('#ownPw2', mm.el).focus(); return false; }
+        return save(mm, b, a, any && a === pin);
       } }
-    ]
+    ])
   });
   setTimeout(() => { const f = $('#ownPw', m.el); if (f) f.focus(); }, 120);
 }
@@ -6390,8 +6414,8 @@ function renderRegister(preset) {
       '<div class="field"><label for="rgEmail">Official DPWH e-mail</label><div class="input-wrap">' + ic('mail') +
       '<input class="input" id="rgEmail" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' + (co ? 'you' : 'office') + '@' + esc(domain) + '" value="' + esc(RG.email) + '"></div>' +
       '<div class="hint">Must end with @' + esc(domain) + '. A personal Gmail cannot be used. Notices about this account are sent here.</div></div>' +
-      '<div class="g2 grid" style="gap:12px">' + pwBox('rgPw', 'Create a password', 'new-password', 'At least 8 characters') + pwBox('rgPw2', 'Type it again', 'new-password', '') + '</div>' +
-      '<div class="hint rg-pwhint">Letters and numbers, at least 8 characters. Keep it safe: once the registration is approved, ' +
+      '<div class="g2 grid" style="gap:12px">' + pwBox('rgPw', 'Create a password', 'new-password', pwHolder()) + pwBox('rgPw2', 'Type it again', 'new-password', '') + '</div>' +
+      '<div class="hint rg-pwhint">' + pwHint() + ' Keep it safe: once the registration is approved, ' +
       (co ? 'you sign in with your e-mail and this password.' : esc(o ? o.short : 'your office') + ' signs in with it.') + '</div>' +
       '<div class="row mt-16"><button type="button" class="btn ghost" id="rgBack">' + ic('back') + 'Back</button>' +
       '<button type="submit" class="btn primary right" id="rgNext">Next ' + ic('chev') + '</button></div></form>';
@@ -9732,9 +9756,9 @@ ROUTES.account = async el => {
       (me.accountId && me.hasPassword === false ? '' :
       '<form id="accPwForm" onsubmit="return false"><input type="text" name="username" autocomplete="username" value="' + esc(me.accountId && !central ? me.officeShort : me.email) + '" hidden>' +
       (codesOff() && me.hasPassword !== false ? '<div class="field"><label for="accPw0">Current password</label><input class="input" id="accPw0" type="password" autocomplete="current-password" placeholder="The password you signed in with"></div>' : '') +
-      '<div class="g2 grid" style="gap:10px"><div class="field"><label for="accPw">New password</label><input class="input" id="accPw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>' +
+      '<div class="g2 grid" style="gap:10px"><div class="field"><label for="accPw">New password</label><input class="input" id="accPw" type="password" autocomplete="new-password" placeholder="' + pwHolder() + '"></div>' +
       '<div class="field"><label for="accPw2">Type it again</label><input class="input" id="accPw2" type="password" autocomplete="new-password"></div></div>' +
-      '<p class="tiny muted" style="margin:0 0 10px">Use letters and numbers. Five wrong tries lock the password for 15 minutes' +
+      '<p class="tiny muted" style="margin:0 0 10px">' + (pwMin() ? 'At least ' + pwMin() + ' characters; numbers alone are fine. ' : 'Use letters and numbers. ') + 'Five wrong tries lock the password for 15 minutes' +
       (codesOff() ? '. Other devices signed in with the old password are signed out. Forgot it? Ask the OKB Secretariat to set a new one.' : '; a code by e-mail still works.') + '</p>' +
       '<button type="submit" class="btn primary" id="accPwSave">' + ic('check') + '<span>Save password</span></button></form>') + '</div>' : '') +
     ((!isAdmin() || me.accountId) && !me.username ? '<div class="card"><div class="card-head">' + tile('mail', '', 'sm') + '<div class="grow"><div class="h3">Changing the e-mail' + (central ? '' : ' or <em>focal person</em>') + '</div></div></div>' +
@@ -9748,7 +9772,7 @@ ROUTES.account = async el => {
     e.preventDefault();
     const a = $('#accPw', el).value, b = $('#accPw2', el).value, btn = $('#accPwSave', el), cur = $('#accPw0', el);
     if (cur && !cur.value) { toast('Type the current password first.', 'bad'); cur.focus(); return false; }
-    if (a.length < 8 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) { toast('Use at least 8 characters, with letters and numbers.', 'bad'); $('#accPw', el).focus(); return false; }
+    { const weak = pwWeak(a); if (weak) { toast(weak, 'bad'); $('#accPw', el).focus(); return false; } }
     if (a !== b) { toast('The two passwords do not match.', 'bad'); $('#accPw2', el).focus(); return false; }
     btn.disabled = true;
     try {
@@ -11749,16 +11773,17 @@ function acctUsernameFrom(short, office) {
   return whole.length >= 3 ? whole : '';
 }
 function acctPasswordProblem(pw, username) {
-  if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Use a password of at least 8 characters, with letters and numbers.';
+  const weak = pwWeak(pw);
+  if (weak) return weak;
   if (pw.length > 100) return 'That password is too long.';
   if (username && pw.toLowerCase() === username) return 'The password must not be the same as the username.';
   return '';
 }
 function acctPwField(id, value) {
   return '<div class="field"><label for="' + id + '">Password</label><div class="acct-pw"><div class="input-wrap">' + ic('key') +
-    '<input class="input acct-mono" id="' + id + '" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100" placeholder="At least 8 characters" value="' + esc(value || '') + '"></div>' +
+    '<input class="input acct-mono" id="' + id + '" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100" placeholder="' + pwHolder() + '" value="' + esc(value || '') + '"></div>' +
     '<button type="button" class="btn ghost" data-suggest="' + id + '" title="Fill in a password that is easy to read and to type">' + ic('dice') + '<span>Suggest</span></button></div>' +
-    '<div class="hint">Letters and numbers, at least 8 characters. You see it as you type so you can pass it on.</div></div>';
+    '<div class="hint">' + pwHint() + ' You see it as you type so you can pass it on.</div></div>';
 }
 function acctBindSuggest(root) {
   $$('[data-suggest]', root).forEach(b => {
