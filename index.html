@@ -464,16 +464,18 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 
 /* ---------- sketch ---------- */
 .sketch{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
-.map-tools{position:absolute;left:12px;top:12px;z-index:500;display:flex;flex-direction:column;gap:8px}
-.toolbar{display:flex;gap:4px;background:#fff;border-radius:16px;padding:5px;box-shadow:var(--sh-2)}
-.toolbar button{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border:0;border-radius:12px;background:transparent;font:700 13px var(--font);color:var(--muted);cursor:pointer;transition:all .3s var(--ease)}
+/* the tools never run past the map or under the layers button at its top right: on a narrow map
+   they go onto a second row */
+.map-tools{position:absolute;left:12px;top:12px;z-index:500;display:flex;flex-direction:column;gap:8px;max-width:calc(100% - 72px)}
+.toolbar{display:flex;flex-wrap:wrap;gap:4px;background:#fff;border-radius:16px;padding:5px;box-shadow:var(--sh-2)}
+.toolbar button{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border:0;border-radius:12px;background:transparent;font:700 13px var(--font);color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .3s var(--ease)}
 .toolbar button .ico{width:17px;height:17px}
 .toolbar button.on{background:var(--navy-900);color:#fff}
 .toolbar button.on.paint{background:linear-gradient(145deg,#FF8C4F,#E1521A)}
 .toolbar button[disabled]{opacity:.4;pointer-events:none}
 .map.painting{cursor:crosshair;touch-action:none}
 .strip{height:16px;border-radius:9px;overflow:hidden;background:#E7EDF7;display:block;width:100%}
-.mode-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:500;background:rgba(7,27,69,.88);color:#fff;font-size:13px;padding:8px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.mode-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:500;background:rgba(7,27,69,.88);color:#fff;font-size:13px;line-height:1.35;padding:8px 14px;border-radius:18px;width:max-content;max-width:calc(100% - 24px);text-align:center;pointer-events:none;transition:opacity .4s}
 .vol-preview{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#F6F9FE;border-radius:14px;padding:12px 14px;margin-bottom:14px}
 .vol-preview .num{font-size:30px}
 
@@ -551,7 +553,34 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 /* tracing: a pen, not a hand; the hand comes back only while the map is being dragged */
 #trMap.leaflet-container,#trMap .leaflet-grab{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 25l2.2-7.4L19.6 3.2a2.4 2.4 0 0 1 3.4 0l1.8 1.8a2.4 2.4 0 0 1 0 3.4L10.4 22.8z' fill='%23F26522' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16.4 6.4l5.2 5.2' stroke='%23fff' stroke-width='1.4'/%3E%3Cpath d='M3 25l2.2-7.4 5.2 5.2z' fill='%23071B45' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 3 25,crosshair}
 .leaflet-dragging #trMap.leaflet-grab,.leaflet-dragging #trMap .leaflet-grab{cursor:grabbing}
-#trMap.tr-done.leaflet-container,#trMap.tr-done .leaflet-grab{cursor:grab}
+/* a waterway traced in separate parts: the number of each segment just behind its first point,
+   and the list of the segments under the figures (both only when there is more than one) */
+.tr-no{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--navy-950);color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);font:800 12px/18px var(--font);text-align:center;white-space:nowrap;animation:vtxIn .35s var(--ease) both}
+.tr-segs{margin-top:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.tr-segs[hidden]{display:none}
+.tr-segs .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 14px 8px;background:#F6F9FE;border-bottom:1px solid var(--line-2)}
+.tr-segs .rows{max-height:236px;overflow:auto}
+.tr-seg{display:flex;align-items:center;gap:11px;padding:7px 8px 7px 12px;border-bottom:1px solid var(--line-2);cursor:pointer;transition:background .3s var(--ease)}
+.tr-seg:last-child{border-bottom:0}
+.tr-seg:hover,.tr-seg:focus-visible{background:var(--orange-50);outline:0}
+.tr-seg .no{flex:0 0 auto;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--navy-950);color:#fff;font:800 12px/24px var(--font);text-align:center}
+.tr-seg.off .no{background:#C5CFDF}
+.tr-seg .tx{flex:1 1 auto;min-width:0;font-size:14px;font-weight:700;color:var(--ink);line-height:1.25}
+.tr-seg .tx small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.tr-seg .tx small em,.tr-short{font-style:normal;font-weight:700;color:var(--warn)}
+.tr-seg .btn{flex:0 0 auto;color:var(--muted)}
+.tr-seg .btn:hover{color:var(--bad);border-color:#F3C4C4}
+.tr-how{margin:12px 0 0;padding:0 0 0 17px}
+.tr-how li{margin:4px 0}
+.tr-how b{font-weight:700;color:var(--ink)}
+/* the hint of the tracing map keeps clear of the zoom buttons at its bottom right: narrower in the
+   middle on a wide map, and set to the left on a phone */
+#trHint{max-width:calc(100% - 124px)}
+#trHint.flash{animation:trHintFlash 1.1s var(--ease) both}
+@keyframes trHintFlash{0%,22%{background:var(--orange-600);box-shadow:0 0 0 4px rgba(242,101,34,.28)}100%{background:rgba(7,27,69,.88);box-shadow:0 0 0 0 rgba(242,101,34,0)}}
+@media(max-width:700px){
+  #trHint{left:12px;transform:none;max-width:calc(100% - 70px);text-align:left}
+}
 @keyframes vtxIn{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
 
 /* ---------- data tables that sort (Targets, Daily photos, Simple view lists) ---------- */
@@ -1620,6 +1649,18 @@ body.classic .toolbar button .ico{width:13px;height:13px}
 body.classic .toolbar button:hover{background:#E5F3FB;border-color:#70C0E7}
 body.classic .toolbar button.on,body.classic .toolbar button.on.paint{background:#CCE8FF;border-color:#26A0DA;color:#000}
 body.classic .mode-hint{border-radius:0;background:#FFFFE1;color:#000;border:1px solid #707070;font-size:12px;padding:3px 8px;bottom:8px}
+body.classic .tr-no{border-radius:0;border:1px solid #fff;background:#000080;font:700 11px/18px Tahoma,Arial,sans-serif;min-width:20px;height:20px;box-shadow:none;animation:none}
+body.classic .tr-segs{border-radius:0;border:1px solid #A0A0A0;margin-top:8px}
+body.classic .tr-segs .hd{background:#F0F0F0;padding:3px 8px;border-bottom:1px solid #A0A0A0}
+body.classic .tr-seg{padding:3px 4px 3px 8px;gap:8px;border-bottom:1px solid #E0E0E0}
+body.classic .tr-seg:hover,body.classic .tr-seg:focus-visible{background:#E5F3FB}
+body.classic .tr-seg .no{border-radius:0;background:#000080;font:700 11px/18px Tahoma,Arial,sans-serif;min-width:20px;height:18px;padding:0 5px}
+body.classic .tr-seg.off .no{background:#A0A0A0}
+body.classic .tr-seg .tx{font:12px Tahoma,Arial,sans-serif;color:#000}
+body.classic .tr-seg .tx small{font-size:11px;color:#444}
+body.classic #trHint.flash{animation:none}
+body.classic .tr-how{margin-top:6px}
+body.classic .tr-how li{margin:2px 0}
 body.classic .strip{border-radius:0;border:1px solid #A0A0A0;height:14px}
 body.classic .vol-preview{border-radius:0;background:#FFFFE1;border:1px solid #C9C28A;padding:5px 8px;margin-bottom:8px;gap:6px}
 body.classic .vol-preview .num{font-size:16px}
@@ -10576,6 +10617,10 @@ function blobToBase64(blob) {
    Trace a new waterway (or an extension) by tapping along it. The line
    is saved as points every 20 m, like the rest of the SSOT, and waits
    for the Secretariat's approval.
+   A waterway that is not one continuous line is traced in separate
+   parts: clicking the last point again ends a segment, and the next
+   click anywhere else starts another one. Each is saved under its own
+   segment number, so the maps never join them.
    ===================================================================== */
 
 /* An unfinished tracing is kept on this device (per office), so a reload, a
@@ -10593,7 +10638,33 @@ ROUTES.register = async (el, args) => {
   const isExt = args[0] === 'extend';
   /* /register/map/<name>/<site>/<region>: the line of a waterway already in the OKB list (from Unmapped waterways) */
   const isMap = args[0] === 'map' && !!args[1];
-  const T = { mode: isExt ? 'EXTENSION' : 'NEW', segs: [[]], parent: null, parentPts: [], places: null, abbr: '', form: {}, cid: '', snap: '' };
+  /* T.segs: one list of clicked points for each segment, in the order they were traced. The last one is
+     the segment being drawn. T.done: that last segment was ended (its last point was clicked again),
+     so the next click on the map starts another segment somewhere else. */
+  const T = { mode: isExt ? 'EXTENSION' : 'NEW', segs: [[]], done: false, parent: null, parentPts: [], places: null, abbr: '', form: {}, cid: '', snap: '' };
+  const ended = () => !!T.done && T.segs[T.segs.length - 1].length > 1;
+  /* The number of each segment: 1, 2, 3 … for those with two points or more (the ones that are sent),
+     in the order they were traced. The segment being started, with its first point only, shows the
+     number it will get; a lone point left anywhere else has none (0). */
+  const segNumbers = () => {
+    let k = 0;
+    return T.segs.map((seg, si) => (seg.length > 1 ? ++k : seg.length === 1 && si === T.segs.length - 1 ? k + 1 : 0));
+  };
+  /* After points were removed: a segment left with no point goes (the page always keeps one list to
+     draw into). When it was the last one, the segment before it is the last again, as it was: ended.
+     A last segment down to one point is being drawn, not ended. */
+  const dropEmpty = () => {
+    let lastWent = false;
+    for (let i = T.segs.length - 1; i >= 0; i--) {
+      if (T.segs[i].length) continue;
+      if (i === T.segs.length - 1) lastWent = true;
+      T.segs.splice(i, 1);
+    }
+    if (!T.segs.length) { T.segs = [[]]; T.done = false; return; }
+    const last = T.segs[T.segs.length - 1];
+    if (lastWent) T.done = last.length > 1;
+    else if (last.length < 2) T.done = false;
+  };
   /* Curve is on unless this device turned it off */
   T.curve = (() => { try { return localStorage.getItem('okb-tr-curve') !== '0'; } catch (e) { return true; } })();
   /* metres between the points saved along the line (the "Point Interval" of the original Registration Portal) */
@@ -10617,8 +10688,12 @@ ROUTES.register = async (el, args) => {
   })();
   if (draft) {
     T.mode = draft.mode === 'EXTENSION' ? 'EXTENSION' : 'NEW';
-    T.segs = draft.segs.map(seg => seg.map(p => ({ lat: +p[0], lng: +p[1] })));
+    const kept = draft.segs.filter(Array.isArray);
+    T.segs = kept.map(seg => seg.map(p => ({ lat: +p[0], lng: +p[1] }))).filter(seg => seg.length);
     if (!T.segs.length) T.segs = [[]];
+    /* the last segment comes back as it was left: ended, or still being drawn. (A tracing kept by an
+       earlier version ends with an empty list when "New stretch" had been pressed: the one before it was ended.) */
+    T.done = (!!draft.done || (kept.length > 1 && !kept[kept.length - 1].length)) && T.segs[T.segs.length - 1].length > 1;
     T.form = draft.form || {};
     if (admin && draft.abbr) T.abbr = draft.abbr;
     if (draft.gap >= 5 && draft.gap <= 100) T.gap = draft.gap;
@@ -10638,7 +10713,7 @@ ROUTES.register = async (el, args) => {
     try {
       localStorage.setItem(traceDraftKey(), JSON.stringify({
         t: Date.now(), mode: T.mode, abbr: T.abbr, form: T.form, parent: T.parent ? { name: T.parent.name, site: T.parent.site } : null,
-        segs: T.segs.map(seg => seg.map(p => [+p.lat.toFixed(7), +p.lng.toFixed(7)])), gap: T.gap
+        segs: T.segs.map(seg => seg.map(p => [+p.lat.toFixed(7), +p.lng.toFixed(7)])), done: ended(), gap: T.gap
       }));
     } catch (e) { /* no room: the tracing still lives on this page */ }
   }, 400);
@@ -10659,7 +10734,7 @@ ROUTES.register = async (el, args) => {
       '<div class="card pad-0" style="position:relative"><div class="map tall" id="trMap"></div>' +
         '<div class="map-tools"><div class="toolbar">' +
           '<button id="trUndo" title="Remove the last point (or right-click the map)">' + ic('undo') + '<span>Undo</span></button>' +
-          '<button id="trNew" title="Start a separate stretch">' + ic('spline') + '<span>New stretch</span></button>' +
+          '<button id="trNew" title="End this segment and trace another part somewhere else">' + ic('spline') + '<span>New segment</span></button>' +
           '<button id="trCurve" title="Curve the line smoothly through your points">' + ic('curve') + '<span>Curve</span></button>' +
           '<button id="trClear" title="Remove the tracing">' + ic('trash') + '<span>Clear</span></button>' +
           '<button id="trLocate" title="Go to my location">' + ic('locate') + '<span>Me</span></button>' +
@@ -10670,10 +10745,15 @@ ROUTES.register = async (el, args) => {
           '<div class="seg tr-gap" id="trGap">' + [10, 15, 20, 25, 50].map(v => '<button data-g="' + v + '">' + v + ' m</button>').join('') + '<button data-g="custom">Custom</button></div>' +
           '<input class="input mt-8" id="trGapCustom" type="number" min="5" max="100" step="1" inputmode="numeric" placeholder="Metres between points, 5 to 100" hidden></div>' +
           '<div class="stat-row mt-16" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
-          statBox('Length', '<span id="trLen">0</span>', 'm') + statBox('Stretches', '<span id="trSegs">0</span>', '') + statBox('Saved points', '<span id="trPts">0</span>', '') + '</div>' +
+          statBox('Length', '<span id="trLen">0</span>', 'm') + statBox('Segments', '<span id="trSegs">0</span>', '') + statBox('Saved points', '<span id="trPts">0</span>', '') + '</div>' +
+          '<div class="tr-segs" id="trSegList" hidden></div>' +
           '<button class="btn accent block mt-16" id="trSubmit" disabled>' + ic('send') + 'Send for approval</button>' +
-          '<p class="tiny muted mt-8"><span id="trGapNote"></span> Click the last point to finish the line. ' +
-          'To add a point in between two points, click the <b>+</b> halfway between them (or drag it). Right-click the map to undo the last point; right-click a point to remove that one (long-press on a phone).</p></div>' +
+          '<ul class="tr-how tiny muted">' +
+            '<li><span id="trGapNote"></span></li>' +
+            '<li><b>To end a segment,</b> click its last point again.</li>' +
+            '<li><b>Not one continuous line?</b> After ending a segment, click where the next part starts and trace it. Each part is saved as its own segment of the same waterway.</li>' +
+            '<li><b>To fix a line,</b> click the <b>+</b> between two points to add one (or drag it), drag a point to move it, or right-click a point to remove it. Right-click the map to undo (long-press on a phone).</li>' +
+          '</ul></div>' +
       '</div></div>';
 
   /* ---------- form ---------- */
@@ -10682,7 +10762,7 @@ ROUTES.register = async (el, args) => {
     $$('#trMode button', el).forEach(b => b.classList.toggle('on', b.dataset.m === T.mode));
     if (T.mode === 'EXTENSION') {
       form.innerHTML = '<div class="card-head">' + tile('spline', '', 'sm') + '<div class="grow"><div class="h3">Extend a <em>waterway</em></div>' +
-        '<div class="small muted">The new stretch is added to the waterway already in the SSOT.</div></div></div>' +
+        '<div class="small muted">What you trace is added to the waterway already in the SSOT, as new segments.</div></div></div>' +
         '<div class="field"><label for="trParent">Waterway to extend</label><select class="input" id="trParent"><option value="">Choose…</option>' +
         waterways.map((w, i) => '<option value="' + i + '"' + (T.parent && T.parent.name === w.name && T.parent.site === w.site ? ' selected' : '') + '>' + esc(w.name) + ' · ' + esc(w.site) + '</option>').join('') + '</select></div>' +
         '<div class="field"><label for="trRem">Remarks (optional)</label><textarea class="input" id="trRem" maxlength="500" placeholder="e.g. Upstream section added in Phase 2">' + esc(T.form.trRem || '') + '</textarea></div>';
@@ -10763,7 +10843,9 @@ ROUTES.register = async (el, args) => {
   /* ---------- map ---------- */
   let map, layer = null;
   try {
-    map = await makeMap($('#trMap', el), { maxZoom: 21 });
+    /* No zoom on a double-click here: the two clicks already mean something (a point, then the end of
+       its segment), and a double-click on a point would otherwise jump the map closer. */
+    map = await makeMap($('#trMap', el), { maxZoom: 21, doubleClickZoom: false });
     layer = L.layerGroup().addTo(map);
     /* the tracing tools sit at the top left: the zoom buttons go to the bottom right */
     if (map.zoomControl) map.zoomControl.setPosition('bottomright');
@@ -10801,9 +10883,11 @@ ROUTES.register = async (el, args) => {
   const midIcon = L.divIcon({ className: '', html: '<div class="vtx-mid"></div>', iconSize: [20, 20], iconAnchor: [10, 10] });
   const vertexLast = L.divIcon({ className: '', html: '<div class="vtx new last"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
   const vertexEnd = L.divIcon({ className: '', html: '<div class="vtx end last"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+  /* the number of a segment, (ox, oy) pixels from its first point */
+  const noIcon = (n, ox, oy) => L.divIcon({ className: '', html: '<div class="tr-no">' + n + '</div>', iconSize: [22, 22], iconAnchor: [11 - ox, 11 - oy] });
   const dotLayer = L.canvas({ padding: .3 });
   let lines = [];
-  /* redraw only the lines of one stretch while a point is being dragged */
+  /* redraw only the lines of one segment while a point is being dragged */
   const refreshLine = si => {
     const ll = tracePath(T.segs[si], T.curve).map(p => [p.lat, p.lng]);
     (lines[si] || []).forEach(l => l.setLatLngs(ll));
@@ -10838,9 +10922,12 @@ ROUTES.register = async (el, args) => {
       if (fit) { const b = pg.getBounds(); if (b.isValid()) map.fitBounds(b, { padding: [40, 40], maxZoom: 17 }); }
     }
     const zoom = map.getZoom();
+    const nos = segNumbers(), many = T.segs.filter(seg => seg.length).length > 1, fin = ended();
     T.segs.forEach((seg, si) => {
+      let path = null;
       if (seg.length > 1) {
-        const path = tracePath(seg, T.curve), ll = path.map(p => [p.lat, p.lng]);
+        path = tracePath(seg, T.curve);
+        const ll = path.map(p => [p.lat, p.lng]);
         lines[si] = [
           L.polyline(ll, { color: '#071B45', weight: 9, opacity: .5, interactive: false }).addTo(layer),
           L.polyline(ll, { color: '#F26522', weight: 5, interactive: false }).addTo(layer)
@@ -10867,24 +10954,36 @@ ROUTES.register = async (el, args) => {
           h.on('dragend', () => { drawMap(); hintNow(); setTimeout(() => { dragged = false; }, 50); });
         });
       }
+      /* its number, just behind its first point: on the side the line does not leave from */
+      if (many && nos[si]) {
+        const a = map.latLngToContainerPoint([seg[0].lat, seg[0].lng]);
+        let ux = -.7071, uy = -.7071;
+        if (path) {
+          let b = a;
+          for (let j = 1; j < path.length; j++) { b = map.latLngToContainerPoint([path[j].lat, path[j].lng]); if (b.distanceTo(a) >= 12) break; }
+          const d = b.distanceTo(a);
+          if (d > 1) { ux = (a.x - b.x) / d; uy = (a.y - b.y) / d; }
+        }
+        L.marker([seg[0].lat, seg[0].lng], { icon: noIcon(nos[si], Math.round(ux * 21), Math.round(uy * 21)), interactive: false, keyboard: false, zIndexOffset: -150 }).addTo(layer);
+      }
       seg.forEach((p, pi) => {
         const last = si === T.segs.length - 1 && pi === seg.length - 1;
         const ends = last && seg.length > 1;
-        const icon = ends && T.done ? vertexEnd : ends ? vertexLast : last ? vertexNew : vertexIcon;
+        const icon = ends && fin ? vertexEnd : ends ? vertexLast : last ? vertexNew : vertexIcon;
         const mk = L.marker([p.lat, p.lng], { icon: icon, draggable: true, zIndexOffset: ends ? 200 : 0,
-          title: ends ? (T.done ? 'Click to keep drawing from here' : 'Click to finish the line here') + ' · drag to move · right-click to remove' : 'Drag to move · right-click to remove' }).addTo(layer);
-        if (ends) mk.on('click', () => { T.done = !T.done; dropBand(); drawMap(); hintNow(); });
+          title: (ends ? (fin ? 'Click to keep drawing this segment · ' : 'Click again to end the segment here · ') : '') + 'Drag to move · right-click to remove' }).addTo(layer);
+        if (ends) mk.on('click', toggleEnd);
         mk.on('drag', ev => { const q = ev.target.getLatLng(); T.segs[si][pi] = { lat: q.lat, lng: q.lng }; refreshLine(si); });
         mk.on('dragend', ev => { const ll = ev.target.getLatLng(); T.segs[si][pi] = { lat: ll.lat, lng: ll.lng }; drawMap(); });
         mk.on('contextmenu', ev => {
           if (ev.originalEvent) L.DomEvent.preventDefault(ev.originalEvent);
           T.segs[si].splice(pi, 1);
-          if (!T.segs[si].length && T.segs.length > 1) T.segs.splice(si, 1);
+          dropEmpty();
           dropBand(); drawMap(); hintNow();
         });
       });
     });
-    $('#trMap', el).classList.toggle('tr-done', !!T.done);
+    $('#trMap', el).classList.toggle('tr-done', fin);
     updateStats();
     keepDraft();
   }
@@ -10896,34 +10995,63 @@ ROUTES.register = async (el, args) => {
   const hintNow = () => {
     const seg = T.segs[T.segs.length - 1], n = seg.length, h = $('#trHint', el);
     if (!h) return;
-    h.textContent = T.done ? 'Line finished · ' + n + ' points. Click its last point to keep drawing, or New stretch for another part.'
+    const k = T.segs.filter(x => x.length > 1).length, many = T.segs.length > 1, fin = ended();
+    h.textContent = fin ? (many ? 'Segment ' + k + ' ended' : 'Line ended') + ' · a click anywhere else starts ' + (many ? 'segment ' + (k + 1) : 'another segment')
       : n === 0 ? 'Click along the waterway, from one end to the other'
-      : n === 1 ? 'First point placed. Click the next point along the waterway.'
-      : n < 4 ? n + ' points · click the last point when you reach the end'
-      : 'Tip: click the last point to finish · right-click the map to undo';
-    h.style.opacity = !T.done && n >= 7 ? 0 : 1;
+      : n === 1 ? (many ? 'Segment ' + (k + 1) + ' started · click its next point, or right-click to undo' : 'First point placed. Click the next point along the waterway.')
+      : n < 4 ? n + ' points · click the last point again to end ' + (many ? 'this segment' : 'the line')
+      : 'Tip: click the last point again to end ' + (many ? 'the segment' : 'the line') + ' · right-click the map to undo';
+    h.style.opacity = !fin && n >= 7 ? 0 : 1;
+  };
+  /* The hint lights up for a moment when a segment ends or another one starts. (A notice at the
+     bottom of the screen would lie over the map and take the very click it asks for.) */
+  const hintFlash = () => {
+    const h = $('#trHint', el);
+    if (!h) return;
+    h.classList.remove('flash');
+    void h.offsetWidth;
+    h.classList.add('flash');
+  };
+  /* How close to the last point a click still counts as "the same point": a little past the edge of
+     the point for a mouse, a fingertip on a touch screen. */
+  const nearPx = e => {
+    const t = e && e.originalEvent && e.originalEvent.pointerType;
+    const finger = t ? t === 'touch' : !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+    return finger ? 24 : 11;
   };
   map.on('click', e => {
-    if (T.done) { hintNow(); return; }               // finished: a click on the map adds nothing
-    const seg = T.segs[T.segs.length - 1];
-    seg.push({ lat: e.latlng.lat, lng: e.latlng.lng });
+    const seg = T.segs[T.segs.length - 1], tip = seg[seg.length - 1];
+    if (tip && map.latLngToContainerPoint([tip.lat, tip.lng]).distanceTo(e.containerPoint) <= nearPx(e)) {
+      /* the same point again: it ends the segment, or opens it again. A segment with its first
+         point only has nothing to end yet, and gets no second point on top of the first. */
+      if (seg.length > 1) toggleEnd();
+      return;
+    }
+    const p = { lat: e.latlng.lat, lng: e.latlng.lng }, fresh = ended();
+    if (fresh) { T.segs.push([p]); T.done = false; }        // the last segment was ended: this click starts another one
+    else seg.push(p);
     drawMap();
     hintNow();
+    if (fresh) hintFlash();
   });
   map.on('mousemove', e => {
     const seg = T.segs[T.segs.length - 1];
-    if (!seg.length || T.done) { dropBand(); return; }
+    if (!seg.length || ended()) { dropBand(); return; }
     const a = seg[seg.length - 1], ll = [[a.lat, a.lng], [e.latlng.lat, e.latlng.lng]];
     if (band) band.setLatLngs(ll);
     else band = L.polyline(ll, { color: '#F26522', weight: 3, opacity: .9, dashArray: '6 8', interactive: false }).addTo(map);
   });
   map.on('mouseout', dropBand);
+  /* Undo takes back one step: the ending of a segment, or its last point. When the first point of a
+     segment goes, the segment goes with it and the one before it is back as it was: ended. */
   const undo = () => {
     const seg = T.segs[T.segs.length - 1];
-    T.done = false;
-    if (seg.length) seg.pop();
-    else if (T.segs.length > 1) T.segs.pop();
-    else return;
+    if (ended()) T.done = false;
+    else {
+      if (!seg.length && T.segs.length < 2) return;
+      seg.pop();
+      dropEmpty();
+    }
     dropBand();
     drawMap();
     hintNow();
@@ -10958,18 +11086,17 @@ ROUTES.register = async (el, args) => {
     drawMap();
     toast(T.curve ? 'Curve on: the line bends smoothly through your points.' : 'Curve off: straight lines between your points.');
   };
+  /* the same as clicking the last point again: the segment is ended and the next click starts another */
   $('#trNew', el).onclick = () => {
-    if (T.segs[T.segs.length - 1].length < 2) return toast('Finish the current stretch first (at least two points).', 'bad');
-    T.segs.push([]);
-    T.done = false;
-    dropBand();
-    drawMap();
-    hintNow();
-    toast('New stretch started. Click its first point.');
+    const seg = T.segs[T.segs.length - 1];
+    if (ended()) { hintNow(); hintFlash(); return; }       // already ended: the hint says where to click next
+    if (seg.length < 2) return toast(seg.length ? 'This segment has one point only. Click its next point first, or undo it.' : 'Trace the waterway first: click along it on the map.', 'bad');
+    toggleEnd();
   };
   $('#trClear', el).onclick = async () => {
     if (T.segs.every(s => !s.length)) return;
-    if (await confirmBox({ title: 'Clear the tracing?', icon: 'trash', ok: 'Clear', okKind: 'accent' })) { T.segs = [[]]; T.done = false; traceDraftClear(); dropBand(); drawMap(); hintNow(); }
+    const n = T.segs.filter(x => x.length > 1).length;
+    if (await confirmBox({ title: n > 1 ? 'Clear all ' + n + ' segments?' : 'Clear the tracing?', icon: 'trash', ok: 'Clear', okKind: 'accent' })) { T.segs = [[]]; T.done = false; traceDraftClear(); dropBand(); drawMap(); hintNow(); }
   };
   $('#trLocate', el).onclick = () => {
     if (!navigator.geolocation) return toast('This device cannot share its location.', 'bad');
@@ -10977,20 +11104,79 @@ ROUTES.register = async (el, args) => {
       () => toast('Location is off or not allowed for this page.', 'bad'), { enableHighAccuracy: true, timeout: 12000 });
   };
 
+  /* a click on the last point (or right beside it) ends its segment; another one opens it again */
+  function toggleEnd() { T.done = !ended(); dropBand(); drawMap(); hintNow(); if (T.done) hintFlash(); }
+
+  /* each segment as it will be saved: its number, its length along the drawn line, and its points one every T.gap metres */
+  function segInfo() {
+    const nos = segNumbers();
+    return T.segs.map((seg, si) => {
+      if (seg.length < 2) return { si: si, no: nos[si], clicks: seg.length, ok: false, len: 0, pts: 0 };
+      const path = tracePath(seg, T.curve);
+      return { si: si, no: nos[si], clicks: seg.length, ok: true, len: pathLength(path), pts: densify(path, T.gap).length };
+    });
+  }
   function updateStats() {
-    const segs = T.segs.filter(s => s.length > 1);
-    const len = segs.reduce((n, s) => n + pathLength(tracePath(s, T.curve)), 0);
-    const pts = segs.reduce((n, s) => n + densify(tracePath(s, T.curve), T.gap).length, 0);
+    const info = segInfo(), segs = info.filter(x => x.ok);
     const lenEl = $('#trLen', el);
     if (!lenEl) return;
-    lenEl.textContent = fmtNum(len, 0);
+    lenEl.textContent = fmtNum(segs.reduce((n, x) => n + x.len, 0), 0);
     $('#trSegs', el).textContent = segs.length;
-    $('#trPts', el).textContent = fmtNum(pts, 0);
+    $('#trPts', el).textContent = fmtNum(segs.reduce((n, x) => n + x.pts, 0), 0);
     $('#trSubmit', el).disabled = !segs.length || (T.mode === 'EXTENSION' && !T.parent);
+    drawSegList(info);
+  }
+  /* The segments, listed under the figures once there is more than one: the length and points of each,
+     a click to see it on the map, and a button to remove it. */
+  function drawSegList(info) {
+    const box = $('#trSegList', el);
+    if (!box) return;
+    const rows = info.filter(x => x.clicks > 0);
+    if (rows.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<div class="hd"><span class="label">Segments</span><span class="tiny muted">click one to see it on the map</span></div><div class="rows">' +
+      rows.map(x => '<div class="tr-seg' + (x.ok ? '' : ' off') + '" data-si="' + x.si + '" role="button" tabindex="0">' +
+        '<span class="no">' + (x.no || '–') + '</span><span class="tx">' +
+        (x.ok ? fmtNum(x.len, 0) + ' m<small>' + fmtNum(x.pts, 0) + ' points' + (x.len < T.gap ? ' · <em>very short, check it</em>' : '') + '</small>'
+          : x.no ? 'Just started<small>click its next point on the map</small>' : 'One point only<small>not sent · remove it, or leave it</small>') + '</span>' +
+        '<button class="btn ghost sm icon" type="button" data-rm="1" title="Remove this segment" aria-label="Remove ' + (x.no ? 'segment ' + x.no : 'this point') + '">' + ic('trash') + '</button></div>').join('') + '</div>';
+    $$('.tr-seg', box).forEach(row => {
+      const si = +row.dataset.si;
+      row.onmouseenter = () => segHot(si, true);
+      row.onmouseleave = () => segHot(si, false);
+      row.onclick = e => { if (e.target.closest('[data-rm]')) removeSeg(si); else segShow(si); };
+      row.onkeydown = e => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); segShow(si); } };
+    });
+  }
+  function segHot(si, on) {
+    if (!layer || !lines[si]) return;
+    lines[si][0].setStyle({ weight: on ? 15 : 9, opacity: on ? .8 : .5 });
+    lines[si][1].setStyle({ weight: on ? 7 : 5, color: on ? '#FF9A5C' : '#F26522' });
+  }
+  function segShow(si) {
+    const seg = T.segs[si];
+    if (!layer || !seg || !seg.length) return;
+    if (seg.length > 1) map.fitBounds(L.latLngBounds(tracePath(seg, T.curve).map(p => [p.lat, p.lng])), { padding: [70, 70], maxZoom: 18 });
+    else map.setView([seg[0].lat, seg[0].lng], Math.max(map.getZoom(), 17));
+    try { $('#trMap', el).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* an older browser: the map stays where it is */ }
+  }
+  async function removeSeg(si) {
+    const seg = T.segs[si];
+    if (!layer || !seg) return;
+    const no = segNumbers()[si];
+    if (seg.length > 1 && !(await confirmBox({ title: 'Remove segment ' + no + '?', icon: 'trash', ok: 'Remove', okKind: 'accent',
+      body: '<p class="muted" style="margin:0">Only this segment is taken off the tracing. The others stay.</p>' }))) return;
+    if (T.segs.indexOf(seg) < 0) return;
+    seg.length = 0;
+    dropEmpty();
+    dropBand();
+    drawMap();
+    hintNow();
   }
 
   $('#trSubmit', el).onclick = async () => {
-    const segments = T.segs.filter(s => s.length > 1).map(s => densify(tracePath(s, T.curve), T.gap).map(p => ({ lat: +p.lat.toFixed(8), lng: +p.lng.toFixed(8) })));
+    const segments = T.segs.filter(s => s.length > 1).map(s => densify(tracePath(s, T.curve), T.gap).map(p => ({ lat: +p.lat.toFixed(8), lng: +p.lng.toFixed(8) })))
+      .filter(s => s.length > 1);
     if (!segments.length) return toast('Tap at least two points along the waterway.', 'bad');
     const payload = { mode: T.mode, segments, remarks: ($('#trRem', el) || {}).value || '' };
     if (T.mode === 'EXTENSION') {
@@ -11009,13 +11195,18 @@ ROUTES.register = async (el, args) => {
         province: p ? p.name : '', city: $('#trCity', el).value
       });
     }
-    const len = segments.reduce((n, s) => n + pathLength(s), 0);
+    const lens = segments.map(s => pathLength(s)), len = lens.reduce((n, x) => n + x, 0);
+    /* in separate parts: the length of each, so a part traced by a stray click is seen before it is sent */
+    const parts = segments.length < 2 ? '' : '<div><span>Segments</span><b>' +
+      lens.slice(0, 10).map((x, i) => (i + 1) + ' · ' + fmtNum(x, 0) + ' m' + (x < T.gap ? ' <i class="tr-short">· very short, check it</i>' : '')).join('<br>') +
+      (lens.length > 10 ? '<br>… and ' + (lens.length - 10) + ' more' : '') + '</b></div>';
     const ok = await confirmBox({
       title: 'Send for <em>approval</em>?', icon: 'send', iconKind: 'orange',
       body: '<div class="review">' + rv('Request', T.mode === 'NEW' ? 'New waterway' : 'Extension') +
         rv('Waterway', payload.name || (T.parent && T.parent.name)) + rv('Site', payload.site || '') +
         (payload.city ? rv('Place', payload.city + ', ' + payload.province) : '') +
-        rv('Traced', fmtNum(len, 0) + ' m · ' + segments.length + ' stretch' + (segments.length === 1 ? '' : 'es') + ' · ' + segments.reduce((n, s) => n + s.length, 0) + ' points, one every ' + T.gap + ' m') + '</div>',
+        rv('Traced', fmtNum(len, 0) + ' m · ' + rpPlural(segments.length, 'segment') + ' · ' + fmtNum(segments.reduce((n, s) => n + s.length, 0), 0) + ' points, one every ' + T.gap + ' m') + parts + '</div>' +
+        (segments.length > 1 ? '<p class="small muted" style="margin:-6px 0 0">The segments are saved as separate parts of the same waterway.</p>' : ''),
       ok: 'Send', okKind: 'accent', okIcon: 'send'
     });
     if (!ok) return;
@@ -11027,7 +11218,7 @@ ROUTES.register = async (el, args) => {
     try {
       const res = await api('submitWaterwayRequest', payload);
       b.close();
-      T.segs = [[]];
+      T.segs = [[]]; T.done = false;
       T.form = {}; T.snap = ''; T.cid = '';
       traceDraftClear();
       drawForm();
@@ -11374,7 +11565,7 @@ async function reviewRequest(id) {
     body: '<div class="map" id="rvMap" style="height:52vh"></div>' +
       '<div class="legend"><span><i style="background:#F26522"></i>Traced by the office</span>' + (r.mode === 'EXTENSION' ? '<span><i style="background:#0D47A1"></i>Already in the SSOT</span>' : '') + '</div>' +
       '<div class="review mt-12">' + rv('Region', r.region) + rv('Type', r.type) + (r.newSite ? rv('Site', r.site + ' (new site — added to SiteVsRegion)') : rv('Site', r.site)) +
-      (r.city ? rv('Place', r.city + ', ' + r.province) : '') + rv('Traced', fmtNum(r.length, 0) + ' m · ' + r.points + ' points · ' + r.segments + ' stretch(es)') +
+      (r.city ? rv('Place', r.city + ', ' + r.province) : '') + rv('Traced', fmtNum(r.length, 0) + ' m · ' + rpPlural(r.points || 0, 'point') + ' · ' + rpPlural(r.segments || 1, 'segment')) +
       rv('Sent by', r.by + ' · ' + dateLabel(r.submitted)) + (r.remarks ? rv('Remarks', r.remarks) : '') + '</div>' +
       (r.mode === 'NEW' ? '<div class="field"><label for="rvName">Name to save in the SSOT</label><input class="input" id="rvName" value="' + esc(r.name) + '" style="text-transform:uppercase"></div>' : '') +
       '<div class="field"><label for="rvRem">Remarks to the office</label><textarea class="input" id="rvRem" maxlength="500" placeholder="Required when rejecting"></textarea></div>',
@@ -11742,8 +11933,8 @@ function rpCheckPanel(it) {
   let body = '';
   if (c.extension) {
     const e = c.extension;
-    body += '<p><b>' + esc(e.name) + '</b> in ' + esc(e.site) + ' already holds <b>' + rpPlural(e.points, 'point') + '</b> across <b>' + rpPlural(e.segments, 'stretch').replace(/stretchs$/, 'stretches') +
-      '</b>. If approved, this line is added to it as new stretches. Nothing already registered changes.</p>';
+    body += '<p><b>' + esc(e.name) + '</b> in ' + esc(e.site) + ' already holds <b>' + rpPlural(e.points, 'point') + '</b> across <b>' + rpPlural(e.segments, 'segment') +
+      '</b>. If approved, this line is added to it as new segments. Nothing already registered changes.</p>';
     if (e.gapMetres >= 0) {
       body += '<p>The nearest end of the new line is about <b>' + fmtNum(e.gapMetres, 0) + ' m</b> from the registered line' +
         (e.far ? ', further than ' + c.connectMetres + ' m. Check on the map that this really is the same waterway.' : '. It meets the registered line.') + '</p>';
@@ -11942,7 +12133,7 @@ function rpReview(it, sectionEl) {
       (existing ? '<span><i style="background:#2F80FF;height:9px"></i>Already in the main file: ' + esc(titleCase(existing.name)) + '</span>' : '') + '</div>' +
       '<div class="mt-12">' + rpCheckPanel(it) + '</div>' +
       '<div class="review">' + rv('Region', it.region) + rv('Site', it.site) + rv('Type', it.type) + rv('Submission', isNew ? 'New registration' : 'Extension') +
-      rv('Line', rpLength(g) + ' · ' + rpPlural(g.points || 0, 'point') + ' · ' + (g.segmentsCount || 1) + (g.segmentsCount === 1 ? ' stretch' : ' stretches') +
+      rv('Line', rpLength(g) + ' · ' + rpPlural(g.points || 0, 'point') + ' · ' + rpPlural(g.segmentsCount || 1, 'segment') +
         (g.closed ? ' · closed shape' + (g.areaHa ? ', ' + fmtNum(g.areaHa, 2) + ' ha' : '') : '')) +
       (g.start ? rv('Start (A)', rpCoord(g.start)) : '') + (g.end ? rv('End (B)', rpCoord(g.end)) : '') +
       rv('Sent by', (it.submitterEmail || 'No e-mail given') + (it.submitterPhone ? ' · ' + it.submitterPhone : '')) +
