@@ -2347,16 +2347,19 @@ body.okb-intro .gate-top .hp.in{opacity:1;transform:none;filter:none}
 #okbSignFx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 body::before{transition:opacity .7s cubic-bezier(.4,0,.2,1)}
 body.sfx::before{opacity:0;transition-duration:.35s}
+/* after a sign-in the page's own dots come back as they do at the end of the opening animation */
+body.sfx-opening:not(.sfx)::before{transition:opacity .9s var(--ease)}
 
-/* ---------- after a sign-in (leaveGate / revealApp): card away, dots scatter, then the portal comes in ---------- */
+/* ---------- after a sign-in (leaveGate / revealApp): card away, the dots gather and spread, then the portal comes in ---------- */
 body:not(.classic) .gate.leaving{position:fixed;inset:0;z-index:5;pointer-events:none}
 .gate.leaving .hero,.gate.leaving .gate-panel,.gate.leaving .gate-foot{opacity:0;transform:translateY(12px) scale(.97);
   transition:opacity .45s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.4,0,.2,1)}
 /* the header's logos and name clear too (its white bar stays): the portal's own header comes in first, alone */
 .gate.leaving .gate-top>*,.gate.leaving .gate-top::after{opacity:0;transition:opacity .4s cubic-bezier(.4,0,.2,1) .05s}
 .gate.leaving.gone{opacity:0;transition:opacity .42s cubic-bezier(.4,0,.2,1)}
-/* drawn but out of sight while the dots fly (the white header bar stays, under the sign-in page's own) */
-body.app-pre .topbar>*,body.app-pre .side,body.app-pre .main,body.app-pre .bottom-nav{opacity:0}
+/* drawn but out of sight while the dots fly (the white header bar stays, under the sign-in page's own);
+   what cannot be seen cannot be clicked either */
+body.app-pre .topbar>*,body.app-pre .side,body.app-pre .main,body.app-pre .bottom-nav{opacity:0;pointer-events:none}
 @keyframes okbEnter{from{opacity:0;transform:translate3d(var(--ix,0),var(--iy,18px),0)}to{opacity:1;transform:none}}
 body.app-in .ent{animation:okbEnter .7s cubic-bezier(.16,1,.3,1) var(--d,0s) both}
 body.app-in .topbar>.ent{--iy:-10px;animation-duration:.6s}
@@ -5568,8 +5571,10 @@ function showGate(tab, preset) {
 
 /* Signed in. In order, so it reads as one movement:
    1. the card, the title and the links fade away;
-   2. the dots that circled the card scatter back over the page;
-   3. once they have landed, the portal comes in piece by piece: the header,
+   2. the dots that circled the card spread over the page exactly as they do at
+      the end of the opening animation: they gather in the middle, then burst
+      outward (same pace as the opening; see SignFx);
+   3. once they are spread, the portal comes in piece by piece: the header,
       the side menu, then the page itself, top to bottom.
    The portal is drawn (out of sight) at step 1, so its lists start loading
    while the dots fly. The Simple view, and devices that ask for less motion,
@@ -5581,6 +5586,10 @@ function leaveGate() {
   document.body.classList.add('app-pre');
   enterApp(true, true);
   SignFx.end(true, revealApp);
+  /* a safety net: the portal comes in, and the page gets its own dots back, even if the dots never report
+     (the tab was put in the background, or the drawing was lost). Normally all of this is over after 3.5 s. */
+  clearTimeout(leaveGate.t);
+  leaveGate.t = setTimeout(() => { revealApp(); if (SignFx.phase === 'out') SignFx.stop(); }, 6000);
 }
 
 function revealApp() {
@@ -5600,12 +5609,20 @@ function revealApp() {
   b.classList.remove('app-pre');
   b.classList.add('app-in');
   g.classList.add('gone');                                // the sign-in header melts into the portal's own
+  { const then = revealApp.then; revealApp.then = null; if (then) setTimeout(then, 1100); }   // (see afterPortalIn)
   setTimeout(() => { g.hidden = true; g.innerHTML = ''; g.classList.remove('leaving', 'gone'); }, 450);
   clearTimeout(revealApp.t);
   revealApp.t = setTimeout(() => {
     b.classList.remove('app-in');
     $$('.ent').forEach(el => { el.classList.remove('ent'); el.style.removeProperty('--d'); });
   }, 2400);
+}
+
+/* fn runs once the portal has come in after a sign-in: a moment after its entrance when the dots are
+   flying (they take the opening animation's time), after a short wait otherwise. Call it after leaveGate(). */
+function afterPortalIn(fn) {
+  if (document.body.classList.contains('app-pre')) revealApp.then = fn;
+  else setTimeout(fn, REDUCED || isSimple() ? 300 : 2600);
 }
 
 /* The card stays in the middle of the page. When what is inside it changes (the other tab,
@@ -6171,9 +6188,9 @@ async function signInOffice() {
     SI.step = 'pick';
     toast('Welcome, ' + res.me.officeShort + '!', 'ok');
     const typed = pwEl.value;
-    leaveGate();                       // … scatter back over the page, then the portal comes in
+    leaveGate();                       // … gather and spread over the page, then the portal comes in
     /* still the PIN that was handed out: offer an own password (it can be skipped) */
-    if (res.me.pinDefault) setTimeout(() => offerOwnPassword(typed), REDUCED || isSimple() ? 300 : 2600);
+    if (res.me.pinDefault) afterPortalIn(() => offerOwnPassword(typed));
   } catch (err) {
     SignFx.end(false);
     btn.innerHTML = ic('key') + '<span>Sign in</span>';
@@ -6249,9 +6266,9 @@ async function signInPassword() {
     saveSession();
     SI.step = 'pick';
     toast('Welcome, ' + res.me.officeShort + '!', 'ok');
-    leaveGate();                       // … scatter back over the page, then the portal comes in
+    leaveGate();                       // … gather and spread over the page, then the portal comes in
     /* still the assigned 4-digit PIN: offer an own password ("Skip for now" allowed) */
-    if (res.me.pinDefault) setTimeout(() => offerOwnPassword(pw), REDUCED || isSimple() ? 300 : 2600);
+    if (res.me.pinDefault) afterPortalIn(() => offerOwnPassword(pw));
   } catch (err) {
     SignFx.end(false);
     btn.disabled = false;
@@ -6278,7 +6295,7 @@ async function verifyLogin(value, code) {
     clearInterval(SI.timer);
     SI.step = 'pick';
     toast('Welcome, ' + res.me.officeShort + '!', 'ok');
-    leaveGate();                       // … scatter back over the page, then the portal comes in
+    leaveGate();                       // … gather and spread over the page, then the portal comes in
   } catch (err) {
     SignFx.end(false);
     btn.disabled = false;
@@ -6633,9 +6650,13 @@ async function submitRegistration() {
    SIGN-IN DOTS (Dec 2026)
    While the portal checks a password or a sign-in code, the page's faint
    background dots lift off and circle the sign-in card, as in the opening
-   animation. When the check is done they fly back and spread evenly over
-   the page again: behind the portal when the sign-in worked, behind the
-   card when it did not.
+   animation. When the check is done they spread evenly over the page again.
+   · Signed in: they spread the way the opening animation ends, at the same
+     pace (22 Dec 2026). Every dot lands on the far side of the card from
+     where it floats, so the cloud first gathers in the middle and then
+     bursts outward in a ring, the nearer places first: the "pulse".
+   · Not signed in (wrong password or code): they simply fly back behind
+     the card, quickly, as before.
    Every dot starts and ends exactly on a dot of the page's own pattern,
    so the switch between the drawn dots and the page's dots is not seen.
    Modern view only; skipped when the device asks for less motion or has
@@ -6650,8 +6671,26 @@ const SignFx = (() => {
   let st = null;
 
   const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+  const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
   const inOut = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   const now = () => performance.now() / 1000;
+
+  /* The last part of the opening animation (OKBIntro, "part 3": the dots around the card become the page's
+     dots), which the dots copy after a sign-in. unit = that part's beat in seconds and p3 = the moment it
+     starts, both from the opening's own settings, so a change there is followed here. The other numbers are
+     the ones written in the opening's code (assign() and draw()), in beats:
+       a dot leaves after wait0 + waitFar × (how far its landing place is from the card) + waitRnd × chance,
+       flies for fly, the page's own dots return at pageDots, the drawn ones fade from fadeFrom for fadeLen,
+       and at shown the dots count as spread (there the opening brings in the header; here, the portal).
+     turn = how far round the card a dot's landing side is from where it floats (in the opening: nearly the
+     opposite side, which is what makes the cloud gather in the middle before it bursts outward). */
+  function opening() {
+    let T = null;
+    try { T = typeof OKBIntro !== 'undefined' ? OKBIntro.times : null; } catch (e) { /* the usual numbers below */ }
+    const unit = T && T.unit > 0 ? T.unit : 5 / 2.7, p3 = T && T.p3 > 0 ? T.p3 : 11.18;
+    return { unit, turn: p3 * (0.15 - 2 * Math.PI * 0.012), wait0: 0.1, waitFar: 0.5, waitRnd: 0.06, fly: 0.9,
+      pageDots: 1.15, fadeFrom: 1.2, fadeLen: 0.7, shown: 1.45 };
+  }
 
   function allowed() {
     if (document.body.classList.contains('classic')) return false;
@@ -6745,9 +6784,10 @@ void main(){
       phase: 'in', t0: now(), start: now(), n, W, H, DPR: Math.min(2, window.devicePixelRatio || 1), R, canvas, card, box,
       rad: parseFloat(getComputedStyle(card).borderTopLeftRadius) || 20,
       home: new Float32Array(homes), rnd: new Float32Array(n * 4).map(Math.random),
+      sw: new Float32Array(n * 2).map(() => Math.random() * 2 - 1),          // each dot's own sideways sway on the way out
       pos: new Float32Array(n * 3), col: new Float32Array(n * 4), size: new Float32Array(n),
       fromP: new Float32Array(n * 3), fromC: new Float32Array(n * 4), fromS: new Float32Array(n),
-      delay: new Float32Array(n), ok: false, faded: false, raf: 0
+      delay: new Float32Array(n), wait: new Float32Array(n), like: null, tb: 0, ok: false, faded: false, raf: 0
     };
     for (let i = 0; i < n; i++) {
       st.pos[3 * i] = st.home[2 * i]; st.pos[3 * i + 1] = st.home[2 * i + 1]; st.pos[3 * i + 2] = 0;
@@ -6761,29 +6801,58 @@ void main(){
   }
 
   /* the check is done: the dots spread back over the page. landed() is called once
-     most of them are back in place (right away when nothing is running). */
+     they are spread (right away when nothing is running).
+     ok (signed in): they spread as the opening animation ends; otherwise they fly straight back. */
   function end(ok, landed) {
     if (!st) { if (landed) landed(); return; }
     if (landed) st.landed = landed;
     if (st.phase === 'out') return;
     st.ok = !!ok;
-    st.outDur = ok ? 1.0 : OUT_DUR; st.outSpread = ok ? 0.55 : OUT_SPREAD;   // a little brisker on the way in
-    toPhase('out');
+    if (ok) spread(); else toPhase('out');
   }
   function settle() { const f = st && st.landed; if (f) { st.landed = null; try { f(); } catch (e) { console.error(e); } } }
 
+  /* Signed in: the dots spread over the page as at the end of the opening animation.
+     As there, the dots are lined up by where they float around the card and the page's dots by their
+     direction from the card, and the two lines are paired with a turn between them: a dot lands nearly on
+     the opposite side. All of them therefore pass through the middle (the cloud gathers) and come out on
+     the far side (it bursts), and the places near the card are reached first (a ripple outward).
+     The circling goes on underneath (see frame), so a check that was answered before the dots had reached
+     the card flows into the same movement. */
+  function spread() {
+    const s = st, A = opening(), n = s.n, { cx, cy } = s.box;
+    const turn = 2 * Math.PI * (now() - s.start) * 0.012 + A.turn;      // (the ring has turned this far since it formed)
+    const key = new Float32Array(n), ang = new Float32Array(n), ids = [];
+    for (let i = 0; i < n; i++) {
+      const phi = 2 * Math.PI * s.rnd[4 * i + 3] + turn;
+      key[i] = Math.atan2(Math.sin(phi) * 0.75, Math.cos(phi));
+      ang[i] = Math.atan2(s.home[2 * i + 1] - cy, s.home[2 * i] - cx);
+      ids.push(i);
+    }
+    const byKey = ids.slice().sort((p, q) => key[p] - key[q]), byAng = ids.sort((p, q) => ang[p] - ang[q]);
+    const home = new Float32Array(2 * n), far = Math.hypot(Math.max(cx, s.W - cx), Math.max(cy, s.H - cy)) || 1;
+    for (let k = 0; k < n; k++) {
+      const i = byKey[k], h = byAng[k], hx = s.home[2 * h], hy = s.home[2 * h + 1];
+      home[2 * i] = hx; home[2 * i + 1] = hy;
+      s.wait[i] = (A.wait0 + A.waitFar * Math.hypot(hx - cx, hy - cy) / far + A.waitRnd * s.rnd[4 * i + 2]) * A.unit;
+    }
+    s.home = home; s.like = A; s.tb = now(); s.phase = 'out'; s.faded = false;
+    document.body.classList.add('sfx', 'sfx-opening');
+  }
+
   function toPhase(phase) {
     const s = st;
-    s.phase = phase; s.t0 = now();
+    s.phase = phase; s.t0 = now(); s.like = null;
     s.fromP.set(s.pos); s.fromC.set(s.col); s.fromS.set(s.size);
     s.faded = false;
     document.body.classList.add('sfx');
+    document.body.classList.remove('sfx-opening');
     const { cx, cy } = s.box, far = Math.hypot(Math.max(cx, s.W - cx), Math.max(cy, s.H - cy)) || 1;
     for (let i = 0; i < s.n; i++) {
       const d = Math.hypot(s.home[2 * i] - cx, s.home[2 * i + 1] - cy) / far, r = s.rnd[4 * i + 2];
       /* in: the dots nearest the card leave first, the far ones follow (an inward pull)
          out: the ones that belong near the card land first, the wave spreads to the corners */
-      s.delay[i] = phase === 'in' ? 0.05 + 0.45 * d + 0.08 * r : (0.04 + (s.outSpread || OUT_SPREAD) * d) * (0.9 + 0.2 * r);
+      s.delay[i] = phase === 'in' ? 0.05 + 0.45 * d + 0.08 * r : (0.04 + OUT_SPREAD * d) * (0.9 + 0.2 * r);
     }
   }
 
@@ -6800,19 +6869,24 @@ void main(){
     const s = st;
     if (!s) return;
     if (innerWidth !== s.W || innerHeight !== s.H) size();
-    const t = now() - s.t0, clock = now() - s.start;
+    const tn = now(), clock = tn - s.start;
     if (s.phase === 'in') {
       const g = document.getElementById('gate');
       if (!g || g.hidden || !s.card.isConnected) { end(false); }
       else { const b = cardBox(s.card); if (b) s.box = b; }
-      if (s.phase === 'in' && t > LONGEST) end(false);              // nothing heard for a minute: give the page back its dots
+      if (s.phase === 'in' && tn - s.t0 > LONGEST) end(false);      // nothing heard for a minute: give the page back its dots
     }
+    const t = tn - s.t0;                                             // (read after the lines above: they may have started the way back)
+    /* A: signed in, spreading as the opening animation ends. The circling goes on underneath (on its own
+       clock, t) and the way out is laid over it (on tb), exactly as the opening lays its part 3 over its part 2. */
+    const A = s.phase === 'out' ? s.like : null, tb = A ? tn - s.tb : 0, flyA = A ? A.fly * A.unit : 1;
+    const circling = s.phase === 'in' || !!A;
     const { cx, cy, hw, hh } = s.box, mn = Math.min(s.W, s.H), spin = clock * 0.012;
     let landed = 0;
     for (let i = 0; i < s.n; i++) {
       const i2 = 2 * i, i3 = 3 * i, i4 = 4 * i, r0 = s.rnd[i4], r1 = s.rnd[i4 + 1], r2 = s.rnd[i4 + 2], r3 = s.rnd[i4 + 3];
-      let tx, ty, tz, tc, ts, bow, lift, e, arc;
-      if (s.phase === 'in') {
+      let tx, ty, tz, tc, ts, bow, lift, e;
+      if (circling) {
         /* its place around the card: rings with the card's shape, most close to it, fewer farther out, slowly turning */
         const off = 16 + mn * 0.2 * Math.pow(r1, 1.5);
         rrPoint(hw + off, hh + off, s.rad + off, (r3 + spin) % 1, RP);
@@ -6821,22 +6895,41 @@ void main(){
         e = inOut((t - s.delay[i]) / IN_DUR);
       } else {
         tx = s.home[i2]; ty = s.home[i2 + 1]; tz = 0; tc = DOT; ts = DOT_S; bow = 30; lift = 90;
-        e = inOut((t - s.delay[i]) / (s.outDur || OUT_DUR));
+        e = inOut((t - s.delay[i]) / OUT_DUR);
         if (e >= 1) landed++;
       }
-      arc = Math.sin(Math.PI * e);
+      const arc = Math.sin(Math.PI * e);
       const fx = s.fromP[i3], fy = s.fromP[i3 + 1], fz = s.fromP[i3 + 2];
-      s.pos[i3] = fx + (tx - fx) * e + arc * (r0 * 2 - 1) * bow;
-      s.pos[i3 + 1] = fy + (ty - fy) * e + arc * (r3 * 2 - 1) * bow;
-      s.pos[i3 + 2] = fz + (tz - fz) * e + arc * lift;
-      for (let k = 0; k < 4; k++) s.col[i4 + k] = s.fromC[i4 + k] + (tc[k] - s.fromC[i4 + k]) * e;
-      if (s.phase === 'out') s.col[i4 + 3] += 0.14 * arc;            // a small glint in flight
-      s.size[i] = s.fromS[i] + (ts - s.fromS[i]) * e + arc * 1.3;
+      let x = fx + (tx - fx) * e + arc * (r0 * 2 - 1) * bow, y = fy + (ty - fy) * e + arc * (r3 * 2 - 1) * bow, z = fz + (tz - fz) * e + arc * lift;
+      let c0 = s.fromC[i4] + (tc[0] - s.fromC[i4]) * e, c1 = s.fromC[i4 + 1] + (tc[1] - s.fromC[i4 + 1]) * e,
+          c2 = s.fromC[i4 + 2] + (tc[2] - s.fromC[i4 + 2]) * e, c3 = s.fromC[i4 + 3] + (tc[3] - s.fromC[i4 + 3]) * e;
+      let sz = s.fromS[i] + (ts - s.fromS[i]) * e + arc * 1.3;
+      if (A) {
+        /* the opening's part 3, number for number: to its place on the page, a small sway and lift, a glint in flight */
+        const eo = inOut((tb - s.wait[i]) / flyA);
+        if (eo > 0) {
+          const ao = Math.sin(Math.PI * eo);
+          x += (s.home[i2] - x) * eo + ao * s.sw[i2] * 30; y += (s.home[i2 + 1] - y) * eo + ao * s.sw[i2 + 1] * 30;
+          z += (0 - z) * eo + ao * 90;
+          c0 += (DOT[0] - c0) * eo; c1 += (DOT[1] - c1) * eo; c2 += (DOT[2] - c2) * eo; c3 += (DOT[3] + 0.14 * ao - c3) * eo;
+          sz += (DOT_S + ao * 1.2 - sz) * eo;
+        }
+      } else if (s.phase === 'out') c3 += 0.14 * arc;                // a small glint in flight
+      s.pos[i3] = x; s.pos[i3 + 1] = y; s.pos[i3 + 2] = z;
+      s.col[i4] = c0; s.col[i4 + 1] = c1; s.col[i4 + 2] = c2; s.col[i4 + 3] = c3;
+      s.size[i] = sz;
     }
-    /* out: once most have landed the page's own dots come back under them and the drawn ones fade away */
     let alpha = 1;
-    if (s.phase === 'out') {
-      const lastLand = (s.outSpread || OUT_SPREAD) * 1.1 + 0.04 + (s.outDur || OUT_DUR);
+    if (A) {
+      /* the opening's own schedule: the dots count as spread (the portal may come in), the page's own dots
+         return under the drawn ones, and the drawn ones fade away */
+      if (s.landed && tb >= A.shown * A.unit) settle();
+      if (!s.faded && tb >= A.pageDots * A.unit) { s.faded = tb; document.body.classList.remove('sfx'); }
+      alpha = 1 - smooth((tb - A.fadeFrom * A.unit) / (A.fadeLen * A.unit));
+      if (alpha <= 0) { stop(); return; }
+    } else if (s.phase === 'out') {
+      /* flying straight back: once most have landed the page's own dots come back under them and the drawn ones fade away */
+      const lastLand = OUT_SPREAD * 1.1 + 0.04 + OUT_DUR;
       if (s.landed && (landed / s.n > 0.8 || t > lastLand)) settle();
       if (!s.faded && (landed / s.n > 0.92 || t > lastLand)) { s.faded = t; document.body.classList.remove('sfx'); }
       if (s.faded) alpha = 1 - clamp((t - s.faded) / FADE);
@@ -6866,7 +6959,7 @@ void main(){
     cancelAnimationFrame(st.raf);
     const ext = st.R.gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
     st.canvas.remove();
-    document.body.classList.remove('sfx');
+    document.body.classList.remove('sfx', 'sfx-opening');
     st = null;
   }
 
@@ -6906,15 +6999,14 @@ const OKBIntro = (() => {
   function gateReady() { st.gateUp = true; if (st.onGate) st.onGate(); }
   /* something went wrong (e.g. the server cannot be reached): end at once */
   function abort() { if (st.stop) st.stop(true); }
-  return { start, gateReady, abort, get running() { return st.running; } };
+  /* times: the beat of the last part (part 3) and the moment it starts, for the sign-in dots, which copy that part */
+  return { start, gateReady, abort, get running() { return st.running; }, get times() { const T = timeline(); return { unit: T.d, p3: T.p3 }; } };
 
-function run() {
 /* the timeline in seconds, built from the settings */
-let T = {};
 function timeline() {
   const k = 1 / CFG.speed;
   const a = CFG.part1 / 5.2 * k, b = CFG.part2 / 1.8 * k, d = CFG.part3 / 2.7 * k, p0 = CFG.pause0 * k, p1 = CFG.pause1 * k, p2 = CFG.pause2 * k;
-  T = { a, b, d,
+  const T = { a, b, d,
     // part 1 (the story stops for p0 seconds while the light waves keep rolling, then goes on)
     seed: .25 * a, beat1: .95 * a, beat2: 1.22 * a, bloom: 1.42 * a, wave: 3.1 * a, hold: p0, toLogo: 3.1 * a + p0 };
   T.morph = CFG.morph * k;                          // the dots flying from the waves into the logo (its own length)
@@ -6929,8 +7021,11 @@ function timeline() {
   T.hdr = T.p3 + 1.45 * d;       // once the dots are spread: the header bar, then its pieces one by one
   T.hdrStep = 0.16 * d;
   T.end = T.p3 + 2.7 * d;
+  return T;
 }
-timeline();
+
+function run() {
+const T = timeline();
 
 
 /* ======================= helpers ======================= */
