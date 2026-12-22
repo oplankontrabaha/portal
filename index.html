@@ -1869,16 +1869,15 @@ body.classic .hdr-pdf{animation:none}
 .rg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .rg-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px 11px;border:1px solid var(--line);border-radius:16px;background:#fff;
   text-align:left;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 8px rgba(10,42,102,.06);min-width:0;
-  transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease);animation:rgIn .45s var(--ease) both;animation-delay:calc(var(--i) * 18ms)}
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease)}   /* they arrive with the picker's glide (.pk-enter), never by themselves */
 .rg-btn b{font-family:var(--head);font-weight:800;font-size:24px;line-height:1;color:var(--navy-900);letter-spacing:.3px}
 .rg-btn span{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.rg-btn small{font-size:11px;color:var(--soft);margin-top:2px}
 .rg-btn:hover{transform:translateY(-2px);border-color:#C9D6EE;box-shadow:0 10px 24px rgba(10,42,102,.14)}
 .rg-btn:focus-visible{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(13,71,161,.14)}
 .rg-btn.co b{color:var(--orange)}
 @keyframes rgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .pk-region{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:10px;border-radius:16px;
-  background:linear-gradient(135deg,var(--navy-950),var(--navy-700));color:#fff;box-shadow:0 10px 24px rgba(10,42,102,.22);animation:rgIn .4s var(--ease) both}
+  background:linear-gradient(135deg,var(--navy-950),var(--navy-700));color:#fff;box-shadow:0 10px 24px rgba(10,42,102,.22)}
 .pk-abbr{flex:0 0 auto;min-width:46px;height:46px;padding:0 8px;border-radius:12px;background:#fff;color:var(--navy-900);display:grid;place-items:center;
   font-family:var(--head);font-weight:800;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .pk-region .grow{min-width:0;display:flex;flex-direction:column}
@@ -1906,7 +1905,6 @@ body.classic .rg-btn:hover{transform:none;background:#E5F3FB;border-color:#3C7FB
 body.classic .rg-btn b{font:bold 13px Tahoma,Arial,sans-serif;color:#000}
 body.classic .rg-btn.co b{color:#000}
 body.classic .rg-btn span{font:11px Tahoma,Arial,sans-serif;color:#222}
-body.classic .rg-btn small{font-size:10px;color:#555}
 body.classic .pk-region{border-radius:0;background:#F0F0F0;color:#000;border:1px solid #A0A0A0;box-shadow:none;padding:5px 8px;animation:none}
 body.classic .pk-abbr{border-radius:0;box-shadow:none;border:1px solid #A0A0A0;height:28px;min-width:34px;font:bold 12px Tahoma,Arial,sans-serif;color:#000}
 body.classic .pk-region b{font:bold 12px Tahoma,Arial,sans-serif} body.classic .pk-region small{color:#444;font-size:11px}
@@ -1946,12 +1944,12 @@ body.classic .um-fig b{font-family:Tahoma,Arial,sans-serif;font-size:34px}
 }
 
 /* ---------- region / office picker: glide between the region buttons and the office list ---------- */
-.pk-body{transition:opacity .17s var(--ease),transform .17s var(--ease),height .42s var(--ease)}
+.pk-body{transition:opacity .17s var(--ease),transform .17s var(--ease),height .5s cubic-bezier(.4,0,.2,1)}
 .pk-body.pk-moving{overflow:hidden}
 .pk-body.pk-out{opacity:0;transform:translateX(-18px)}
 .pk-body.pk-out-back{opacity:0;transform:translateX(18px)}
 .pk-body.pk-enter .pk-a{animation:pkIn .44s var(--ease) both;animation-delay:calc(var(--i,0) * 30ms)}
-.pk-body.pk-enter.back .pk-a{animation-name:pkInBack}
+.pk-body.pk-enter.pk-rev .pk-a{animation-name:pkInBack}
 .pk-body.pk-enter .rg-btn.pk-a{animation-name:pkPop}
 @keyframes pkIn{from{opacity:0;transform:translate(22px,4px)}to{opacity:1;transform:none}}
 @keyframes pkInBack{from{opacity:0;transform:translate(-22px,4px)}to{opacity:1;transform:none}}
@@ -1977,7 +1975,7 @@ body.classic .um-fig b{font-family:Tahoma,Arial,sans-serif;font-size:34px}
 .mt-steps .st span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt-body{min-width:0}
 .mt-body.mt-in.fwd>*{animation:pkIn .45s var(--ease) both}
-.mt-body.mt-in.back>*{animation:pkInBack .45s var(--ease) both}
+.mt-body.mt-in.mt-rev>*{animation:pkInBack .45s var(--ease) both}
 .mt-body.mt-in>*:nth-child(2){animation-delay:.05s} .mt-body.mt-in>*:nth-child(3){animation-delay:.1s} .mt-body.mt-in>*:nth-child(4){animation-delay:.15s} .mt-body.mt-in>*:nth-child(5){animation-delay:.2s}
 .mt-load{display:flex;align-items:center;gap:12px;justify-content:center;padding:60px 0;color:var(--muted)}
 .mt-h{display:flex;gap:12px;align-items:center;margin-bottom:14px}
@@ -2075,7 +2073,6 @@ body.classic .mt-steps .st.on{background:#0A246A}
 .rg-btn b{font-size:19px}
 .rg-btn b.long{font-size:13.5px;letter-spacing:0}
 .rg-btn span{display:none}
-.rg-btn small{font-size:10.5px;margin:0;line-height:1}
 .rg-btn:hover{transform:translateY(-1px)}
 .office{padding:8px 10px;border-radius:12px;gap:10px}
 .office b{font-size:14px}
@@ -2233,7 +2230,6 @@ body.classic .rg-btn{border-radius:0}
   .rg-btn{height:44px;padding:3px 1px;min-width:0}
   .rg-btn b{font-size:16px}
   .rg-btn b.long{font-size:10.5px;letter-spacing:-.2px}
-  .rg-btn small{font-size:9.5px}
 }
 /* short phone screens (an iPhone with the browser bars showing) */
 @media(max-width:520px) and (max-height:700px){
@@ -5693,7 +5689,7 @@ function glideAuth(card) {
     card.style.transition = 'none';
     card.style.height = from + 'px';
     void card.offsetHeight;
-    card.style.transition = 'height .45s var(--ease)';
+    card.style.transition = 'height .5s cubic-bezier(.4,0,.2,1)';      // the same gentle curve as the picker's own glide
     card.style.height = to + 'px';
     clearTimeout(card._gt);
     card._gt = setTimeout(() => {
@@ -5704,7 +5700,7 @@ function glideAuth(card) {
       card.style.transition = '';
       card.classList.remove('gliding');
       last = now; busy = false;
-    }, 470);
+    }, 520);
   };
   new ResizeObserver(() => {
     if (busy || !card.isConnected) return;
@@ -5898,12 +5894,10 @@ function regionGrid() {
   const regions = ((S.boot && S.boot.regions) || []).map(r => r.abbr).concat(hasCentral() ? [CENTRAL] : []);
   if (!regions.length) return '<div class="empty small">The list of regions is still loading…</div>';
   return '<div class="rg-grid">' + regions.map((abbr, i) => {
-    const r = regionInfo(abbr), c = regionCounts(abbr);
+    const r = regionInfo(abbr);
     const label = regionShortLabel(abbr), name = abbr === CENTRAL ? 'Central offices' : r.name;
-    const say = name + ': ' + (c.all ? c.on + ' of ' + c.all + ' offices registered' : 'no offices');
-    return '<button type="button" class="rg-btn' + (abbr === CENTRAL ? ' co' : '') + '" data-abbr="' + esc(abbr) + '" style="--i:' + i + '" title="' + esc(say) + '" aria-label="' + esc(say) + '">' +
-      '<b' + (label.length > 4 ? ' class="long"' : '') + '>' + esc(label) + '</b><span>' + esc(name) + '</span>' +
-      '<small>' + (c.all ? c.on + '/' + c.all : '—') + '</small></button>';
+    return '<button type="button" class="rg-btn' + (abbr === CENTRAL ? ' co' : '') + '" data-abbr="' + esc(abbr) + '" style="--i:' + i + '" title="' + esc(name) + '" aria-label="' + esc(name) + '">' +
+      '<b' + (label.length > 4 ? ' class="long"' : '') + '>' + esc(label) + '</b><span>' + esc(name) + '</span></button>';
   }).join('') + '</div>';
 }
 function mountPicker(el, st, onChange) {
@@ -5916,7 +5910,20 @@ function mountPicker(el, st, onChange) {
   let shown = '';
   const keyOf = () => (q.value.trim() ? 'search' : st.abbr ? 'r:' + st.abbr : 'grid');
   const stagger = () => {
-    $$('.rg-btn, .pk-region, .office, .pk-label, .pk-none', body).forEach((x, i) => { x.classList.add('pk-a'); x.style.setProperty('--i', Math.min(i, 16)); });
+    const els = $$('.rg-btn, .pk-region, .office, .pk-label, .pk-none', body);
+    els.forEach((x, i) => { x.classList.add('pk-a'); x.style.setProperty('--i', Math.min(i, 16)); });
+    return Math.min(els.length, 17) * 30 + 520;          // when the last one has arrived (30 ms apart, .44 s each)
+  };
+  /* the pieces of a view come in one after another; the class that brings them in comes off once the last has arrived */
+  const enter = rev => {
+    const ms = stagger();
+    body.classList.add('pk-enter');
+    body.classList.toggle('pk-rev', !!rev);
+    return ms;
+  };
+  const settle = ms => {
+    clearTimeout(body._t);
+    body._t = setTimeout(() => { body.style.height = ''; body.classList.remove('pk-moving', 'pk-enter', 'pk-rev'); }, ms);
   };
   const go = (dir, after) => {
     const k = keyOf();
@@ -5931,9 +5938,7 @@ function mountPicker(el, st, onChange) {
     setTimeout(() => {
       body.classList.remove('pk-out', 'pk-out-back');
       draw();
-      stagger();
-      body.classList.add('pk-enter');
-      body.classList.toggle('back', dir < 0);
+      const ms = enter(dir < 0);
       if (!fill) {
         body.style.height = 'auto';
         const h1 = body.offsetHeight;
@@ -5942,8 +5947,7 @@ function mountPicker(el, st, onChange) {
         body.style.height = h1 + 'px';
       }
       if (after) after();
-      clearTimeout(body._t);
-      body._t = setTimeout(() => { body.style.height = ''; body.classList.remove('pk-moving', 'pk-enter', 'back'); }, 760);
+      settle(Math.max(ms, 560));
     }, 170);
   };
   const draw = () => {
@@ -5974,6 +5978,8 @@ function mountPicker(el, st, onChange) {
   };
   q.oninput = draw;
   draw();
+  /* first shown: the pieces arrive one after another (later redraws, as when the list of offices is read again, change nothing on the screen) */
+  if (!REDUCED && !isSimple()) settle(enter(false));
   return { redraw: draw };
 }
 
@@ -8596,8 +8602,8 @@ function memoStep(box, m, dir) {
   $('.mt-steps', box).innerHTML = S4.map((s, i) =>
     '<div class="st ' + (MT.step > i + 1 ? 'done' : MT.step === i + 1 ? 'on' : '') + '"><i>' + (MT.step > i + 1 ? ic('check') : i + 1) + '</i><span>' + s + '</span></div>').join('');
   const body = $('.mt-body', box), foot = $('.mt-foot', box);
-  body.classList.remove('mt-in', 'back'); void body.offsetWidth;
-  if (dir) body.classList.add('mt-in', dir < 0 ? 'back' : 'fwd');
+  body.classList.remove('mt-in', 'mt-rev', 'fwd'); void body.offsetWidth;
+  if (dir) body.classList.add('mt-in', dir < 0 ? 'mt-rev' : 'fwd');
   const next = (ok, label, icon) => '<button class="btn primary" id="mtNext"' + (ok ? '' : '') + '>' + (label || 'Next') + ' ' + ic(icon || 'chev') + '</button>';
   const backBtn = MT.step > 1 ? '<button class="btn ghost" id="mtBack">' + ic('back') + 'Back</button>' : '<span></span>';
   const go = d => { MT.step += d; memoStep(box, m, d); };
