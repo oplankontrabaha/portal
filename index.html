@@ -6214,7 +6214,9 @@ function renderSignInPw(body) {
      chosen-office card. Change: that card glides back down into its row while the list comes back in. The
      glide has the pace and curve of the card's own height glide (glideAuth), so the two move as one.
      Positions are taken inside the card, because the card itself moves while its height glides. */
-  const FLY = { duration: 500, easing: 'cubic-bezier(.4,0,.2,1)' };
+  /* fill 'both': a glide that the browser starts a frame late still shows its first position from the very first
+     frame (without it the piece could show for one frame where it ends up, which is a flicker) */
+  const FLY = { duration: 500, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' };
   const canFly = () => !REDUCED && !isSimple() && typeof body.animate === 'function';
   const within = (el, card) => { const a = el.getBoundingClientRect(), c = card.getBoundingClientRect(); return { x: a.left - c.left, y: a.top - c.top, w: a.width, h: a.height }; };
   const lookOf = el => { const cs = getComputedStyle(el); return { backgroundColor: cs.backgroundColor, borderColor: cs.borderTopColor, boxShadow: cs.boxShadow, borderRadius: cs.borderTopLeftRadius }; };
@@ -6224,12 +6226,13 @@ function renderSignInPw(body) {
     const to = within(el, card), was = lookOf(el);
     if (!to.w || !to.h || !from.w || !from.h) return;
     el.classList.add('si-fly');
-    const done = () => el.classList.remove('si-fly');
+    let a = null, over = false;
+    const done = () => { if (over) return; over = true; el.classList.remove('si-fly'); if (a) { try { a.cancel(); } catch (e) { /* ignore */ } } };
     try {
-      const a = el.animate([
+      a = el.animate([
         Object.assign({ transform: 'translate(' + (from.x - to.x).toFixed(2) + 'px,' + (from.y - to.y).toFixed(2) + 'px) scale(' + (from.w / to.w).toFixed(4) + ',' + (from.h / to.h).toFixed(4) + ')', opacity: 1 }, from.look),
         Object.assign({ transform: 'none', opacity: 1 }, was)], FLY);
-      a.onfinish = a.oncancel = done;
+      a.onfinish = done;
     } catch (e) { done(); }
     setTimeout(done, FLY.duration + 150);
   };
@@ -6264,7 +6267,7 @@ function renderSignInPw(body) {
     row.style.visibility = 'hidden';                    // the chosen row is the one that flies: it is not seen twice
     box.classList.add('si-morph');
     let a = null;
-    try { a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }); } catch (e) { /* no fade: it is simply hidden below */ }
+    try { a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }); } catch (e) { /* no fade: it is simply hidden below */ }
     el._leave = { a: a, row: row, t: setTimeout(() => endLeave(el, true), a ? 250 : 0) };
   };
   /* ends a fade that may still be running; hide = whether the list is hidden afterwards (left as it is when not given) */
@@ -7157,6 +7160,7 @@ const GateMap = (() => {
     if (flying && live.shOn) { live.sh.classList.remove('on'); live.shOn = false; }
     live.lift.to = flying ? 0 : 1;
     busy = glide(live.lift, flying ? 1 : k) || busy;
+    if (live.warm > 0) busy = true;
     draw();
     if (busy) { live.raf = requestAnimationFrame(tick); return; }
     live.last = 0;
@@ -7239,6 +7243,20 @@ const GateMap = (() => {
       ctx.lineWidth = 1.5 / z; ctx.stroke(s.path);
     });
     meltEdges(ctx, d);
+    /* The first frames after the map is put on the page: every kind of drawing it will need later (a coloured
+       area with its warm shadow, the two melts) is used once here, too faintly to be seen, so the browser has
+       them ready and the first glide does not stop to prepare them. */
+    if (live.warm > 0) {
+      live.warm--;
+      const s0 = data.list[0].shapes[0], v0 = live.vig.v, p0 = live.spot.v;
+      ctx.setTransform(z * d, 0, 0, z * d, (w / 2 - c.cx * z) * d, (h / 2 - c.cy * z) * d);
+      ctx.globalAlpha = 0.004; ctx.shadowColor = 'rgba(176,62,8,.5)'; ctx.shadowBlur = 22 * d; ctx.shadowOffsetY = 8 * d;
+      ctx.fillStyle = grad(s0); ctx.fill(s0.path);
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.globalAlpha = 1;
+      live.vig.v = Math.max(v0, 0.025); live.spot.v = Math.max(p0, 0.025);
+      meltOval(ctx, d); meltEdges(ctx, d);
+      live.vig.v = v0; live.spot.v = p0;
+    }
     /* the Central Office's mark follows the map */
     if (live.pin.classList.contains('on')) live.pin.style.transform = 'translate(' + ((HQ[0] - c.cx) * z + w / 2).toFixed(1) + 'px,' + ((HQ[1] - c.cy) * z + h / 2).toFixed(1) + 'px)';
     live.seen = true;
@@ -7376,7 +7394,7 @@ const GateMap = (() => {
     /* the shapes arrived after the card was already on the page: the card glides to its place beside the map */
     if (x0 && !REDUCED) {
       const dx = x0 - card.getBoundingClientRect().left;
-      if (Math.abs(dx) > 2 && card.animate) card.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: 760, easing: 'cubic-bezier(.4,0,.2,1)' });
+      if (Math.abs(dx) > 2 && card.animate) card.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: 760, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'backwards' });
     }
   }
   const roomy = () => innerWidth >= 900 && innerHeight >= 470;           // smaller than this there is no place for the map: its file is not even asked for
@@ -7395,7 +7413,7 @@ const GateMap = (() => {
       panel.appendChild(el);
       const canvas = el.querySelector('.gm-land'), shc = el.querySelector('.gm-sh');
       live = { el: el, panel: panel, card: card, canvas: canvas, ctx: canvas.getContext('2d'), shc: shc, sh: shc, sctx: shc.getContext('2d'), shOn: false, shKey: '', hit: document.createElement('canvas').getContext('2d'),
-        melt: document.createElement('canvas'), meltV: -1, vig: val(0), oval: document.createElement('canvas'), ovalV: -1, spot: val(0), lift: val(0), q: 1, qFly: 1, px: 1, lag: 0,
+        warm: 3, melt: document.createElement('canvas'), meltV: -1, vig: val(0), oval: document.createElement('canvas'), ovalV: -1, spot: val(0), lift: val(0), q: 1, qFly: 1, px: 1, lag: 0,
         cap: el.querySelector('.gm-cap'), capK: el.querySelector('.gm-k'), capB: el.querySelector('.gm-t'), tip: el.querySelector('.gm-tip'), pin: el.querySelector('.gm-pin'),
         w: 0, h: 0, dpr: 0, cam: { cx: 0, cy: 0, z: 1 }, fly: null, raf: 0, last: 0, seen: false, key: '', capKey: '', sel: { mode: 'all', abbr: '', shape: null, office: null }, hov: null,
         R: {}, S: new Map(), oth: val(1), grads: new Map(), greyCss: {}, darkRgb: hex(DARK), pick: held.pick };
