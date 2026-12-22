@@ -39,7 +39,7 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 - The blurred shadows are drawn only when the map is at rest, and a slow computer draws the moving map with fewer pixels, so the glide stays smooth everywhere.
 - While the map is zoomed in, only the regions in view are drawn. On a very fast screen (144 Hz, 165 Hz) the map is drawn on every other refresh, so the card's glide and the map's glide do not hold each other up.
 - An office in the middle of the land (Baguio City, Cebu City, the Metro Manila offices) is shown in a soft oval of land that melts away around it, like a spotlight, so it is not framed by a grey block.
-- Nothing on the sign-in page moves while nothing is happening. The ring around the Central Office pin moves only while a central office is chosen (left running unseen, it slowed the opening animation down).
+- Nothing on the sign-in page moves while nothing is happening. The ring around the Central Office pin moves only while a central office is chosen (in the first version it kept running unseen). The note in commit `1791eb8` that this ring slowed the opening animation was not confirmed: measured again several times, the opening animation runs at the same pace with the map, without it, and with or without the ring.
 - Two faults of the first version with the opening animation were corrected the same day: the map blinked out and came in a second time at the moment the animation ended, and when the map's shapes arrived a moment later than the page, the animation's dots drew the card in the middle of the screen while the real card stood at the left. The animation now measures the card again once the map has taken its place.
 
 ## What is new on 22 December 2026: photos beside their map
