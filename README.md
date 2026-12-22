@@ -24,6 +24,7 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 | **An office is chosen** | Its own area takes the portal's orange and the map glides in until that area is large. The other DEOs of its region step back a little. A Regional Office colours its whole region; a central office colours the whole country and marks the Central Office in Manila. |
 | **Pointing** | Pointing at a region button or at an office in the card shows it on the map before it is picked. |
 | **Picking on the map** | A click on a region of the map opens that region in the card; a click on a DEO of the open region chooses that office. The name of what is pointed at shows beside the pointer. |
+| **A chosen office is carried, not swapped** | Choosing an office: the list fades away where it stood while the chosen row glides up and becomes the chosen-office card; the PIN boxes and the Sign in button come in softly. **Change** glides that card back down into its row while the list comes back in piece by piece. A long list stays where it was scrolled to. |
 | **Flicker fixed** | The region buttons and the navy region header no longer fade in a second time (after a pick, after "All regions", and when coming back to the browser tab). |
 | **Region buttons** | They show the region only. The counter under it (for example 4/4) is gone. |
 
@@ -35,6 +36,7 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 - `ph-deo-map.json` is made from the sheet, it is not read live. If borders or office names change in the sheet, the file must be made again and uploaded beside `index.html`.
 - The map is left out on phones and narrow windows (the card stays in the middle and the file is not even downloaded), and in the Simple view. If the file cannot be read the sign-in page works as before, without a map.
 - The blurred shadows are drawn only when the map is at rest, and a slow computer draws the moving map with fewer pixels, so the glide stays smooth everywhere.
+- An office in the middle of the land (Baguio City, Cebu City, the Metro Manila offices) is shown in a soft oval of land that melts away around it, like a spotlight, so it is not framed by a grey block.
 
 ## What is new on 22 December 2026: photos beside their map
 

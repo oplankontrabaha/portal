@@ -2496,16 +2496,24 @@ body.classic .sr-opts{border-radius:0;background:#F0F0F0;border-color:#A0A0A0}
 .si-office .btn{flex:none}
 @keyframes siOfficeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #siOfForm .field{animation:siOfficeIn .5s var(--ease) both;animation-delay:.06s}
+/* the hint and the Sign in button come in with the PIN boxes (they used to appear at once) */
+#siOfForm .si-forgot,#siOfForm #siGo{animation:siOfficeIn .5s var(--ease) .1s backwards}
+/* A chosen office is carried, not swapped (22 Dec 2026): the list fades away where it stood while the chosen
+   row glides up and becomes the chosen-office card; Change glides it back into its row (see renderSignInPw). */
+#authBody{position:relative}
+#authBody.si-morph{overflow:hidden}
+.si-fly{position:relative;z-index:3;transform-origin:0 0;will-change:transform}
+.office.si-flyer{position:absolute;z-index:3;margin:0;pointer-events:none;transform-origin:0 0;will-change:transform;animation:none}
 #siOfForm .si-forgot{margin:-6px 0 14px}
 #siOfForm .btn.block{margin-top:2px}
 #rgPwForm .rg-pwhint{margin:-6px 0 0}
 #rgPwForm .g2 .field{margin-bottom:10px}
 @media (max-width:520px){#rgPwForm .g2{grid-template-columns:1fr;gap:0!important}}
-@media (prefers-reduced-motion:reduce){.si-office,#siOfForm .field{animation:none}}
+@media (prefers-reduced-motion:reduce){.si-office,#siOfForm .field,#siOfForm .si-forgot,#siOfForm #siGo{animation:none}}
 body.classic .si-office{border-radius:0;border:1px solid #7A7A7A;background:#CCE8FF;box-shadow:none;padding:5px 8px;margin-bottom:8px;animation:none}
 body.classic .si-office b{font:bold 12px Tahoma,Arial,sans-serif;color:#000}
 body.classic .si-office small{font:11px Tahoma,Arial,sans-serif;color:#333}
-body.classic #siOfForm .field{animation:none}
+body.classic #siOfForm .field,body.classic #siOfForm .si-forgot,body.classic #siOfForm #siGo{animation:none}
 
 /* ---------- Simple ⇄ Modern: the staged switch (01y-viewfx.js) ----------
    Each named piece has its own delay (written into #vtSeq while switching);
@@ -5995,6 +6003,7 @@ function mountPicker(el, st, onChange) {
   const point = (b, what) => { b.onmouseenter = b.onfocus = () => GateMap.hover(what); b.onmouseleave = b.onblur = () => GateMap.hover(null); };
   const draw = () => {
     const text = q.value.trim();
+    const old = shown === keyOf() ? $('.office-list', body) : null, keep = old ? old.scrollTop : 0;      // the same view drawn again: a long list stays where it was scrolled to
     shown = keyOf();
     GateMap.hover(null);
     GateMap.sync(st);
@@ -6019,6 +6028,7 @@ function mountPicker(el, st, onChange) {
       };
       point(b, { officeId: b.dataset.id });
     });
+    if (keep) { const list = $('.office-list', body); if (list) list.scrollTop = keep; }
     const back = $('.pk-back', body);
     if (back) back.onclick = () => { st.abbr = ''; st.officeId = ''; go(-1, onChange); };
   };
@@ -6036,7 +6046,9 @@ function mountPicker(el, st, onChange) {
       if (!o || st.officeId === id) return;
       st.officeId = id; st.abbr = officeGroup(o); if (q.value) q.value = '';
       draw(); onChange();
-    } };
+    },
+    /* the list comes (back) in piece by piece, as when it is first shown */
+    arrive: () => { if (!REDUCED && !isSimple()) settle(enter(false)); } };
   GateMap.use(pick, st);
   draw();
   /* first shown: the pieces arrive one after another (later redraws, as when the list of offices is read again, change nothing on the screen) */
@@ -6197,13 +6209,90 @@ function renderSignInPw(body) {
     const o = officeById(SI.officeId), pw = $('#siOfPw');
     $('#siGo').disabled = !(officeReady(o) && pw && pw.value && (!$('.pin-box') || pw.value.length === 4) && (o.type !== CENTRAL || pinsOn() || coEmailOk(SI.coEmail)));
   };
-  const draw = () => {
+  /* ---- a chosen office is carried, not swapped (22 Dec 2026) ----
+     Choosing an office: the list fades away where it stood, and the chosen row glides up and becomes the
+     chosen-office card. Change: that card glides back down into its row while the list comes back in. The
+     glide has the pace and curve of the card's own height glide (glideAuth), so the two move as one.
+     Positions are taken inside the card, because the card itself moves while its height glides. */
+  const FLY = { duration: 500, easing: 'cubic-bezier(.4,0,.2,1)' };
+  const canFly = () => !REDUCED && !isSimple() && typeof body.animate === 'function';
+  const within = (el, card) => { const a = el.getBoundingClientRect(), c = card.getBoundingClientRect(); return { x: a.left - c.left, y: a.top - c.top, w: a.width, h: a.height }; };
+  const lookOf = el => { const cs = getComputedStyle(el); return { backgroundColor: cs.backgroundColor, borderColor: cs.borderTopColor, boxShadow: cs.boxShadow, borderRadius: cs.borderTopLeftRadius }; };
+  const standOf = (el, card) => Object.assign(within(el, card), { look: lookOf(el) });
+  /* el glides from where another piece stood (and looked) to its own place and look */
+  const flyFrom = (el, from, card) => {
+    const to = within(el, card), was = lookOf(el);
+    if (!to.w || !to.h || !from.w || !from.h) return;
+    el.classList.add('si-fly');
+    const done = () => el.classList.remove('si-fly');
+    try {
+      const a = el.animate([
+        Object.assign({ transform: 'translate(' + (from.x - to.x).toFixed(2) + 'px,' + (from.y - to.y).toFixed(2) + 'px) scale(' + (from.w / to.w).toFixed(4) + ',' + (from.h / to.h).toFixed(4) + ')', opacity: 1 }, from.look),
+        Object.assign({ transform: 'none', opacity: 1 }, was)], FLY);
+      a.onfinish = a.oncancel = done;
+    } catch (e) { done(); }
+    setTimeout(done, FLY.duration + 150);
+  };
+  /* The same for a row of the list (Change). The list scrolls in a box of its own, which would cut the row
+     off while it is still outside that box, so a copy of the row does the gliding, laid over the card; the
+     row itself shows again when the copy has landed on it. */
+  const flyRowFrom = (row, from, card) => {
+    const to = within(row, card), was = lookOf(row), box = $('#authBody');
+    if (!to.w || !to.h || !from.w || !from.h || !box) return;
+    const b = box.getBoundingClientRect(), r = row.getBoundingClientRect();
+    const copy = row.cloneNode(true);
+    copy.classList.remove('pk-a'); copy.classList.add('si-flyer'); copy.removeAttribute('data-id'); copy.setAttribute('aria-hidden', 'true'); copy.tabIndex = -1;
+    copy.style.cssText = 'left:' + (r.left - b.left + box.scrollLeft - box.clientLeft).toFixed(2) + 'px;top:' + (r.top - b.top + box.scrollTop - box.clientTop).toFixed(2) + 'px;width:' + r.width.toFixed(2) + 'px;height:' + r.height.toFixed(2) + 'px';
+    row.style.setProperty('--i', 0);                    // (its own arrival is over before the copy lands)
+    row.style.visibility = 'hidden';
+    box.appendChild(copy); box.classList.add('si-morph');
+    let over = false;
+    const done = () => { if (over) return; over = true; row.style.visibility = ''; copy.remove(); if (!$('#siPick') || !$('#siPick')._leave) box.classList.remove('si-morph'); };
+    try {
+      const a = copy.animate([
+        Object.assign({ transform: 'translate(' + (from.x - to.x).toFixed(2) + 'px,' + (from.y - to.y).toFixed(2) + 'px) scale(' + (from.w / to.w).toFixed(4) + ',' + (from.h / to.h).toFixed(4) + ')', opacity: 1 }, from.look),
+        Object.assign({ transform: 'none', opacity: 1 }, was)], FLY);
+      a.onfinish = a.oncancel = done;
+    } catch (e) { done(); }
+    setTimeout(done, FLY.duration + 150);
+  };
+  /* the list fades away where it stood (taken out of the card's flow, so the card can already take its new height) */
+  const leaveList = (el, row) => {
+    endLeave(el);
+    const box = el.parentNode;
+    el.style.cssText = 'position:absolute;left:' + el.offsetLeft + 'px;top:' + el.offsetTop + 'px;width:' + el.offsetWidth + 'px;height:' + el.offsetHeight + 'px;margin:0;pointer-events:none;z-index:1';
+    row.style.visibility = 'hidden';                    // the chosen row is the one that flies: it is not seen twice
+    box.classList.add('si-morph');
+    let a = null;
+    try { a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }); } catch (e) { /* no fade: it is simply hidden below */ }
+    el._leave = { a: a, row: row, t: setTimeout(() => endLeave(el, true), a ? 250 : 0) };
+  };
+  /* ends a fade that may still be running; hide = whether the list is hidden afterwards (left as it is when not given) */
+  const endLeave = (el, hide) => {
+    const L = el._leave;
+    if (L) {
+      clearTimeout(L.t);
+      if (L.a) { try { L.a.cancel(); } catch (e) { /* ignore */ } }
+      if (L.row) L.row.style.visibility = '';
+      el.style.cssText = '';
+      el._leave = null;
+      el.parentNode.classList.remove('si-morph');
+    }
+    if (hide !== undefined) el.hidden = hide;
+  };
+  const draw = fromPick => {
     const o = officeById(SI.officeId);
     const note = $('#siNote'), go = $('#siGo');
     const central = !!o && o.type === CENTRAL;
     const ready = officeReady(o);
     /* an approved office is chosen: the list steps aside for its password */
-    $('#siPick').hidden = ready;
+    const pickEl = $('#siPick');
+    let lift = null;                                    // chosen in the list just now: its row, which will glide up into the chosen-office card
+    if (fromPick === true && ready && !pickEl.hidden && !pickEl._leave && canFly()) {
+      const row = $('.office[data-id="' + o.id + '"]', pickEl), card = pickEl.closest('.auth');
+      if (row && card && row.getClientRects().length) lift = { row: row, card: card, from: standOf(row, card) };
+    }
+    if (lift) leaveList(pickEl, lift.row); else endLeave(pickEl, ready);
     go.hidden = !ready;
     const pinMode = pinsOn() && SI.pwMode !== 'password';
     $('#siLead').textContent = ready
@@ -6211,7 +6300,7 @@ function renderSignInPw(body) {
       : (pinsOn() ? 'Choose your office, then type its PIN.' : 'Choose your office, then type its password.');
     /* drawn again for the same office in the same state (the list of offices was read again): what is typed stays */
     const key = o ? o.id + ':' + o.status + ':' + (pinMode ? 'pin' : 'pw') : '';
-    if (key && key === shownKey && note.firstChild) { paintGo(); return; }
+    if (key && key === shownKey && note.firstChild) { if (lift) endLeave(pickEl, ready); paintGo(); return; }
     shownKey = key;
     if (!o) note.innerHTML = '';
     else if (!ready && o.status === 'NONE') {
@@ -6247,7 +6336,21 @@ function renderSignInPw(body) {
         (pinsOn() ? ' <button type="button" class="link" id="siPwMode" style="padding:0;font-size:inherit">' + (pinMode ? 'Use a password instead' : 'Use the PIN instead') + '</button>' : '') +
         (central && !pinsOn() ? ' No account yet? <button type="button" class="link" id="siReg" style="padding:0;font-size:inherit">Register yours</button>' : '') + '</div>';
       bindEyes(note);
-      $('#siOther').onclick = () => { SI.officeId = ''; if (pk) pk.redraw(); draw(); };
+      $('#siOther').onclick = () => {
+        /* Change: the chosen-office card glides back down into its row of the list */
+        const chip = $('.si-office', note), card = chip && chip.closest('.auth'), id = SI.officeId;
+        const from = chip && card && canFly() ? standOf(chip, card) : null;
+        SI.officeId = ''; if (pk) pk.redraw(); draw();
+        if (!from || !pk || !pk.arrive || $('#siPick').hidden) return;
+        pk.arrive();
+        const row = $('#siPick .office[data-id="' + id + '"]'), list = row && row.closest('.office-list');
+        if (!row) return;
+        if (list) {                                      // a long list is turned to where that row is
+          const top = row.offsetTop - list.offsetTop;
+          if (top < list.scrollTop || top + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = Math.max(0, top - (list.clientHeight - row.offsetHeight) / 2);
+        }
+        flyRowFrom(row, from, card);
+      };
       $('#siOfPw').oninput = paintGo;
       if (pinMode) bindPinBoxes(note, paintGo, () => { if (!$('#siGo').disabled) signInOffice(); });
       if ($('#siPwMode')) $('#siPwMode').onclick = () => { SI.pwMode = pinMode ? 'password' : 'pin'; draw(); setTimeout(() => { const f = $('.pin-box', note) || $('#siOfPw'); if (f) f.focus(); }, 60); };
@@ -6259,8 +6362,9 @@ function renderSignInPw(body) {
     }
     shownFor = o ? o.id : null;
     paintGo();
+    if (lift) { const chip = $('.si-office', note); if (chip) flyFrom(chip, lift.from, lift.card); }
   };
-  pk = mountPicker($('#siPick'), SI, draw);
+  pk = mountPicker($('#siPick'), SI, () => draw(true));
   /* the list of offices was read again (an office approved a moment ago can now sign in) */
   SI.redraw = () => {
     if (!$('#siOfForm') || !body.contains($('#siOfForm'))) return;
@@ -6864,13 +6968,13 @@ const GateMap = (() => {
     };
     const rings = g => (g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : []);
     const join = (a, b) => { if (b[0] < a[0]) a[0] = b[0]; if (b[1] < a[1]) a[1] = b[1]; if (b[2] > a[2]) a[2] = b[2]; if (b[3] > a[3]) a[3] = b[3]; };
-    const list = [], regions = {}, byId = {}, byName = {}, world = [1e9, 1e9, -1e9, -1e9], shapes = [];
+    const list = [], regions = {}, byId = {}, byName = {}, world = [1e9, 1e9, -1e9, -1e9], shapes = [], land = new Path2D();
     topo.objects.deo.geometries.forEach((g, n) => {
       const p = g.properties, abbr = p.a;
       let r = regions[abbr];
       if (!r) { r = regions[abbr] = { abbr: abbr, shapes: [], path: new Path2D(), inner: new Path2D(), box: [1e9, 1e9, -1e9, -1e9], frame: [1e9, 1e9, -1e9, -1e9], grey: hex(GREYS[SHADE[abbr] === undefined ? list.length % 5 : SHADE[abbr]]) }; list.push(r); }
       const s = { id: g.id, abbr: abbr, name: p.n, path: new Path2D(), box: [1e9, 1e9, -1e9, -1e9], frame: [p.f[0] * K, -p.f[3], p.f[2] * K, -p.f[1]] };
-      rings(g).forEach(poly => poly.forEach(rg => ring([s.path, r.path], s.box, rg, n)));
+      rings(g).forEach(poly => poly.forEach(rg => ring([s.path, r.path, land], s.box, rg, n)));
       r.shapes.push(s); shapes.push(s); join(r.box, s.box); join(r.frame, s.frame); join(world, s.box);
       byId[s.id] = s; byName[abbr + '|' + norm(s.name)] = s;
     });
@@ -6886,7 +6990,7 @@ const GateMap = (() => {
       p.moveTo(a[0], a[1]);
       for (let k = 2; k < a.length; k += 2) p.lineTo(a[k], a[k + 1]);
     });
-    return { list: list, regions: regions, byId: byId, byName: byName, other: other, between: between, world: world };
+    return { list: list, regions: regions, byId: byId, byName: byName, other: other, between: between, world: world, land: land };
   }
 
   function load() {
@@ -7076,15 +7180,17 @@ const GateMap = (() => {
     x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.shadowColor = 'transparent';
     x.clearRect(0, 0, live.shc.width, live.shc.height);
     x.setTransform(z * d, 0, 0, z * d, (w / 2 - c.cx * z) * d, (h / 2 - c.cy * z) * d);
-    const solid = data.list.filter(r => live.R[r.abbr].a.to > 0.55);
+    /* what casts a shadow: the regions at (nearly) full strength. All of them (the whole country) are one
+       shape, so the blur is worked out once and not seventeen times. */
+    const strong = data.list.filter(r => live.R[r.abbr].a.to > 0.55), solid = strong.length === data.list.length ? [data.land] : strong.map(r => r.path);
     x.fillStyle = '#000'; x.shadowBlur = 16 * d; x.shadowOffsetY = 11 * d;
-    solid.forEach(r => { x.shadowColor = 'rgba(22,36,68,.21)'; x.fill(r.path); });
+    solid.forEach(q => { x.shadowColor = 'rgba(22,36,68,.21)'; x.fill(q); });
     if (live.oth.to > 0.9) { x.shadowColor = 'rgba(22,36,68,.1)'; x.fill(data.other.path); }
     x.shadowBlur = 2.5 * d; x.shadowOffsetY = 1.2 * d;
-    solid.forEach(r => { x.shadowColor = 'rgba(22,36,68,.2)'; x.fill(r.path); });
+    solid.forEach(q => { x.shadowColor = 'rgba(22,36,68,.2)'; x.fill(q); });
     /* the shapes themselves are taken out again: only what falls beside them stays */
     x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0; x.globalCompositeOperation = 'destination-out';
-    solid.forEach(r => x.fill(r.path));
+    solid.forEach(q => x.fill(q));
     if (live.oth.to > 0.9) x.fill(data.other.path);
     meltOval(x, d);
     meltEdges(x, d);
