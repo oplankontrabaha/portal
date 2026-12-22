@@ -27,6 +27,7 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 | **A chosen office is carried, not swapped** | Choosing an office: the list fades away where it stood while the chosen row glides up and becomes the chosen-office card; the PIN boxes and the Sign in button come in softly. **Change** glides that card back down into its row while the list comes back in piece by piece. A long list stays where it was scrolled to. |
 | **Flicker fixed** | The region buttons and the navy region header no longer fade in a second time (after a pick, after "All regions", and when coming back to the browser tab). |
 | **Region buttons** | They show the region only. The counter under it (for example 4/4) is gone. |
+| **With the opening animation** | The map comes in once, together with the title and the footer, and stays. If **Skip intro** is pressed before the map has come in, it rises in softly; pressed while it is coming in, it goes on from where it stands. |
 
 **Where the shapes come from.** Every DEO is drawn with its own border, taken from the **"DPWH DEOs Borders"** tab of the Philippine Geographic Database sheet (197 DEOs, about 179,000 points, made lighter for the web: about 24,000 points, 270 KB). BARMM and Sulu have no office in the portal's list, so they are the lightest grey and cannot be picked; their outline comes from PSA/NAMRIA boundaries (PSGC 3Q 2026) as published in `philippines-json-maps` (c) James Faeldon, MIT License.
 
@@ -38,6 +39,7 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 - The blurred shadows are drawn only when the map is at rest, and a slow computer draws the moving map with fewer pixels, so the glide stays smooth everywhere.
 - While the map is zoomed in, only the regions in view are drawn. On a very fast screen (144 Hz, 165 Hz) the map is drawn on every other refresh, so the card's glide and the map's glide do not hold each other up.
 - An office in the middle of the land (Baguio City, Cebu City, the Metro Manila offices) is shown in a soft oval of land that melts away around it, like a spotlight, so it is not framed by a grey block.
+- Two faults of the first version with the opening animation were corrected the same day: the map blinked out and came in a second time at the moment the animation ended, and when the map's shapes arrived a moment later than the page, the animation's dots drew the card in the middle of the screen while the real card stood at the left. The animation now measures the card again once the map has taken its place.
 
 ## What is new on 22 December 2026: photos beside their map
 

@@ -2783,8 +2783,11 @@ body.classic .quick-top .qa .tile{width:18px;height:18px;border-radius:0}
    centred under the header. Where there is no room for the map (a phone,
    a narrow window), and in the Simple view, the card is alone as before.
    ===================================================================== */
-.gate-map{display:none;position:relative;flex:0 0 auto;min-width:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
-  animation:gmIn 1.1s cubic-bezier(.22,.8,.24,1) both}
+.gate-map{display:none;position:relative;flex:0 0 auto;min-width:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+/* The map rises into place once, when it is put on a page that is already showing (class gm-in, taken off again when
+   the rise is over). It is a class and not part of the map's own style on purpose: as part of the style it started a
+   second time the moment the opening animation ended, and the map, already in, blinked out and came in again. */
+.gate-map.gm-in{animation:gmIn 1.1s cubic-bezier(.22,.8,.24,1) both}
 @keyframes gmIn{from{opacity:0;transform:scale(.965) translateY(10px)}to{opacity:1;transform:none}}
 .gate-map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* the land's soft shadow: its own layer under the map, drawn when the map is at rest (see GateMap) */
@@ -2811,9 +2814,9 @@ body:not(.classic) #gate .gate-panel.has-map .auth{flex:0 0 auto;width:540px}
 .gm-pin i::after{content:"";position:absolute;left:-12px;top:-12px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;opacity:0;animation:gmPing 2.4s cubic-bezier(.22,.8,.24,1) infinite}
 @keyframes gmPing{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.5);opacity:0}}
 /* the opening animation brings the map in with the rest of the page; after a sign-in it leaves with the card */
-body.okb-intro .gate .gate-map{opacity:0;filter:blur(6px);animation:none;transition:opacity .9s var(--ease),filter .9s var(--ease)}
-body.okb-intro .gate .gate-map.show{opacity:1;filter:none}
-@media (prefers-reduced-motion:reduce){ .gate-map{animation:none} .gm-pin i::after{animation:none} }
+body.okb-intro .gate .gate-map,body.okb-intro .gate .gate-map.gm-in{opacity:0;filter:blur(6px);animation:none;transition:opacity .9s var(--ease),filter .9s var(--ease)}
+body.okb-intro .gate .gate-map.show,body.okb-intro .gate .gate-map.gm-in.show{opacity:1;filter:none}
+@media (prefers-reduced-motion:reduce){ .gate-map.gm-in{animation:none} .gm-pin i::after{animation:none} }
 </style>
 </head>
 <body>
@@ -7379,8 +7382,14 @@ const GateMap = (() => {
     let h = Math.min(H, 940), w = Math.min(Math.round(h * 0.62), room);
     if (w < h * 0.62) h = Math.min(h, Math.round(w / 0.56));          // a narrow space: the map is not left much taller than the country needs
     const fits = !isSimple() && w >= 320 && h >= 430;
-    const had = panel.classList.contains('has-map'), x0 = late && fits && !had ? card.getBoundingClientRect().left : 0;
+    /* The opening animation draws the card with its dots at the place where the card stands, and it measures that
+       place once. If the map takes its place after that (its shapes arrived a moment later than the page), the card
+       has moved: while the card is still hidden by the animation it simply stands at its new place (nothing to
+       glide), and the animation is told to measure again, so its dots and the real card agree. */
+    const had = panel.classList.contains('has-map'), unseen = document.body.classList.contains('okb-intro') && !card.classList.contains('show');
+    const x0 = late && fits && !had && !unseen ? card.getBoundingClientRect().left : 0;
     panel.classList.toggle('has-map', fits);
+    if (late && had !== fits && unseen) retrace();           // (a map that is there from the start is measured with the page: see showGate)
     if (!fits) { live.w = live.h = 0; return; }
     panel.style.setProperty('--gm-gap', gap + 'px');
     el.style.width = w + 'px'; el.style.height = h + 'px';
@@ -7403,6 +7412,7 @@ const GateMap = (() => {
       if (Math.abs(dx) > 2 && card.animate) card.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: 760, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'backwards' });
     }
   }
+  function retrace() { try { if (typeof OKBIntro !== 'undefined' && OKBIntro.running) OKBIntro.gateReady(); } catch (e) { /* the animation goes on as it was */ } }
   const roomy = () => innerWidth >= 900 && innerHeight >= 470;           // smaller than this there is no place for the map: its file is not even asked for
   function mount(gate) {
     unmount();
@@ -7415,6 +7425,10 @@ const GateMap = (() => {
     const build = late => {
       const el = document.createElement('aside');
       el.className = 'gate-map'; el.setAttribute('aria-hidden', 'true');
+      /* On a page that is already showing, the map rises into place (once). During the opening animation it comes
+         in with the rest of the page instead (see OKBIntro: pageAt and finish), and must not rise again when that ends. */
+      if (!document.body.classList.contains('okb-intro')) el.classList.add('gm-in');
+      el.addEventListener('animationend', e => { if (e.target === el && e.animationName === 'gmIn') el.classList.remove('gm-in'); });
       el.innerHTML = '<canvas class="gm-sh"></canvas><canvas class="gm-land"></canvas><div class="gm-pin"><i></i></div><div class="gm-cap"><span class="gm-k"></span><b class="gm-t"></b></div><div class="gm-tip"></div>';
       panel.appendChild(el);
       const canvas = el.querySelector('.gm-land'), shc = el.querySelector('.gm-sh');
@@ -8644,7 +8658,25 @@ function finish(failed) {
   st.onGate = null; st.stop = null; st.running = false;
   if (top) { top.classList.add('in', 'line'); hPieces.forEach(el => el.classList.add('in')); }
   [card, brand, foot].forEach(el => { if (el) el.classList.add('show'); });
+  /* the sign-in map: how much of it shows at this moment (all of it at the natural end, none of it at an early Skip) */
+  let gmEl = null, gmO = 1;
+  try { gmEl = card && card.parentNode ? card.parentNode.querySelector('.gate-map') : null; if (gmEl) gmO = +getComputedStyle(gmEl).opacity; } catch (e) { gmEl = null; }
   body.classList.remove('okb-intro', 'dots');   // the page is itself again at once (it can scroll); only the drawing fades
+  /* Already in: it stays exactly as it is. Not in yet: it rises in, as it does on a page that is already showing.
+     Half in: it goes on from where it stands. One glide does it, and nothing else is left moving the map (the
+     page's own fade for the map is stopped first), so the map lands exactly on its normal look. */
+  if (gmEl) {
+    gmEl.classList.add('show');
+    try {
+      if (gmO < 0.98 && gmEl.animate) {
+        gmEl.getAnimations().forEach(a => { if (a.transitionProperty) a.cancel(); });
+        const k = 1 - gmO, rise = gmO < 0.02;
+        gmEl.animate(rise ? [{ opacity: 0, transform: 'scale(.965) translateY(10px)' }, { opacity: 1, transform: 'none' }]
+                          : [{ opacity: gmO, filter: 'blur(' + (6 * k).toFixed(2) + 'px)' }, { opacity: 1, filter: 'blur(0px)' }],
+          rise ? { duration: 1100, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' } : { duration: Math.round(900 * k) + 120, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'backwards' });
+      }
+    } catch (e) { /* the map simply shows */ }
+  }
   canvas.style.transition = 'opacity .45s ease'; canvas.style.opacity = '0';
   tag.style.transition = 'opacity .45s ease'; tag.style.opacity = '0';
   skipBtn.remove(); sndBtn.remove();
