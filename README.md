@@ -7,11 +7,31 @@ One app for every Oplan Kontra Baha report. Regional Offices and District Engine
 - **Register Waterway**: trace a new waterway or an extension, in one line or in several separate segments (click the last point again to end a segment, then click where the next one starts). It goes to an administrator for approval.
 - Open the **24/7 Flood Report**, which is linked for now and not yet merged into the app.
 
-**Administrators** (the OKB Secretariat, the **OKB Task Force** and the **Bureau of Equipment**) see every region and can enter targets, correct or delete entries, see the photos uploaded each day, and approve registrations. They also see, and can decide on, the requests that still wait in the **Registration Portal**.
+**Administrators** (the OKB Secretariat, the **OKB Task Force** and the **Bureau of Equipment**) see every region and can enter targets, correct or delete entries, see the photos uploaded each day, and approve registrations. They also see, and can decide on, the requests that still wait in the **Registration Portal**. Those requests have their own page, **Waterway Registration Requests**, which opens first after an administrator signs in while requests are waiting.
 
 The app uses **the same data** as your current tools: the OKB SSOT, the OKB Photo Uploading List and the Philippine Geographic Database.
 
 ---
+
+## What is new on 23 December 2026: Waterway Registration Requests has its own page
+
+Only `index.html` changed. Nothing changes in Apps Script.
+
+| New | What it does |
+|---|---|
+| **Its own line in the menu** | **Waterway Registration Requests** is the first line under Administrator in the left menu, with the number of requests that wait beside it. It is the same approval list that was a tab of the Admin console (Waiting, Approved, Rejected, All; the table, the map, Approve, Reject, Approve selected, Download PDF). Its address is `#/waterway-requests`. Old links to `#/admin/requests` lead there. |
+| **Admin console** | It keeps Overview and Registrations (and Accounts for the Secretariat). Its number in the menu now counts office registrations only. |
+| **After sign-in** | An administrator who signs in while requests are waiting lands on this page instead of Daily photos. With nothing waiting, Daily photos opens as before. |
+| **All attended** | The moment the last waiting request is approved or rejected, a notice says **All requests have been attended. Taking you to the Daily Photos.** It counts 3 seconds and then opens Daily photos. **Cancel** (or Esc) keeps the page; **Go now** skips the wait. |
+
+**Good to know**
+
+- **How the landing is decided.** The server cannot say in one quick answer whether the Registration Portal has requests waiting, so after a sign-in the portal opens on the requests page and looks. With requests waiting they are shown. With none, it goes on to Daily photos: in the modern look this happens behind the opening dots, so the requests page is not seen at all; in the Simple view the page says "Looking for requests that are waiting…" for about two seconds first. If the list cannot be read, or the Registration Portal is not linked, the page stays and says so.
+- **It never moves you while you are working.** A click, a key or a scroll on the page, or an open window, stops the automatic move to Daily photos. Reloading the portal on a page's own address keeps that page.
+- **Who gets it.** Administrators only (the Secretariat, the OKB Task Force, the Bureau of Equipment, the Bureau of Maintenance and administrator accounts). Offices and view-only accounts sign in as before and do not see the line.
+- **The 3-second notice** comes only after a decision made on this page in this visit. It does not come when the page is opened with nothing waiting, when a search or a filter merely hides the requests that still wait, or after Cancel (until something waits again). **Undo** on a decision's card, a decision that could not be saved, or a new request arriving takes the notice away and keeps the page.
+- **Decisions are still saved 5 seconds after the click**, one at a time, on whatever page is open, so Undo keeps working on Daily photos too. If a decision cannot be saved after the page was left, its card says so and has an **Open** button back to the request.
+- **The number in the menu** leaves out what was just decided and is being saved.
 
 ## What is new on 22 December 2026: the map on the sign-in page
 
@@ -80,7 +100,7 @@ Details are in **Daily photos** below.
 
 | New | What it does |
 |---|---|
-| **Requests from the Registration Portal** | Regions still send new waterways through the Registration Portal (`oplankontrabaha.github.io/registration`). Those requests wait in that portal's own list. **Admin console ▸ Waterway requests** now shows that list under "From the Registration Portal", with the map, the duplicate check, and **Approve** and **Reject**. |
+| **Requests from the Registration Portal** | Regions still send new waterways through the Registration Portal (`oplankontrabaha.github.io/registration`). Those requests wait in that portal's own list. **Admin console ▸ Waterway requests** (since 23 December 2026 its own page, **Waterway Registration Requests**) now shows that list under "From the Registration Portal", with the map, the duplicate check, and **Approve** and **Reject**. |
 | **One decision, one place** | The decision is made by the Registration Portal's own server, the one behind its approval page. So the receipts, the rules and the copy into the SSOT are the same, and a request decided in one place is gone from the other. |
 | **Linked once** | An administrator types the Secretariat passcode of the approval page one time. After that every administrator of this portal sees the list. |
 
@@ -154,7 +174,7 @@ The same steps are in **`START-HERE.html`**, with a Copy button for each file an
 4. Save. Choose **`checkRegistrationPortal`** in the function list, click **Run**, and allow the new permission. It lets the portal reach the Registration Portal. The Execution log should say **OK**. Do this **before** step 5: a new version that was never allowed can make the whole portal ask for authorization.
 5. **Redeploy New Version.**
 6. If the page is on GitHub Pages, upload the new `index.html` there too, with your `API_URL` line kept.
-7. In the portal: **Admin console ▸ Waterway requests**, type the Secretariat passcode of the approval page, click **Link**.
+7. In the portal: **Waterway Registration Requests** (in the left menu; it was Admin console ▸ Waterway requests until 23 December 2026), type the Secretariat passcode of the approval page, click **Link**.
 
 ### Already pasted version 1.0?
 
@@ -267,7 +287,7 @@ A plan-tab name that is the waterway's name followed by its site, like `RIZAL CR
 
 Regions that still use the Registration Portal send their requests to **that portal's own list**. This portal keeps its own, separate list ("Waterway Requests" in the Accounts & Requests sheet). The two lists only meet in the SSOT, when a request is approved.
 
-So that nothing is missed, **Admin console ▸ Waterway requests ▸ Waiting** shows both:
+So that nothing is missed, **Waterway Registration Requests ▸ Waiting** (its own page in the left menu since 23 December 2026; before that a tab of the Admin console) shows both:
 
 - **Sent through this portal**: this portal's own list, as before.
 - **From the Registration Portal**: what waits in the Registration Portal right now.
@@ -287,7 +307,7 @@ Each decision made from here is also written to this portal's **Activity** tab, 
 **Good to know.**
 
 - The first load can take up to a minute: the Registration Portal checks every request for duplicates before it answers. This portal's own list does not wait for it.
-- The count beside "Admin console" and the "Waterway requests" figure include these requests once the list has been loaded.
+- The count beside "Waterway Registration Requests" in the menu and the "Waterway requests" figure of the Admin console include these requests once the list has been loaded. The count beside "Admin console" is for office registrations only.
 - If the passcode is changed (`OKB_QUEUE_NEW_PASSCODE` in the Registration Portal's project), the list asks for the new one. The old one is not tried again.
 - If the Registration Portal's web app gets a new `/exec` link, put it in `API_URL` at the top of `RegPortal.gs`. `ENABLED: false` there hides the list.
 - Only requests that are still **waiting** are shown. Approved and rejected ones stay on the approval page.

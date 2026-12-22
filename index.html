@@ -1057,6 +1057,45 @@ body.classic .aq-tbl{border-radius:0;box-shadow:none}
 body.classic .aq-t thead th{background:#E8E8E8;color:#000}
 body.classic .aq-t tbody tr.on{background:#CDE3FF}
 body.classic .aq-u{border-radius:4px}
+/* ---------- Waterway Registration Requests: its line in the menu, arriving on it, and "all attended" ---------- */
+/* The long name takes two lines. Its count follows the last word (it flows with the text, so it can never sit on
+   top of it, whatever the lettering); with the panel down to its icons, a second copy shows at the icon's corner. */
+.nav a .nl.two{white-space:normal;line-height:1.16}
+.nav a .nl.two .badge.in{display:inline-grid;margin:-4px 0 -3px 8px;vertical-align:middle;min-width:20px;height:20px;font-size:11px}
+.nav a.two > .badge.mini{display:none}
+body.side-mini .nav a.two > .badge.mini{display:grid}
+body.side-mini .nav a .nl.two{white-space:nowrap}
+body.classic .nav a .nl.two .badge.in{margin:-3px 0 -2px 6px;min-width:17px;height:15px;font-size:10.5px}
+.aq-arr{align-items:center;margin-bottom:0}
+.aq-arr .spinner{flex:0 0 auto;width:20px;height:20px;border-width:2px;border-color:rgba(13,71,161,.2);border-top-color:var(--navy)}
+.aq-arr .btn{flex:0 0 auto}
+.aq-u [data-open]{flex:0 0 auto}
+.wr-done{position:fixed;left:50%;top:50%;z-index:1150;width:min(470px,calc(100vw - 24px));transform:translate(-50%,-44%) scale(.97);opacity:0;pointer-events:none;
+  transition:opacity .32s var(--ease),transform .42s var(--ease)}
+.wr-done.show{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.wr-done-in{display:flex;align-items:center;gap:16px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 28px 70px rgba(7,27,69,.34),0 4px 14px rgba(7,27,69,.10)}
+.wr-ring{position:relative;flex:0 0 auto;width:64px;height:64px}
+.wr-ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.wr-ring circle{fill:none;stroke-width:5}
+.wr-ring .bg{stroke:#E8EEF8}
+.wr-ring .fg{stroke:var(--orange);stroke-linecap:round;stroke-dasharray:163.4;animation:wrRing 3s linear both}
+@keyframes wrRing{to{stroke-dashoffset:163.4}}
+.wr-ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 27px var(--head);color:var(--navy-900)}
+.wr-done .grow{min-width:0}
+.wr-done .t{font:800 20px var(--head);letter-spacing:.2px;line-height:1.15;color:var(--navy-900)}
+.wr-done .s{margin-top:3px;font-size:14px;color:var(--muted)}
+.wr-done .row{margin-top:12px;gap:8px;flex-wrap:wrap}
+body.classic .wr-done-in{border-radius:3px;border:1px solid #707070;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:12px 14px;gap:12px;background:#F0F0F0}
+body.classic .wr-done .t{font:bold 13px Tahoma,Arial,sans-serif;letter-spacing:0;color:#000}
+body.classic .wr-done .s{font:12px Tahoma,Arial,sans-serif;color:#222}
+body.classic .wr-done .row{margin-top:8px}
+body.classic .wr-ring{width:42px;height:42px}
+body.classic .wr-ring b{font:bold 16px Tahoma,Arial,sans-serif;color:#000}
+body.classic .wr-ring .bg{stroke:#D0D0D0}
+body.classic .wr-ring .fg{stroke:#26A0DA}
+body.classic .aq-arr .spinner{width:14px;height:14px;border-color:rgba(0,0,0,.18);border-top-color:#333}
+@media (prefers-reduced-motion:reduce){ .wr-done{transition:none} }
 
 /* ---- the photo viewer: the photo nearly full screen, its details in one row at the bottom ---- */
 .pv{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:rgba(4,11,26,.975);opacity:0;transition:opacity .35s var(--ease)}
@@ -2974,6 +3013,7 @@ const IC = {
   camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
   route: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h5a3.5 3.5 0 0 0 0-7h-3a3.5 3.5 0 0 1 0-7h5"/>',
   inbox: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 3h5L16 13h5"/>',
+  approve: '<rect x="8.5" y="2.5" width="7" height="4" rx="1.2"/><path d="M8.5 4.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-13a2 2 0 0 0-2-2h-1.5"/><path d="M9 13.6l2.2 2.2 3.9-4"/>',
   activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
@@ -3131,6 +3171,7 @@ function loadSession() {
 function clearSession() {
   outboxStop();
   S.token = ''; S.me = null; S.expires = 0; S.region = null; S.cache = {}; S.maps = {}; S.regionAbbr = ''; S.warmAt = 0; if (typeof dropPre === 'function') dropPre('all');
+  if (typeof wrReset === 'function') wrReset();
   try { localStorage.removeItem(OKB.SESSION_KEY); } catch (e) { /* ignore */ }
 }
 function sessionEnded(msg) {
@@ -3282,6 +3323,11 @@ function onCleanup(fn) { CLEANUPS.push(fn); }
 function go(path) {
   if (location.hash === '#' + path) route();
   else location.hash = path;
+}
+/* To another page, taking the place of this one in the browser's history (Back does not come back here). */
+function goInstead(path) {
+  try { history.replaceState(null, '', location.pathname + location.search + '#' + path); } catch (e) { location.hash = path; return; }
+  route();
 }
 function currentRoute() {
   const raw = (location.hash || '').replace(/^#\/?/, '');
@@ -5007,7 +5053,11 @@ function warmUp(again) {
     () => regionMapData().then(r => r.fresh)               // the lines on the Home, Sites and Output maps
   ];
   /* the waiting list of the Registration Portal comes from that portal's own server: asked for by itself */
-  if (isAdmin()) steps.push(() => cachedApi('adminRegPortalList', null, again ? 1 : 180000, { bg: true }));
+  if (isAdmin()) steps.push(() => cachedApi('adminRegPortalList', null, again ? 1 : 180000, { bg: true }).then(d => {
+    /* the count beside "Waterway Registration Requests" follows it */
+    if (d && d.connected && Array.isArray(d.pending) && ownerKey() === owner) { S.cache.regPortal = Object.assign({}, d, { _at: Date.now() }); refreshAdminBadge(); }
+    return d;
+  }));
   (async () => {
     for (const step of steps) {
       if (!S.token || ownerKey() !== owner) break;
@@ -9661,8 +9711,10 @@ function navItems() {
     { id: 'activity', label: 'Activity', icon: 'activity' }
   ];
   if (isAdmin()) {
-    /* Daily photos comes first for administrators: it is the page they open on. */
+    /* Daily photos comes first for administrators: it is their start page. (After a sign-in they are first shown
+       the waterway registration requests that wait, if any: see landPath.) */
     items.unshift({ id: 'daily', label: 'Daily photos', icon: 'image' });
+    items.push({ id: WR_PAGE, label: 'Waterway Registration Requests', icon: 'approve', admin: true, two: true });
     items.push({ id: 'targets', label: 'Targets', icon: 'target', admin: true });
     items.push({ id: 'admin', label: 'Admin console', icon: 'shield', admin: true });
   }
@@ -9671,6 +9723,15 @@ function navItems() {
 }
 /* The page shown first: Daily photos for administrators and view-only accounts, Home for offices. */
 function startPath() { return seesAll() ? '/daily' : '/home'; }
+/* Where the portal opens after a sign-in (or when it is opened with no page in its address). An administrator is
+   taken to Waterway Registration Requests first, so requests that wait are seen before anything else; when none
+   wait, that page sends them straight on to the start page, Daily photos (see wrArrive). Everyone else opens on
+   the start page as before. */
+function landPath() {
+  if (!isAdmin()) return startPath();
+  WR.arrive = { at: Date.now() };
+  return '/' + WR_PAGE;
+}
 /* The four buttons along the bottom of a phone; the rest sit under "More". */
 function bottomItems() {
   const all = navItems();
@@ -9705,7 +9766,8 @@ function enterApp(fresh, keepGate) {
   /* Opening the portal (no page in the address, or just Home) lands on the start page. */
   const at = location.hash.replace(/^#/, '');
   if (fresh || !at || at === '/' || at === '/home') {
-    if (at === startPath()) route(); else location.hash = startPath();
+    const land = landPath();
+    if (at === land) route(); else location.hash = land;
   } else route();
   api('me').then(me => {
     const before = JSON.stringify(S.me);
@@ -9721,8 +9783,11 @@ function enterApp(fresh, keepGate) {
 function renderShell() {
   const me = S.me;
   const items = navItems();
-  const link = n => '<a href="#/' + n.id + '" data-nav="' + n.id + '" title="' + esc(n.label) + '"><span class="tile">' + ic(n.icon) + '</span><span class="nl">' + n.label + '</span>' +
-    (n.id === 'admin' ? '<span class="badge" id="adminBadge" hidden></span>' : '') + '</a>';
+  const badge = { admin: 'adminBadge' };
+  badge[WR_PAGE] = 'wrBadge';
+  const link = n => '<a href="#/' + n.id + '" data-nav="' + n.id + '" title="' + esc(n.label) + '"' + (n.two ? ' class="two"' : '') + '><span class="tile">' + ic(n.icon) + '</span><span class="nl' + (n.two ? ' two' : '') + '">' + n.label +
+    (n.two && badge[n.id] ? '<span class="badge in" data-wr hidden></span>' : '') + '</span>' +
+    (badge[n.id] ? '<span class="badge' + (n.two ? ' mini' : '') + '" id="' + badge[n.id] + '" hidden></span>' : '') + '</a>';
   $('#side').innerHTML =
     '<div class="brand"><div class="t">OKB <em>PORTAL</em></div><button type="button" class="side-tog" id="sideTog">' + ic('chevl') + '</button></div>' +
     '<nav class="nav">' + items.filter(n => !n.admin && n.id !== 'account').map(link).join('') +
@@ -9864,13 +9929,14 @@ async function askSignOut() {
   if (yes) signOut();
 }
 
-/* The count beside "Admin console". Asked for at most once a minute unless forced. */
+/* The counts in the menu: office registrations to check beside "Admin console", and the requests that wait beside
+   "Waterway Registration Requests". Asked for at most once a minute unless forced. */
 function refreshAdminBadge(force) {
   const paint = ov => {
-    /* plus what waits in the Registration Portal, once that count is known */
-    const n = ov.pending.registrations + ov.pending.requests + (rpKnownCount() || 0);
+    const n = ov.pending.registrations;
     const b = $('#adminBadge');
     if (b) { b.hidden = !n; b.textContent = n; }
+    wrBadge();
   };
   const have = S.cache.adminOverview;
   if (have) paint(have);
@@ -9918,7 +9984,7 @@ ROUTES.home = async el => {
       : isAdmin()
       ? qa('target', 'orange', 'Targets', 'Enter or change target volumes', '#/targets') +
         qa('image', '', 'Daily photos', 'What was uploaded each day', '#/daily') +
-        qa('shield', '', 'Admin console', 'Registrations and requests', '#/admin') +
+        qa('shield', '', 'Admin console', 'Office registrations and accounts', '#/admin') +
         qa('waves', 'orange', 'All waterways', 'Open one to correct its entries', '#/waterways')
       : qa('brush', 'orange', 'Submit output', 'Volume and cleaned stretches', '#/output') +
         qa('camera', '', 'Upload photos', 'With date and location', '#/photos') +
@@ -12438,23 +12504,212 @@ ROUTES.register = async (el, args) => {
 };
 
 /* =====================================================================
+   WATERWAY REGISTRATION REQUESTS  (its own page in the left menu since 23 Dec 2026)
+   The new waterways and extensions the offices sent, from the Registration
+   Portal and from this portal: Waiting (the approval queue: see "WAITING
+   FOR APPROVAL" further down), Approved, Rejected, All. It used to be the
+   third tab of the Admin console; an old link to that tab is led here.
+   · Arriving: after a sign-in an administrator lands here first (landPath).
+     With requests waiting the page simply shows them. With none it sends
+     them on to Daily photos (wrArrive).
+   · All attended: when the last waiting request is decided here, a notice
+     counts 3 seconds and then opens Daily photos; Cancel keeps the page
+     (wrDoneCheck).
+   ===================================================================== */
+const WR_PAGE = 'waterway-requests';
+const WR_GO_MS = 3000;
+const WR = { arrive: null, arriving: null, done: null };
+
+ROUTES[WR_PAGE] = async (el, args) => {
+  if (!isAdmin()) { go('/home'); return; }
+  const want = String(args[0] || '').toUpperCase();
+  const status = ['APPROVED', 'REJECTED', 'ALL'].indexOf(want) >= 0 ? want : 'PENDING';
+  const arrive = status === 'PENDING' ? wrTakeArrival() : (WR.arrive = null);
+  el.innerHTML =
+    '<div class="page-head"><div class="grow"><div class="label">' + esc(S.me.office) + '</div><h1 class="h1">Waterway Registration <em>Requests</em></h1>' +
+    '<p>New waterways and extensions sent by the offices. Approve or reject them here.</p></div>' +
+    '<div class="row wrap"><a class="btn ghost" href="#/daily">' + ic('image') + 'Daily photos</a><a class="btn ghost" href="#/admin">' + ic('shield') + 'Admin console</a></div></div>' +
+    '<div id="wrBody"></div>';
+  const body = $('#wrBody', el);
+  skelSoon(body, '<div class="card"><div class="skel" style="height:320px"></div></div>');
+  onCleanup(wrLeave);
+  return adminRequests(body, status, arrive);
+};
+
+/* ---------- the count in the menu ---------- */
+/* How many requests wait, or null when not known yet. The Registration Portal's part: its list as last read (by this
+   page, or in the background), else the count the overview carries. This portal's part: the page's own list while
+   it is recent, else the overview's figure. What was decided here since (and is being saved) is left out. */
+function wrCount() {
+  const ov = S.cache.adminOverview, rpc = S.cache.regPortal;
+  let rp = null, own = null;
+  if (rpc && rpc.connected && Array.isArray(rpc.pending) && Date.now() - (rpc._at || 0) < 900000) rp = rpc.pending.filter(it => !AQ.Q.has('rp:' + it.requestId)).length;
+  else if (ov && ov.regPortal && ov.regPortal.connected && typeof ov.regPortal.pending === 'number') rp = ov.regPortal.pending;
+  if (AQ.asOf && !AQ.ownError && Date.now() - AQ.asOf < 900000) own = AQ.own.filter(r => !AQ.Q.has('own:' + r.id)).length;
+  else if (ov && ov.pending) own = ov.pending.requests || 0;
+  return rp === null && own === null ? null : (rp || 0) + (own || 0);
+}
+function wrBadge() {
+  const n = wrCount();
+  $$('#wrBadge, #side [data-wr]').forEach(b => { b.hidden = !n; b.textContent = n || ''; });
+}
+
+/* ---------- arriving: the portal opened this page by itself ---------- */
+function wrTakeArrival() {
+  const a = WR.arrive;
+  WR.arrive = null;
+  return a && Date.now() - a.at < 20000 ? a : null;
+}
+const wrHere = () => currentRoute().name === WR_PAGE && !!AQ.body && document.body.contains(AQ.body);
+/* Both lists are read fresh (aqLoad, forced), and the overview is asked at the same moment: it answers in a second
+   or two and carries the Registration Portal's count when someone looked in the last 15 minutes, while that
+   portal's own list can take much longer. The first of them to say "something waits" or "nothing waits" settles it. */
+function wrArrive(a) {
+  WR.arriving = a;
+  a.state = 'asking';
+  const box = $('#aqArr', AQ.body);
+  if (box) {
+    box.innerHTML = '<div class="callout aq-arr"><span class="spinner"></span><div class="grow"><b>Looking for requests that are waiting…</b>' +
+      '<div class="small">If none are waiting, you go on to Daily photos.</div></div><a class="btn ghost sm" href="#/daily">' + ic('image') + 'Daily photos now</a></div>';
+  }
+  cachedApi('adminOverview', null, 0).then(ov => {
+    ov._at = Date.now();
+    S.cache.adminOverview = ov;
+    a.ov = ov;
+    refreshAdminBadge();
+    wrArriveCheck();
+  }, () => {});
+}
+function wrArriveEnd(a) {
+  a.state = 'stay';
+  if (WR.arriving === a) WR.arriving = null;
+  const box = AQ.body ? $('#aqArr', AQ.body) : null;
+  if (box) box.innerHTML = '';
+}
+function wrArriveCheck() {
+  const a = WR.arriving;
+  if (!a || a.state !== 'asking') return;
+  if (!wrHere()) { WR.arriving = null; return; }
+  if (S.viewTouched) return wrArriveEnd(a);                      // already at work on the page: it stays
+  if (AQ.asOf >= a.at && !AQ.loading) {                          // both lists have answered since the arrival
+    const rp = AQ.rp, unlinked = !!(rp && rp.enabled && !rp.connected);
+    if (AQ.items.length || AQ.rpError || AQ.ownError || unlinked) return wrArriveEnd(a);      // there is something to see here
+    return wrArriveNone(a);
+  }
+  const ov = a.ov;
+  if (!ov || !ov.pending) return;
+  const rp = ov.regPortal;
+  if (ov.pending.requests > 0 || (rp && rp.connected && rp.pending > 0)) return wrArriveEnd(a);   // something waits: the lists are on their way
+  if (ov.pending.requests === 0 && (!rp || !rp.enabled || (rp.connected && rp.pending === 0))) wrArriveNone(a);
+  /* otherwise the Registration Portal's count is not on hand: its list settles it */
+}
+/* Nothing waits: on to Daily photos, in place of this page (Back does not return to an empty list). */
+function wrArriveNone(a) {
+  a.state = 'none';
+  const goOn = () => {
+    if (WR.arriving !== a) return;
+    if (!wrHere() || S.viewTouched) return wrArriveEnd(a);
+    if (MODALS.length) { setTimeout(goOn, 400); return; }       // a window is open (the offer of an own password): after it
+    WR.arriving = null;
+    const seen = !document.body.classList.contains('app-pre');   // the portal is on screen already (not still behind the sign-in dots)
+    goInstead(startPath());
+    if (seen) toast('No waterway registration requests are waiting.', '', 2800);
+  };
+  goOn();
+}
+
+/* ---------- all attended: on to Daily photos ---------- */
+/* Called after every change of the waiting list. When the last waiting request has just been decided here, a
+   notice counts 3 seconds and then opens Daily photos. The decisions are still saved as always (5 seconds to
+   undo, then one at a time): their cards stay at the bottom left on every page. Undo, a decision that could not
+   be saved, or a new request brings the list back and takes the notice away. Cancel keeps this page. */
+function wrDoneCheck() {
+  if (!wrHere()) return;
+  if (aqLive().length) { AQ.mine = 0; wrDoneStop(); return; }
+  if (!AQ.mine || WR.done) return;
+  wrDoneStart();
+}
+function wrDoneStart() {
+  const el = document.createElement('div');
+  el.className = 'wr-done';
+  el.id = 'wrDone';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+  el.innerHTML = '<div class="wr-done-in"><div class="wr-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" cx="32" cy="32" r="26"/></svg>' +
+    '<b id="wrDoneN">' + Math.ceil(WR_GO_MS / 1000) + '</b></div>' +
+    '<div class="grow"><div class="t">All requests have been attended.</div><div class="s">Taking you to the Daily Photos.</div>' +
+    '<div class="row"><button class="btn ghost sm" type="button" id="wrDoneX">' + ic('x') + '<span>Cancel</span></button>' +
+    '<button class="btn primary sm" type="button" id="wrDoneGo">' + ic('image') + '<span>Go now</span></button></div></div></div>';
+  document.body.appendChild(el);
+  const d = WR.done = { state: 'counting', el: el, due: Date.now() + WR_GO_MS };
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  d.tick = setInterval(() => { const n = $('#wrDoneN', el); if (n) n.textContent = Math.max(1, Math.ceil((d.due - Date.now()) / 1000)); }, 100);
+  d.timer = setTimeout(wrDoneGo, WR_GO_MS);
+  d.key = e => { if (e.key === 'Escape' && !MODALS.length) { e.preventDefault(); wrDoneCancel(); } };
+  document.addEventListener('keydown', d.key, true);
+  $('#wrDoneX', el).onclick = wrDoneCancel;
+  $('#wrDoneGo', el).onclick = wrDoneGo;
+}
+function wrDoneHide(d) {
+  clearTimeout(d.timer);
+  clearInterval(d.tick);
+  document.removeEventListener('keydown', d.key, true);
+  const el = d.el;
+  d.el = null;
+  if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 460); }
+}
+function wrDoneCancel() {
+  const d = WR.done;
+  if (!d || d.state !== 'counting') return;
+  wrDoneHide(d);
+  d.state = 'cancelled';               // stays put until something waits again
+}
+function wrDoneGo() {
+  const d = WR.done;
+  if (!d || d.state !== 'counting') return;
+  wrDoneHide(d);
+  WR.done = null;
+  AQ.mine = 0;
+  go(startPath());
+}
+function wrDoneStop() {
+  const d = WR.done;
+  if (!d) return;
+  if (d.state === 'counting') wrDoneHide(d);
+  WR.done = null;
+}
+/* the page is left (or drawn again) */
+function wrLeave() {
+  wrDoneStop();
+  if (WR.arriving) WR.arriving = null;
+}
+/* signing out */
+function wrReset() {
+  wrDoneStop();
+  WR.arrive = null; WR.arriving = null;
+  AQ.items = []; AQ.view = []; AQ.own = []; AQ.rp = null; AQ.attention = []; AQ.asOf = 0; AQ.mine = 0; AQ.rpError = ''; AQ.ownError = false;
+}
+
+/* =====================================================================
    ADMIN CONSOLE
-   Office registrations (with the scanned memorandum), office accounts,
-   and waterway requests. For the Secretariat, the OKB Task Force and the
-   Bureau of Equipment. Targets and Daily photos have their own pages.
+   Office registrations (with the scanned memorandum) and office accounts.
+   For the Secretariat, the OKB Task Force and the Bureau of Equipment.
+   Targets, Daily photos and Waterway Registration Requests have their own pages.
    Requests still waiting in the Registration Portal are in 07z-regportal.js.
    The Secretariat's own tab, Accounts for other offices, is in 07y-accounts.js.
    ===================================================================== */
 
 ROUTES.admin = async (el, args) => {
   if (!isAdmin()) { go('/home'); return; }
+  /* the waterway requests moved to a page of their own: an old link or bookmark is led there */
+  if (args[0] === 'requests') { goInstead('/' + WR_PAGE + (args[1] && String(args[1]).toUpperCase() !== 'PENDING' ? '/' + args[1] : '')); return; }
   const tab = args[0] || 'overview';
   el.innerHTML =
     '<div class="page-head"><div class="grow"><div class="label">' + esc(S.me.office) + '</div><h1 class="h1">Admin <em>console</em></h1>' +
-    '<p>Approve office accounts and waterway requests' + (isSecretariat() ? ', and make accounts for other offices' : '') + '.</p></div>' +
-    '<div class="row wrap"><a class="btn ghost" href="#/targets">' + ic('target') + 'Targets</a><a class="btn ghost" href="#/daily">' + ic('image') + 'Daily photos</a></div></div>' +
+    '<p>Approve office accounts' + (isSecretariat() ? ', and make accounts for other offices' : '') + '.</p></div>' +
+    '<div class="row wrap"><a class="btn ghost" href="#/' + WR_PAGE + '">' + ic('approve') + 'Waterway Registration Requests</a><a class="btn ghost" href="#/targets">' + ic('target') + 'Targets</a><a class="btn ghost" href="#/daily">' + ic('image') + 'Daily photos</a></div></div>' +
     '<div class="seg" style="margin-bottom:16px;flex-wrap:wrap" id="adTabs">' +
-    [['overview', 'Overview', 'chart'], ['registrations', 'Registrations', 'building'], ['requests', 'Waterway requests', 'route']]
+    [['overview', 'Overview', 'chart'], ['registrations', 'Registrations', 'building']]
       .concat(isSecretariat() ? [['accounts', 'Accounts', 'users']] : []).map(t =>
       '<button data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + ic(t[2]) + ' ' + t[1] + '</button>').join('') + '</div>' +
     '<div id="adBody"></div>';
@@ -12462,7 +12717,6 @@ ROUTES.admin = async (el, args) => {
   const body = $('#adBody', el);
   skelSoon(body, '<div class="card"><div class="skel" style="height:320px"></div></div>');
   if (tab === 'registrations') return adminRegistrations(body, args[1] || 'PENDING');
-  if (tab === 'requests') return adminRequests(body, args[1] || 'PENDING');
   if (tab === 'accounts') return adminAccounts(body);
   return adminOverview(body);
 };
@@ -12478,7 +12732,7 @@ async function adminOverview(body) {
     '<div class="kpis stagger" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
       '<a class="card kpi orange" href="#/admin/registrations"><div class="top">' + tile('building', '', 'sm') + '<div class="label">Registrations to check</div></div>' +
       '<div class="num"><span data-count="' + ov.pending.registrations + '">0</span></div><div class="sub">Memoranda waiting</div></a>' +
-      '<a class="card kpi navy" href="#/admin/requests"><div class="top">' + tile('route', 'orange', 'sm') + '<div class="label">Waterway requests</div></div>' +
+      '<a class="card kpi navy" href="#/' + WR_PAGE + '"><div class="top">' + tile('approve', 'orange', 'sm') + '<div class="label">Waterway requests</div></div>' +
       '<div class="num"><span id="ovReq" data-count="' + (ov.pending.requests + (rpKnownCount() || 0)) + '">0</span></div><div class="sub" id="ovReqSub">' + reqSub(ov) + '</div></a>' +
       '<div class="card kpi"><div class="top">' + tile('users', 'soft', 'sm') + '<div class="label">Offices on the portal</div></div>' +
       '<div class="num"><span data-count="' + onPortal + '">0</span><small>/ ' + ov.offices.total + '</small></div><div class="sub">' + ov.offices.ro + ' Regional Offices and ' + (ov.offices.total - ov.offices.ro) + ' DEOs in the PGD</div></div>' +
@@ -12712,13 +12966,14 @@ async function viewMemo(a) {
   });
 }
 
-/* ---------------- waterway requests ---------------- */
-async function adminRequests(body, status) {
+/* ---------------- waterway requests (the Waterway Registration Requests page) ---------------- */
+async function adminRequests(body, status, arrive) {
   const filters = [['PENDING', 'Waiting'], ['APPROVED', 'Approved'], ['REJECTED', 'Rejected'], ['ALL', 'All']];
+  const to = st => go('/' + WR_PAGE + (st === 'PENDING' ? '' : '/' + st));
   if (status === 'PENDING') {
     const chips = '<div class="filters"><div class="chips">' + filters.map(f => '<button class="chip' + (status === f[0] ? ' on' : '') + '" data-s="' + f[0] + '">' + f[1] + '</button>').join('') + '</div></div>';
-    await aqWorkspace(body, chips);
-    $$('.chip', body).forEach(c => { c.onclick = () => go('/admin/requests/' + c.dataset.s); });
+    await aqWorkspace(body, chips, arrive);
+    $$('.chip', body).forEach(c => { c.onclick = () => to(c.dataset.s); });
     return;
   }
   /* Under "Waiting", the requests still in the Registration Portal's own list come second.
@@ -12727,7 +12982,7 @@ async function adminRequests(body, status) {
   body.innerHTML = '<div class="filters"><div class="chips">' + filters.map(f => '<button class="chip' + (status === f[0] ? ' on' : '') + '" data-s="' + f[0] + '">' + f[1] + '</button>').join('') + '</div></div>' +
     (waiting ? '<div class="label rp-label">Sent through this portal</div>' : '') +
     '<div class="list" id="aqList"><div class="skel" style="height:' + (waiting ? 110 : 200) + 'px"></div></div>' + (waiting ? '<div id="rpBox" class="rp-box"></div>' : '');
-  $$('.chip', body).forEach(c => { c.onclick = () => go('/admin/requests/' + c.dataset.s); });
+  $$('.chip', body).forEach(c => { c.onclick = () => to(c.dataset.s); });
   if (waiting) regPortalSection($('#rpBox', body));
   const list = await cachedApi('adminRequests', { status: status });
   $('#aqList', body).innerHTML = list.length ? list.map(r => requestCard(r).replace(/<\/div><\/div><\/div>$/,
@@ -13424,7 +13679,7 @@ async function rpDecide(it, action, m, btn, sectionEl) {
 }
 
 /* =====================================================================
-   WAITING FOR APPROVAL  (Admin console ▸ Waterway requests ▸ Waiting)
+   WAITING FOR APPROVAL  (Waterway Registration Requests ▸ Waiting)
    The approval page of the Registration Portal, brought into the portal:
    one table of every request still waiting, from the Registration Portal
    and from this portal, with filters, a map, the duplicate check, approve
@@ -13437,7 +13692,8 @@ const AQ = {
   items: [], view: [], sel: '', skip: new Set(), attention: [], rp: null, rpError: '', own: [],
   f: { q: '', region: '', type: '', mode: '', check: '', sort: 'oldest' },
   asOf: 0, body: null, map: null, layer: null, segs: {}, segBusy: {},
-  Q: new Map(), line: [], lineBusy: false, seq: 0, dirty: false, timers: [], attnOpen: false, loading: false
+  Q: new Map(), line: [], lineBusy: false, seq: 0, dirty: false, timers: [], attnOpen: false, loading: false,
+  ownError: false, mine: 0          // mine: decisions made here since something last waited (see wrDoneCheck)
 };
 const AQ_UNDO_MS = 5000;
 const AQ_ROWH = { compact: 'Compact', normal: 'Normal', roomy: 'Roomy' };
@@ -13483,6 +13739,8 @@ const aqModeLabel = it => (it.mode === 'EXTENSION' ? 'Extension' : 'New');
 const aqCheckShort = it => (it.src === 'own' ? 'Not run (sent through this portal)' : rpCheckShort(it));
 const aqApplied = it => (it.appliedMs ? new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(it.appliedMs)) : (it.appliedLabel || '—'));
 const aqLive = () => AQ.items.filter(i => !AQ.Q.has(i.key));
+/* a decision is in its 5 seconds, in the line, or being saved */
+const aqBusy = () => Array.from(AQ.Q.values()).some(j => j.state === 'waiting' || j.state === 'queued' || j.state === 'sending');
 const aqCur = () => AQ.items.find(i => i.key === AQ.sel) || null;
 const aqPicked = () => AQ.view.filter(i => !AQ.skip.has(i.key));
 const aqName = v => String(v || '').trim().replace(/\s+/g, ' ').toUpperCase();
@@ -13536,17 +13794,24 @@ async function aqLoad(quiet, force) {
   const rpP = cachedApi('adminRegPortalList', null, force ? 0 : 60000).then(d => { AQ.rp = d; AQ.rpError = ''; }, err => {
     if (!/Unknown request/i.test(err.message)) AQ.rpError = err.message;
   });
-  const ownP = cachedApi('adminRequests', { status: 'PENDING' }, force ? 0 : 60000).then(l => { AQ.own = l || []; }, () => {});
+  const ownP = cachedApi('adminRequests', { status: 'PENDING' }, force ? 0 : 60000).then(l => { AQ.own = l || []; AQ.ownError = false; }, () => { AQ.ownError = true; });
   await Promise.all([rpP, ownP]);
   AQ.loading = false;
-  if (!body || !document.body.contains(body)) return;
+  if (!S.token) return;
+  /* What was read is kept even when the page was left meanwhile: the count in the menu is taken from it. */
   const rpOn = AQ.rp && AQ.rp.connected;
   AQ.items = (rpOn ? AQ.rp.pending.map(aqFromRp) : []).concat(AQ.own.map(aqFromOwn));
   AQ.attention = rpOn ? (AQ.rp.attention || []) : [];
   AQ.asOf = Date.now();
-  if (AQ.rp) { S.cache.regPortal = Object.assign({}, AQ.rp, { _at: Date.now() }); refreshAdminBadge(); }
+  /* a saved decision leaves the "decided here" list once the fresh lists no longer carry its request */
+  AQ.Q.forEach((j, k) => { if (j.state === 'done' && !AQ.items.some(i => i.key === k)) AQ.Q.delete(k); });
+  if (AQ.rp) S.cache.regPortal = Object.assign({}, AQ.rp, { _at: Date.now() });
+  refreshAdminBadge();
+  /* drawn on the page as it stands now (it may have been drawn again while the lists were on their way) */
+  if (!AQ.body || !document.body.contains(AQ.body)) return;
   aqDrawLink();
   aqRender(quiet);
+  wrArriveCheck();
 }
 
 /* The Registration Portal is not linked, or its list did not load */
@@ -13594,15 +13859,17 @@ function aqCompute() {
 }
 
 /* ---------- the page ---------- */
-async function aqWorkspace(body, chipsHtml) {
+async function aqWorkspace(body, chipsHtml, arrive) {
   AQ.body = body;
   AQ.map = null;
+  AQ.mine = 0;
   body.innerHTML = chipsHtml +
     '<div class="aq aq-' + AQ.rowh + '">' +
       '<div class="aq-top"><div class="grow"><div class="h3">Waiting for <em>approval</em></div><div class="small muted" id="aqAsOf">Loading the requests…</div></div>' +
         '<button class="btn ghost sm" id="aqRefresh" type="button" title="Ask both lists again">' + ic('refresh') + '<span>Refresh</span></button>' +
         '<button class="btn ghost sm" id="aqPdf" type="button" disabled title="A PDF briefer of the ticked requests for the approving authority">' + ic('download') + '<span>Download PDF</span><b class="aq-n" id="aqPdfN">0</b></button>' +
         '<button class="btn ok sm" id="aqBulk" type="button" disabled title="Approve every ticked request as sent">' + ic('check') + '<span>Approve selected</span><b class="aq-n" id="aqBulkN">0</b></button></div>' +
+      '<div id="aqArr"></div>' +
       '<div id="aqLink"></div>' +
       '<div class="aq-bar">' +
         '<div class="input-wrap aq-q">' + ic('search') + '<input class="input" id="aqQ" placeholder="Search waterway, site, region, e-mail or ref" value="' + esc(AQ.f.q) + '"></div>' +
@@ -13650,12 +13917,14 @@ async function aqWorkspace(body, chipsHtml) {
   AQ.timers = [
     setInterval(() => {
       if (!document.body.contains(body)) { AQ.timers.forEach(clearInterval); return; }
-      if (document.visibilityState !== 'visible' || AQ.Q.size || MODALS.length) return;
+      if (document.visibilityState !== 'visible' || aqBusy() || MODALS.length) return;
       aqLoad(true, true);
     }, 120000),
     setInterval(() => { if (document.body.contains(body)) aqAsOf(); }, 30000)
   ];
-  aqLoad(false);
+  /* arriving (the portal opened this page by itself): both lists are read fresh, never from a kept copy */
+  if (arrive) wrArrive(arrive);
+  aqLoad(false, !!arrive);
 }
 function aqAsOf() {
   const el = $('#aqAsOf', AQ.body);
@@ -13688,6 +13957,9 @@ function aqRender(quiet) {
   aqBarButtons();
   aqDetail();
   aqMapDraw(!quiet);
+  wrBadge();
+  { const n = aqLive().length; setStatus('Waterway Registration Requests.', [['Waiting', String(n), n ? 'warn' : '']]); }
+  wrDoneCheck();
 }
 
 function aqBarButtons() {
@@ -13972,11 +14244,14 @@ function aqDecide(action, newName) {
   }
   const job = { id: ++AQ.seq, key: it.key, item: it, action: action, newName: newName || '', remarks: remarks, state: 'waiting', due: Date.now() + AQ_UNDO_MS };
   AQ.Q.set(it.key, job);
+  AQ.mine++;
   const row = $('#aqTw [data-k="' + CSS.escape(it.key) + '"]', AQ.body);
   if (row) row.classList.add('leaving');
   setTimeout(() => aqRender(false), REDUCED ? 0 : 380);
   aqUndoCard(job);
   job.timer = setTimeout(() => aqEnqueue(job), AQ_UNDO_MS);
+  wrBadge();
+  wrDoneCheck();                       // the last one waiting? then: all attended, on to Daily photos
 }
 function aqUndoCard(job) {
   const approve = job.action === 'approve';
@@ -14015,6 +14290,7 @@ function aqUndo(job) {
   aqDrop(job, 0);
   AQ.sel = job.key;
   aqRender(false);
+  wrBadge();
   toast('Undone. ' + titleCase(job.item.name) + ' is back in the list.', 'ok');
 }
 function aqEnqueue(job) {
@@ -14087,8 +14363,17 @@ async function aqSend(job) {
   AQ.Q.delete(job.key);
   if (job.batch) aqBatchStep(job.batch);
   aqCard(job, 'failed', job.error);
-  aqDrop(job, 9000);
+  /* seen from another page (the portal may have gone on to Daily photos meanwhile): a way back to the request */
+  if (job.el && !wrHere()) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn ghost sm'; b.dataset.open = '1';
+    b.innerHTML = ic('approve') + 'Open';
+    b.onclick = () => go('/' + WR_PAGE);
+    job.el.insertBefore(b, $('.aq-u-line', job.el));
+  }
+  aqDrop(job, wrHere() ? 9000 : 20000);
   aqRender(true);
+  wrBadge();
   if (r && (r.alreadyDecided || r.changed)) { AQ.dirty = true; }
 }
 
@@ -14116,6 +14401,9 @@ function aqBatch(items, remarks) {
     const row = $('#aqTw [data-k="' + CSS.escape(it.key) + '"]', AQ.body);
     if (row) row.classList.add('leaving');
   });
+  AQ.mine += items.length;
+  wrBadge();
+  wrDoneCheck();
   setTimeout(() => aqRender(false), REDUCED ? 0 : 380);
   const n = items.length, el = document.createElement('div');
   el.className = 'aq-u';
@@ -14174,6 +14462,7 @@ function aqBatchUndo(batch) {
     batch.state = 'finished';
     batch.el.classList.add('out'); setTimeout(() => batch.el.remove(), 450);
     aqRender(false);
+    wrBadge();
     toast('Undone. ' + rpPlural(batch.jobs.length, 'request') + (batch.jobs.length === 1 ? ' is' : ' are') + ' back in the list.', 'ok');
     return;
   }
@@ -14186,6 +14475,7 @@ function aqBatchUndo(batch) {
     });
     const b = $('[data-undo]', batch.el); if (b) b.remove();
     aqRender(false);
+    wrBadge();
     toast(stopped ? 'Stopped. ' + rpPlural(stopped, 'request') + ' not yet saved ' + (stopped === 1 ? 'is' : 'are') + ' back in the list.' : 'Nothing left to stop; the last one is already being saved.', 'ok');
     aqBatchStep(batch);
   }
