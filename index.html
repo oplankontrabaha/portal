@@ -2811,12 +2811,15 @@ body:not(.classic) #gate .gate-panel.has-map .auth{flex:0 0 auto;width:540px}
 .gm-pin{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .5s cubic-bezier(.4,0,.2,1)}
 .gm-pin.on{opacity:1;transition-delay:.35s}
 .gm-pin i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--navy-900);box-shadow:0 3px 8px rgba(7,27,69,.45)}
-.gm-pin i::after{content:"";position:absolute;left:-12px;top:-12px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;opacity:0;animation:gmPing 2.4s cubic-bezier(.22,.8,.24,1) infinite}
+.gm-pin i::after{content:"";position:absolute;left:-12px;top:-12px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;opacity:0}
+/* The ring around the pin moves only while the pin shows. Left running all the time (unseen), it made the browser
+   work on every frame; inside the map hidden by the opening animation that cost a sixth of that animation's frames. */
+.gm-pin.on i::after{animation:gmPing 2.4s cubic-bezier(.22,.8,.24,1) infinite}
 @keyframes gmPing{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.5);opacity:0}}
 /* the opening animation brings the map in with the rest of the page; after a sign-in it leaves with the card */
 body.okb-intro .gate .gate-map,body.okb-intro .gate .gate-map.gm-in{opacity:0;filter:blur(6px);animation:none;transition:opacity .9s var(--ease),filter .9s var(--ease)}
 body.okb-intro .gate .gate-map.show,body.okb-intro .gate .gate-map.gm-in.show{opacity:1;filter:none}
-@media (prefers-reduced-motion:reduce){ .gate-map.gm-in{animation:none} .gm-pin i::after{animation:none} }
+@media (prefers-reduced-motion:reduce){ .gate-map.gm-in{animation:none} .gm-pin.on i::after{animation:none} }
 </style>
 </head>
 <body>
