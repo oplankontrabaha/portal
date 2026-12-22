@@ -6997,6 +6997,7 @@ const GateMap = (() => {
     });
     live.oth.to = wide ? 1 : 0.42;
     live.vig.to = wide ? 0 : 1;                           // zoomed in: the map melts away sooner toward the edges
+    live.spot.to = sel.mode === 'deo' ? 1 : 0;            // an office chosen: what is around it melts away in an oval, like a spotlight on it
     live.S.forEach(x => { x.hot.to = 0; x.tint.to = 0; });
     const of = s => live.S.get(s) || live.S.set(s, { hot: val(0), tint: val(0) }).get(s);
     if (sel.mode === 'deo') of(sel.shape).hot.to = 1;
@@ -7018,7 +7019,7 @@ const GateMap = (() => {
   /* every strength at once where it is going (a view shown without a glide) */
   function settleNow() {
     data.list.forEach(r => { const x = live.R[r.abbr]; x.a.v = x.a.to; x.dark.v = x.dark.to; x.inn.v = x.inn.to; x.hot.v = x.hot.to; x.tint.v = x.tint.to; });
-    live.oth.v = live.oth.to; live.vig.v = live.vig.to;
+    live.oth.v = live.oth.to; live.vig.v = live.vig.to; live.spot.v = live.spot.to;
     live.S.forEach((x, s) => { x.hot.v = x.hot.to; x.tint.v = x.tint.to; if (!x.hot.v && !x.tint.v) live.S.delete(s); });
   }
 
@@ -7044,7 +7045,7 @@ const GateMap = (() => {
     }
     const jump = REDUCED || !live.seen, k = jump ? 1 : 1 - Math.exp(-dt / 150), ks = jump ? 1 : 1 - Math.exp(-dt / 210);
     data.list.forEach(r => { const x = live.R[r.abbr]; busy = glide(x.a, k) || busy; busy = glide(x.dark, k) || busy; busy = glide(x.inn, k) || busy; busy = glide(x.hot, ks) || busy; busy = glide(x.tint, k) || busy; });
-    busy = glide(live.oth, k) || busy; busy = glide(live.vig, k) || busy;
+    busy = glide(live.oth, k) || busy; busy = glide(live.vig, k) || busy; busy = glide(live.spot, ks) || busy;
     live.S.forEach((x, s) => { const a = glide(x.hot, ks), b = glide(x.tint, k); if (a || b) busy = true; else if (!x.hot.v && !x.tint.v) live.S.delete(s); });
     /* blurred shadows cost the most to draw, so they are not drawn while the map moves: they fade out as it
        leaves, and come back once it is at rest (the chosen office then lifts off the map) */
@@ -7085,6 +7086,7 @@ const GateMap = (() => {
     x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0; x.globalCompositeOperation = 'destination-out';
     solid.forEach(r => x.fill(r.path));
     if (live.oth.to > 0.9) x.fill(data.other.path);
+    meltOval(x, d);
     meltEdges(x, d);
   }
   function draw() {
@@ -7118,6 +7120,9 @@ const GateMap = (() => {
     live.S.forEach((x, s) => {
       if (x.tint.v > 0.01 && x.hot.v < 0.99) { ctx.globalAlpha = x.tint.v * 0.5 * (1 - x.hot.v); ctx.fillStyle = grad(s); ctx.fill(s.path); ctx.globalAlpha = x.tint.v * (1 - x.hot.v); ctx.lineWidth = 1.2 / z; ctx.stroke(s.path); }
     });
+    meltOval(ctx, d);
+    ctx.setTransform(z * d, 0, 0, z * d, (w / 2 - c.cx * z) * d, (h / 2 - c.cy * z) * d);
+    ctx.strokeStyle = '#fff';
     live.S.forEach((x, s) => {
       if (x.hot.v < 0.01) return;
       ctx.globalAlpha = x.hot.v;
@@ -7152,6 +7157,26 @@ const GateMap = (() => {
     ctx.globalAlpha = 1; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'destination-in';
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(live.melt, 0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  /* An office is chosen: the land around it melts away in an oval centred on it (the chosen area itself is
+     drawn after this, so it stays whole and crisp). */
+  function meltOval(ctx, d) {
+    const v = Math.round(live.spot.v * 40) / 40, w = live.w, h = live.h;
+    if (v <= 0) return;
+    if (live.ovalV !== v) {
+      live.ovalV = v;
+      const m = live.oval, mx = m.getContext('2d'), W = m.width, H = m.height;
+      mx.setTransform(1, 0, 0, 1, 0, 0); mx.globalCompositeOperation = 'copy';
+      mx.setTransform(W / 2, 0, 0, H / 2, W / 2, H / 2 + H * 23 / h);              // the chosen area sits a little below the middle (the words are above it)
+      const g = mx.createRadialGradient(0, 0, 0, 0, 0, 1.04);
+      [[0, 1], [0.5, 1], [0.62, 0.86], [0.74, 0.55], [0.86, 0.22], [0.95, 0.06], [1, 0]].forEach(q => g.addColorStop(q[0], 'rgba(0,0,0,' + (1 - v * (1 - q[1])).toFixed(3) + ')'));
+      mx.fillStyle = g; mx.fillRect(-2, -2, 4, 4);
+    }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.globalAlpha = 1; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'destination-in';
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(live.oval, 0, 0, w, h);
     ctx.globalCompositeOperation = 'source-over';
   }
   function grad(o) {                                       // the orange of a shape, lit from its top left
@@ -7234,7 +7259,7 @@ const GateMap = (() => {
     if (live.w !== w || live.h !== h || live.dpr !== d) {
       live.w = w; live.h = h; live.dpr = d; live.q = 1; live.px = d;
       live.canvas.width = live.shc.width = Math.round(w * d); live.canvas.height = live.shc.height = Math.round(h * d);
-      live.melt.width = Math.max(64, Math.round(w / 3)); live.melt.height = Math.max(96, Math.round(h / 3)); live.meltV = -1;
+      live.melt.width = live.oval.width = Math.max(64, Math.round(w / 3)); live.melt.height = live.oval.height = Math.max(96, Math.round(h / 3)); live.meltV = live.ovalV = -1;
       live.shKey = '';
       live.gWorld = live.ctx.createLinearGradient(data.world[0], data.world[1], data.world[2], data.world[3]);
       live.gWorld.addColorStop(0, HOT[0]); live.gWorld.addColorStop(0.55, HOT[1]); live.gWorld.addColorStop(1, HOT[2]);
@@ -7264,7 +7289,7 @@ const GateMap = (() => {
       panel.appendChild(el);
       const canvas = el.querySelector('.gm-land'), shc = el.querySelector('.gm-sh');
       live = { el: el, panel: panel, card: card, canvas: canvas, ctx: canvas.getContext('2d'), shc: shc, sh: shc, sctx: shc.getContext('2d'), shOn: false, shKey: '', hit: document.createElement('canvas').getContext('2d'),
-        melt: document.createElement('canvas'), meltV: -1, vig: val(0), lift: val(0), q: 1, qFly: 1, px: 1, lag: 0,
+        melt: document.createElement('canvas'), meltV: -1, vig: val(0), oval: document.createElement('canvas'), ovalV: -1, spot: val(0), lift: val(0), q: 1, qFly: 1, px: 1, lag: 0,
         cap: el.querySelector('.gm-cap'), capK: el.querySelector('.gm-k'), capB: el.querySelector('.gm-t'), tip: el.querySelector('.gm-tip'), pin: el.querySelector('.gm-pin'),
         w: 0, h: 0, dpr: 0, cam: { cx: 0, cy: 0, z: 1 }, fly: null, raf: 0, last: 0, seen: false, key: '', capKey: '', sel: { mode: 'all', abbr: '', shape: null, office: null }, hov: null,
         R: {}, S: new Map(), oth: val(1), grads: new Map(), greyCss: {}, darkRgb: hex(DARK), pick: held.pick };
