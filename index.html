@@ -7138,6 +7138,10 @@ const GateMap = (() => {
     try { frame(now); } catch (e) { unmount(); }           // a device that cannot draw it: the map steps out, the sign-in goes on
   }
   function frame(now) {
+    /* A screen that refreshes more than about 90 times a second (144 Hz, 165 Hz): the map is drawn on every
+       other refresh. It still moves at 70 to 80 pictures a second, evenly, and the card's own glide, which shares
+       the same time, is not held up. */
+    if (live.last && now - live.last < 9.5) { live.raf = requestAnimationFrame(tick); return; }
     const dt = live.last ? Math.min(64, now - live.last) : 16.7; live.last = now;
     let busy = false;
     if (live.fly) {
@@ -7210,21 +7214,23 @@ const GateMap = (() => {
     /* the land: BARMM and Sulu, then every region in its grey, with a soft light from the top left of the screen */
     ctx.globalAlpha = live.oth.v; ctx.fillStyle = OTHER; ctx.fill(data.other.path);
     const lx0 = c.cx - w / 2 / z, ly0 = c.cy - h / 2 / z, lx1 = lx0 + w * 0.9 / z, ly1 = ly0 + h * 0.75 / z;
-    data.list.forEach(r => {
+    /* only the regions that are in view are drawn (zoomed in, most of the country is off the map) */
+    const vx1 = lx0 + w / z, vy1 = ly0 + h / z, seen = data.list.filter(r => r.box[2] >= lx0 && r.box[0] <= vx1 && r.box[3] >= ly0 && r.box[1] <= vy1);
+    seen.forEach(r => {
       const x = live.R[r.abbr], base = x.dark.v > 0.01 ? [r.grey[0] + (live.darkRgb[0] - r.grey[0]) * x.dark.v * 0.42, r.grey[1] + (live.darkRgb[1] - r.grey[1]) * x.dark.v * 0.42, r.grey[2] + (live.darkRgb[2] - r.grey[2]) * x.dark.v * 0.42] : r.grey;
       const g = ctx.createLinearGradient(lx0, ly0, lx1, ly1);
       g.addColorStop(0, blend(base, WHITE, 0.24)); g.addColorStop(0.5, blend(base, WHITE, 0.07)); g.addColorStop(1, blend(base, WHITE, 0));
       ctx.globalAlpha = x.a.v; ctx.fillStyle = g; ctx.fill(r.path);
     });
     /* a Regional Office (its whole region) or a central office (the whole country) in colour */
-    data.list.forEach(r => {
+    seen.forEach(r => {
       const x = live.R[r.abbr], m = Math.max(x.hot.v, x.tint.v * 0.5);
       if (m < 0.01) return;
       ctx.globalAlpha = m * x.a.v; ctx.fillStyle = live.sel.mode === 'central' ? live.gWorld : grad(r); ctx.fill(r.path);
     });
     /* the lines: between the DEOs of a region, then between the regions */
     ctx.strokeStyle = '#fff';
-    data.list.forEach(r => { const x = live.R[r.abbr]; if (x.inn.v < 0.02) return; ctx.globalAlpha = x.inn.v * (0.35 + 0.65 * x.a.v); ctx.lineWidth = 0.8 / z; ctx.stroke(r.inner); });
+    seen.forEach(r => { const x = live.R[r.abbr], a = x.inn.v * (0.35 + 0.65 * x.a.v); if (a < 0.03) return; ctx.globalAlpha = a; ctx.lineWidth = 0.8 / z; ctx.stroke(r.inner); });
     ctx.globalAlpha = 1; ctx.lineWidth = 1.2 / z; ctx.stroke(data.between);
     /* a DEO pointed at (a light wash), the chosen DEO (full colour, lifted off the map by its shadow) */
     live.S.forEach((x, s) => {

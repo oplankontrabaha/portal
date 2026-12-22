@@ -36,6 +36,7 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 - `ph-deo-map.json` is made from the sheet, it is not read live. If borders or office names change in the sheet, the file must be made again and uploaded beside `index.html`.
 - The map is left out on phones and narrow windows (the card stays in the middle and the file is not even downloaded), and in the Simple view. If the file cannot be read the sign-in page works as before, without a map.
 - The blurred shadows are drawn only when the map is at rest, and a slow computer draws the moving map with fewer pixels, so the glide stays smooth everywhere.
+- While the map is zoomed in, only the regions in view are drawn. On a very fast screen (144 Hz, 165 Hz) the map is drawn on every other refresh, so the card's glide and the map's glide do not hold each other up.
 - An office in the middle of the land (Baguio City, Cebu City, the Metro Manila offices) is shown in a soft oval of land that melts away around it, like a spotlight, so it is not framed by a grey block.
 
 ## What is new on 22 December 2026: photos beside their map
