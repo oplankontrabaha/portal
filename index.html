@@ -1057,6 +1057,9 @@ body.classic .aq-tbl{border-radius:0;box-shadow:none}
 body.classic .aq-t thead th{background:#E8E8E8;color:#000}
 body.classic .aq-t tbody tr.on{background:#CDE3FF}
 body.classic .aq-u{border-radius:4px}
+.aq-held{display:block;max-width:520px;margin:6px auto 0;font-size:13px;line-height:1.5;color:var(--muted);font-weight:500}
+.aq-held b{color:var(--navy);font-weight:700}
+body.classic .aq-held{margin:4px 0 0;max-width:none;font-size:12px}
 /* ---------- Waterway Registration Requests: its line in the menu, arriving on it, and "all attended" ---------- */
 /* The long name takes two lines. Its count follows the last word (it flows with the text, so it can never sit on
    top of it, whatever the lettering); with the panel down to its icons, a second copy shows at the icon's corner. */
@@ -12512,9 +12515,10 @@ ROUTES.register = async (el, args) => {
    · Arriving: after a sign-in an administrator lands here first (landPath).
      With requests waiting the page simply shows them. With none it sends
      them on to Daily photos (wrArrive).
-   · All attended: when the last waiting request is decided here, a notice
-     counts 3 seconds and then opens Daily photos; Cancel keeps the page
-     (wrDoneCheck).
+   · All attended: when the last waiting request has been decided here AND
+     the decisions have been saved (each is held 5 seconds first, for Undo),
+     a notice counts 3 seconds and then opens Daily photos; Cancel keeps the
+     page (wrDoneCheck).
    ===================================================================== */
 const WR_PAGE = 'waterway-requests';
 const WR_GO_MS = 3000;
@@ -12619,13 +12623,15 @@ function wrArriveNone(a) {
 }
 
 /* ---------- all attended: on to Daily photos ---------- */
-/* Called after every change of the waiting list. When the last waiting request has just been decided here, a
-   notice counts 3 seconds and then opens Daily photos. The decisions are still saved as always (5 seconds to
-   undo, then one at a time): their cards stay at the bottom left on every page. Undo, a decision that could not
-   be saved, or a new request brings the list back and takes the notice away. Cancel keeps this page. */
+/* Called after every change of the waiting list and each time the line of decisions has been saved. A decision
+   is held for 5 seconds first (Undo on its card), then saved, one at a time. Only when nothing waits any more AND
+   every decision made here has been saved does the notice come: it counts 3 seconds and then opens Daily photos.
+   Nothing is announced while a decision can still be undone or is still being saved. Undo, a decision that could
+   not be saved, or a new request brings the list back, and there is no notice. Cancel keeps this page. */
 function wrDoneCheck() {
   if (!wrHere()) return;
   if (aqLive().length) { AQ.mine = 0; wrDoneStop(); return; }
+  if (aqBusy()) return;                // in its 5 seconds, in line, or being saved: not attended yet
   if (!AQ.mine || WR.done) return;
   wrDoneStart();
 }
@@ -13970,13 +13976,23 @@ function aqBarButtons() {
   b.disabled = !n; p.disabled = !n;
 }
 
+/* Nothing else waits, and decisions made here are in their 5 seconds or being saved. */
+function aqHeldNote() {
+  const jobs = Array.from(AQ.Q.values()).filter(j => j.state === 'waiting' || j.state === 'queued' || j.state === 'sending');
+  const held = jobs.filter(j => j.state === 'waiting').length, one = jobs.length === 1;
+  return '<b>Nothing else is waiting.</b><span class="aq-held">' + (held
+    ? (one ? 'Your decision is held for 5 seconds, then saved.' : 'Your ' + jobs.length + ' decisions are held for 5 seconds, then saved one at a time.') + ' To take ' + (one ? 'it' : 'them') + ' back, click <b>Undo</b> on ' + (one ? 'its' : 'the') + ' card at the bottom ' + (window.innerWidth <= 720 ? 'of the screen' : 'left') + '.'
+    : (one ? 'Your decision is being saved.' : 'Your decisions are being saved, one at a time.')) +
+    ' When ' + (one ? 'it is' : 'all are') + ' saved, you go on to Daily photos.</span>';
+}
+
 /* ---------- the table (cards on a phone) ---------- */
 function aqTable() {
   const tw = $('#aqTw', AQ.body);
   const v = AQ.view;
   if (!v.length) {
     tw.innerHTML = '<div class="card"><div class="empty" style="padding:26px 16px">' + tile('check', 'soft', 'lg') +
-      (aqLive().length ? 'No request matches these filters. <button class="link" id="aqClear2" type="button">Clear the filters</button>' : 'No waterway request is waiting for approval.') + '</div></div>';
+      (aqLive().length ? 'No request matches these filters. <button class="link" id="aqClear2" type="button">Clear the filters</button>' : aqBusy() ? aqHeldNote() : 'No waterway request is waiting for approval.') + '</div></div>';
     const c2 = $('#aqClear2', tw); if (c2) c2.onclick = () => $('#aqClear', AQ.body).click();
     return;
   }
@@ -14088,7 +14104,7 @@ function aqDetail() {
       (it.phone ? '<a href="tel:' + esc(String(it.phone).replace(/[^\d+]/g, '')) + '">' + esc(it.phone) + '</a><button class="btn ghost xs" type="button" data-copy="phone">' + ic('copy') + 'Copy phone</button>' : '') + '</div>' +
     (it.src === 'rp' ? rpCheckPanel(it) : '<div class="callout">' + ic('info') + '<div class="small">Sent through the OKB Portal. The automated duplicate check runs only on Registration Portal requests; look at the map before deciding.' +
       (it.newSite ? ' <b>New site:</b> approving adds ' + esc(it.site) + ' to SiteVsRegion.' : '') + '</div></div>') +
-    '<div class="aq-decide"><div class="h4">Decide on this request</div><div class="tiny muted">Takes effect right away, with 5 seconds to undo. ' +
+    '<div class="aq-decide"><div class="h4">Decide on this request</div><div class="tiny muted">Held for 5 seconds before it is saved, so you can still undo. ' +
       (it.src === 'rp' ? 'The Registration Portal sends the receipts, the same as its approval e-mail.' : 'The office sees the decision in its Requests tab.') + '</div>' +
       '<label class="lbl" for="aqRem">Remarks ' + (it.src === 'own' ? '(needed to reject)' : '(optional)') + '</label>' +
       '<input class="input" id="aqRem" maxlength="500" placeholder="' + (it.src === 'rp' ? 'Saved in the sheet beside the decision' : 'Shown to the office') + '">' +
@@ -14251,7 +14267,6 @@ function aqDecide(action, newName) {
   aqUndoCard(job);
   job.timer = setTimeout(() => aqEnqueue(job), AQ_UNDO_MS);
   wrBadge();
-  wrDoneCheck();                       // the last one waiting? then: all attended, on to Daily photos
 }
 function aqUndoCard(job) {
   const approve = job.action === 'approve';
@@ -14296,6 +14311,7 @@ function aqUndo(job) {
 function aqEnqueue(job) {
   if (job.state !== 'waiting') return;
   job.state = 'queued';
+  setTimeout(() => { if (wrHere() && !aqLive().length && aqBusy()) aqTable(); }, 0);
   if (job.el) job.el.classList.add('queued');
   AQ.line.push(job);
   aqPump();
@@ -14318,6 +14334,8 @@ async function aqPump() {
 }
 /* once the line is empty: the lists and the maps of the whole portal see the approvals */
 function aqLineIdle() {
+  /* every decision sent so far has an answer: the empty list says so, and "all attended" may come now */
+  if (wrHere()) { if (!aqLive().length) aqTable(); wrDoneCheck(); }
   if (!AQ.dirty) return;
   AQ.dirty = false;
   clearTimeout(AQ.reloadT);
@@ -14403,7 +14421,6 @@ function aqBatch(items, remarks) {
   });
   AQ.mine += items.length;
   wrBadge();
-  wrDoneCheck();
   setTimeout(() => aqRender(false), REDUCED ? 0 : 380);
   const n = items.length, el = document.createElement('div');
   el.className = 'aq-u';
