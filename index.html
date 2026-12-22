@@ -1060,15 +1060,76 @@ body.classic .aq-u{border-radius:4px}
 .aq-held{display:block;max-width:520px;margin:6px auto 0;font-size:13px;line-height:1.5;color:var(--muted);font-weight:500}
 .aq-held b{color:var(--navy);font-weight:700}
 body.classic .aq-held{margin:4px 0 0;max-width:none;font-size:12px}
-/* ---------- Waterway Registration Requests: its line in the menu, arriving on it, and "all attended" ---------- */
+/* ---- a waterway's registration history: the strip under the page head, and the window ---- */
+.rh-strip{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:9px 10px 9px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;
+  color:var(--muted);font:500 13.5px/1.4 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:var(--sh-1);
+  transition:border-color .25s var(--ease),box-shadow .3s var(--ease),transform .3s var(--ease)}
+.rh-strip:hover,.rh-strip:focus-visible{border-color:#C6D5EE;box-shadow:var(--sh-2);transform:translateY(-1px);outline:none}
+.rh-strip .rh-ic{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--navy),var(--navy-900));color:#fff;box-shadow:0 4px 10px rgba(10,42,102,.24)}
+.rh-strip .rh-ic .ico{width:16px;height:16px}
+.rh-strip .rh-tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.rh-strip .rh-tx b{color:var(--navy-900);font-weight:700}
+.rh-strip .rh-go{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 13px;border-radius:11px;background:linear-gradient(135deg,var(--orange),var(--orange-600));color:#fff;
+  font-weight:700;font-size:12.5px;letter-spacing:.2px;white-space:nowrap;box-shadow:0 4px 10px rgba(242,101,34,.28)}
+.rh-strip .rh-go .ico{width:13px;height:13px;transition:transform .3s var(--ease)}
+.rh-strip:hover .rh-go .ico{transform:translateX(2px)}
+.rh{list-style:none;margin:6px 0 0;padding:0}
+.rh-it{position:relative;padding:0 0 11px 46px;animation:rhIn .55s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms + 80ms)}
+.rh-it::before{content:'';position:absolute;left:15px;top:36px;bottom:2px;width:2px;border-radius:2px;background:var(--line)}
+.rh-it:last-child{padding-bottom:2px}
+.rh-it:last-child::before{display:none}
+.rh-dot{position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--navy),var(--navy-900));box-shadow:0 4px 10px rgba(10,42,102,.22)}
+.rh-dot .ico{width:16px;height:16px}
+.rh-it.ok .rh-dot{background:linear-gradient(135deg,#22B15A,#13813C);box-shadow:0 4px 10px rgba(22,163,74,.28)}
+.rh-it.bad .rh-dot{background:linear-gradient(135deg,#E5484D,#B42318);box-shadow:0 4px 10px rgba(220,38,38,.26)}
+.rh-it.wait .rh-dot{background:linear-gradient(135deg,#F59E0B,#C2670A);box-shadow:0 4px 10px rgba(217,119,6,.26)}
+.rh-card{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--sh-1);padding:10px 14px 10px}
+.rh-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:5px}
+.rh-top b{font:700 17px/1.15 var(--head);letter-spacing:.3px;text-transform:uppercase;color:var(--navy-900)}
+.rh-top .pill{margin-left:auto}
+.rh-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.rh-col{min-width:0;overflow-wrap:anywhere}
+.rh-col + .rh-col{border-left:1px solid var(--line);padding-left:18px;margin-left:2px}
+.rh-col .rh-k{display:block;font:700 10.5px/1.5 Inter,system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--soft)}
+.rh-col b{display:block;font-weight:700;font-size:14.5px;color:var(--ink);margin:1px 0 2px}
+.rh-col span.l{display:block;font-size:13px;line-height:1.45;color:var(--muted)}
+.rh-col span.na{color:var(--soft);font-style:italic}
+.rh-none{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--sh-1);padding:14px 16px;font-size:14px;color:var(--muted)}
+.rh-none b{display:block;color:var(--navy-900);font-size:15px;margin-bottom:3px}
+.rh-none ul{margin:6px 0 0;padding-left:18px}
+.rh-foot{margin:8px 2px 0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.rh-foot b{color:var(--navy-900)}
+@keyframes rhIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rh-it{animation:none}.rh-strip,.rh-strip .rh-go .ico{transition:none}}
+@media (max-width:640px){
+  .rh-strip{flex-wrap:wrap;align-items:flex-start;gap:9px 10px;padding:11px 12px}
+  .rh-strip .rh-tx{flex:1 1 calc(100% - 46px);padding-top:1px}      /* the words take the whole first row; the button goes under them */
+  .rh-strip .rh-go{margin-left:42px}
+  .rh-cols{grid-template-columns:minmax(0,1fr)}
+  .rh-col + .rh-col{border-left:0;padding-left:0;margin-left:0;border-top:1px solid var(--line);margin-top:9px;padding-top:9px}
+  .rh-it{padding-left:42px}.rh-top .pill{margin-left:0}
+}
+body.classic .rh-strip{margin:0 0 6px;padding:3px 6px;gap:6px;border:1px solid #A0A0A0;border-radius:0;background:#F4F4F4;box-shadow:none;color:#222;font:11px Tahoma,Arial,sans-serif;transition:none;transform:none}
+body.classic .rh-strip:hover,body.classic .rh-strip:focus-visible{background:#E8EEF8;border-color:#5A7BB5;transform:none;box-shadow:none}
+body.classic .rh-strip .rh-ic{width:14px;height:14px;border-radius:0;background:none;color:#333;box-shadow:none}
+body.classic .rh-strip .rh-ic .ico{width:12px;height:12px}
+body.classic .rh-strip .rh-tx b{color:#000}
+body.classic .rh-strip .rh-go{height:auto;padding:1px 6px;border:1px solid #707070;border-radius:2px;background:linear-gradient(#FDFDFD,#E6E6E6);color:#000;font:11px Tahoma,Arial,sans-serif;box-shadow:none}
+body.classic .rh-strip .rh-go .ico{width:10px;height:10px}
+body.classic .rh-it{animation:none;padding:0 0 8px 26px}
+body.classic .rh-it::before{left:8px;top:22px;width:1px;background:#A0A0A0}
+body.classic .rh-dot{width:17px;height:17px;top:3px;border-radius:0;box-shadow:none;background:#5A5A5A}
+body.classic .rh-it.ok .rh-dot{background:#2E7D32;box-shadow:none} body.classic .rh-it.bad .rh-dot{background:#B00000;box-shadow:none} body.classic .rh-it.wait .rh-dot{background:#A86A00;box-shadow:none}
+body.classic .rh-dot .ico{width:11px;height:11px}
+body.classic .rh-card,body.classic .rh-none{border:1px solid #A0A0A0;border-radius:0;box-shadow:none;padding:6px 8px;font-size:12px}
+body.classic .rh-top b{font:bold 12px Tahoma,Arial,sans-serif;text-transform:none;letter-spacing:0;color:#000}
+body.classic .rh-col + .rh-col{border-left:1px solid #C8C8C8;padding-left:10px}
+body.classic .rh-col .rh-k{font:11px Tahoma,Arial,sans-serif;text-transform:none;letter-spacing:0;color:#555}
+body.classic .rh-col b{font-size:12px;color:#000;margin:0} body.classic .rh-col span.l{font-size:11px;color:#333}
+body.classic .rh-foot{font-size:11px;color:#333}
+/* ---------- Registration (the waterway requests page): its line in the menu, arriving on it, and "all attended" ---------- */
 /* The long name takes two lines. Its count follows the last word (it flows with the text, so it can never sit on
    top of it, whatever the lettering); with the panel down to its icons, a second copy shows at the icon's corner. */
-.nav a .nl.two{white-space:normal;line-height:1.16}
-.nav a .nl.two .badge.in{display:inline-grid;margin:-4px 0 -3px 8px;vertical-align:middle;min-width:20px;height:20px;font-size:11px}
-.nav a.two > .badge.mini{display:none}
-body.side-mini .nav a.two > .badge.mini{display:grid}
-body.side-mini .nav a .nl.two{white-space:nowrap}
-body.classic .nav a .nl.two .badge.in{margin:-3px 0 -2px 6px;min-width:17px;height:15px;font-size:10.5px}
 .aq-arr{align-items:center;margin-bottom:0}
 .aq-arr .spinner{flex:0 0 auto;width:20px;height:20px;border-width:2px;border-color:rgba(13,71,161,.2);border-top-color:var(--navy)}
 .aq-arr .btn{flex:0 0 auto}
@@ -1527,7 +1588,7 @@ body.classic .nav a.on{background:#CCE8FF;border-color:#26A0DA;color:#000}
 body.classic .nav a .tile,body.classic .nav a.on .tile{display:grid;width:14px;height:14px;border-radius:0;background:none;box-shadow:none;color:#333}
 body.classic .nav a .tile svg{width:100%;height:100%}
 body.classic .nav-sep{font:bold 11px Tahoma,Arial,sans-serif;letter-spacing:0;text-transform:none;opacity:1;color:#333;padding:6px 6px 2px;border-top:1px solid #E0E0E0;margin-top:3px}
-body.classic .nav a .badge{min-width:18px;height:16px;border-radius:2px;background:#fff;color:#000;border:1px solid #A0A0A0;font:bold 11px Tahoma,Arial,sans-serif;padding:0 3px}
+body.classic .nav a .badge{min-width:18px;height:14px;border-radius:2px;background:#fff;color:#000;border:1px solid #A0A0A0;font:bold 10.5px/12px Tahoma,Arial,sans-serif;padding:0 3px}
 body.classic .nav a .ext{width:11px;height:11px}
 body.classic .side .me{background:#fff;border:1px solid #A0A0A0;border-radius:0;padding:5px 6px;gap:6px;color:#000}
 body.classic .side .me b{font-size:12px} body.classic .side .me small{font-size:11px;opacity:1;color:#444}
@@ -5057,7 +5118,7 @@ function warmUp(again) {
   ];
   /* the waiting list of the Registration Portal comes from that portal's own server: asked for by itself */
   if (isAdmin()) steps.push(() => cachedApi('adminRegPortalList', null, again ? 1 : 180000, { bg: true }).then(d => {
-    /* the count beside "Waterway Registration Requests" follows it */
+    /* the count beside "Registration" follows it */
     if (d && d.connected && Array.isArray(d.pending) && ownerKey() === owner) { S.cache.regPortal = Object.assign({}, d, { _at: Date.now() }); refreshAdminBadge(); }
     return d;
   }));
@@ -6498,7 +6559,7 @@ async function signInOffice() {
     const res = await api('loginPassword', central ? { officeId: o.id, email: email, password: pwEl.value } : { officeId: o.id, password: pwEl.value });
     try { localStorage.setItem('okb-last-office', JSON.stringify({ id: o.id, email: email })); } catch (e) { /* ignore */ }
     if (central) SI.coEmail = email;
-    S.token = res.token; S.me = res.me; S.expires = res.expires;
+    S.token = res.token; S.me = res.me; S.expires = res.expires; wrTold(res.waiting);
     saveSession();
     SI.step = 'pick';
     toast('Welcome, ' + res.me.officeShort + '!', 'ok');
@@ -6577,7 +6638,7 @@ async function signInPassword() {
   try {
     const res = await api('loginPassword', { email: email, password: pw });
     try { localStorage.setItem('okb-admin-email', email); } catch (e) { /* ignore */ }
-    S.token = res.token; S.me = res.me; S.expires = res.expires;
+    S.token = res.token; S.me = res.me; S.expires = res.expires; wrTold(res.waiting);
     saveSession();
     SI.step = 'pick';
     toast('Welcome, ' + res.me.officeShort + '!', 'ok');
@@ -6605,7 +6666,7 @@ async function verifyLogin(value, code) {
   SignFx.begin();                      // the page's dots circle the card while the code is checked
   try {
     const res = await api('login', Object.assign({ code: value }, SI.target));
-    S.token = res.token; S.me = res.me; S.expires = res.expires;
+    S.token = res.token; S.me = res.me; S.expires = res.expires; wrTold(res.waiting);
     saveSession();
     clearInterval(SI.timer);
     SI.step = 'pick';
@@ -9717,7 +9778,7 @@ function navItems() {
     /* Daily photos comes first for administrators: it is their start page. (After a sign-in they are first shown
        the waterway registration requests that wait, if any: see landPath.) */
     items.unshift({ id: 'daily', label: 'Daily photos', icon: 'image' });
-    items.push({ id: WR_PAGE, label: 'Waterway Registration Requests', icon: 'approve', admin: true, two: true });
+    items.push({ id: WR_PAGE, label: 'Registration', tip: 'Registration: waterway requests to approve or reject', icon: 'approve', admin: true });
     items.push({ id: 'targets', label: 'Targets', icon: 'target', admin: true });
     items.push({ id: 'admin', label: 'Admin console', icon: 'shield', admin: true });
   }
@@ -9727,13 +9788,24 @@ function navItems() {
 /* The page shown first: Daily photos for administrators and view-only accounts, Home for offices. */
 function startPath() { return seesAll() ? '/daily' : '/home'; }
 /* Where the portal opens after a sign-in (or when it is opened with no page in its address). An administrator is
-   taken to Waterway Registration Requests first, so requests that wait are seen before anything else; when none
+   taken to Registration first, so requests that wait are seen before anything else; when none
    wait, that page sends them straight on to the start page, Daily photos (see wrArrive). Everyone else opens on
    the start page as before. */
 function landPath() {
   if (!isAdmin()) return startPath();
+  /* server 1.7 says at the sign-in how many requests wait: with none, straight to the start page */
+  const t = WR.told;
+  WR.told = null;
+  if (t && Date.now() - t.at < 60000 && t.rp !== null && t.own + t.rp === 0) return startPath();
   WR.arrive = { at: Date.now() };
   return '/' + WR_PAGE;
+}
+/* What a sign-in reply said about waiting requests ({ own, rp }; rp is null when the Registration Portal's count
+   is not on hand). told: used once, to choose the first page. hint: the count in the menu until a list is read. */
+function wrTold(w) {
+  const ok = !!w && typeof w.own === 'number';
+  WR.told = ok ? { own: w.own, rp: typeof w.rp === 'number' ? w.rp : null, at: Date.now() } : null;
+  WR.hint = WR.told ? { own: WR.told.own, rp: WR.told.rp, at: WR.told.at } : null;
 }
 /* The four buttons along the bottom of a phone; the rest sit under "More". */
 function bottomItems() {
@@ -9788,9 +9860,8 @@ function renderShell() {
   const items = navItems();
   const badge = { admin: 'adminBadge' };
   badge[WR_PAGE] = 'wrBadge';
-  const link = n => '<a href="#/' + n.id + '" data-nav="' + n.id + '" title="' + esc(n.label) + '"' + (n.two ? ' class="two"' : '') + '><span class="tile">' + ic(n.icon) + '</span><span class="nl' + (n.two ? ' two' : '') + '">' + n.label +
-    (n.two && badge[n.id] ? '<span class="badge in" data-wr hidden></span>' : '') + '</span>' +
-    (badge[n.id] ? '<span class="badge' + (n.two ? ' mini' : '') + '" id="' + badge[n.id] + '" hidden></span>' : '') + '</a>';
+  const link = n => '<a href="#/' + n.id + '" data-nav="' + n.id + '" title="' + esc(n.tip || n.label) + '"><span class="tile">' + ic(n.icon) + '</span><span class="nl">' + n.label + '</span>' +
+    (badge[n.id] ? '<span class="badge" id="' + badge[n.id] + '"' + (n.id === WR_PAGE ? ' data-wr' : '') + ' hidden></span>' : '') + '</a>';
   $('#side').innerHTML =
     '<div class="brand"><div class="t">OKB <em>PORTAL</em></div><button type="button" class="side-tog" id="sideTog">' + ic('chevl') + '</button></div>' +
     '<nav class="nav">' + items.filter(n => !n.admin && n.id !== 'account').map(link).join('') +
@@ -9852,7 +9923,7 @@ function renderShell() {
     bn.addEventListener('touchcancel', fade, { passive: true });
   }
   $('#navMore').onclick = openMoreSheet;
-  if (isAdmin()) refreshAdminBadge();
+  if (isAdmin()) { wrBadge(); refreshAdminBadge(); }
 }
 
 /* The side panel down to its icons, and the header down to a third of its height.
@@ -9933,7 +10004,7 @@ async function askSignOut() {
 }
 
 /* The counts in the menu: office registrations to check beside "Admin console", and the requests that wait beside
-   "Waterway Registration Requests". Asked for at most once a minute unless forced. */
+   "Registration". Asked for at most once a minute unless forced. */
 function refreshAdminBadge(force) {
   const paint = ov => {
     const n = ov.pending.registrations;
@@ -10635,6 +10706,118 @@ function waterwayGrid(box, items, withRegion, onPick, full) {
   });
 }
 
+/* =====================================================================
+   REGISTRATION HISTORY OF A WATERWAY
+   A waterway's reply carries "registration" (server 1.7, History.gs): every
+   request that asked to register or extend it, oldest first. Each has when it
+   was applied for and by whom, and how and when it was decided. An older
+   server sends nothing: then there is no line and no button.
+   ===================================================================== */
+const rhFmtDay = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric' });
+const rhFmtTime = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' });
+const rhDay = ms => (ms ? rhFmtDay.format(new Date(ms)) : '');
+const rhWhen = ms => (ms ? rhFmtDay.format(new Date(ms)) + ' · ' + rhFmtTime.format(new Date(ms)) : '');
+const rhOkd = it => it.status === 'APPROVED' || it.status === 'DUPLICATE' || it.status === 'HELD';
+/* how a request was decided, and by whom when that is on record */
+function rhHow(it, full) {
+  if (it.how === 'OKB') return 'in the OKB Portal' + (it.decidedBy ? ' by ' + esc(it.decidedBy) : '') + (full && it.decidedWho ? ' (' + esc(it.decidedWho) + ')' : '');
+  if (it.how === 'PAGE') return 'on the approval page';
+  if (it.how === 'EMAIL') return 'through the link in the approval e-mail';
+  return '';
+}
+/* The strip under the waterway's head: when it was registered, who applied, who approved. All of it is one
+   button that opens the history. (Inside the head it would squeeze the name; a fifth button in the row did.) */
+function rhStrip(reg) {
+  if (!reg) return '';
+  const items = reg.items || [];
+  const first = items.find(i => i.kind === 'NEW' && i.status === 'APPROVED') || null;
+  const exts = items.filter(i => i.kind === 'EXT' && i.status === 'APPROVED').length;
+  const waiting = items.filter(i => i.status === 'WAITING').length;
+  let text;
+  if (first) {
+    const who = first.src === 'OKB' ? (first.office || first.by) : first.by;
+    /* the day it was approved is the day it was registered; when the record has no such day
+       (the first requests of August 2026), the line says when it was applied for, and says so */
+    text = (first.decidedAt ? '<b>Registered ' + esc(rhDay(first.decidedAt)) + '</b>' : '<b>Applied ' + esc(rhDay(first.at)) + '</b>') + (who ? ' · applied by ' + esc(who) : '') +
+      (first.how === 'OKB' && first.decidedBy ? ' · approved by ' + esc(first.decidedBy) : first.how === 'PAGE' ? ' · approved on the approval page' : first.how === 'EMAIL' ? ' · approved by e-mail link' : '') +
+      (first.decidedAt ? '' : ' · approved, date not on record');
+  } else if (reg.error || (reg.partial && !items.length)) text = 'The registration record could not be read just now';
+  else if (reg.first) text = '<b>Registered ' + esc(rhDay(reg.first)) + '</b> · from the SSOT list';
+  /* requests are on record (an extension, one that waits, one that was rejected), but not the registration itself */
+  else if (items.length) text = 'The registration itself is not on record';
+  else text = 'No registration request on record';
+  if (exts) text += ' · ' + exts + (exts === 1 ? ' extension' : ' extensions');
+  if (waiting) text += ' · ' + waiting + ' waiting';
+  return '<button type="button" class="rh-strip" id="wHist" title="When it was registered, who applied, who approved and when">' +
+    '<span class="rh-ic">' + ic('clock') + '</span><span class="rh-tx">' + text + '</span><span class="rh-go">Registration history' + ic('chev') + '</span></button>';
+}
+/* The window: one card per request, oldest first. */
+function rhOpen(w, reg) {
+  const items = (reg && reg.items) || [], admin = isAdmin();
+  const dd = (label, main, lines) => '<div class="rh-col"><span class="rh-k">' + label + '</span><b>' + main + '</b>' + lines.filter(Boolean).map(t => '<span class="l' + (t.na ? ' na' : '') + '">' + (t.na || t) + '</span>').join('') + '</div>';
+  const card = (it, i) => {
+    const okd = rhOkd(it), bad = it.status === 'REJECTED', wait = it.status === 'WAITING';
+    const cls = okd ? 'ok' : bad ? 'bad' : wait ? 'wait' : '';
+    const title = it.kind === 'EXT' ? 'Extension' + (it.no ? ' ' + it.no : '') : 'Registration of the waterway';
+    const pill = it.status === 'APPROVED' ? '<span class="pill ok">Approved</span>' : bad ? '<span class="pill bad">Rejected</span>' : wait ? '<span class="pill wait">Waiting for approval</span>'
+      : it.status === 'DUPLICATE' ? '<span class="pill wait">Approved · not added</span>' : it.status === 'HELD' ? '<span class="pill wait">Approved · not yet added</span>'
+      : '<span class="pill no">' + esc(it.statusText || 'Status not on record') + '</span>';
+    /* who applied */
+    const by = it.src === 'OKB'
+      ? (it.office ? 'by ' + esc(it.office) + (it.by ? ' (' + esc(it.by) + ')' : '') : it.by ? 'by ' + esc(it.by) : '')
+      : (it.by ? 'by ' + esc(it.by) + (it.phone ? ' · ' + esc(it.phone) : '') : '');
+    const applied = dd('Applied', it.at ? esc(rhWhen(it.at)) : 'The date is not on record', [
+      by || { na: 'Who applied is not on record' },
+      (it.src === 'OKB' ? 'through the OKB Portal' : 'through the Registration Portal') + (it.points ? ' · ' + fmtNum(it.points, 0) + (it.points === 1 ? ' point' : ' points') + ' traced' : '') + (it.ref ? ' · ' + esc(it.ref) : ''),
+      it.from ? 'sent under the name ' + esc(it.from) : ''
+    ]);
+    let decided;
+    if (wait) {
+      decided = dd('Decision', 'Not yet decided', [it.asked ? 'the approver was e-mailed ' + esc(rhWhen(it.asked)) : '',
+        admin ? '<a class="label-link" href="#/' + WR_PAGE + '" data-rh-go>Open Registration</a>' : '']);
+    } else if (okd || bad) {
+      const how = rhHow(it, admin);
+      decided = dd(bad ? 'Rejected' : 'Approved', it.decidedAt ? esc(rhWhen(it.decidedAt)) : 'The date is not on record', [
+        how || { na: 'How it was decided is not on record' },
+        how && it.how !== 'OKB' ? { na: 'The record does not name the person' } : '',
+        it.status === 'DUPLICATE' ? 'Not added to the SSOT: a waterway of this name was already registered' : it.status === 'HELD' ? 'Not yet added to the SSOT' : '',
+        it.remarks ? 'Remarks: ' + esc(it.remarks) : ''
+      ]);
+    } else {
+      decided = dd('Status', esc(it.statusText || 'Not on record'), []);
+    }
+    return '<li class="rh-it ' + cls + '" style="--i:' + Math.min(i, 8) + '"><span class="rh-dot">' + ic(okd ? 'check' : bad ? 'x' : wait ? 'clock' : 'info') + '</span>' +
+      '<div class="rh-card"><div class="rh-top"><b>' + title + '</b>' + pill + '</div><div class="rh-cols">' + applied + decided + '</div></div></li>';
+  };
+  const since = reg && reg.since ? rhDay(reg.since) : '';
+  let body = '';
+  if (!reg || reg.error) {
+    body = '<div class="callout warn">' + ic('alert') + '<div>The registration history could not be read just now. Close this and open the waterway again in a few minutes.</div></div>';
+  } else {
+    if (reg.partial) body += '<div class="callout warn">' + ic('alert') + '<div>The Registration Portal\'s record could not be read just now, so requests sent through it are missing here. Open the waterway again in a few minutes.</div></div>';
+    if (items.length) body += '<ol class="rh">' + items.map(card).join('') + '</ol>';
+    else if (!reg.partial) {
+      body += '<div class="rh-none">' + tile('info', 'soft', 'sm') + '<div><b>No registration request is on record for this waterway.</b>' +
+        (reg.first ? 'The SSOT list says it was first registered on <b style="display:inline;font-size:inherit">' + esc(rhDay(reg.first)) + '</b>' +
+          (reg.extensions ? ', with ' + reg.extensions + (reg.extensions === 1 ? ' extension' : ' extensions') + (reg.last ? ' (the last on ' + esc(rhDay(reg.last)) + ')' : '') : '') + '. No request under this name was found.'
+          : 'One of these is the reason:<ul><li>it was in the OKB list before requests were kept' + (since ? ' (the record starts on ' + esc(since) + ')' : '') + ';</li>' +
+            '<li>it was added to the SSOT by hand; or</li><li>it was renamed in the SSOT after it was registered.</li></ul>') + '</div></div>';
+    }
+    if (items.length && !reg.partial && !items.some(i => i.kind === 'NEW' && i.status === 'APPROVED')) {
+      body += '<p class="rh-foot rh-noreg">The registration of the waterway itself is not among these requests' + (since ? ' (the record starts on ' + esc(since) + ')' : '') + '.</p>';
+    }
+    if (items.length && (reg.first || reg.extensions)) {
+      body += '<p class="rh-foot">The SSOT list: ' + (reg.first ? 'first registered <b>' + esc(rhDay(reg.first)) + '</b>' : 'no first-registered date') +
+        (reg.extensions ? ' · ' + reg.extensions + (reg.extensions === 1 ? ' extension' : ' extensions') + (reg.last ? ', the last on <b>' + esc(rhDay(reg.last)) + '</b>' : '') : '') + '.</p>';
+    }
+    body += '<p class="rh-foot">From the Registration Portal\'s record' + (since ? ' (it starts on ' + esc(since) + ')' : '') + ' and the requests sent through this portal. ' +
+      'The account that approved is on record only for decisions made in the OKB Portal. For the others the record says how the request was decided: on the approval page, or through the link in the approval e-mail.</p>';
+  }
+  const m = openModal({ title: 'Registration <em>history</em>', sub: esc(w.name) + ' · ' + esc(w.site), icon: 'clock', iconKind: 'soft', wide: items.length > 0, body: body, actions: [{ label: 'Close', kind: 'ghost' }] });
+  $$('[data-rh-go]', m.el).forEach(a => { a.onclick = () => m.close(); });
+  return m;
+}
+
 ROUTES.waterway = async (el, args) => {
   const [name, site] = args;
   /* the placeholder only shows if the data is not here within a moment */
@@ -10657,6 +10840,7 @@ ROUTES.waterway = async (el, args) => {
     '<a class="btn ghost" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('camera') + 'Photos</a>' +
     '<a class="btn ghost" href="#/register/extend/' + encodePath(w.name, w.site) + '">' + ic('route') + 'Extend</a>') + '</div></div>' +
     pendingNote(w.name) +
+    rhStrip(d.registration) +
     '<div class="stat-row stagger" style="margin-bottom:16px">' +
       statBox('Target volume', w.planned === null ? '—' : fmtNum(w.planned, 0), 'm³') +
       statBox('Accomplished', w.accomplished === null ? '—' : fmtNum(w.accomplished, 0), 'm³') +
@@ -10683,6 +10867,8 @@ ROUTES.waterway = async (el, args) => {
     entriesBlock(d.logs, admin) +
     '</div></aside></div>';
   const wBox = $('#wPhotos', el), wList = d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p));
+  /* the registration history: the strip under the head opens the window */
+  $$('#wHist', el).forEach(b => { b.onclick = () => rhOpen(w, d.registration); });
   waterwayPhotos(wBox, wList, reload);
   if (d.photos.length) {
     $('#dpLayBtn', el).onclick = () => dpLayoutNext();
@@ -12522,7 +12708,7 @@ ROUTES.register = async (el, args) => {
    ===================================================================== */
 const WR_PAGE = 'waterway-requests';
 const WR_GO_MS = 3000;
-const WR = { arrive: null, arriving: null, done: null };
+const WR = { arrive: null, arriving: null, done: null, told: null, hint: null };
 
 ROUTES[WR_PAGE] = async (el, args) => {
   if (!isAdmin()) { go('/home'); return; }
@@ -12530,8 +12716,8 @@ ROUTES[WR_PAGE] = async (el, args) => {
   const status = ['APPROVED', 'REJECTED', 'ALL'].indexOf(want) >= 0 ? want : 'PENDING';
   const arrive = status === 'PENDING' ? wrTakeArrival() : (WR.arrive = null);
   el.innerHTML =
-    '<div class="page-head"><div class="grow"><div class="label">' + esc(S.me.office) + '</div><h1 class="h1">Waterway Registration <em>Requests</em></h1>' +
-    '<p>New waterways and extensions sent by the offices. Approve or reject them here.</p></div>' +
+    '<div class="page-head"><div class="grow"><div class="label">' + esc(S.me.office) + '</div><h1 class="h1">Waterway <em>Registration</em></h1>' +
+    '<p>Requests for new waterways and extensions sent by the offices. Approve or reject them here.</p></div>' +
     '<div class="row wrap"><a class="btn ghost" href="#/daily">' + ic('image') + 'Daily photos</a><a class="btn ghost" href="#/admin">' + ic('shield') + 'Admin console</a></div></div>' +
     '<div id="wrBody"></div>';
   const body = $('#wrBody', el);
@@ -12551,6 +12737,10 @@ function wrCount() {
   else if (ov && ov.regPortal && ov.regPortal.connected && typeof ov.regPortal.pending === 'number') rp = ov.regPortal.pending;
   if (AQ.asOf && !AQ.ownError && Date.now() - AQ.asOf < 900000) own = AQ.own.filter(r => !AQ.Q.has('own:' + r.id)).length;
   else if (ov && ov.pending) own = ov.pending.requests || 0;
+  /* nothing read yet: what the sign-in reply said (for a few minutes) */
+  const h = WR.hint && Date.now() - WR.hint.at < 300000 ? WR.hint : null;
+  if (h && rp === null) rp = h.rp;
+  if (h && own === null) own = h.own;
   return rp === null && own === null ? null : (rp || 0) + (own || 0);
 }
 function wrBadge() {
@@ -12692,7 +12882,7 @@ function wrLeave() {
 /* signing out */
 function wrReset() {
   wrDoneStop();
-  WR.arrive = null; WR.arriving = null;
+  WR.arrive = null; WR.arriving = null; WR.told = null; WR.hint = null;
   AQ.items = []; AQ.view = []; AQ.own = []; AQ.rp = null; AQ.attention = []; AQ.asOf = 0; AQ.mine = 0; AQ.rpError = ''; AQ.ownError = false;
 }
 
@@ -12700,7 +12890,7 @@ function wrReset() {
    ADMIN CONSOLE
    Office registrations (with the scanned memorandum) and office accounts.
    For the Secretariat, the OKB Task Force and the Bureau of Equipment.
-   Targets, Daily photos and Waterway Registration Requests have their own pages.
+   Targets, Daily photos and Registration have their own pages.
    Requests still waiting in the Registration Portal are in 07z-regportal.js.
    The Secretariat's own tab, Accounts for other offices, is in 07y-accounts.js.
    ===================================================================== */
@@ -12713,7 +12903,7 @@ ROUTES.admin = async (el, args) => {
   el.innerHTML =
     '<div class="page-head"><div class="grow"><div class="label">' + esc(S.me.office) + '</div><h1 class="h1">Admin <em>console</em></h1>' +
     '<p>Approve office accounts' + (isSecretariat() ? ', and make accounts for other offices' : '') + '.</p></div>' +
-    '<div class="row wrap"><a class="btn ghost" href="#/' + WR_PAGE + '">' + ic('approve') + 'Waterway Registration Requests</a><a class="btn ghost" href="#/targets">' + ic('target') + 'Targets</a><a class="btn ghost" href="#/daily">' + ic('image') + 'Daily photos</a></div></div>' +
+    '<div class="row wrap"><a class="btn ghost" href="#/' + WR_PAGE + '">' + ic('approve') + 'Registration</a><a class="btn ghost" href="#/targets">' + ic('target') + 'Targets</a><a class="btn ghost" href="#/daily">' + ic('image') + 'Daily photos</a></div></div>' +
     '<div class="seg" style="margin-bottom:16px;flex-wrap:wrap" id="adTabs">' +
     [['overview', 'Overview', 'chart'], ['registrations', 'Registrations', 'building']]
       .concat(isSecretariat() ? [['accounts', 'Accounts', 'users']] : []).map(t =>
@@ -12972,7 +13162,7 @@ async function viewMemo(a) {
   });
 }
 
-/* ---------------- waterway requests (the Waterway Registration Requests page) ---------------- */
+/* ---------------- waterway requests (the Registration page) ---------------- */
 async function adminRequests(body, status, arrive) {
   const filters = [['PENDING', 'Waiting'], ['APPROVED', 'Approved'], ['REJECTED', 'Rejected'], ['ALL', 'All']];
   const to = st => go('/' + WR_PAGE + (st === 'PENDING' ? '' : '/' + st));
@@ -13685,7 +13875,7 @@ async function rpDecide(it, action, m, btn, sectionEl) {
 }
 
 /* =====================================================================
-   WAITING FOR APPROVAL  (Waterway Registration Requests ▸ Waiting)
+   WAITING FOR APPROVAL  (Registration ▸ Waiting)
    The approval page of the Registration Portal, brought into the portal:
    one table of every request still waiting, from the Registration Portal
    and from this portal, with filters, a map, the duplicate check, approve
@@ -13964,7 +14154,7 @@ function aqRender(quiet) {
   aqDetail();
   aqMapDraw(!quiet);
   wrBadge();
-  { const n = aqLive().length; setStatus('Waterway Registration Requests.', [['Waiting', String(n), n ? 'warn' : '']]); }
+  { const n = aqLive().length; setStatus('Registration: waterway requests.', [['Waiting', String(n), n ? 'warn' : '']]); }
   wrDoneCheck();
 }
 

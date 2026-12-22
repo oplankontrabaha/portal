@@ -7,34 +7,74 @@ One app for every Oplan Kontra Baha report. Regional Offices and District Engine
 - **Register Waterway**: trace a new waterway or an extension, in one line or in several separate segments (click the last point again to end a segment, then click where the next one starts). It goes to an administrator for approval.
 - Open the **24/7 Flood Report**, which is linked for now and not yet merged into the app.
 
-**Administrators** (the OKB Secretariat, the **OKB Task Force** and the **Bureau of Equipment**) see every region and can enter targets, correct or delete entries, see the photos uploaded each day, and approve registrations. They also see, and can decide on, the requests that still wait in the **Registration Portal**. Those requests have their own page, **Waterway Registration Requests**, which opens first after an administrator signs in while requests are waiting.
+**Administrators** (the OKB Secretariat, the **OKB Task Force** and the **Bureau of Equipment**) see every region and can enter targets, correct or delete entries, see the photos uploaded each day, and approve registrations. They also see, and can decide on, the requests that still wait in the **Registration Portal**. Those requests have their own tab, **Registration**, which opens first after an administrator signs in while requests are waiting. Every waterway's page says when it was registered, who applied and who approved.
 
 The app uses **the same data** as your current tools: the OKB SSOT, the OKB Photo Uploading List and the Philippine Geographic Database.
 
 ---
 
-## What is new on 23 December 2026: Waterway Registration Requests has its own page
+## What is new on 23 December 2026: the Registration tab, and the registration history of a waterway
 
-Only `index.html` changed. Nothing changes in Apps Script.
+`index.html` changed. The server is **version 1.7.0** (Apps Script version 17): one new file, `History.gs`, and small changes in `Code.gs`, `Data.gs`, `RegPortal.gs`, `Admin.gs`, `Submit.gs` and one line of `Config.gs`. The page works with the older server too: the history then simply does not show.
+
+### Registration: the waterway requests have their own tab
 
 | New | What it does |
 |---|---|
-| **Its own line in the menu** | **Waterway Registration Requests** is the first line under Administrator in the left menu, with the number of requests that wait beside it. It is the same approval list that was a tab of the Admin console (Waiting, Approved, Rejected, All; the table, the map, Approve, Reject, Approve selected, Download PDF). Its address is `#/waterway-requests`. Old links to `#/admin/requests` lead there. |
-| **Admin console** | It keeps Overview and Registrations (and Accounts for the Secretariat). Its number in the menu now counts office registrations only. |
-| **After sign-in** | An administrator who signs in while requests are waiting lands on this page instead of Daily photos. With nothing waiting, Daily photos opens as before. |
+| **Its own line in the menu** | **Registration** is the first line under Administrator in the left menu, with the number of requests that wait beside it. It is the approval list that was a tab of the Admin console (Waiting, Approved, Rejected, All; the table, the map, Approve, Reject, Approve selected, Download PDF). The page's heading reads "Waterway Registration". Its address is `#/waterway-requests`. Old links to `#/admin/requests` lead there. |
+| **Admin console** | It keeps Overview and Registrations (office accounts), and Accounts for the Secretariat. Its number in the menu now counts office registrations only. |
+| **After sign-in** | An administrator who signs in while requests are waiting lands on Registration instead of Daily photos. With nothing waiting, Daily photos opens as before. |
 | **A decision is held for 5 seconds** | As on the approval page. Approve or Reject takes the request out of the list and puts a card at the bottom left that counts down from 5 with an **Undo** button (**Undo all** after Approve selected). Nothing is sent to the server before the 5 seconds are over. Then the decisions are saved, one at a time. |
 | **All attended** | Only when nothing waits any more **and every decision has been saved** does a notice say **All requests have been attended. Taking you to the Daily Photos.** It counts 3 seconds and then opens Daily photos. **Cancel** (or Esc) keeps the page; **Go now** skips the wait. |
 
 **Good to know**
 
-- **How the landing is decided.** The server cannot say in one quick answer whether the Registration Portal has requests waiting, so after a sign-in the portal opens on the requests page and looks. With requests waiting they are shown. With none, it goes on to Daily photos: in the modern look this happens behind the opening dots, so the requests page is not seen at all; in the Simple view the page says "Looking for requests that are waiting…" for about two seconds first. If the list cannot be read, or the Registration Portal is not linked, the page stays and says so.
+- **Names.** The tab was first called "Waterway Registration Requests" (5:13 AM) and renamed **Registration** the same morning. The Admin console still has its own tab called **Registrations**: that one is for office accounts.
+- **How the landing is decided.** The server now says in an administrator's sign-in reply how many requests wait (this portal's own list, and the rows of the Registration Portal's sheet that are neither approved nor given a status). With none, the portal opens Daily photos at once. With some, it opens Registration, and the menu shows the count before any list has been read. With the older server, or when the Registration Portal is not linked, the portal opens Registration and looks first ("Looking for requests that are waiting…"), then goes on to Daily photos if there are none.
 - **It never moves you while you are working.** A click, a key or a scroll on the page, or an open window, stops the automatic move to Daily photos. Reloading the portal on a page's own address keeps that page.
 - **Who gets it.** Administrators only (the Secretariat, the OKB Task Force, the Bureau of Equipment, the Bureau of Maintenance and administrator accounts). Offices and view-only accounts sign in as before and do not see the line.
 - **The order after the last decision:** 5 seconds in which it can be undone, then the saving (a few seconds to half a minute for each decision on the live server), then the 3-second notice, then Daily photos. While a decision is held or being saved the empty list says so: "Nothing else is waiting. Your decision is held for 5 seconds, then saved. To take it back, click Undo on its card at the bottom left. When it is saved, you go on to Daily photos."
-- **In the first version of this page (published 5:13 AM on 23 December) the notice came at the click**, before the 5 seconds were over, and Daily photos opened 3 seconds later while the decisions were still waiting to be saved. The 5 seconds and Undo were there, but the notice said "attended" too early and took attention away from Undo. Corrected the same morning.
+- **In the first version of this page the notice came at the click**, before the 5 seconds were over, and Daily photos opened 3 seconds later while the decisions were still waiting to be saved. The 5 seconds and Undo were there, but the notice said "attended" too early and took attention away from Undo. Corrected at 5:38 AM.
 - **The 3-second notice** comes only after decisions made on this page in this visit. It does not come when the page is opened with nothing waiting, when a search or a filter merely hides the requests that still wait, after **Undo**, when a decision could not be saved (the request is back in the list), when another page was opened by hand meanwhile, or after Cancel (until something waits again). A new request arriving while it counts takes the notice away and keeps the page.
 - **The cards follow you.** If another page is opened by hand inside the 5 seconds, the card with Undo comes along and the decision is saved from there. If it cannot be saved, its card says so and has an **Open** button back to the request.
 - **The number in the menu** leaves out what was just decided and is being saved.
+- **Simple view.** A line of the menu that carries a number was 2 px taller than the other lines (24 against 22). The number's box is now 14 px high, so every line is 22 px.
+
+### The registration history of a waterway
+
+| New | What it does |
+|---|---|
+| **A strip on the waterway's page** | Under the waterway's name and buttons: when it was registered, who applied, and who approved. For example: "Registered Dec 23, 2026 · applied by name@dpwh.gov.ph · approved by Bureau of Equipment · 1 extension". The whole strip is a button, ending in **Registration history**. |
+| **The Registration history window** | One card for each request, oldest first: the registration of the waterway, each extension, and also a request that was rejected or that still waits. Each card says **Applied** (date and time, the applicant's e-mail and phone, through which portal, how many points were traced) and **Approved** or **Rejected** (date and time, and how). |
+| **Who approved** | For a decision made in this portal: the office of the account, for example "in the OKB Portal by Bureau of Equipment" (and the account's e-mail or username, when it has one). For a decision made on the Registration Portal's approval page or through the link in its approval e-mail, the record keeps only that: "on the approval page" or "through the link in the approval e-mail", with "The record does not name the person". |
+| **Nothing on record** | The strip says "No registration request on record" and the window gives the three possible reasons: the waterway was in the list before requests were kept (the record starts on Aug 6, 2026), it was added to the SSOT by hand, or it was renamed in the SSOT afterwards. When the SSOT list itself has a "First Registered" date, that date is shown. |
+| **Partly on record** | "Registered" is the day the request was approved. When the approval has no date on record, the strip starts with the day it was applied for and says so: "Applied Aug 6, 2026 · approved, date not on record". When requests are on record but not the registration itself (only extensions, a request that waits, or one that was rejected), the strip says "The registration itself is not on record", and the window says the same under its cards. |
+
+**Good to know**
+
+- **Where it comes from.** (1) The Registration Portal's own sheet, "Waterway Registration" ▸ `RegisteredWaterways`: one row per request, and the note on its Approval cell, which says how and when it was decided. (2) This portal's "Waterway Requests" tab, for requests sent from Register Waterway. (3) This portal's "Activity" tab, which names the account behind a decision made here. (4) "First Registered", "Last Extended" and "Extensions" of the SSOT's `SitevsWaterway` tab. `History.gs` only reads them; it writes to no sheet.
+- **As of 23 December 2026** the Registration Portal's sheet holds 275 requests: 256 approved, 14 rejected, 5 approved but not added because the name was already registered. 270 of them carry the date of the decision. The first three requests (August 6 and 7) have no note at all, and two of August 24 have a note without the approval, so for those five the window says the date and the way are not on record.
+- **How many waterways have a history.** Of the 515 waterways in the SSOT list on 23 December 2026, 203 have at least one request on record (199 of them the registration itself, 4 only extensions). 13 more have no request but a "First Registered" date in the SSOT list, which is then shown. The other 299 have nothing on record (the three possible reasons are in the table above; the record does not say which one applies). 47 requests on record (33 of them approved) carry a name that is not in the SSOT list now, so they show under no waterway.
+- **Who sees what.** Administrators see the applicant's e-mail and phone and the approving account. Offices (their own region only) and view-only accounts see the e-mail masked (`na•••@dpwh.gov.ph`), no phone, and the approving office without its account.
+- **Matching.** A request belongs to a waterway when the name and the site are the same. A waterway of the same name at another site is another waterway. When the record has the name under one other site only and the SSOT has the name once, the site was renamed since, and the record is taken as this waterway's.
+- **How fresh.** The record is read at most once every 10 minutes, and again right after a decision or a new request made in this portal. So a decision made on the approval page itself, or by e-mail link, shows here within 10 minutes.
+- **No loading.** The history comes inside the waterway's own reply, so it is read ahead with everything else. The reply has no clock in it: a waterway asked for again is still answered "same" while its history has not changed.
+- **The Activity tab is read whole** to find the decisions (as the Activity page already does). If old rows are ever removed from it, the decisions in them fall back to "on the approval page".
+- `checkRegistrationRecord` in `History.gs` can be run in the editor: it says how many requests are on record and how many wait.
+
+**Server files of version 1.7.0** (sha256, first 16 characters)
+
+| File | Version 16 | Version 17 |
+|---|---|---|
+| `Config.gs` | `5f41407ed44d59cf` | `c98eb63c07ae863c` (the version line only) |
+| `Code.gs` | `0474a735bbc09698` | `c0ba86ad1296ea20` |
+| `Data.gs` | `5a36159fb4356ef3` | `f4bc0b348ccc59bb` |
+| `RegPortal.gs` | `6083cd94da684d74` | `dc202b6e0c8d51f7` |
+| `Admin.gs` | `0b040031de1a43e3` | `5d1061bebda2c608` |
+| `Submit.gs` | `9dede1d6b8580d76` | `1f5458b2d13c1934` |
+| `History.gs` | new | `6c4f6f8e6ea7d95e` |
+
+Unchanged: `Auth.gs`, `Manage.gs`, `Users.gs`, `OfficePw.gs`, `Passwords.gs`. Deployed by okbshadows on 23 December 2026 at 6:06 AM, same web app link.
 
 ## What is new on 22 December 2026: the map on the sign-in page
 
@@ -103,7 +143,7 @@ Details are in **Daily photos** below.
 
 | New | What it does |
 |---|---|
-| **Requests from the Registration Portal** | Regions still send new waterways through the Registration Portal (`oplankontrabaha.github.io/registration`). Those requests wait in that portal's own list. **Admin console ▸ Waterway requests** (since 23 December 2026 its own page, **Waterway Registration Requests**) now shows that list under "From the Registration Portal", with the map, the duplicate check, and **Approve** and **Reject**. |
+| **Requests from the Registration Portal** | Regions still send new waterways through the Registration Portal (`oplankontrabaha.github.io/registration`). Those requests wait in that portal's own list. **Admin console ▸ Waterway requests** (since 23 December 2026 its own tab, **Registration**) now shows that list under "From the Registration Portal", with the map, the duplicate check, and **Approve** and **Reject**. |
 | **One decision, one place** | The decision is made by the Registration Portal's own server, the one behind its approval page. So the receipts, the rules and the copy into the SSOT are the same, and a request decided in one place is gone from the other. |
 | **Linked once** | An administrator types the Secretariat passcode of the approval page one time. After that every administrator of this portal sees the list. |
 
@@ -139,6 +179,7 @@ Details are in **Requests from the Registration Portal** below.
 | `Admin.gs` | Approvals, and copying approved waterways into the SSOT |
 | `Manage.gs` | Targets, corrections and deletes, daily photos |
 | `RegPortal.gs` | **New in 1.2.** The link to the Registration Portal's waiting list. Its three settings are at the top of the file |
+| `History.gs` | **New in 1.7.** The registration history of a waterway (when, who applied, who approved) and the count of waiting requests. It only reads. Its settings are at the top of the file |
 | `index.html` | The whole app page. It works on Apps Script and on GitHub Pages |
 | `appsscript.json` | Project settings: Manila time, web app access |
 | `sw.js` | **Optional, GitHub Pages only.** Lets the page open with no signal. Not used inside Apps Script |
@@ -177,7 +218,7 @@ The same steps are in **`START-HERE.html`**, with a Copy button for each file an
 4. Save. Choose **`checkRegistrationPortal`** in the function list, click **Run**, and allow the new permission. It lets the portal reach the Registration Portal. The Execution log should say **OK**. Do this **before** step 5: a new version that was never allowed can make the whole portal ask for authorization.
 5. **Redeploy New Version.**
 6. If the page is on GitHub Pages, upload the new `index.html` there too, with your `API_URL` line kept.
-7. In the portal: **Waterway Registration Requests** (in the left menu; it was Admin console ▸ Waterway requests until 23 December 2026), type the Secretariat passcode of the approval page, click **Link**.
+7. In the portal: **Registration** (in the left menu; it was Admin console ▸ Waterway requests until 23 December 2026), type the Secretariat passcode of the approval page, click **Link**.
 
 ### Already pasted version 1.0?
 
@@ -290,7 +331,7 @@ A plan-tab name that is the waterway's name followed by its site, like `RIZAL CR
 
 Regions that still use the Registration Portal send their requests to **that portal's own list**. This portal keeps its own, separate list ("Waterway Requests" in the Accounts & Requests sheet). The two lists only meet in the SSOT, when a request is approved.
 
-So that nothing is missed, **Waterway Registration Requests ▸ Waiting** (its own page in the left menu since 23 December 2026; before that a tab of the Admin console) shows both:
+So that nothing is missed, **Registration ▸ Waiting** (its own tab in the left menu since 23 December 2026; before that a tab of the Admin console) shows both:
 
 - **Sent through this portal**: this portal's own list, as before.
 - **From the Registration Portal**: what waits in the Registration Portal right now.
@@ -310,7 +351,7 @@ Each decision made from here is also written to this portal's **Activity** tab, 
 **Good to know.**
 
 - The first load can take up to a minute: the Registration Portal checks every request for duplicates before it answers. This portal's own list does not wait for it.
-- The count beside "Waterway Registration Requests" in the menu and the "Waterway requests" figure of the Admin console include these requests once the list has been loaded. The count beside "Admin console" is for office registrations only.
+- The count beside "Registration" in the menu and the "Waterway requests" figure of the Admin console include these requests. The count beside "Admin console" is for office registrations only.
 - If the passcode is changed (`OKB_QUEUE_NEW_PASSCODE` in the Registration Portal's project), the list asks for the new one. The old one is not tried again.
 - If the Registration Portal's web app gets a new `/exec` link, put it in `API_URL` at the top of `RegPortal.gs`. `ENABLED: false` there hides the list.
 - Only requests that are still **waiting** are shown. Approved and rejected ones stay on the approval page.
