@@ -2768,6 +2768,44 @@ body.classic .op-opt.on{background:#CCE8FF}
 @media(max-width:760px){ .home-top .quick-top{width:100%;overflow-x:auto;scrollbar-width:none} .home-top .quick-top::-webkit-scrollbar{display:none} }
 body.classic .quick-top .qa{border-radius:0;padding:2px 8px 2px 2px;box-shadow:none}
 body.classic .quick-top .qa .tile{width:18px;height:18px;border-radius:0}
+
+/* =====================================================================
+   SIGN-IN MAP (22 Dec 2026): the card on the left, a greyscale map of the
+   Philippines on the right (see GateMap in the page script). The pair is
+   centred under the header. Where there is no room for the map (a phone,
+   a narrow window), and in the Simple view, the card is alone as before.
+   ===================================================================== */
+.gate-map{display:none;position:relative;flex:0 0 auto;min-width:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  animation:gmIn 1.1s cubic-bezier(.22,.8,.24,1) both}
+@keyframes gmIn{from{opacity:0;transform:scale(.965) translateY(10px)}to{opacity:1;transform:none}}
+.gate-map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the land's soft shadow: its own layer under the map, drawn when the map is at rest (see GateMap) */
+.gate-map .gm-sh{pointer-events:none;opacity:0;transition:opacity .16s linear}
+.gate-map .gm-sh.on{opacity:1;transition:opacity .6s cubic-bezier(.22,.8,.24,1)}
+body:not(.classic) #gate .gate-panel.has-map{gap:var(--gm-gap,56px)}
+body:not(.classic) #gate .gate-panel.has-map .gate-map{display:block}
+body:not(.classic) #gate .gate-panel.has-map .auth{flex:0 0 auto;width:540px}
+/* the words at the top left: the region, then the office */
+.gm-cap{position:absolute;left:7.5%;top:4.6%;right:7.5%;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .5s cubic-bezier(.22,.8,.24,1),transform .6s cubic-bezier(.22,.8,.24,1)}
+.gm-cap.on{opacity:1;transform:none}
+.gm-cap.swap{opacity:0;transform:translateY(-7px);transition-duration:.18s,.18s}
+.gm-k{display:block;font:700 11px/1.2 var(--font);letter-spacing:2.4px;text-transform:uppercase;color:var(--orange);text-shadow:0 0 6px #F4F7FC,0 0 14px #F4F7FC,0 0 2px #F4F7FC}
+.gm-t{display:block;margin-top:5px;font:800 34px/1 var(--head);letter-spacing:.5px;text-transform:uppercase;color:var(--navy-900);text-shadow:0 0 8px #F4F7FC,0 0 18px #F4F7FC,0 0 3px #F4F7FC;overflow-wrap:anywhere}
+@media(max-height:760px){ .gm-t{font-size:28px} }
+/* the name beside the pointer */
+.gm-tip{position:absolute;left:0;top:0;z-index:3;max-width:260px;padding:6px 11px;border-radius:10px;background:var(--navy-950);color:#fff;font:600 12.5px/1.3 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 10px 24px -10px rgba(7,27,69,.6);pointer-events:none;opacity:0;transition:opacity .22s cubic-bezier(.4,0,.2,1)}
+.gm-tip.on{opacity:1}
+/* the DPWH Central Office, shown for a central office */
+.gm-pin{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .5s cubic-bezier(.4,0,.2,1)}
+.gm-pin.on{opacity:1;transition-delay:.35s}
+.gm-pin i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--navy-900);box-shadow:0 3px 8px rgba(7,27,69,.45)}
+.gm-pin i::after{content:"";position:absolute;left:-12px;top:-12px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;opacity:0;animation:gmPing 2.4s cubic-bezier(.22,.8,.24,1) infinite}
+@keyframes gmPing{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.5);opacity:0}}
+/* the opening animation brings the map in with the rest of the page; after a sign-in it leaves with the card */
+body.okb-intro .gate .gate-map{opacity:0;filter:blur(6px);animation:none;transition:opacity .9s var(--ease),filter .9s var(--ease)}
+body.okb-intro .gate .gate-map.show{opacity:1;filter:none}
+@media (prefers-reduced-motion:reduce){ .gate-map{animation:none} .gm-pin i::after{animation:none} }
 </style>
 </head>
 <body>
@@ -5486,6 +5524,7 @@ function openOutbox() {
 
 async function boot() {
   loadSession();
+  if (!S.token) GateMap.load();          // the sign-in map's shapes: asked for at once, so they are there when the card shows
   /* nobody signed in: the opening animation plays (and is the loading screen) */
   if (!S.token && typeof OKBIntro !== 'undefined') OKBIntro.start();
   const msg = $('#bootMsg'), spin = $('#bootSpin'), retry = $('#bootRetry');
@@ -5597,6 +5636,7 @@ function showGate(tab, preset) {
       (b.links && b.links.magazine ? '<a target="_blank" rel="noopener" href="' + esc(b.links.magazine) + '">' + ic('book') + '<span>OKB Magazine</span></a>' : '') +
     '</div>';
   glideAuth($('.auth', g));
+  GateMap.mount(g);                      // the map on the right (wide screens; see GateMap)
   $$('.auth-tabs button', g).forEach(btn => { btn.onclick = () => setGateTab(btn.dataset.tab); });
   bindGateMenu(g);
   paintViewLabels();
@@ -5661,7 +5701,7 @@ function revealApp() {
   b.classList.add('app-in');
   g.classList.add('gone');                                // the sign-in header melts into the portal's own
   { const then = revealApp.then; revealApp.then = null; if (then) setTimeout(then, 1100); }   // (see afterPortalIn)
-  setTimeout(() => { g.hidden = true; g.innerHTML = ''; g.classList.remove('leaving', 'gone'); }, 450);
+  setTimeout(() => { GateMap.unmount(); g.hidden = true; g.innerHTML = ''; g.classList.remove('leaving', 'gone'); }, 450);
   clearTimeout(revealApp.t);
   revealApp.t = setTimeout(() => {
     b.classList.remove('app-in');
@@ -5927,6 +5967,7 @@ function mountPicker(el, st, onChange) {
   };
   const go = (dir, after) => {
     const k = keyOf();
+    GateMap.sync(st);                    // the map starts moving with the click
     if (REDUCED || isSimple() || !shown || k === shown || !body.isConnected) { draw(); if (after) after(); return; }
     /* the picker fills a stretched card (its height never changes); on a phone the
        card fits its content, so the box glides to its new height */
@@ -5950,12 +5991,16 @@ function mountPicker(el, st, onChange) {
       settle(Math.max(ms, 560));
     }, 170);
   };
+  /* pointing at a region button or an office shows it on the sign-in map */
+  const point = (b, what) => { b.onmouseenter = b.onfocus = () => GateMap.hover(what); b.onmouseleave = b.onblur = () => GateMap.hover(null); };
   const draw = () => {
     const text = q.value.trim();
     shown = keyOf();
+    GateMap.hover(null);
+    GateMap.sync(st);
     if (!st.abbr && !text) {
       body.innerHTML = '<div class="flabel pk-label">Choose your region</div>' + regionGrid();
-      $$('.rg-btn', body).forEach(b => { b.onclick = () => { st.abbr = b.dataset.abbr; st.officeId = ''; go(1, onChange); }; });
+      $$('.rg-btn', body).forEach(b => { b.onclick = () => { st.abbr = b.dataset.abbr; st.officeId = ''; go(1, onChange); }; point(b, { abbr: b.dataset.abbr }); });
       return;
     }
     const r = st.abbr ? regionInfo(st.abbr) : null, c = st.abbr ? regionCounts(st.abbr) : null;
@@ -5972,15 +6017,31 @@ function mountPicker(el, st, onChange) {
         st.officeId = b.dataset.id; st.abbr = officeGroup(officeById(st.officeId)); if (q.value) q.value = '';
         if (fromSearch) go(1, onChange); else { draw(); onChange(); }
       };
+      point(b, { officeId: b.dataset.id });
     });
     const back = $('.pk-back', body);
     if (back) back.onclick = () => { st.abbr = ''; st.officeId = ''; go(-1, onChange); };
   };
   q.oninput = draw;
+  /* the sign-in map follows this picker, and a region or a DEO picked on the map is picked here */
+  const pick = { redraw: draw,
+    region: abbr => {
+      if (!abbr || (st.abbr === abbr && !st.officeId && !q.value)) return;
+      const back = !!st.officeId && st.abbr === abbr;        // from an office back to the list of its region
+      st.abbr = abbr; st.officeId = ''; if (q.value) q.value = '';
+      if (back) { draw(); onChange(); } else go(1, onChange);
+    },
+    office: id => {
+      const o = officeById(id);
+      if (!o || st.officeId === id) return;
+      st.officeId = id; st.abbr = officeGroup(o); if (q.value) q.value = '';
+      draw(); onChange();
+    } };
+  GateMap.use(pick, st);
   draw();
   /* first shown: the pieces arrive one after another (later redraws, as when the list of offices is read again, change nothing on the screen) */
   if (!REDUCED && !isSimple()) settle(enter(false));
-  return { redraw: draw };
+  return pick;
 }
 
 /* 6 boxes that behave as one code field. Returns a getter. */
@@ -6028,6 +6089,7 @@ function startResendTimer(btn, seconds) {
 /* ---------------- sign in ---------------- */
 function renderSignIn() {
   const body = $('#authBody');
+  GateMap.use(null, SI.mode === 'secretariat' ? null : SI);      // the map shows what is picked here (the office picker, when it is drawn, takes over)
   if (SI.step === 'code') return renderSignInCode(body);
   if (SI.mode === 'secretariat') {
     /* a password door for two kinds of account:
@@ -6406,6 +6468,7 @@ function resetRegistration(preset) {
 function renderRegister(preset) {
   if (preset || !RG.step || RG.done) resetRegistration(preset);
   const body = $('#authBody');
+  GateMap.use(null, RG);
   if (RG.done) return;
   const pwMode = codesOff();                 // e-mailed codes off: the e-mail is written down, and a password is chosen
   const steps = ['Office', pwMode ? 'Account' : 'E-mail', 'Focal person', 'Memorandum'];
@@ -6732,6 +6795,531 @@ async function submitRegistration() {
     else if (/password/i.test(err.message) && codesOff()) { RG.step = 2; renderRegister(); }
   }
 }
+
+/* =====================================================================
+   SIGN-IN MAP (22 Dec 2026)
+   A greyscale map of the Philippines on the right of the sign-in card.
+   · Its shapes are the DEOs' own borders, taken from the "DPWH DEOs Borders"
+     tab of the Philippine Geographic Database sheet and kept in the file
+     ph-deo-map.json beside this page. BARMM and Sulu, which have no office
+     in the portal's list, are the lightest grey.
+   · A region is picked: the other regions fade and the map glides to it.
+   · An office is chosen: its own area takes colour and the map glides in
+     until that area is large. A Regional Office colours its whole region,
+     a central office the whole country.
+   · Pointing at a region button or at an office in the card shows it on the
+     map, and a region or a DEO can be picked on the map itself.
+   Wide screens, modern view. If the file cannot be read the card simply
+   stays in the middle of the page, as before.
+   ===================================================================== */
+const GateMap = (() => {
+  'use strict';
+  const FILE = 'ph-deo-map.json?v=20261222';
+  const K = Math.cos(12.9 * Math.PI / 180);            // east–west shrink at the country's middle latitude
+  /* five greys; two regions that touch never share one */
+  const GREYS = ['#8d9299', '#999ea5', '#a6aab0', '#b3b6bb', '#c0c3c7'];
+  const SHADE = { NCR: 3, CAR: 4, I: 1, II: 2, III: 0, 'IV-A': 2, MIMAROPA: 1, V: 4, VI: 3, VII: 2, NIR: 0, VIII: 1, IX: 3, X: 1, XI: 4, XII: 2, XIII: 3 };
+  const DARK = '#5d636c';                              // a region pointed at leans toward this
+  const OTHER = '#d5d9df';                             // BARMM and Sulu
+  const HOT = ['#fb8d4f', '#f26522', '#e2571a'];       // the chosen office: the portal's orange, lit from the top left
+  const WHITE = [255, 255, 255];
+  const FADE = 0.2;                                    // what is left of a region that is not the picked one
+  const SIBS = 0.58;                                   // what is left of the other DEOs of a region once one of its offices is chosen
+  const INNER = 0.3;                                   // how strong the DEO lines are while the whole country shows
+  const HQ = [120.9717 * K, -14.5883];                 // the DPWH Central Office: Bonifacio Drive, Port Area, Manila
+  const ZMAX = 7000;                                   // the closest the map goes (screen px per degree)
+  let data = null, loading = null, live = null, held = { pick: null, st: null };
+
+  const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const blend = (a, b, t) => 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' + Math.round(a[1] + (b[1] - a[1]) * t) + ',' + Math.round(a[2] + (b[2] - a[2]) * t) + ')';
+  const val = v => ({ v: v, to: v });
+  const glide = (x, k) => { if (Math.abs(x.to - x.v) > 0.004) { x.v += (x.to - x.v) * k; return true; } x.v = x.to; return false; };
+  const easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  /* ---------------- the file → shapes ---------------- */
+  /* The file is TopoJSON: every border is kept once, as a line of small whole-number steps, and each shape
+     lists the lines that go round it (a line number below 0 is walked backwards). */
+  function decode(topo) {
+    const sc = topo.transform.scale, tr = topo.transform.translate;
+    const arcs = topo.arcs.map(a => {
+      const out = new Float64Array(a.length * 2); let x = 0, y = 0;
+      for (let i = 0; i < a.length; i++) { x += a[i][0]; y += a[i][1]; out[i * 2] = (x * sc[0] + tr[0]) * K; out[i * 2 + 1] = -(y * sc[1] + tr[1]); }
+      return out;
+    });
+    const used = new Map();                              // line → the shapes on its two sides
+    const ring = (paths, box, r, who) => {
+      let started = false;
+      r.forEach(i => {
+        const j = i < 0 ? ~i : i, a = arcs[j], n = a.length / 2;
+        (used.get(j) || used.set(j, []).get(j)).push(who);
+        for (let k = 0; k < n; k++) {
+          const p = (i < 0 ? n - 1 - k : k) * 2, x = a[p], y = a[p + 1];
+          if (!started) { paths.forEach(q => q.moveTo(x, y)); started = true; }
+          else if (k > 0) paths.forEach(q => q.lineTo(x, y));           // a line starts where the one before it ended
+          if (x < box[0]) box[0] = x; if (y < box[1]) box[1] = y; if (x > box[2]) box[2] = x; if (y > box[3]) box[3] = y;
+        }
+      });
+      paths.forEach(q => q.closePath());
+    };
+    const rings = g => (g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : []);
+    const join = (a, b) => { if (b[0] < a[0]) a[0] = b[0]; if (b[1] < a[1]) a[1] = b[1]; if (b[2] > a[2]) a[2] = b[2]; if (b[3] > a[3]) a[3] = b[3]; };
+    const list = [], regions = {}, byId = {}, byName = {}, world = [1e9, 1e9, -1e9, -1e9], shapes = [];
+    topo.objects.deo.geometries.forEach((g, n) => {
+      const p = g.properties, abbr = p.a;
+      let r = regions[abbr];
+      if (!r) { r = regions[abbr] = { abbr: abbr, shapes: [], path: new Path2D(), inner: new Path2D(), box: [1e9, 1e9, -1e9, -1e9], frame: [1e9, 1e9, -1e9, -1e9], grey: hex(GREYS[SHADE[abbr] === undefined ? list.length % 5 : SHADE[abbr]]) }; list.push(r); }
+      const s = { id: g.id, abbr: abbr, name: p.n, path: new Path2D(), box: [1e9, 1e9, -1e9, -1e9], frame: [p.f[0] * K, -p.f[3], p.f[2] * K, -p.f[1]] };
+      rings(g).forEach(poly => poly.forEach(rg => ring([s.path, r.path], s.box, rg, n)));
+      r.shapes.push(s); shapes.push(s); join(r.box, s.box); join(r.frame, s.frame); join(world, s.box);
+      byId[s.id] = s; byName[abbr + '|' + norm(s.name)] = s;
+    });
+    const other = { path: new Path2D(), box: [1e9, 1e9, -1e9, -1e9] };
+    ((topo.objects.other && topo.objects.other.geometries) || []).forEach(g => rings(g).forEach(poly => poly.forEach(rg => ring([other.path], other.box, rg, -1))));
+    if (other.box[0] < 1e8) join(world, other.box);
+    /* the lines between two shapes: between two regions (drawn everywhere), or between two DEOs of one region */
+    const between = new Path2D();
+    used.forEach((who, j) => {
+      if (who.length < 2) return;                        // one side only: the coast
+      const ra = who[0] < 0 ? '' : shapes[who[0]].abbr, rb = who[1] < 0 ? '' : shapes[who[1]].abbr;
+      const p = ra === rb && ra ? regions[ra].inner : between, a = arcs[j];
+      p.moveTo(a[0], a[1]);
+      for (let k = 2; k < a.length; k += 2) p.lineTo(a[k], a[k + 1]);
+    });
+    return { list: list, regions: regions, byId: byId, byName: byName, other: other, between: between, world: world };
+  }
+
+  function load() {
+    if (loading) return loading;
+    if (typeof Path2D === 'undefined' || typeof fetch !== 'function') { loading = Promise.resolve(null); return loading; }
+    if (!roomy()) return Promise.resolve(null);            // (asked again if the window grows: see mount)
+    loading = fetch(FILE).then(r => { if (!r.ok) throw new Error('map ' + r.status); return r.json(); })
+      .then(t => { data = decode(t); return data; })
+      .catch(() => { data = null; return null; });       // no map: the sign-in page works as before
+    return loading;
+  }
+
+  /* ---------------- the camera ---------------- */
+  /* where the camera must be for a box of the map to sit inside the canvas, leaving `pad` free on each side */
+  function frameOf(box, pad) {
+    const w = live.w, h = live.h;
+    const bw = Math.max(box[2] - box[0], 0.002), bh = Math.max(box[3] - box[1], 0.002);
+    const z = Math.min((w - pad.l - pad.r) / bw, (h - pad.t - pad.b) / bh, ZMAX);
+    return { cx: (box[0] + box[2]) / 2 - (pad.l - pad.r) / (2 * z), cy: (box[1] + box[3]) / 2 - (pad.t - pad.b) / (2 * z), z: z };
+  }
+  function aimOf(sel) {
+    const w = live.w, h = live.h, cap = 46;               // the words at the top left need a little room
+    if (sel.mode === 'deo') return frameOf(sel.shape.frame, { l: w * 0.2, r: w * 0.2, t: h * 0.19 + cap, b: h * 0.19 });
+    if (sel.mode === 'ro') return frameOf(data.regions[sel.abbr].frame, { l: w * 0.11, r: w * 0.11, t: h * 0.1 + cap, b: h * 0.1 });
+    if (sel.mode === 'region') return frameOf(data.regions[sel.abbr].frame, { l: w * 0.17, r: w * 0.17, t: h * 0.16 + cap, b: h * 0.16 });
+    if (sel.mode === 'central') return frameOf(data.world, { l: w * 0.035, r: w * 0.035, t: h * 0.03, b: h * 0.03 });
+    return frameOf(data.world, { l: w * 0.075, r: w * 0.075, t: h * 0.055, b: h * 0.055 });
+  }
+  /* The glide from one view to another: it zooms and moves at once along the path that looks smoothest to the
+     eye, pulling back a little first when the two views are far apart (van Wijk and Nuij, "Smooth and
+     efficient zooming and panning", 2003). A view is [centre x, centre y, width shown]. */
+  function zoomPath(a, b) {
+    const RHO = Math.SQRT2, dx = b[0] - a[0], dy = b[1] - a[1], d2 = dx * dx + dy * dy, w0 = a[2], w1 = b[2];
+    const cosh = x => (Math.exp(x) + Math.exp(-x)) / 2, sinh = x => (Math.exp(x) - Math.exp(-x)) / 2, tanh = x => { const e = Math.exp(2 * x); return (e - 1) / (e + 1); };
+    let S, at;
+    if (d2 < 1e-12) {
+      S = Math.log(w1 / w0) / RHO;
+      at = t => [a[0] + t * dx, a[1] + t * dy, w0 * Math.exp(RHO * t * S)];
+    } else {
+      const d1 = Math.sqrt(d2), b0 = (w1 * w1 - w0 * w0 + 4 * d2) / (2 * w0 * 2 * d1), b1 = (w1 * w1 - w0 * w0 - 4 * d2) / (2 * w1 * 2 * d1);
+      const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1);
+      S = (r1 - r0) / RHO;
+      at = t => { const s = t * S, c0 = cosh(r0), u = w0 / (2 * d1) * (c0 * tanh(RHO * s + r0) - sinh(r0)); return [a[0] + u * dx, a[1] + u * dy, w0 * c0 / cosh(RHO * s + r0)]; };
+    }
+    at.len = Math.abs(S);
+    return at;
+  }
+  function flyTo(t, jump) {
+    const c = live.cam;
+    if (jump || REDUCED || !live.seen) { c.cx = t.cx; c.cy = t.cy; c.z = t.z; live.fly = null; kick(); return; }
+    if (Math.abs(c.cx - t.cx) * c.z < 0.5 && Math.abs(c.cy - t.cy) * c.z < 0.5 && Math.abs(c.z / t.z - 1) < 0.002) { live.fly = null; return; }
+    const path = zoomPath([c.cx, c.cy, live.w / c.z], [t.cx, t.cy, live.w / t.z]);
+    live.fly = { path: path, t0: performance.now(), dur: clamp(path.len * 470, 680, 1250) };
+    live.lag = 0;
+    sharp(live.qFly);                                     // a device found slow keeps the map moving smoothly with fewer pixels (see tick)
+    kick();
+  }
+
+  /* ---------------- what is picked, what is pointed at ---------------- */
+  function read(st) {                                      // the picker's { abbr, officeId } → what the map shows
+    const o = st && st.officeId ? officeById(st.officeId) : null;
+    if (o && o.type === CENTRAL) return { mode: 'central', abbr: '', shape: null, office: o };
+    if (o && data.regions[o.abbr]) {
+      if (o.type === 'RO') return { mode: 'ro', abbr: o.abbr, shape: null, office: o };
+      const s = data.byId[o.id] || data.byName[o.abbr + '|' + norm(o.short)];
+      if (s) return { mode: 'deo', abbr: o.abbr, shape: s, office: o };
+      return { mode: 'region', abbr: o.abbr, shape: null, office: o };          // an office with no border in the sheet yet: its region
+    }
+    if (st && st.abbr === CENTRAL) return { mode: 'co', abbr: '', shape: null, office: null };
+    if (st && st.abbr && data.regions[st.abbr]) return { mode: 'region', abbr: st.abbr, shape: null, office: null };
+    return { mode: 'all', abbr: '', shape: null, office: null };
+  }
+  function regionWords(abbr) {                             // "Region II - Cagayan Valley" → ["Region II", "Cagayan Valley"]
+    const name = String(regionInfo(abbr).name || abbr), i = name.indexOf(' - ');
+    if (i > 0) return [name.slice(0, i), name.slice(i + 3)];
+    const bare = name.replace(/\s*\([^)]*\)\s*$/, '');
+    return bare.toUpperCase().indexOf(abbr.toUpperCase()) === 0 ? ['Region', bare.replace(/\s+Region$/i, '')] : [abbr, bare];
+  }
+  function words(sel) {
+    if (sel.mode === 'all') return ['', ''];
+    if (sel.mode === 'co') return ['DPWH', 'Central offices'];
+    if (sel.mode === 'central') return ['Central office', sel.office.short || sel.office.name];
+    const rw = regionWords(sel.abbr);
+    if (!sel.office) return rw;
+    return [rw[0] === 'Region' ? rw[1] + ' Region' : rw[0] + ' · ' + rw[1], sel.office.type === 'RO' ? 'Regional Office' : sel.office.short];
+  }
+  function caption(sel, jump) {
+    const w = words(sel), el = live.cap, key = w.join('|');
+    if (key === live.capKey) return;
+    live.capKey = key;
+    clearTimeout(live.capT);
+    const put = () => { live.capK.textContent = w[0]; live.capB.textContent = w[1]; el.classList.toggle('on', !!w[1]); el.classList.remove('swap'); };
+    if (jump || !live.seen || REDUCED || !el.classList.contains('on')) { put(); return; }
+    el.classList.add('swap');                             // the old words slide away, the new ones come in
+    live.capT = setTimeout(put, 190);
+  }
+  /* every strength the drawing uses, for what is picked (sel) and what is pointed at (hov) */
+  function retarget() {
+    const sel = live.sel, hv = live.hov || {}, wide = sel.mode === 'all' || sel.mode === 'co' || sel.mode === 'central';
+    data.list.forEach(r => {
+      const x = live.R[r.abbr], mine = !wide && r.abbr === sel.abbr, pointed = hv.abbr === r.abbr;
+      /* an office is chosen: the rest of its region steps back a little too, so the chosen area stands out */
+      x.a.to = wide ? (hv.abbr && sel.mode !== 'central' ? (pointed ? 1 : 0.5) : 1) : mine ? (sel.mode === 'deo' ? SIBS : 1) : pointed ? 0.5 : FADE;
+      x.dark.to = wide && pointed && sel.mode !== 'central' ? 1 : 0;
+      x.inn.to = mine ? 1 : wide ? (pointed ? 0.95 : INNER) : 0.3;
+      x.hot.to = (sel.mode === 'ro' && mine) || sel.mode === 'central' ? 1 : 0;
+      x.tint.to = hv.ro === r.abbr && !(sel.mode === 'ro' && mine) ? 1 : 0;
+    });
+    live.oth.to = wide ? 1 : 0.42;
+    live.vig.to = wide ? 0 : 1;                           // zoomed in: the map melts away sooner toward the edges
+    live.S.forEach(x => { x.hot.to = 0; x.tint.to = 0; });
+    const of = s => live.S.get(s) || live.S.set(s, { hot: val(0), tint: val(0) }).get(s);
+    if (sel.mode === 'deo') of(sel.shape).hot.to = 1;
+    if (hv.shape && hv.shape !== sel.shape) of(hv.shape).tint.to = 1;
+    live.pin.classList.toggle('on', sel.mode === 'central');
+    kick();
+  }
+  function show(st, jump) {
+    if (!live || !live.w) return;                          // (no room for the map now: it is brought up to date when it gets its place)
+    const sel = read(st), key = sel.mode + ':' + sel.abbr + ':' + (sel.shape ? sel.shape.id : '') + ':' + (sel.office ? sel.office.id : '');
+    if (key === live.key && !jump) return;
+    live.key = key; live.sel = sel;
+    caption(sel, jump);
+    retarget();
+    if (jump) settleNow();
+    flyTo(aimOf(sel), jump);
+  }
+
+  /* every strength at once where it is going (a view shown without a glide) */
+  function settleNow() {
+    data.list.forEach(r => { const x = live.R[r.abbr]; x.a.v = x.a.to; x.dark.v = x.dark.to; x.inn.v = x.inn.to; x.hot.v = x.hot.to; x.tint.v = x.tint.to; });
+    live.oth.v = live.oth.to; live.vig.v = live.vig.to;
+    live.S.forEach((x, s) => { x.hot.v = x.hot.to; x.tint.v = x.tint.to; if (!x.hot.v && !x.tint.v) live.S.delete(s); });
+  }
+
+  /* ---------------- drawing ---------------- */
+  function kick() { if (live && !live.raf) live.raf = requestAnimationFrame(tick); }
+  function tick(now) {
+    if (!live) return;
+    live.raf = 0;
+    try { frame(now); } catch (e) { unmount(); }           // a device that cannot draw it: the map steps out, the sign-in goes on
+  }
+  function frame(now) {
+    const dt = live.last ? Math.min(64, now - live.last) : 16.7; live.last = now;
+    let busy = false;
+    if (live.fly) {
+      const f = live.fly, u = clamp((now - f.t0) / f.dur, 0, 1), p = f.path(easeIO(u)), c = live.cam;
+      c.cx = p[0]; c.cy = p[1]; c.z = live.w / p[2];
+      if (u < 1) busy = true; else live.fly = null;
+      /* A device that cannot keep up (frames arriving late three times running) draws the moving map with
+         fewer pixels; at rest the map is drawn sharp again. A device that keeps up never notices. */
+      if (dt > 27) live.lag = Math.max(1, live.lag + 1); else if (dt < 19) live.lag = Math.min(0, live.lag) - 1;
+      if (live.lag >= 3 && live.q > 0.55) { live.qFly = Math.max(0.55, live.q * 0.74); sharp(live.qFly); live.lag = 0; }
+      else if (live.lag <= -45 && live.qFly < 1) { live.qFly = Math.min(1, live.qFly * 1.2); live.lag = 0; }
+    }
+    const jump = REDUCED || !live.seen, k = jump ? 1 : 1 - Math.exp(-dt / 150), ks = jump ? 1 : 1 - Math.exp(-dt / 210);
+    data.list.forEach(r => { const x = live.R[r.abbr]; busy = glide(x.a, k) || busy; busy = glide(x.dark, k) || busy; busy = glide(x.inn, k) || busy; busy = glide(x.hot, ks) || busy; busy = glide(x.tint, k) || busy; });
+    busy = glide(live.oth, k) || busy; busy = glide(live.vig, k) || busy;
+    live.S.forEach((x, s) => { const a = glide(x.hot, ks), b = glide(x.tint, k); if (a || b) busy = true; else if (!x.hot.v && !x.tint.v) live.S.delete(s); });
+    /* blurred shadows cost the most to draw, so they are not drawn while the map moves: they fade out as it
+       leaves, and come back once it is at rest (the chosen office then lifts off the map) */
+    const flying = !!live.fly;
+    if (flying && live.shOn) { live.sh.classList.remove('on'); live.shOn = false; }
+    live.lift.to = flying ? 0 : 1;
+    busy = glide(live.lift, flying ? 1 : k) || busy;
+    draw();
+    if (busy) { live.raf = requestAnimationFrame(tick); return; }
+    live.last = 0;
+    if (live.q < 1) { sharp(1); draw(); }
+    rest();
+  }
+  /* how many of the screen's pixels the map is drawn with: 1 = all of them */
+  function sharp(q) {
+    if (!live || q === live.q) return;
+    live.q = q; live.px = live.dpr * q;
+    live.canvas.width = Math.round(live.w * live.px); live.canvas.height = Math.round(live.h * live.px);
+  }
+  /* at rest: the land's soft shadow is drawn once, on its own layer under the map, and fades in */
+  function rest() {
+    const c = live.cam, key = [c.cx.toFixed(4), c.cy.toFixed(4), c.z.toFixed(2), live.w, live.h, live.key].join();
+    if (key !== live.shKey) { live.shKey = key; shade(); }
+    if (!live.shOn) { live.sh.classList.add('on'); live.shOn = true; }
+  }
+  function shade() {
+    const x = live.sctx, d = live.dpr, c = live.cam, z = c.z, w = live.w, h = live.h;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.shadowColor = 'transparent';
+    x.clearRect(0, 0, live.shc.width, live.shc.height);
+    x.setTransform(z * d, 0, 0, z * d, (w / 2 - c.cx * z) * d, (h / 2 - c.cy * z) * d);
+    const solid = data.list.filter(r => live.R[r.abbr].a.to > 0.55);
+    x.fillStyle = '#000'; x.shadowBlur = 16 * d; x.shadowOffsetY = 11 * d;
+    solid.forEach(r => { x.shadowColor = 'rgba(22,36,68,.21)'; x.fill(r.path); });
+    if (live.oth.to > 0.9) { x.shadowColor = 'rgba(22,36,68,.1)'; x.fill(data.other.path); }
+    x.shadowBlur = 2.5 * d; x.shadowOffsetY = 1.2 * d;
+    solid.forEach(r => { x.shadowColor = 'rgba(22,36,68,.2)'; x.fill(r.path); });
+    /* the shapes themselves are taken out again: only what falls beside them stays */
+    x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0; x.globalCompositeOperation = 'destination-out';
+    solid.forEach(r => x.fill(r.path));
+    if (live.oth.to > 0.9) x.fill(data.other.path);
+    meltEdges(x, d);
+  }
+  function draw() {
+    const ctx = live.ctx, w = live.w, h = live.h, d = live.px, c = live.cam, z = c.z;
+    if (!w || !h) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'transparent';
+    ctx.clearRect(0, 0, live.canvas.width, live.canvas.height);
+    ctx.setTransform(z * d, 0, 0, z * d, (w / 2 - c.cx * z) * d, (h / 2 - c.cy * z) * d);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    /* the land: BARMM and Sulu, then every region in its grey, with a soft light from the top left of the screen */
+    ctx.globalAlpha = live.oth.v; ctx.fillStyle = OTHER; ctx.fill(data.other.path);
+    const lx0 = c.cx - w / 2 / z, ly0 = c.cy - h / 2 / z, lx1 = lx0 + w * 0.9 / z, ly1 = ly0 + h * 0.75 / z;
+    data.list.forEach(r => {
+      const x = live.R[r.abbr], base = x.dark.v > 0.01 ? [r.grey[0] + (live.darkRgb[0] - r.grey[0]) * x.dark.v * 0.42, r.grey[1] + (live.darkRgb[1] - r.grey[1]) * x.dark.v * 0.42, r.grey[2] + (live.darkRgb[2] - r.grey[2]) * x.dark.v * 0.42] : r.grey;
+      const g = ctx.createLinearGradient(lx0, ly0, lx1, ly1);
+      g.addColorStop(0, blend(base, WHITE, 0.24)); g.addColorStop(0.5, blend(base, WHITE, 0.07)); g.addColorStop(1, blend(base, WHITE, 0));
+      ctx.globalAlpha = x.a.v; ctx.fillStyle = g; ctx.fill(r.path);
+    });
+    /* a Regional Office (its whole region) or a central office (the whole country) in colour */
+    data.list.forEach(r => {
+      const x = live.R[r.abbr], m = Math.max(x.hot.v, x.tint.v * 0.5);
+      if (m < 0.01) return;
+      ctx.globalAlpha = m * x.a.v; ctx.fillStyle = live.sel.mode === 'central' ? live.gWorld : grad(r); ctx.fill(r.path);
+    });
+    /* the lines: between the DEOs of a region, then between the regions */
+    ctx.strokeStyle = '#fff';
+    data.list.forEach(r => { const x = live.R[r.abbr]; if (x.inn.v < 0.02) return; ctx.globalAlpha = x.inn.v * (0.35 + 0.65 * x.a.v); ctx.lineWidth = 0.8 / z; ctx.stroke(r.inner); });
+    ctx.globalAlpha = 1; ctx.lineWidth = 1.2 / z; ctx.stroke(data.between);
+    /* a DEO pointed at (a light wash), the chosen DEO (full colour, lifted off the map by its shadow) */
+    live.S.forEach((x, s) => {
+      if (x.tint.v > 0.01 && x.hot.v < 0.99) { ctx.globalAlpha = x.tint.v * 0.5 * (1 - x.hot.v); ctx.fillStyle = grad(s); ctx.fill(s.path); ctx.globalAlpha = x.tint.v * (1 - x.hot.v); ctx.lineWidth = 1.2 / z; ctx.stroke(s.path); }
+    });
+    live.S.forEach((x, s) => {
+      if (x.hot.v < 0.01) return;
+      ctx.globalAlpha = x.hot.v;
+      const lift = live.lift.v * x.hot.v;                  // at rest the chosen office lifts off the map: a warm shadow under it
+      if (lift > 0.02) { ctx.shadowColor = 'rgba(176,62,8,' + (0.5 * lift).toFixed(3) + ')'; ctx.shadowBlur = 22 * d * lift; ctx.shadowOffsetY = 8 * d * lift; }
+      ctx.fillStyle = grad(s); ctx.fill(s.path);
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.lineWidth = 1.5 / z; ctx.stroke(s.path);
+    });
+    meltEdges(ctx, d);
+    /* the Central Office's mark follows the map */
+    if (live.pin.classList.contains('on')) live.pin.style.transform = 'translate(' + ((HQ[0] - c.cx) * z + w / 2).toFixed(1) + 'px,' + ((HQ[1] - c.cy) * z + h / 2).toFixed(1) + 'px)';
+    live.seen = true;
+  }
+  /* The map melts away toward the edges of its space, so a zoomed view never ends on a hard line; zoomed in,
+     it melts sooner (and more at the top, where the words are). The melt is kept as a small picture and laid
+     over the drawing in one go. */
+  function meltEdges(ctx, d) {
+    const v = Math.round(live.vig.v * 40) / 40, w = live.w, h = live.h;
+    if (v <= 0 && live.sel.mode !== 'central') return;     // the whole country showing: nothing reaches the edges
+    if (live.meltV !== v) {
+      live.meltV = v;
+      const m = live.melt, mx = m.getContext('2d'), W = m.width, H = m.height;
+      const fx = 0.05 + 0.1 * v, fb = 0.035 + 0.085 * v, ft = 0.035 + 0.15 * v;
+      const ramp = (g, a, b) => [[0, 0], [a * 0.3, 0.1], [a * 0.65, 0.6], [a, 1], [1 - b, 1], [1 - b * 0.65, 0.6], [1 - b * 0.3, 0.1], [1, 0]].forEach(q => g.addColorStop(q[0], 'rgba(0,0,0,' + q[1] + ')'));
+      mx.globalCompositeOperation = 'copy';
+      let g = mx.createLinearGradient(0, 0, W, 0); ramp(g, fx, fx); mx.fillStyle = g; mx.fillRect(0, 0, W, H);
+      mx.globalCompositeOperation = 'destination-in';
+      g = mx.createLinearGradient(0, 0, 0, H); ramp(g, ft, fb); mx.fillStyle = g; mx.fillRect(0, 0, W, H);
+    }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.globalAlpha = 1; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'destination-in';
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(live.melt, 0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function grad(o) {                                       // the orange of a shape, lit from its top left
+    let g = live.grads.get(o);
+    if (!g) {
+      const b = o.frame || o.box;
+      g = live.ctx.createLinearGradient(b[0], b[1], b[2], b[3]);
+      g.addColorStop(0, HOT[0]); g.addColorStop(0.55, HOT[1]); g.addColorStop(1, HOT[2]);
+      live.grads.set(o, g);
+    }
+    return g;
+  }
+
+  /* ---------------- the pointer on the map ---------------- */
+  function under(e) {
+    const b = live.canvas.getBoundingClientRect(), c = live.cam;
+    const X = (e.clientX - b.left - live.w / 2) / c.z + c.cx, Y = (e.clientY - b.top - live.h / 2) / c.z + c.cy;
+    for (const r of data.list) {
+      if (X < r.box[0] || X > r.box[2] || Y < r.box[1] || Y > r.box[3]) continue;
+      for (const s of r.shapes) if (X >= s.box[0] && X <= s.box[2] && Y >= s.box[1] && Y <= s.box[3] && live.hit.isPointInPath(s.path, X, Y)) return s;
+    }
+    return null;
+  }
+  function target(s) {                                     // what a click on shape s would pick: a region, or a DEO of the region already open
+    if (!s || !live.pick) return null;
+    const sel = live.sel, wide = sel.mode === 'all' || sel.mode === 'co' || sel.mode === 'central';
+    if (wide || s.abbr !== sel.abbr) return { abbr: s.abbr };
+    return officeById(s.id) ? { shape: s } : null;
+  }
+  function point(hv, e) {
+    const was = live.hov || {}, now = hv || {};
+    if (was.abbr !== now.abbr || was.shape !== now.shape || was.ro !== now.ro) { live.hov = hv; retarget(); }
+    const tip = live.tip;
+    if (hv && hv.map && e) {
+      const b = live.el.getBoundingClientRect(), text = hv.shape ? hv.shape.name : regionWords(hv.abbr).join(' · ');
+      if (tip.textContent !== text) tip.textContent = text;
+      const x = clamp(e.clientX - b.left + 14, 4, live.w - tip.offsetWidth - 4), y = clamp(e.clientY - b.top + 16, 4, live.h - tip.offsetHeight - 4);
+      tip.style.transform = 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px)';
+      tip.classList.add('on');
+    } else tip.classList.remove('on');
+    live.canvas.style.cursor = hv && hv.map ? 'pointer' : '';
+  }
+  function bindPointer() {
+    const cv = live.canvas;
+    let queued = null;
+    cv.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      queued = e;
+      if (live.mv) return;
+      live.mv = requestAnimationFrame(() => { if (!live) return; live.mv = 0; const t = target(under(queued)); point(t ? Object.assign({ map: true }, t) : null, queued); });
+    });
+    cv.addEventListener('pointerleave', () => { if (live) point(null); });
+    cv.addEventListener('click', e => {
+      if (!live || !live.pick) return;
+      const t = target(under(e));
+      if (!t) return;
+      point(null);
+      if (t.shape) live.pick.office(t.shape.id); else live.pick.region(t.abbr);
+    });
+  }
+
+  /* ---------------- on the page ---------------- */
+  /* The map takes the height of the space under the header and sits to the right of the card; the pair is
+     centred. It is left out where there is no room for it (a phone, a narrow window) and in the Simple view. */
+  function place(late) {
+    if (!live) return;
+    const panel = live.panel, card = live.card, el = live.el;
+    const cs = getComputedStyle(panel), W = panel.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const gap = Math.round(clamp(innerWidth * 0.045, 28, 84)), room = W - 540 - gap - 24;        // what is left beside the card, keeping a little air at the sides
+    let h = Math.min(H, 940), w = Math.min(Math.round(h * 0.62), room);
+    if (w < h * 0.62) h = Math.min(h, Math.round(w / 0.56));          // a narrow space: the map is not left much taller than the country needs
+    const fits = !isSimple() && w >= 320 && h >= 430;
+    const had = panel.classList.contains('has-map'), x0 = late && fits && !had ? card.getBoundingClientRect().left : 0;
+    panel.classList.toggle('has-map', fits);
+    if (!fits) { live.w = live.h = 0; return; }
+    panel.style.setProperty('--gm-gap', gap + 'px');
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.style.marginRight = -Math.round(Math.min(w * 0.06, Math.max(0, (room - w) / 2))) + 'px';       // the sea at the map's right edge does not count when the pair is centred
+    const d = Math.min(2, window.devicePixelRatio || 1);
+    if (live.w !== w || live.h !== h || live.dpr !== d) {
+      live.w = w; live.h = h; live.dpr = d; live.q = 1; live.px = d;
+      live.canvas.width = live.shc.width = Math.round(w * d); live.canvas.height = live.shc.height = Math.round(h * d);
+      live.melt.width = Math.max(64, Math.round(w / 3)); live.melt.height = Math.max(96, Math.round(h / 3)); live.meltV = -1;
+      live.shKey = '';
+      live.gWorld = live.ctx.createLinearGradient(data.world[0], data.world[1], data.world[2], data.world[3]);
+      live.gWorld.addColorStop(0, HOT[0]); live.gWorld.addColorStop(0.55, HOT[1]); live.gWorld.addColorStop(1, HOT[2]);
+      live.grads = new Map();
+      live.key = '';
+      show(held.st, true);                                // the same view, fitted to the new size
+    }
+    /* the shapes arrived after the card was already on the page: the card glides to its place beside the map */
+    if (x0 && !REDUCED) {
+      const dx = x0 - card.getBoundingClientRect().left;
+      if (Math.abs(dx) > 2 && card.animate) card.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: 760, easing: 'cubic-bezier(.4,0,.2,1)' });
+    }
+  }
+  const roomy = () => innerWidth >= 900 && innerHeight >= 470;           // smaller than this there is no place for the map: its file is not even asked for
+  function mount(gate) {
+    unmount();
+    const panel = gate && gate.querySelector('.gate-panel'), card = gate && gate.querySelector('.auth');
+    if (!panel || !card) return;
+    const make = late => {
+      if (!data || live || !panel.isConnected) return;
+      try { build(late); } catch (e) { unmount(); const x = panel.querySelector('.gate-map'); if (x) x.remove(); panel.classList.remove('has-map'); }
+    };
+    const build = late => {
+      const el = document.createElement('aside');
+      el.className = 'gate-map'; el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<canvas class="gm-sh"></canvas><canvas class="gm-land"></canvas><div class="gm-pin"><i></i></div><div class="gm-cap"><span class="gm-k"></span><b class="gm-t"></b></div><div class="gm-tip"></div>';
+      panel.appendChild(el);
+      const canvas = el.querySelector('.gm-land'), shc = el.querySelector('.gm-sh');
+      live = { el: el, panel: panel, card: card, canvas: canvas, ctx: canvas.getContext('2d'), shc: shc, sh: shc, sctx: shc.getContext('2d'), shOn: false, shKey: '', hit: document.createElement('canvas').getContext('2d'),
+        melt: document.createElement('canvas'), meltV: -1, vig: val(0), lift: val(0), q: 1, qFly: 1, px: 1, lag: 0,
+        cap: el.querySelector('.gm-cap'), capK: el.querySelector('.gm-k'), capB: el.querySelector('.gm-t'), tip: el.querySelector('.gm-tip'), pin: el.querySelector('.gm-pin'),
+        w: 0, h: 0, dpr: 0, cam: { cx: 0, cy: 0, z: 1 }, fly: null, raf: 0, last: 0, seen: false, key: '', capKey: '', sel: { mode: 'all', abbr: '', shape: null, office: null }, hov: null,
+        R: {}, S: new Map(), oth: val(1), grads: new Map(), greyCss: {}, darkRgb: hex(DARK), pick: held.pick };
+      data.list.forEach(r => { live.R[r.abbr] = { a: val(1), dark: val(0), inn: val(INNER), hot: val(0), tint: val(0) }; live.greyCss[r.abbr] = blend(r.grey, r.grey, 0); });
+      bindPointer();
+      place(late);
+      if (window.ResizeObserver) { live.ro = new ResizeObserver(() => place(false)); live.ro.observe(panel); }
+      live.onView = () => place(false);
+      window.addEventListener('resize', live.onView);
+    };
+    if (data) make(false);
+    else if (roomy()) load().then(() => make(true));
+    else {                                                // a small window that is made wide later (a tablet turned on its side)
+      const grown = () => { if (!panel.isConnected) { window.removeEventListener('resize', grown); return; } if (roomy()) { window.removeEventListener('resize', grown); load().then(() => make(true)); } };
+      window.addEventListener('resize', grown);
+    }
+  }
+  function unmount() {
+    if (!live) return;
+    cancelAnimationFrame(live.raf); cancelAnimationFrame(live.mv); clearTimeout(live.capT);
+    if (live.ro) live.ro.disconnect();
+    window.removeEventListener('resize', live.onView);
+    if (live.el.isConnected) live.el.remove();
+    live.panel.classList.remove('has-map');
+    live = null;
+  }
+  /* The picker in use says so here: the map then follows its { abbr, officeId } and picks through it.
+     With no picker on the page (the first Register step, the username sign-in) the map only shows. */
+  function use(pick, st) {
+    held = { pick: pick || null, st: st || null };
+    if (live) { live.pick = held.pick; point(null); show(held.st); }
+  }
+  function sync(st) { if (st && st === held.st && live) show(st); }
+  /* pointed at in the card: a region button { abbr } or an office { officeId } */
+  function hover(h) {
+    if (!live || !data) return;
+    if (!h) { if (live.hov && !live.hov.map) point(null); return; }
+    if (h.abbr) { point(data.regions[h.abbr] ? { abbr: h.abbr } : null); return; }
+    const o = officeById(h.officeId);
+    if (!o || o.type === CENTRAL) { point(null); return; }
+    if (o.type === 'RO') { point(data.regions[o.abbr] ? { ro: o.abbr } : null); return; }
+    const s = data.byId[o.id] || data.byName[o.abbr + '|' + norm(o.short)];
+    point(s ? { shape: s } : null);
+  }
+  const safe = fn => function () { try { return fn.apply(null, arguments); } catch (e) { try { unmount(); } catch (x) { live = null; } } };
+  return { load: load, mount: safe(mount), unmount: safe(unmount), use: safe(use), sync: safe(sync), hover: safe(hover), refit: safe(() => place(false)), paint: () => { if (live) draw(); },
+    get ready() { return !!data; }, get on() { return !!(live && live.w); },
+    /* for the checks: go straight to a view (no glide); every office's id that has a shape */
+    jump(st) { held.st = st; if (live) { live.key = ''; show(st, true); live.lift.v = live.lift.to = 1; draw(); } }, get ids() { return data ? Object.keys(data.byId) : []; },
+    hitAt(x, y) { const s = live && live.w ? under({ clientX: x, clientY: y }) : null; return s ? s.id : ''; },
+    /* for the checks: what the map is showing now */
+    get state() { return live ? { key: live.key, mode: live.sel.mode, abbr: live.sel.abbr, shape: live.sel.shape ? live.sel.shape.id : '', cam: [live.cam.cx, live.cam.cy, live.cam.z], w: live.w, h: live.h, busy: !!live.raf, hov: live.hov ? (live.hov.abbr || live.hov.ro || (live.hov.shape && live.hov.shape.id) || '') : '',
+      alpha: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].a.v.toFixed(3); return m; }, {}), hot: [...live.S].filter(x => x[1].hot.v > 0.5).map(x => x[0].id), cap: [live.capK.textContent, live.capB.textContent] } : null; },
+    spot(id) { const s = data && data.byId[id]; if (!s || !live) return null; const c = live.cam, b = live.canvas.getBoundingClientRect(); return { box: [(s.frame[0] - c.cx) * c.z + live.w / 2 + b.left, (s.frame[1] - c.cy) * c.z + live.h / 2 + b.top, (s.frame[2] - c.cx) * c.z + live.w / 2 + b.left, (s.frame[3] - c.cy) * c.z + live.h / 2 + b.top] }; } };
+})();
 
 /* =====================================================================
    SIGN-IN DOTS (Dec 2026)
@@ -7177,6 +7765,7 @@ function pageAt(t) {
     top.classList.toggle('line', t >= T.hdr + 4 * T.hdrStep);
   }
   if (card) card.classList.toggle('show', t >= T.cardIn);
+  { const gm = card && card.parentNode ? card.parentNode.querySelector('.gate-map') : null; if (gm) gm.classList.toggle('show', t >= T.topIn); }   // the sign-in map, a moment after the card
   if (brand) brand.classList.toggle('show', t >= T.topIn);
   if (foot) foot.classList.toggle('show', t >= T.topIn);
   body.classList.toggle('dots', t >= T.dots);
@@ -8916,6 +9505,7 @@ function roleLabel(me) {
 function enterApp(fresh, keepGate) {
   hideBoot();
   if (!keepGate) {                    // keepGate: the sign-in page is fading out on top (see leaveGate)
+    GateMap.unmount();
     $('#gate').hidden = true;
     $('#gate').innerHTML = '';        // the sign-in page is drawn again when it is needed
   }

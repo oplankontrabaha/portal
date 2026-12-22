@@ -13,6 +13,29 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 22 December 2026: the map on the sign-in page
+
+`index.html` changed and one file is new beside it: **`ph-deo-map.json`** (the map's shapes). Nothing changes in Apps Script.
+
+| New | What it does |
+|---|---|
+| **A map beside the card** | On a computer the sign-in card sits on the left and a greyscale map of the Philippines on its right. The two are centred together under the header. |
+| **A region is picked** | The other regions fade to a fifth of their strength, the map glides to the picked region, and its name shows at the top left of the map. |
+| **An office is chosen** | Its own area takes the portal's orange and the map glides in until that area is large. The other DEOs of its region step back a little. A Regional Office colours its whole region; a central office colours the whole country and marks the Central Office in Manila. |
+| **Pointing** | Pointing at a region button or at an office in the card shows it on the map before it is picked. |
+| **Picking on the map** | A click on a region of the map opens that region in the card; a click on a DEO of the open region chooses that office. The name of what is pointed at shows beside the pointer. |
+| **Flicker fixed** | The region buttons and the navy region header no longer fade in a second time (after a pick, after "All regions", and when coming back to the browser tab). |
+| **Region buttons** | They show the region only. The counter under it (for example 4/4) is gone. |
+
+**Where the shapes come from.** Every DEO is drawn with its own border, taken from the **"DPWH DEOs Borders"** tab of the Philippine Geographic Database sheet (197 DEOs, about 179,000 points, made lighter for the web: about 24,000 points, 270 KB). BARMM and Sulu have no office in the portal's list, so they are the lightest grey and cannot be picked; their outline comes from PSA/NAMRIA boundaries (PSGC 3Q 2026) as published in `philippines-json-maps` (c) James Faeldon, MIT License.
+
+**Good to know**
+
+- **Cavite 5th DEO** has no border in that tab yet. When it is chosen the map goes to Region IV-A and names the office, but no area is coloured. Once its border is in the sheet, `ph-deo-map.json` has to be made again.
+- `ph-deo-map.json` is made from the sheet, it is not read live. If borders or office names change in the sheet, the file must be made again and uploaded beside `index.html`.
+- The map is left out on phones and narrow windows (the card stays in the middle and the file is not even downloaded), and in the Simple view. If the file cannot be read the sign-in page works as before, without a map.
+- The blurred shadows are drawn only when the map is at rest, and a slow computer draws the moving map with fewer pixels, so the glide stays smooth everywhere.
+
 ## What is new on 22 December 2026: photos beside their map
 
 Only `index.html` changed. Nothing changes in Apps Script.
@@ -90,6 +113,7 @@ Details are in **Requests from the Registration Portal** below.
 | `index.html` | The whole app page. It works on Apps Script and on GitHub Pages |
 | `appsscript.json` | Project settings: Manila time, web app access |
 | `sw.js` | **Optional, GitHub Pages only.** Lets the page open with no signal. Not used inside Apps Script |
+| `ph-deo-map.json` | **New on 22 December 2026, GitHub Pages only.** The shapes of the sign-in page's map: every DEO's own border, made from the "DPWH DEOs Borders" tab of the Philippine Geographic Database. It sits beside `index.html`. Without it the sign-in page simply has no map |
 | `START-HERE.html` | **In the setup kit.** The setup steps with a Copy button for each file. A helper only: it is not pasted into Apps Script and not uploaded to GitHub |
 
 ---
