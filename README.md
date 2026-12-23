@@ -13,6 +13,42 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 23 December 2026, later in the morning: Daily photos opens on yesterday; the phone sign-in stays still
+
+Only `index.html` changed. The server stays at version 1.7.0.
+
+### Daily photos: yesterday while today has no photos yet
+
+- **Daily photos** (the menu line, the page after sign-in, the address `#/daily` with no day in it) opens on **today**. While no photo taken today has been uploaded yet, it opens on the **latest day that has photos** instead. That is yesterday as a rule; when yesterday has none either, the day before it, and so on.
+- A line between the dates row and the pictures says so: "No photos yet today. Showing yesterday, Tuesday, Dec 22, 2026." When it is an older day: "No photos today or yesterday. Showing the latest day with photos, …".
+- **A day chosen by hand is shown as chosen.** The **Today** button, a day in the dates row, the date box and the arrows open that day at its own address (for example `#/daily/2026-12-23`), without the line. Today chosen by hand shows "No photos yet today", as before.
+- **The address stays `#/daily`** while the page shows the day it chose itself, so a reload on another day chooses again.
+- **PDF and ZIP work on the day on the screen.** On a day with no photos yet, the PDF menu's "This day" is therefore the earlier day; the menu shows its date. Look at that date before sending a report.
+- **When today's first photos arrive** while the page shows the earlier day: the next time Daily photos is opened it moves to today by itself, unless the reader is already at work on the page (a click or a scroll). Then the page stays, the dates row shows today's count, and the line goes away.
+- **No extra waiting.** What is on hand is used first: the page's own copy of today, the copy that came with the line of requests while another page was open, or the copy on the device. (The copy from the line of requests was not used before, so Daily photos opened from another page asked the server again.) With nothing on hand, one request brings today and the day before together.
+- A page of "today" left open past midnight moves to the day to open on, once the server says the new day has no photos.
+- After a change of day on a page that was put back from another tab, the day now on the screen is checked for newer photos. Before, that check was skipped there.
+- In the page: `dpOpensOn`, `dpTodayOnHand`, `dpDayOnHand`, `dpLoadCold`, `dpTodayCheck`, `ROUTES.daily`, and `swapTo` and `paintAuto` inside `dpDraw`. Check: `dpauto_test.py` (48 checks).
+
+### Phone sign-in: the screen stays still while the PIN is typed
+
+Asked for an iPhone: "when typing pin. don't zoom (safari issue). fix in screen". A practice browser cannot show Safari's own zoom, so the change follows how Safari decides it (WebKit, `_zoomToFocusRect`): when a typing box takes the keyboard, Safari sets the zoom of the whole page to 16 px divided by the letter size of that box, kept between the page's smallest and biggest scale. Letters under 16 px zoom the page in. Letters over 16 px, such as the 24 to 28 px of the PIN boxes, zoom it **out** whenever Safari finds the page wider than the screen.
+
+| What changed | Why |
+|---|---|
+| PIN boxes, where a finger is the pointer: letters of exactly 16 px. The dot of a typed digit is drawn by the page, as big as before | 16 ÷ 16 = 1: Safari leaves the zoom alone, whatever else it finds |
+| iPhone and iPad only: the viewport gets `minimum-scale=1, maximum-scale=1` | Safari's own zoom keeps to these limits. Two-finger zoom still works in Safari. Android is left alone, because there the same setting would switch off two-finger zoom |
+| The sign-in page and every row of PIN boxes: `touch-action: manipulation` | Two quick taps do not zoom the page |
+| The cursor moves from one PIN box to the next with `preventScroll` (`focusStill`) | The browser does not move the page for each digit |
+| Phones (up to 720 px wide, touch): while the card holds a box to type in, it stands in the upper part of the screen, and glides there. Choosing the region and the office stays in the middle. The whole Register office tab counts as typing | The PIN boxes are above the on-screen keyboard, so the browser has nothing to push up when it opens |
+| `gateStill()`: when the visible part of the screen changes, a push the keyboard left behind is undone. A push that is needed to see the box in use stays | Safari can leave a page pushed up after the keyboard closes |
+
+- A computer and a tablet are unchanged.
+- In a browser inside another app on an iPhone (Messenger, Facebook), two-finger zoom may be switched off by these limits. In Safari itself it is not.
+- **Not tried on a real iPhone.** Check: `nozoom_test.py` (36 checks) shows what the page sets for each kind of device, where the card and the PIN boxes stand on five phone sizes, how the cursor moves, and the safety net.
+
+---
+
 ## What is new on 23 December 2026: the Registration tab, and the registration history of a waterway
 
 `index.html` changed. The server is **version 1.7.0** (Apps Script version 17): one new file, `History.gs`, and small changes in `Code.gs`, `Data.gs`, `RegPortal.gs`, `Admin.gs`, `Submit.gs` and one line of `Config.gs`. The page works with the older server too: the history then simply does not show.
@@ -317,7 +353,8 @@ A plan-tab name that is the waterway's name followed by its site, like `RIZAL CR
 - A deleted entry or photo is copied to the **Deleted Items** tab of the "OKB Portal — Accounts & Requests" sheet first. A deleted photo's file goes to the Drive trash, where it stays for 30 days.
 
 ### Daily photos
-- Photos are grouped by the day they were **uploaded** (Manila time).
+- Photos are grouped by the day they were **taken** (Manila time). A photo with no date of its own stays on the day it was uploaded.
+- The page opens on today. While today has no photos yet, it opens on the latest day that has (yesterday, as a rule) and a line above the pictures says so. A day chosen by hand is shown as chosen.
 - The top bar holds the title, the four counts (photos, waterways, regions, offices), **Pictures / List** and **PDF**.
 - The strip shows the last 14 days and how many photos each day has (7 days on a phone or in a narrow window). The arrows beside it go to the earlier or later day that has photos.
 - Each waterway is its own card: the name as a section heading with its region, place, number of photos and office, then its photos as a collage. The layouts take turns, so rows do not look the same. On a computer each card takes 80% of the page width, with 10% left and right; on a phone or tablet it takes the full width. There is a clear gap between waterways.

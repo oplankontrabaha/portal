@@ -711,6 +711,21 @@ body.classic .day::before{display:none}
 .dp-dates .day small{font-size:12px}
 .dp-dates .day b{font-size:30px}
 .dp-dates .day span{font-size:13px}
+/* Daily photos opened on an earlier day because today has no photos yet: one line says so.
+   It glides open and shut with the days (a row that grows from nothing), never pops. */
+.dp-auto{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .46s cubic-bezier(.4,0,.2,1),opacity .34s ease}
+.dp-auto.on{grid-template-rows:1fr;opacity:1}
+.dp-auto-in{min-height:0;overflow:hidden;margin:0 -4px;padding:0 4px}
+.dp-auto-bar{display:flex;align-items:center;gap:10px;margin:1px 0 12px;padding:7px 14px 7px 8px;background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--sh-1);font-size:13.5px;line-height:1.35;color:var(--muted)}
+.dp-auto-bar b{color:var(--navy-900);font-weight:700}
+.dp-auto-bar .tile{flex:0 0 auto}
+body.classic .dp-auto{transition:none}
+body.classic .dp-auto-in{margin:0;padding:0}
+body.classic .dp-auto-bar{margin:0 0 6px;padding:3px 6px;gap:6px;border-radius:0;border:1px solid #A0A0A0;background:#FFFFE1;box-shadow:none;font:12px Tahoma,Arial,sans-serif;color:#000}
+body.classic .dp-auto-bar b{color:#000}
+body.classic .dp-auto-bar .tile{display:none}
+@media (prefers-reduced-motion:reduce){ .dp-auto{transition:none} }
 .dp-pick{display:flex;align-items:stretch;gap:6px;align-self:stretch}
 .dp-pick .input{width:auto;height:auto;min-height:36px;border-radius:12px;padding-top:0;padding-bottom:0;font-size:14px}
 .dp-pick #dpDate{min-width:148px}
@@ -2360,6 +2375,9 @@ a,button,.btn,.rg-btn,.office,label{-webkit-tap-highlight-color:transparent}
   body.classic .input,body.classic select.input,body.classic textarea.input,body.classic .dp-pick .input{font-size:16px}
 }
 @media(max-width:960px){ .gate-panel{padding-bottom:calc(10px + var(--safe-b))} }
+/* · on the sign-in page, and in any row of PIN boxes, two quick taps do not zoom the page in
+     (Safari's double-tap zoom). Two fingers still zoom. */
+#gate,.pin-boxes,.pin-box{touch-action:manipulation}
 
 /* =====================================================================
    SIGN-IN PAGE, minimalist (modern view) + its opening animation (Dec 2026)
@@ -2647,6 +2665,22 @@ body:not(.classic) .gate,body.classic .gate{grid-template-rows:auto minmax(0,1fr
 #gate .gate-panel{grid-row:2!important;margin:0!important;align-self:stretch;min-height:0;display:flex;align-items:center!important;justify-content:center!important;
   padding:16px 14px calc(16px + var(--safe-b))!important}
 #gate .auth{max-height:100%}
+/* Phones (Dec 23, 2026): while the card holds a box to type in (the PIN, a password, the
+   registration form) it stands in the upper part of the screen, so the boxes are above the
+   on-screen keyboard and the browser has nothing to push up when the keyboard opens: the screen
+   stays as it is. With nothing to type (choosing the region and the office to sign in) the card
+   is in the middle, as before. The whole Register office tab counts as typing: it leads to a
+   form, and the card then moves one way only when the tab is opened. The free room above and below the card belongs to two spacers; equal shares
+   put the card in the middle, and it glides up as the upper one shrinks. */
+@media (max-width:720px) and (pointer:coarse){
+  #gate .gate-panel{flex-direction:column}
+  #gate .gate-panel::before,#gate .gate-panel::after{content:'';flex:1 1 0;min-height:0}
+  #gate .gate-panel::before{transition:flex-grow .55s cubic-bezier(.4,0,.2,1)}
+  /* (the search box of the sign-in list is not shown, so it does not count as a box to type in) */
+  #gate .gate-panel:has(.pin-box,.auth .input:not(#siPick .pk-find .input),.auth-tabs button[data-tab="register"].on)::before{flex-grow:.1}
+  #gate .auth{flex:0 1 auto;min-height:0}
+}
+@media (max-width:720px) and (pointer:coarse) and (prefers-reduced-motion:reduce){ #gate .gate-panel::before{transition:none} }
 #gate .gate-top{justify-content:flex-start}
 /* signing in is picking a region, then an office: no search box */
 #siPick .pk-find{display:none}
@@ -2681,6 +2715,14 @@ body.classic .gate-menu .gm-h{font:bold 11px Tahoma,Arial,sans-serif;letter-spac
 .pin-box:focus{border-color:var(--navy);box-shadow:0 0 0 4px rgba(13,71,161,.12);transform:translateY(-1px)}
 .pin-box.full{background:#F3F7FF;border-color:#9FB6E0}
 @media(max-width:400px){ .pin-boxes{gap:9px} .pin-box{width:52px;height:58px;font-size:24px} }
+/* Where a finger is the pointer, the letters of a PIN box are exactly 16 px. Safari on an iPhone zooms the
+   page to 16 px divided by the letter size of the box that takes the keyboard: with letters of 24 or 28 px
+   that is a zoom OUT whenever it finds the page wider than the screen; at 16 px it is exactly 1, whatever
+   it finds. The dot that stands for a typed digit is drawn by the page instead, as big as it was. */
+@media(pointer:coarse){
+  body:not(.classic) .pin-box{font-size:16px;color:transparent}
+  body:not(.classic) .pin-box.full{background-image:radial-gradient(circle at 50% 50%,#1f1f1f 0,#1f1f1f 3.9px,rgba(31,31,31,0) 4.6px);background-repeat:no-repeat}
+}
 body.classic .pin-boxes{gap:6px;justify-content:flex-start}
 body.classic .pin-box{width:34px;height:36px;border-radius:0;border:1px solid #7A7A7A;font:bold 16px Tahoma,Arial,sans-serif;box-shadow:inset 1px 1px 1px rgba(0,0,0,.15);transform:none}
 body.classic .pin-box:focus{border-color:#000;box-shadow:none}
@@ -2927,7 +2969,15 @@ body.okb-intro .gate .gate-map.show,body.okb-intro .gate .gate-map.gm-in.show{op
 </head>
 <body>
 <!-- Simple view (plain grey look) is remembered per device; set before anything is drawn -->
-<script>try{if(localStorage.getItem('okb-portal-view')==='simple')document.body.classList.add('classic');}catch(e){}</script>
+<script>try{if(localStorage.getItem('okb-portal-view')==='simple')document.body.classList.add('classic');}catch(e){}
+/* iPhone and iPad: when a typing box takes the keyboard, Safari sets the zoom of the whole page by itself
+   (to 16 px divided by the letter size of that box, kept between the page's smallest and biggest scale),
+   and does not set it back. With both ends at 1 the page stays as it is. Zooming with two fingers still
+   works there: Safari allows it on every page. Android is left as it is, because the same setting would
+   switch off two-finger zoom there. */
+try{(function(){var n=navigator,ios=/iP(hone|ad|od)/.test(n.userAgent||'')||(n.platform==='MacIntel'&&n.maxTouchPoints>1);if(!ios)return;
+var m=document.querySelector('meta[name="viewport"]');if(m&&!/m(ax|in)imum-scale/.test(m.getAttribute('content')||''))m.setAttribute('content',m.getAttribute('content')+', minimum-scale=1, maximum-scale=1');
+})();}catch(e){}</script>
 
 <!-- splash while the server answers -->
 <div id="boot" class="boot">
@@ -5796,6 +5846,28 @@ function dropKeyboard() {
 }
 /* true where the keyboard is on the screen (a finger is the pointer) */
 const softKeyboard = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+/* Phones: the sign-in page is exactly as tall as the screen and does not scroll, but a browser can
+   still push it up for the on-screen keyboard (Safari on an iPhone) and leave it there. Whenever the
+   part of the screen that shows changes (the keyboard comes or goes), a push that is not needed is
+   undone: with no field in use, or when the field in use is in view above the keyboard without it.
+   A push that is needed to see the field stays. */
+function gateStill() {
+  const g = document.getElementById('gate');
+  if (!g || g.hidden || !softKeyboard() || (!window.scrollY && !window.scrollX)) return;
+  const a = document.activeElement, vv = window.visualViewport;
+  if (a && a !== document.body && g.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) {
+    if (!vv) return;
+    const r = a.getBoundingClientRect();
+    if (r.bottom + window.scrollY > vv.height - 6 || r.top + window.scrollY < 0) return;
+  }
+  try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+}
+if (window.visualViewport) {
+  let stillT = 0;
+  const later = () => { clearTimeout(stillT); stillT = setTimeout(gateStill, 90); };
+  window.visualViewport.addEventListener('resize', later);
+  window.visualViewport.addEventListener('scroll', later);
+}
 
 function leaveGate() {
   dropKeyboard();
@@ -5965,6 +6037,11 @@ function pinBoxes(id, label) {
     '<input id="' + id + '" name="password" type="password" autocomplete="current-password" hidden>' +
     '<div class="pin-boxes">' + boxes + '</div></div></div>';
 }
+/* the cursor into a field without the browser moving the page for it (the field is in view already) */
+function focusStill(el) {
+  if (!el) return;
+  try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { /* ignore */ } }
+}
 function bindPinBoxes(root, onChange, onFull) {
   const bx = $$('.pin-box', root), hid = $('.pin-wrap input[hidden]', root);
   const sync = () => {
@@ -5976,7 +6053,7 @@ function bindPinBoxes(root, onChange, onFull) {
   const spread = (from, digits) => {
     digits.split('').forEach((d, k) => { if (bx[from + k]) bx[from + k].value = d; });
     const next = bx[Math.min(from + digits.length, 3)];
-    if (next) next.focus();
+    if (next) focusStill(next);
     sync();
   };
   bx.forEach((b, i) => {
@@ -5984,13 +6061,13 @@ function bindPinBoxes(root, onChange, onFull) {
       const d = b.value.replace(/\D/g, '');
       if (d.length > 1) { b.value = ''; spread(i, d.slice(0, 4 - i)); return; }
       b.value = d;
-      if (d && bx[i + 1]) bx[i + 1].focus();
+      if (d && bx[i + 1]) focusStill(bx[i + 1]);
       sync();
     });
     b.addEventListener('keydown', e => {
-      if (e.key === 'Backspace' && !b.value && bx[i - 1]) { bx[i - 1].value = ''; bx[i - 1].focus(); sync(); e.preventDefault(); }
-      else if (e.key === 'ArrowLeft' && bx[i - 1]) { bx[i - 1].focus(); e.preventDefault(); }
-      else if (e.key === 'ArrowRight' && bx[i + 1]) { bx[i + 1].focus(); e.preventDefault(); }
+      if (e.key === 'Backspace' && !b.value && bx[i - 1]) { bx[i - 1].value = ''; focusStill(bx[i - 1]); sync(); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' && bx[i - 1]) { focusStill(bx[i - 1]); e.preventDefault(); }
+      else if (e.key === 'ArrowRight' && bx[i + 1]) { focusStill(bx[i + 1]); e.preventDefault(); }
       else if (e.key === 'Enter') { e.preventDefault(); if (hid.value.length === 4) onFull(); }
     });
     b.addEventListener('paste', e => {
@@ -6476,12 +6553,12 @@ function renderSignInPw(body) {
       };
       $('#siOfPw').oninput = paintGo;
       if (pinMode) bindPinBoxes(note, paintGo, () => { if (!$('#siGo').disabled) signInOffice(); });
-      if ($('#siPwMode')) $('#siPwMode').onclick = () => { SI.pwMode = pinMode ? 'password' : 'pin'; draw(); setTimeout(() => { const f = $('.pin-box', note) || $('#siOfPw'); if (f) f.focus(); }, 60); };
+      if ($('#siPwMode')) $('#siPwMode').onclick = () => { SI.pwMode = pinMode ? 'password' : 'pin'; draw(); setTimeout(() => { focusStill($('.pin-box', note) || $('#siOfPw')); }, 60); };
       if (central && !pinsOn()) {
         $('#siCoEmail').oninput = e => { SI.coEmail = e.target.value; paintGo(); };
         $('#siReg').onclick = () => setGateTab('register', { officeId: o.id });
       }
-      if (shownFor !== o.id) setTimeout(() => { const f = central && !pinsOn() && !EMAIL_RE.test(String(SI.coEmail || '').trim()) ? $('#siCoEmail') : ($('.pin-box', note) || $('#siOfPw')); if (f) f.focus(); }, 80);
+      if (shownFor !== o.id) setTimeout(() => { const f = central && !pinsOn() && !EMAIL_RE.test(String(SI.coEmail || '').trim()) ? $('#siCoEmail') : ($('.pin-box', note) || $('#siOfPw')); focusStill(f); }, 80);
     }
     shownFor = o ? o.id : null;
     paintGo();
@@ -6573,7 +6650,7 @@ async function signInOffice() {
     const again = $('#siOfPw');
     if (again) { again.value = ''; again.focus(); again.closest('.input-wrap').classList.add('shake'); setTimeout(() => { if (again.isConnected) again.closest('.input-wrap').classList.remove('shake'); }, 500); }
     $$('.pin-box').forEach(b => { b.value = ''; b.classList.remove('full'); });
-    if ($('.pin-box')) $('.pin-box').focus();
+    focusStill($('.pin-box'));
     toast(err.message, 'bad');
     /* approved a moment ago, revoked, or codes turned on again: the list is read again */
     if (err.code === 'NOT_REGISTERED') refreshBoot(true).then(() => { if (SI.tab === 'signin' && $('#siOfForm')) renderSignIn(); });
@@ -16286,16 +16363,105 @@ function dpSign(d) {
 }
 function dpManilaToday() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
 
+/* ---- which day opens ----
+   "Daily photos" with no day in its address opens on today. While no photo taken today has been
+   uploaded yet, it opens on the latest day that has photos instead (yesterday, as a rule), and a
+   line above the pictures says so. A day chosen by hand (the dates row, the date box, Today, the
+   arrows) is always shown as chosen. */
+function dpDayBefore(day) { const t = new Date(day + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); }
+/* t: today's page → '' (today), or the day to open on in its place */
+function dpOpensOn(t) {
+  if (!t || !t.today || t.date !== t.today) return '';
+  if (t.count || (t.photos && t.photos.length)) return '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(t.prevDay || '') && t.prevDay < t.today ? t.prevDay : '';
+}
+/* Today's page when it is on hand: from this visit (the page's own copy, or the one that came with
+   the line of requests while another page was open), else the copy this device kept today. */
+async function dpTodayOnHand() {
+  const a = S.cache['daily:today'], b = S.cache['daily:'];
+  let t = a || b;                       // the page's own copy first: it is the one a kept page shows
+  if (t) { if (!a) S.cache['daily:today'] = t; return t; }
+  const now = dpManilaToday();
+  let best = null;
+  for (const k of ['daily:today', 'daily:']) {
+    let sv = null;
+    try { sv = await savedGet(k); } catch (e) { sv = null; }
+    if (sv && sv.d && sv.d.date === now && sv.d.today === now && (!best || (sv.t || 0) > (best.t || 0))) best = sv;
+  }
+  if (!best) return null;
+  t = best.d;
+  if (!t._at) t._at = best.t || 0;
+  if (!S.cache['daily:today']) S.cache['daily:today'] = t;       // (something may have arrived while the device was read)
+  return S.cache['daily:today'];
+}
+/* a day's page that is on hand: from this visit, or from this device */
+async function dpDayOnHand(day) {
+  let d = S.cache['daily:' + day];
+  if (d) return d;
+  let sv = null;
+  try { sv = await savedGet('daily:' + day); } catch (e) { sv = null; }
+  if (sv && sv.d && sv.d.date === day) { d = sv.d; if (!S.cache['daily:' + day]) S.cache['daily:' + day] = d; return S.cache['daily:' + day]; }
+  return null;
+}
+/* Nothing about today is on hand: today's page from the server. When this device has no copy of
+   the day before either, that day comes in the same request: early in the day today is often
+   still empty, and the page then opens on it without asking a second time. */
+async function dpLoadCold() {
+  const owner = ownerKey(), y = dpDayBefore(dpManilaToday());
+  if (!AHEAD.noBatch && !(await dpDayOnHand(y))) {
+    try {
+      const res = await api('batch', { calls: [{ fn: 'adminDailyPhotos', args: { date: '' } }, { fn: 'adminDailyPhotos', args: { date: y } }] });
+      const r = (res && res.results) || [], t = r[0] && r[0].ok && r[0].result;
+      if (t && t.date && t.today) {
+        t._at = Date.now();
+        if (ownerKey() === owner) {
+          S.cache['daily:today'] = t; S.cache['daily:' + t.date] = t;
+          savedPut('daily:today', t); savedPut('daily:' + t.date, t);
+          const yd = r[1] && r[1].ok && r[1].result;
+          if (yd && yd.date === y && y !== t.date && !S.cache['daily:' + y]) { yd._at = Date.now(); S.cache['daily:' + y] = yd; savedPut('daily:' + y, yd); }
+        }
+        return t;
+      }
+    } catch (e) { /* a server one version behind, or this request was lost: today is asked for alone */ }
+  }
+  return dpLoad('today', '');
+}
+/* The page opened on an earlier day because today had no photos. What was known about today is
+   asked for again behind the page: once today has its first photos the page moves to today, unless
+   the reader is already at work on it (then the dates row shows today's count, and the page stays). */
+function dpTodayCheck(el, t) {
+  if (!t || Date.now() - (t._at || 0) < 20000) return;
+  dpLoad('today', '').then(nt => {
+    const r = currentRoute();
+    if (!document.body.contains(el) || r.name !== 'daily' || r.args[0]) return;
+    const pg = $('.dp.dp-day', el);
+    if (!pg || !pg._auto || !pg._swapTo || pg._want) return;
+    if (dpOpensOn(nt) === pg._key) return;                        // still the day to open on
+    if (S.viewTouched || MODALS.length || $('.modal-back')) return;
+    pg._swapTo('');
+  }).catch(() => { /* weak signal: the page stays */ });
+}
+
 ROUTES.daily = async (el, args) => {
   if (!seesAll()) { go('/home'); return; }
-  const asked = /^\d{4}-\d{2}-\d{2}$/.test(args[0] || '') ? args[0] : '';
-  const key = asked || 'today';
+  const named = /^\d{4}-\d{2}-\d{2}$/.test(args[0] || '') ? args[0] : '';
   const mine = () => document.body.contains(el);
+  /* no day in the address: today, or the latest day with photos while today has none */
+  let asked = named, auto = false, t = null;
+  if (!named) {
+    t = await dpTodayOnHand();
+    if (!mine()) return;
+    const a = dpOpensOn(t);
+    if (a) { asked = a; auto = true; }
+  }
+  let key = asked || 'today';
 
   /* 1 · the very page that was open a moment ago */
   const kept = S.cache.dailyKeep;
   if (kept && kept.key === key && kept.owner === ownerKey() && (asked || kept.d.date === dpManilaToday())) {
     el.appendChild(kept.page);
+    kept.page._auto = auto;
+    if (kept.page._paintAuto) kept.page._paintAuto();
     if ((kept.page._layout !== DP.layout || kept.page._size !== dpSizeKey()) && kept.page._draw) kept.page._draw();
     if (kept.page._remap) kept.page._remap();
     if (kept.page._arm) kept.page._arm();
@@ -16304,24 +16470,32 @@ ROUTES.daily = async (el, args) => {
     dpHold(el, key, kept.d, kept.page);
     kept.status();
     dpCheck(el, key, asked, kept.d);
+    if (auto) dpTodayCheck(el, t);
     return;
   }
   /* 2 · the copy from earlier in this visit, or the one saved on this device */
-  let d = S.cache['daily:' + key];
-  if (!d) {
-    const saved = await savedGet('daily:' + key);
-    if (saved && saved.d && saved.d.date && (asked || saved.d.date === dpManilaToday())) { d = saved.d; S.cache['daily:' + key] = d; }
-  }
+  let d = key === 'today' ? t : await dpDayOnHand(key);
   if (d) {
     if (!mine()) return;
-    dpDraw(el, key, d);
+    dpDraw(el, key, d, auto);
     dpCheck(el, key, asked, d);
+    if (auto) dpTodayCheck(el, t);
     return;
   }
   /* 3 · nothing kept: ask the server */
+  if (!mine()) return;
   el.innerHTML = '<div class="card"><div class="skel" style="height:380px"></div></div>';
+  if (!named && !t) {
+    t = await dpLoadCold();
+    if (!mine()) return;
+    const a = dpOpensOn(t);
+    if (!a) { dpDraw(el, 'today', t, false); return; }
+    asked = a; auto = true; key = a;
+    d = await dpDayOnHand(a);
+    if (d) { if (mine()) { dpDraw(el, key, d, true); dpCheck(el, key, asked, d); } return; }
+  }
   d = await dpLoad(key, asked);
-  if (mine()) dpDraw(el, key, d);
+  if (mine()) dpDraw(el, key, d, auto);
 };
 
 function dpLoad(key, asked, quiet) {
@@ -16344,6 +16518,10 @@ function dpCheck(el, key, asked, shown) {
     if (!document.body.contains(el) || currentRoute().name !== 'daily') return;
     if (dpSign(d) === dpSign(shown)) { shown._at = d._at; return; }
     const pg = $('.dp.dp-day', el);
+    /* the page of "today" was on the screen and the newer copy says today has no photos (a page left
+       open past midnight, or the photos were deleted elsewhere): on to the day to open on, unless
+       the reader is at work on the page */
+    if (key === 'today' && !asked && pg && pg._swapTo && pg._key === 'today' && !pg._want && dpOpensOn(d) && !S.viewTouched && !MODALS.length && !$('.modal-back')) { pg._swapTo(''); return; }
     if (pg && pg._apply) { if (pg._key === key) pg._apply(d, key, 'quiet'); return; }
     const y = window.scrollY;
     el.innerHTML = '';
@@ -16370,7 +16548,7 @@ function dpForget() {
   dbKeys('cache').then(keys => dbDel('cache', keys.filter(k => String(k).indexOf(mine) === 0))).catch(() => {});
 }
 
-function dpDraw(el, key, d) {
+function dpDraw(el, key, d, auto) {
   let max = Math.max(1, ...d.days.map(x => x.n));
   let isToday = d.date === d.today;
   let title = dayParts(d.date).long + ', ' + dateLabel(d.date);
@@ -16378,7 +16556,7 @@ function dpDraw(el, key, d) {
   if (DP.abbr && regions.indexOf(DP.abbr) < 0) DP.abbr = '';
   const page = document.createElement('div');
   page.className = 'dp dp-day';
-  page._key = key; page._d = d;
+  page._key = key; page._d = d; page._auto = !!auto;
 
   /* seven days around the day shown (three before, three after, where there are) */
   function dpWeek(src, sel) {
@@ -16414,11 +16592,26 @@ function dpDraw(el, key, d) {
     '<div class="days">' + dpWeek(d, d.date).map(x => dayBtn(x, d.date, d.today, max)).join('') + '</div>' +
     '<button class="btn ghost sm" id="dpNext"' + (d.nextDay ? '' : ' disabled') + ' title="Later day with photos" aria-label="Later day with photos">' + ic('chev') + '</button>' +
     '</div>' +
+    '<div class="dp-auto" id="dpAuto" aria-live="polite"><div class="dp-auto-in"><div class="dp-auto-bar">' + tile('calendar', 'navy', 'sm') + '<span id="dpAutoTx"></span></div></div></div>' +
     '<div class="dp-split"><div id="dpBody"></div>' +
     '<div class="dp-grip" id="dpGrip" role="separator" aria-orientation="vertical" aria-label="Width of the map" tabindex="0" ' +
     'title="Drag to make the map wider or narrower. Double-click to set it back."><i></i></div>' +
     '<aside class="dp-map" id="dpMapBox"><div class="dp-map-card"><div class="dp-map-head">' + tile('pin', 'navy', 'sm') +
     '<div class="grow"><b>Map</b><small id="dpMapSay" class="say-line">Where the photos were taken</small></div></div><div id="dpMap"></div></div></aside></div>';
+  /* the line that says why an earlier day is on the screen: only while this page chose the day
+     itself and today still has no photos (the count of today in the dates row) */
+  const paintAuto = () => {
+    const box = $('#dpAuto', page);
+    if (!box) return;
+    const tn = (d.days.find(x => x.date === d.today) || {}).n || 0;
+    const on = !!page._auto && d.date < d.today && !tn;
+    if (on) $('#dpAutoTx', page).innerHTML = (d.date === dpDayBefore(d.today)
+      ? '<b>No photos yet today.</b> Showing yesterday, '
+      : '<b>No photos today or yesterday.</b> Showing the latest day with photos, ') + esc(title) + '.';
+    box.classList.toggle('on', on);
+  };
+  page._paintAuto = paintAuto;
+  paintAuto();                 // before the page is put on the screen: the line is there from the start, it does not open
   el.innerHTML = '';
   el.appendChild(page);
 
@@ -16852,14 +17045,34 @@ function dpDraw(el, key, d) {
       const st = $('#dpStats', page);
       if (st && !REDUCED && !isSimple()) { st.classList.remove('dp-num-in'); void st.offsetWidth; st.classList.add('dp-num-in'); }
     }
+    paintAuto();
     dpAhead(d, page);
   };
   page._apply = applyDay;
-  let swapSeq = 0;
-  page._swapTo = async asked2 => {
+  let swapSeq = 0, swapAsk = 0;
+  /* this page shows the day it chose itself (no day in the address) */
+  const setAuto = on => { page._auto = !!on; paintAuto(); };
+  const swapBack = body => {      // the day on the screen stays after all
+    page._want = '';
+    $$('.dp-dates .day.busy', page).forEach(b => b.classList.remove('busy'));
+    paintStrip(d, d.date, true);
+    body.classList.remove('dp-leave');
+    if (!body.querySelector('.pgroup, .empty, .grid-wrap, table')) draw(1);
+    paintAuto();
+  };
+  const swapTo = async (asked2, auto2) => {
     asked2 = /^\d{4}-\d{2}-\d{2}$/.test(asked2 || '') ? asked2 : '';
+    auto2 = !!(auto2 && asked2);
+    const ask = ++swapAsk;
+    if (!asked2) {
+      /* no day named: today, or the latest day with photos while today has none */
+      const t = await dpTodayOnHand();
+      if (ask !== swapAsk || !document.body.contains(page)) return;
+      const a = dpOpensOn(t);
+      if (a) { asked2 = a; auto2 = true; }
+    }
     const key2 = asked2 || 'today';
-    if (key2 === key) return;
+    if (key2 === key) { if (!page._want) setAuto(auto2); return; }
     const my = ++swapSeq;
     const target = asked2 || d.today;
     page._want = target;
@@ -16868,6 +17081,8 @@ function dpDraw(el, key, d) {
     /* at once: the chosen day lights up and the strip moves, the old pictures fade away */
     if (d.days.some(x => x.date === target)) paintStrip(d, target, true);
     $$('.dp-dates .day', page).forEach(b => b.classList.toggle('busy', b.dataset.d === target));
+    /* a day chosen by hand: the line that explained the page's own choice glides shut with the old pictures */
+    if (asked2 && !auto2) { const note = $('#dpAuto', page); if (note) note.classList.remove('on'); }
     body.style.setProperty('--dx', (dir * 18) + 'px');
     clearTimeout(body._enterT); body.classList.remove('ph-enter', 'soft'); body.classList.add('dp-leave');
     const top = page.getBoundingClientRect().top + window.scrollY - 70;
@@ -16890,26 +17105,31 @@ function dpDraw(el, key, d) {
       catch (err) {
         clearTimeout(slow);
         if (my !== swapSeq || !document.body.contains(page)) return;
-        page._want = '';
-        $$('.dp-dates .day.busy', page).forEach(b => b.classList.remove('busy'));
-        paintStrip(d, d.date, true);
-        body.classList.remove('dp-leave');
-        if (!body.querySelector('.pgroup, .empty, .grid-wrap, table')) draw(1);
+        swapBack(body);
         toast('Could not open that day: ' + (err.message || 'no signal'), 'bad', 3600);
-        history.replaceState(null, '', '#/daily/' + (key === 'today' ? '' : key));
+        history.replaceState(null, '', '#/daily/' + (key === 'today' || page._auto ? '' : key));
         return;
       }
       clearTimeout(slow);
     }
     await leaveDone;
     if (my !== swapSeq || !document.body.contains(page)) return;
+    /* today was asked for and has no photos: the day to open on in its place */
+    const opens = key2 === 'today' ? dpOpensOn(nd) : '';
+    if (opens && opens === key) { swapBack(body); setAuto(true); return; }
+    if (opens) return swapTo(opens, true);
     page._want = '';
     $$('.dp-dates .day.busy', page).forEach(b => b.classList.remove('busy'));
     body.classList.remove('dp-leave');
+    page._auto = auto2;
     applyDay(nd, key2, 'swap', dir);
     page._status();
-    dpCheck(el, key2, asked2, nd);
+    /* (the page may have been put back into a newer holder since it was drawn: its parent now, not `el`) */
+    const host = page.parentNode || el;
+    dpCheck(host, key2, asked2, nd);
+    if (auto2) dpTodayCheck(host, S.cache['daily:today']);
   };
+  page._swapTo = a => swapTo(a, false);
   dpButtons();
   dpHold(el, key, d, page);
 }
