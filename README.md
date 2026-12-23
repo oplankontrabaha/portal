@@ -13,6 +13,25 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 24 December 2026: after a sign-in the dots keep pulsing until the first page has loaded
+
+Only `index.html` changed. The server stays at version 1.7.0.
+
+Asked for: "in the beginning if things are still loading. repeat the pulsation of the background particles until data loads".
+
+- **Before.** After a sign-in the page's dots gather in the middle and burst outward once (the pulse), and the portal came in 2.7 seconds after the sign-in was answered, whether or not its first page had arrived. A slow first page came in showing grey placeholders.
+- **Now.** The portal stays behind the dots until its first page is there. While it waits, the pulse is played again and again: every dot flies from its place straight through the middle of the page to the place opposite, and back in the next pulse, so the whole field gathers and bursts like the first pulse. A new pulse starts every beat of the opening animation (1.85 seconds), and a dot that has landed leaves again after a short rest, so the page is never still.
+- **When the first page arrives**, the pulse then under way is the last one, and the portal comes in on that pulse's usual schedule (the page's own dots return 1.15 beats after it started, the portal comes in 0.3 beats later). A pulse that has only just started (under 0.2 beats, when hardly a dot has moved) is called off, so the wait is at most about two and a half seconds after the page is there.
+- **A first page that is there at once** (the usual case when the device still holds the lists from an earlier visit) plays exactly as before: one pulse, the portal in after 2.7 seconds.
+- **"There" means**: the page asked for last has run to its end, the Registration page is no longer looking for requests that wait, and no part of the page still shows a grey placeholder. For an administrator that is Daily photos, or Registration when requests wait; for an office it is Home with its figures, its list of unmapped waterways and its activity.
+- **The longest wait is 20 seconds.** After that the portal comes in with whatever its first page shows.
+- **Signed out while it waits**: the sign-in page comes back clear and within reach, and the dots are cleared.
+- **A tab put in the background** (the dots are not drawn there): a safety net brings the portal in 3.6 seconds after its first page is there, and never earlier than 6 seconds after the sign-in.
+- **Not changed.** The opening animation of a page opened with nobody signed in. Opening the portal while already signed in (there are no dots there; the page comes with its placeholders). Simple view, and a device that asks for less motion: straight in, as before.
+- In the page: `firstPageIn`, `ROUTE_ENDED`, `leaveGate`, and in `SignFx`: `end(ok, landed, ready, most)`, `plan`, `firstIn`, and the schedule counted from `go` in `frame`. Checks: `pulse_test.py` (53 checks), `pulse_smooth.py` (no dot ever jumps: every step of the clock, 60 a second).
+
+---
+
 ## What is new on 23 December 2026, in the afternoon: the name of a region opens its waterways
 
 Only `index.html` changed. The server stays at version 1.7.0.

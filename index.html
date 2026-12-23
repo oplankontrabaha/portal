@@ -3450,7 +3450,18 @@ function currentRoute() {
   const parts = raw.split('/').map(p => { try { return decodeURIComponent(p); } catch (e) { return p; } });
   return { name: parts[0] || 'home', args: parts.slice(1) };
 }
-let ROUTE_SEQ = 0;
+let ROUTE_SEQ = 0, ROUTE_ENDED = 0;     // ROUTE_ENDED: the page that ran to its end last (drawn with its data, or with its error)
+/* After a sign-in the portal comes in once its first page is there (see leaveGate). "There": the page asked for
+   last has run to its end, and nothing on it is still being read in the open: the Registration page looking for
+   requests that wait, its lists, or any other part that still shows a grey placeholder.
+   from = ROUTE_SEQ at the sign-in, so the page that was up before it does not count. */
+const FIRST_PAGE_WAIT = 20;             // seconds: after this the portal comes in with whatever its first page shows
+function firstPageIn(from) {
+  if (ROUTE_SEQ <= from || ROUTE_ENDED !== ROUTE_SEQ) return false;
+  if (WR.arriving && WR.arriving.state === 'asking') return false;
+  if (AQ.loading && currentRoute().name === WR_PAGE) return false;
+  return !$$('#view .skel').some(el => el.offsetParent !== null);
+}
 /* quiet: the same page is drawn again with newer figures, so nothing
    slides in or counts up a second time and the reader stays where they are. */
 function route(quiet) {
@@ -3478,11 +3489,12 @@ function route(quiet) {
   S.statusSet = false;
   return Promise.resolve().then(() => fn(holder, r.args))
     .then(() => {
+      if (seq === ROUTE_SEQ) ROUTE_ENDED = seq;
       if (seq === ROUTE_SEQ && !S.statusSet) setStatus('Ready');
       /* the first page is up: read the other tabs' lists in the background */
       if (!S.warmAt && !S.warming) setTimeout(() => { if (typeof warmUp === 'function') warmUp(); }, 1500);
     })
-    .catch(err => { holder.innerHTML = errorCard(err, route); if (seq === ROUTE_SEQ) setStatus(err.message || 'Could not load this page'); });
+    .catch(err => { holder.innerHTML = errorCard(err, route); if (seq === ROUTE_SEQ) { ROUTE_ENDED = seq; setStatus(err.message || 'Could not load this page'); } });
 }
 
 /* ---------------- Simple view (plain grey, desktop-program look) ---------------- */
@@ -5783,6 +5795,12 @@ function showGate(tab, preset) {
   hideBoot();
   $('#app').hidden = true;
   const g = $('#gate');
+  /* nothing of a sign-in that was on its way in is left (the portal can wait behind the dots for its first page:
+     see leaveGate; signed out in that time, the sign-in page must not stay faded and out of reach) */
+  if (typeof leaveGate === 'function') clearInterval(leaveGate.t);
+  g.classList.remove('leaving', 'gone');
+  document.body.classList.remove('app-pre', 'app-in');
+  if (typeof SignFx !== 'undefined' && SignFx.phase === 'out') SignFx.stop();
   g.hidden = false;
   const b = S.boot || { regions: [], offices: [], memo: {}, links: {}, app: {} };
   g.innerHTML =
@@ -5877,12 +5895,32 @@ function leaveGate() {
   if (!fx || isSimple() || REDUCED) { if (fx) SignFx.end(true); enterApp(true); return; }
   $('#gate').classList.add('leaving');
   document.body.classList.add('app-pre');
+  const from = ROUTE_SEQ, t0 = Date.now(), there = () => firstPageIn(from);
   enterApp(true, true);
-  SignFx.end(true, revealApp);
-  /* a safety net: the portal comes in, and the page gets its own dots back, even if the dots never report
-     (the tab was put in the background, or the drawing was lost). Normally all of this is over after 3.5 s. */
-  clearTimeout(leaveGate.t);
-  leaveGate.t = setTimeout(() => { revealApp(); if (SignFx.phase === 'out') SignFx.stop(); }, 6000);
+  /* The dots gather and burst (the pulse) and the portal comes in when they have spread. While the portal's first
+     page is still loading, the pulse is played again and again, so the portal does not come in showing grey
+     placeholders: it comes in with the pulse during which its first page arrived, FIRST_PAGE_WAIT seconds after
+     the sign-in at the latest (24 Dec 2026). */
+  SignFx.end(true, revealApp, there, FIRST_PAGE_WAIT);
+  /* A safety net: the portal comes in, and the page gets its own dots back, even if the dots never report (the tab
+     was put in the background, or the drawing was lost). The dots bring the portal in within about 3 seconds of
+     its first page being there; the net acts 3.6 s after that moment, and never earlier than 6 s after the
+     sign-in. Once the portal is in, what is left of the drawn dots is cleared after 3 s (they fade in 1.6 s). */
+  clearInterval(leaveGate.t);
+  let seen = 0, inAt = 0;
+  leaveGate.t = setInterval(() => {
+    const now = Date.now();
+    if (!document.body.classList.contains('app-pre')) {
+      if (!inAt) inAt = now;
+      if (SignFx.phase !== 'out' || now - inAt > 3000) { clearInterval(leaveGate.t); if (SignFx.phase === 'out') SignFx.stop(); }
+      return;
+    }
+    let ok = true;
+    try { ok = there(); } catch (e) { /* counts as there */ }
+    /* (the page has to stay there: one that was there for a moment while it handed over to another page does not count) */
+    if (ok || now - t0 > FIRST_PAGE_WAIT * 1000) { if (!seen) seen = now; } else seen = 0;
+    if (seen && now - t0 >= 6000 && now - seen >= 3600) { revealApp(); if (SignFx.phase === 'out') SignFx.stop(); }
+  }, 250);
 }
 
 function revealApp() {
@@ -7814,6 +7852,9 @@ void main(){
     /* the page's dots on this screen; on a very large screen a share of them (the page's own dots fill the rest back in) */
     let homes = [];
     for (let y = GRID / 2; y < H; y += GRID) for (let x = GRID / 2; x < W; x += GRID) homes.push(x, y);
+    /* the middle of the page's pattern: half-way between its first and its last dot, each way (a pulse played
+       again turns about it, so that every dot lands on a dot of the page again; see plan) */
+    const mid = [(GRID / 2 + homes[homes.length - 2]) / 2, (GRID / 2 + homes[homes.length - 1]) / 2];
     let n = homes.length / 2;
     if (n > MAX) {
       const keep = [];
@@ -7827,7 +7868,8 @@ void main(){
       sw: new Float32Array(n * 2).map(() => Math.random() * 2 - 1),          // each dot's own sideways sway on the way out
       pos: new Float32Array(n * 3), col: new Float32Array(n * 4), size: new Float32Array(n),
       fromP: new Float32Array(n * 3), fromC: new Float32Array(n * 4), fromS: new Float32Array(n),
-      delay: new Float32Array(n), wait: new Float32Array(n), like: null, tb: 0, ok: false, faded: false, raf: 0
+      delay: new Float32Array(n), wait: new Float32Array(n), like: null, tb: 0, ok: false, faded: false, raf: 0,
+      mid, prev: null, opp: null, w2: null, T1: 0, last: Infinity, rep: 0, go: 0, t1: 0, ready: null, most: 20, askAt: 0, isIn: 0
     };
     for (let i = 0; i < n; i++) {
       st.pos[3 * i] = st.home[2 * i]; st.pos[3 * i + 1] = st.home[2 * i + 1]; st.pos[3 * i + 2] = 0;
@@ -7842,12 +7884,16 @@ void main(){
 
   /* the check is done: the dots spread back over the page. landed() is called once
      they are spread (right away when nothing is running).
-     ok (signed in): they spread as the opening animation ends; otherwise they fly straight back. */
-  function end(ok, landed) {
+     ok (signed in): they spread as the opening animation ends; otherwise they fly straight back.
+     ready (signed in only): asked whether the portal's first page is there. While it says no, the dots do not
+     end: their pulse is played again and again (see plan), for most seconds at the longest. */
+  function end(ok, landed, ready, most) {
     if (!st) { if (landed) landed(); return; }
     if (landed) st.landed = landed;
     if (st.phase === 'out') return;
     st.ok = !!ok;
+    st.ready = ok && typeof ready === 'function' ? ready : null;
+    st.most = most > 0 ? most : 20;
     if (ok) spread(); else toPhase('out');
   }
   function settle() { const f = st && st.landed; if (f) { st.landed = null; try { f(); } catch (e) { console.error(e); } } }
@@ -7877,7 +7923,47 @@ void main(){
       s.wait[i] = (A.wait0 + A.waitFar * Math.hypot(hx - cx, hy - cy) / far + A.waitRnd * s.rnd[4 * i + 2]) * A.unit;
     }
     s.home = home; s.like = A; s.tb = now(); s.phase = 'out'; s.faded = false;
+    s.prev = s.opp = s.w2 = null; s.T1 = 0; s.last = Infinity; s.rep = 0; s.go = 0; s.t1 = s.tb; s.askAt = 0; s.isIn = 0;
     document.body.classList.add('sfx', 'sfx-opening');
+  }
+
+  /* The portal's first page is still loading when the dots spread: the pulse is played again, and again, until
+     the page is there (24 Dec 2026). In a pulse played again every dot flies from its place on the page straight
+     through the middle of the page to the place opposite, and in the next one back again; so the whole field
+     gathers in the middle and bursts outward, the nearer places first, with the waits and the flight of the first
+     pulse. The middle is the middle of the page's own pattern of dots, so the places opposite are exactly the
+     page's dots again, each of them taken by one dot.
+     A new pulse starts every EVERY beats: a dot that has landed rests a moment and leaves again, so the dots
+     near the middle are on their way in while the last pulse's outermost dots are still landing, and the page
+     is never still while it waits. The first of them starts (T1) as early as it can without any dot leaving
+     before it has landed from the first pulse. */
+  const EVERY = 1;                   // beats from one pulse played again to the next
+  const REST = 0.06;                 // beats a dot rests on the page, at the least, before it leaves again
+  const YOUNG = 0.2;                 // beats: a pulse younger than this has moved hardly a dot and can still be called off
+  function plan() {
+    const s = st, A = s.like, n = s.n, U = A.unit, cx = s.mid[0], cy = s.mid[1];
+    const far = Math.hypot(Math.max(cx, s.W - cx), Math.max(cy, s.H - cy)) || 1;
+    s.prev = new Float32Array(s.home); s.opp = new Float32Array(2 * n); s.w2 = new Float32Array(n);
+    let t1 = 0;
+    for (let i = 0; i < n; i++) {
+      const hx = 2 * cx - s.prev[2 * i], hy = 2 * cy - s.prev[2 * i + 1];
+      s.opp[2 * i] = hx; s.opp[2 * i + 1] = hy;
+      s.w2[i] = (A.wait0 + A.waitFar * Math.hypot(hx - cx, hy - cy) / far + A.waitRnd * s.rnd[4 * i + 2]) * U;
+      t1 = Math.max(t1, s.wait[i] + A.fly * U - s.w2[i]);
+    }
+    s.T1 = t1 + REST * U;
+  }
+  /* Is the portal's first page there? Asked a few times a second. It counts once it has been there twice running,
+     so a page that is just handing over to another one (Registration with nothing waiting, on to Daily photos)
+     is not taken for it. */
+  function firstIn(s, tn) {
+    if (!s.ready || tn - s.t1 > s.most) return true;
+    if (tn - s.askAt < 0.12) return s.isIn >= 2;
+    s.askAt = tn;
+    let ok = true;
+    try { ok = !!s.ready(); } catch (e) { /* counts as there */ }
+    s.isIn = ok ? s.isIn + 1 : 0;
+    return s.isIn >= 2;
   }
 
   function toPhase(phase) {
@@ -7922,9 +8008,29 @@ void main(){
     const A = s.phase === 'out' ? s.like : null, tb = A ? tn - s.tb : 0, flyA = A ? A.fly * A.unit : 1;
     const circling = s.phase === 'in' || !!A;
     const { cx, cy, hw, hh } = s.box, mn = Math.min(s.W, s.H), spin = clock * 0.012;
+    const again = A && s.w2 && s.last > 0 ? EVERY * A.unit : 0;      // pulses are being played again, one every so many seconds
     let landed = 0;
     for (let i = 0; i < s.n; i++) {
       const i2 = 2 * i, i3 = 3 * i, i4 = 4 * i, r0 = s.rnd[i4], r1 = s.rnd[i4 + 1], r2 = s.rnd[i4 + 2], r3 = s.rnd[i4 + 3];
+      if (again) {
+        const tw = tb - s.T1 - s.w2[i];
+        if (tw >= 0) {
+          /* this dot is in a pulse played again (its m-th): from its place on the page to the place opposite, or
+             back, with the first pulse's flight, sway and lift. In flight it looks as it does around the card,
+             darker and clearer; when it lands it is a dot of the page again. After the last pulse it stays. */
+          let m = Math.floor(tw / again) + 1;
+          if (m > s.last) m = s.last;
+          const eo = inOut((tw - (m - 1) * again) / flyA), ao = Math.sin(Math.PI * eo), odd = m & 1;
+          const ax = odd ? s.prev[i2] : s.opp[i2], ay = odd ? s.prev[i2 + 1] : s.opp[i2 + 1], bx = odd ? s.opp[i2] : s.prev[i2], by = odd ? s.opp[i2 + 1] : s.prev[i2 + 1];
+          s.pos[i3] = ax + (bx - ax) * eo + ao * s.sw[i2] * 30;
+          s.pos[i3 + 1] = ay + (by - ay) * eo + ao * s.sw[i2 + 1] * 30;
+          s.pos[i3 + 2] = ao * 90;
+          s.col[i4] = DOT[0] + (ORB[0] - DOT[0]) * ao; s.col[i4 + 1] = DOT[1] + (ORB[1] - DOT[1]) * ao;
+          s.col[i4 + 2] = DOT[2] + (ORB[2] - DOT[2]) * ao; s.col[i4 + 3] = DOT[3] + (ORB[3] - DOT[3]) * ao;
+          s.size[i] = DOT_S + ao * 1.2;
+          continue;
+        }
+      }
       let tx, ty, tz, tc, ts, bow, lift, e;
       if (circling) {
         /* its place around the card: rings with the card's shape, most close to it, fewer farther out, slowly turning */
@@ -7961,12 +8067,27 @@ void main(){
     }
     let alpha = 1;
     if (A) {
-      /* the opening's own schedule: the dots count as spread (the portal may come in), the page's own dots
-         return under the drawn ones, and the drawn ones fade away */
-      if (s.landed && tb >= A.shown * A.unit) settle();
-      if (!s.faded && tb >= A.pageDots * A.unit) { s.faded = tb; document.body.classList.remove('sfx'); }
-      alpha = 1 - smooth((tb - A.fadeFrom * A.unit) / (A.fadeLen * A.unit));
-      if (alpha <= 0) { stop(); return; }
+      /* The opening's own schedule, counted from "go": the page's own dots return under the drawn ones (at go),
+         the dots count as spread and the portal may come in (shown), and the drawn ones fade away.
+         While the portal's first page is not there, pulses are played again (see plan). When it arrives, the
+         pulse then under way is the last one, and go is that pulse's usual moment (its pageDots), or the moment
+         of arrival when that has passed. A pulse that has hardly begun (YOUNG) is called off instead, so the one
+         before it is the last. With the page there from the start this is the schedule as it always was. */
+      const U = A.unit, PU = EVERY * U;
+      if (!s.go && !s.w2 && tb >= 0.85 * U && !firstIn(s, tn)) plan();
+      const mc = s.w2 && tb >= s.T1 ? Math.floor((tb - s.T1) / PU) + 1 : 0;          // pulses played again that have started
+      if (!s.go && firstIn(s, tn)) {
+        s.last = mc && tb - (s.T1 + (mc - 1) * PU) < YOUNG * U ? mc - 1 : mc;
+        s.go = Math.max(tb, (s.last ? s.T1 + (s.last - 1) * PU : 0) + A.pageDots * U);
+      }
+      s.rep = Math.min(mc, s.last);
+      if (s.go && tb >= s.go) {
+        const te = tb - s.go;
+        if (!s.faded) { s.faded = tb; document.body.classList.remove('sfx'); }
+        if (s.landed && te >= (A.shown - A.pageDots) * U) settle();
+        alpha = 1 - smooth((te - (A.fadeFrom - A.pageDots) * U) / (A.fadeLen * U));
+        if (alpha <= 0) { stop(); return; }
+      }
     } else if (s.phase === 'out') {
       /* flying straight back: once most have landed the page's own dots come back under them and the drawn ones fade away */
       const lastLand = OUT_SPREAD * 1.1 + 0.04 + OUT_DUR;
