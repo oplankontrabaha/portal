@@ -13,6 +13,21 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 23 December 2026, in the afternoon: the name of a region opens its waterways
+
+Only `index.html` changed. The server stays at version 1.7.0.
+
+- **On a site's page** (Sites, then a site), the line above the name of the site reads "OKB site · Region X - Northern Mindanao". The region is now a link: it opens the **Waterways** tab on that region.
+- **On a waterway's page** the line above its name reads "Iligan City · Region X - Northern Mindanao". The site was a link to the site already; the region is now the same link to the Waterways of that region.
+- **What opens.** The Waterways tab with that region chosen in the region pills, its whole list and its map. A search, a site or a chip left on from an earlier look at the tab is cleared, so the link always shows every waterway of the region.
+- **The address.** The link is `#/waterways/<region>`, for example `#/waterways/X`, so it also works in a new tab or as a bookmark. `#/waterways/ALL` is All regions. Once the tab is open the address is set back to plain `#/waterways`, so the region pills, Back and a reload work as they always did (a reload opens on All regions, as before).
+- **Who sees which region.** An administrator or a view-only account can open every region. An office has one region, its own: its link opens its own Waterways tab, and another region typed in the address opens nothing more (the server is not asked for it).
+- **No waiting.** The regions are on hand after the line of requests, so the tab opens at once.
+- On a phone the two links above a name take a tap a little above and below their small letters too.
+- In the page: `regionOpens`, `regionLink`, and the first lines of `ROUTES.waterways`. Check: `reglink_test.py` (54 checks).
+
+---
+
 ## What is new on 23 December 2026, later in the morning: Daily photos opens on yesterday; the phone sign-in stays still
 
 Only `index.html` changed. The server stays at version 1.7.0.

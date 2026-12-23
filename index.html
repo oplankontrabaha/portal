@@ -2489,6 +2489,8 @@ body.app-in .bottom-nav.ent{--iy:28px}
    ===================================================================== */
 .label-link{color:inherit;border-bottom:1px dashed #B5C2D8;transition:color .3s var(--ease),border-color .3s var(--ease)}
 .label-link:hover{color:var(--orange);border-color:var(--orange)}
+/* small letters: where a finger is the pointer the link takes a tap a little above and below them too */
+@media(pointer:coarse){ .label-link{position:relative} .label-link::after{content:'';position:absolute;left:-3px;right:-3px;top:-9px;bottom:-9px} }
 /* ---- the list of sites ---- */
 .sites-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .site-card{display:flex;flex-direction:column;gap:12px;padding:16px 16px 14px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1);
@@ -10408,7 +10410,36 @@ function activityList(list) {
 
 /* ---------------- WATERWAYS ---------------- */
 const WF = { q: '', type: '', status: '', site: '' };
-ROUTES.waterways = async el => {
+/* The name of a region is a link to the Waterways tab on that region: above the name of a site on its
+   page, and above the name of a waterway on its page (regionLink). The address is #/waterways/<region>.
+   The tab then shows that region with no filter left on from before, and the address is set back to
+   plain #/waterways, so the region pills, Back and a reload work as they always did.
+   regionOpens: the region as this account can open it ('' when it cannot): every region for an
+   administrator or a view-only account; for an office, its own region and no other. */
+function regionOpens(abbr) {
+  const a = norm(abbr);
+  if (!a || !S.me) return '';
+  if (!seesAll()) return norm(S.me.abbr) === a ? S.me.abbr : '';
+  const r = ((S.boot && S.boot.regions) || []).find(x => norm(x.abbr) === a);
+  return r ? r.abbr : '';
+}
+function regionLink(abbr, label) {
+  const to = label ? regionOpens(abbr) : '';
+  return to ? '<a class="label-link" href="#/waterways/' + encodePath(to) + '" title="Open the waterways of ' + esc(regionShort(to)) + '">' + esc(label) + '</a>' : esc(label);
+}
+let WF_ASKED = '';                 // only where the address cannot be set back: the address whose region was taken already
+ROUTES.waterways = async (el, args) => {
+  const asked = args && args[0] ? String(args[0]) : '';
+  if (asked && location.hash !== WF_ASKED) {
+    const to = seesAll() && norm(asked) === 'ALL' ? 'ALL' : regionOpens(asked);
+    if (to) {
+      if (seesAll() && (S.regionAbbr || 'ALL') !== to) { S.regionAbbr = to; S.region = null; }
+      WF.q = ''; WF.type = ''; WF.status = ''; WF.site = '';
+    }
+    try { history.replaceState(null, '', location.pathname + location.search + '#/waterways'); WF_ASKED = ''; }
+    catch (e) { WF_ASKED = location.hash; }
+  }
+  if (WF_ASKED) onCleanup(() => { if (location.hash !== WF_ASKED) WF_ASKED = ''; });
   if (!savedRegion()) el.innerHTML = regionPills() + '<div class="card"><div class="skel" style="height:320px"></div></div>';
   const d = await getRegion();
   const sites = d.sites.slice().sort();
@@ -10909,7 +10940,7 @@ ROUTES.waterway = async (el, args) => {
   const reload = () => { dropWaterwayCache(w.name); route(); };
   el.innerHTML =
     '<button class="back" onclick="history.back()">' + ic('back') + ' Back</button>' +
-    '<div class="page-head"><div class="grow"><div class="label">' + (w.site ? '<a class="label-link" href="#/sites/' + encodePath(w.abbr, w.site) + '" title="Open this site: its waterways and their photos">' + esc(w.site) + '</a>' : '') + ' · ' + esc(w.region) + '</div>' +
+    '<div class="page-head"><div class="grow"><div class="label">' + (w.site ? '<a class="label-link" href="#/sites/' + encodePath(w.abbr, w.site) + '" title="Open this site: its waterways and their photos">' + esc(w.site) + '</a>' : '') + ' · ' + regionLink(w.abbr, w.region) + '</div>' +
     '<h1 class="h1">' + esc(w.name) + '</h1><p><span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span> ' +
     '<span class="pill navy">' + esc(w.type) + '</span>' + (w.office ? ' <span class="small muted">SSOT office: ' + esc(w.office) + '</span>' : '') + '</p></div>' +
     '<div class="row wrap">' + (admin ? '<button class="btn primary" id="wTarget">' + ic('target') + (w.target === null ? 'Enter target' : 'Change target') + '</button>' : '') +
@@ -17896,7 +17927,7 @@ async function sitePage(el, abbrIn, siteIn) {
   const stat = (n, label) => '<div class="dp-stat"><b>' + fmtNum(n, 0) + '</b><span>' + label + '</span></div>';
   page.innerHTML =
     '<a class="back" href="#/sites">' + ic('back') + ' All sites</a>' +
-    '<div class="sp-top"><div class="sp-title"><div class="label">OKB site · ' + esc(d.region || regionShort(d.abbr)) + '</div>' +
+    '<div class="sp-top"><div class="sp-title"><div class="label">OKB site · ' + regionLink(d.abbr, d.region || regionShort(d.abbr)) + '</div>' +
     '<h1 class="h1">' + esc(d.site) + '</h1>' +
     '<p class="sp-sub">' + siteCountLine(nWw, nDr) + (latest ? ' · latest photo ' + esc(dateLabel(latest)) : '') + '</p></div>' +
     '<div class="dp-stats sp-stats">' + stat(d.photos.length, d.photos.length === 1 ? 'Photo' : 'Photos') + '<div class="dp-stat" title="Waterways and drainages of this site that have photos"><b>' + fmtNum(withPhotos.length, 0) + '</b><span>' + (withPhotos.length === 1 ? 'Waterway' : 'Waterways') + '</span></div>' +
