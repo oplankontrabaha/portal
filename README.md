@@ -70,7 +70,7 @@ Asked for on 25 Dec:
   2. otherwise the DEO whose area of jurisdiction holds most of the waterway's traced points (the label then says **by location**; pointing at it tells how many of its points lie there);
   3. otherwise the Regional Office, if the SSOT names only the region;
   4. otherwise nothing is shown.
-- The areas are the ones of the sign-in map (`ph-deo-map.json`, 197 DEOs). Nothing new is read for a waterway that is already on screen; the file is read once, a moment after the portal opens, for DEO and Regional Office accounts.
+- The areas are the ones of the sign-in map (`ph-deo-map.json`, 197 DEOs). Nothing new is read for a waterway that is already on screen; the file is read once, a moment after the portal opens, for DEO and Regional Office accounts. Since 25 Dec, 5:40 AM, the sign-in map and this rule share one request for the file (`mapFileOnce`): right after a sign-in on a computer it had been asked for a second time.
 - **To correct one**, type the right office in the SSOT's OFFICE column. What the SSOT says always comes first.
 
 **What a DEO may change**

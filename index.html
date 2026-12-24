@@ -4105,6 +4105,18 @@ function dropWaterwayCache(name) {
    The server lets any office of a region send for the region's waterways, as it always has. This is the page's
    guard against sending for a neighbour's waterway by mistake; when the areas cannot be read, nobody is stopped.
    ===================================================================== */
+/* ph-deo-map.json is asked for once, however many parts of the page read it (the sign-in map, and the DEO a waterway
+   is under). What comes back is only read, never changed, so both can keep it. A reading that failed is not kept:
+   it is asked for again the next time it is needed. */
+const MAP_FILE_ASKED = {};
+function mapFileOnce(file) {
+  if (!MAP_FILE_ASKED[file]) {
+    const p = fetch(file).then(r => { if (!r.ok) throw new Error('map ' + r.status); return r.json(); });
+    MAP_FILE_ASKED[file] = p;
+    p.catch(() => { if (MAP_FILE_ASKED[file] === p) delete MAP_FILE_ASKED[file]; });
+  }
+  return MAP_FILE_ASKED[file];
+}
 const Juris = (() => {
   'use strict';
   const FILE = 'ph-deo-map.json?v=20261225';            // the file of the sign-in map: read once, kept by the browser
@@ -4138,7 +4150,7 @@ const Juris = (() => {
   function load() {
     if (asked) return asked;
     if (typeof fetch !== 'function') { asked = Promise.resolve(null); return asked; }
-    asked = fetch(FILE).then(r => { if (!r.ok) throw new Error('map ' + r.status); return r.json(); })
+    asked = mapFileOnce(FILE)
       .then(t => { areas = decode(t); return areas; })
       .catch(() => { asked = null; return null; });        // (asked again the next time it is needed)
     return asked;
@@ -7824,7 +7836,7 @@ const GateMap = (() => {
     if (loading) return loading;
     if (typeof Path2D === 'undefined' || typeof fetch !== 'function') { loading = Promise.resolve(null); return loading; }
     if (!roomy()) return Promise.resolve(null);            // (asked again if the window grows: see mount)
-    loading = fetch(FILE).then(r => { if (!r.ok) throw new Error('map ' + r.status); return r.json(); })
+    loading = mapFileOnce(FILE)
       .then(t => { data = decode(t); return data; })
       .catch(() => { data = null; return null; });       // no map: the sign-in page works as before
     return loading;
