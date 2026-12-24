@@ -39,7 +39,14 @@
   --ease:cubic-bezier(.22,.8,.24,1);
   --head:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
   --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  /* What the device keeps for itself at each edge of the screen (its clock, battery and camera, the home
+     indicator). The page asks for the whole screen (viewport-fit=cover), so keeping clear of these is its own job.
+     On most phones only the bottom one is more than 0. On an iPhone Duo that is closed, the clock and camera sit in
+     a strip down the right side, about 84 px wide (24 Dec 2026). */
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-r:env(safe-area-inset-right,0px);
   --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
@@ -228,7 +235,7 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 /* ---------- gate ---------- */
 .gate{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr}
 /* sign-in page header: white, like the app header, with roomy margins */
-.gate-top{grid-column:1/-1;position:relative;z-index:5;display:flex;align-items:center;min-height:92px;padding:16px 56px;background:#fff;
+.gate-top{grid-column:1/-1;position:relative;z-index:5;display:flex;align-items:center;min-height:calc(92px + var(--safe-t));padding:calc(16px + var(--safe-t)) calc(56px + var(--safe-r)) 16px calc(56px + var(--safe-l));background:#fff;
   border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(10,42,102,.06),0 12px 30px rgba(10,42,102,.10)}
 .gate-top::after{content:"";position:absolute;left:56px;bottom:-1px;height:3px;width:150px;border-radius:3px;background:var(--orange);transform-origin:left center;animation:hdrLine 1s var(--ease) .25s both}
 .gate-top .hdr-logos img{height:46px}
@@ -314,8 +321,8 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .review b{font-weight:600;min-width:0;word-break:break-word}
 
 /* ---------- app shell ---------- */
-.app{--hdr-h:76px;position:relative;z-index:1;display:grid;grid-template-columns:272px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
-.side{position:sticky;top:var(--hdr-h);height:calc(100vh - var(--hdr-h));overflow:auto;padding:14px 14px 18px;color:#fff;display:flex;flex-direction:column;gap:4px;
+.app{--hdr-h0:76px;--hdr-h:calc(var(--hdr-h0) + var(--safe-t));position:relative;z-index:1;display:grid;grid-template-columns:calc(272px + var(--safe-l)) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+.side{position:sticky;top:var(--hdr-h);height:calc(100vh - var(--hdr-h));overflow:auto;padding:14px 14px calc(18px + var(--safe-b)) calc(14px + var(--safe-l));color:#fff;display:flex;flex-direction:column;gap:4px;
   background:radial-gradient(500px 300px at 0% 0%,#1A5FC7 0%,transparent 70%),linear-gradient(180deg,#0B2E70,#071B45)}
 .side .brand{display:flex;align-items:center;gap:8px;padding:2px 8px 10px}
 .side .brand .logo-tile.sm{width:38px;height:38px;border-radius:12px}
@@ -338,7 +345,7 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .side-out:hover{background:rgba(255,255,255,.18)}
 .main{min-width:0;padding:16px 30px 48px}
 /* the white header across the top: the three logos, the name, and who is signed in */
-.topbar{grid-column:1/-1;position:sticky;top:0;z-index:700;display:flex;align-items:center;gap:12px;height:var(--hdr-h);padding:0 26px;background:#fff;
+.topbar{grid-column:1/-1;position:sticky;top:0;z-index:700;display:flex;align-items:center;gap:12px;height:var(--hdr-h);padding:var(--safe-t) calc(26px + var(--safe-r)) 0 calc(26px + var(--safe-l));background:#fff;
   border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(10,42,102,.06),0 12px 30px rgba(10,42,102,.10)}
 .topbar::after{content:"";position:absolute;left:26px;bottom:-1px;height:3px;width:150px;border-radius:3px;background:var(--orange);transform-origin:left center;animation:hdrLine 1s var(--ease) .25s both}
 @keyframes hdrLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -493,7 +500,7 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .pcard .line{display:flex;align-items:center;gap:6px;color:var(--muted)}
 .pcard .line .ico{width:15px;height:15px}
 .pcard .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
-.upload-bar,.savebar{position:sticky;bottom:12px;z-index:20;margin-top:16px}
+.upload-bar,.savebar{position:sticky;bottom:calc(12px + var(--safe-b));z-index:20;margin-top:16px}
 
 /* ---------- modal / toast / busy ---------- */
 .modal-back{position:fixed;inset:0;z-index:1000;background:rgba(7,27,69,.48);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .35s var(--ease)}
@@ -507,7 +514,7 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .modal-body{padding:4px 20px 18px;overflow:auto}
 .modal-foot{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px calc(16px + var(--safe-b));border-top:1px solid var(--line-2);flex-wrap:wrap}
 @media(min-width:720px){.modal-back{align-items:center;padding:20px}.modal{border-radius:26px;transform:translateY(18px) scale(.98)}.modal-foot{padding-bottom:16px}}
-.toasts{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(560px,92vw)}
+.toasts{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));margin-left:calc((var(--safe-l) - var(--safe-r)) / 2);transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(560px,calc(92vw - var(--safe-l) - var(--safe-r)))}
 .toast{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;background:var(--navy-950);color:#fff;border-radius:16px;padding:12px 16px;box-shadow:var(--sh-3);font-size:14px;
   transform:translateY(20px);opacity:0;transition:all .45s var(--ease);max-width:100%}
 .toast.show{transform:none;opacity:1}
@@ -515,7 +522,7 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .toast .ico{margin-top:1px}
 .busy{position:fixed;inset:0;z-index:1500;background:rgba(7,27,69,.55);display:grid;place-items:center;opacity:0;transition:opacity .35s var(--ease)}
 .busy.open{opacity:1}
-.busy .box{background:#fff;border-radius:24px;padding:26px 30px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:var(--sh-3);min-width:260px;max-width:90vw;text-align:center}
+.busy .box{background:#fff;border-radius:24px;padding:26px 30px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:var(--sh-3);min-width:min(260px,100%);max-width:min(90vw,100%);text-align:center}
 .busy .ring{width:62px;height:62px;position:relative}
 .busy .ring::before,.busy .ring::after{content:'';position:absolute;inset:0;border-radius:50%;border:4px solid transparent}
 .busy .ring::before{border-top-color:var(--navy);animation:spin 1s linear infinite}
@@ -1016,7 +1023,7 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
 .aq-menu button:hover:not([disabled]){background:#EEF3FB}
 .aq-menu button[disabled]{opacity:.45;cursor:not-allowed}
 .aq-menu small{display:block;padding:0 10px 4px;color:var(--muted);font-size:12px}
-.aq-stack{position:fixed;left:16px;bottom:16px;z-index:1100;display:flex;flex-direction:column;gap:8px;width:min(400px,calc(100vw - 32px));pointer-events:none}
+.aq-stack{position:fixed;left:calc(16px + var(--safe-l));bottom:calc(16px + var(--safe-b));z-index:1100;display:flex;flex-direction:column;gap:8px;width:min(400px,calc(100vw - 32px - var(--safe-l) - var(--safe-r)));pointer-events:none}
 .aq-u{position:relative;display:flex;align-items:center;gap:10px;padding:12px 12px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(10,42,102,.22);
   pointer-events:auto;overflow:hidden;animation:aqIn .35s var(--ease) both;transition:opacity .4s,transform .4s}
 @keyframes aqIn{from{opacity:0;transform:translateY(12px)}}
@@ -1149,7 +1156,7 @@ body.classic .rh-foot{font-size:11px;color:#333}
 .aq-arr .spinner{flex:0 0 auto;width:20px;height:20px;border-width:2px;border-color:rgba(13,71,161,.2);border-top-color:var(--navy)}
 .aq-arr .btn{flex:0 0 auto}
 .aq-u [data-open]{flex:0 0 auto}
-.wr-done{position:fixed;left:50%;top:50%;z-index:1150;width:min(470px,calc(100vw - 24px));transform:translate(-50%,-44%) scale(.97);opacity:0;pointer-events:none;
+.wr-done{position:fixed;left:50%;top:50%;z-index:1150;margin-left:calc((var(--safe-l) - var(--safe-r)) / 2);width:min(470px,calc(100vw - 24px - var(--safe-l) - var(--safe-r)));transform:translate(-50%,-44%) scale(.97);opacity:0;pointer-events:none;
   transition:opacity .32s var(--ease),transform .42s var(--ease)}
 .wr-done.show{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
 .wr-done-in{display:flex;align-items:center;gap:16px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:22px;
@@ -1260,7 +1267,7 @@ body.classic .aq-arr .spinner{width:14px;height:14px;border-color:rgba(0,0,0,.18
 .pending-note{display:flex;gap:10px;align-items:center;border-radius:14px;padding:10px 14px;background:#EEF4FF;border:1px solid #CFE0FA;color:var(--navy);font-size:13.5px;margin-bottom:14px}
 .pending-note .spinner{width:16px;height:16px;border-width:2px;flex:0 0 auto}
 .pending-note .link{padding:0;font-size:13.5px}
-.fresh-note{position:fixed;left:50%;top:14px;transform:translate(-50%,-80px);z-index:950;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:999px;border:0;
+.fresh-note{position:fixed;left:50%;top:calc(14px + var(--safe-t));margin-left:calc((var(--safe-l) - var(--safe-r)) / 2);transform:translate(-50%,-80px);z-index:950;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:999px;border:0;
   background:var(--navy-950);color:#fff;font:600 13.5px var(--font);box-shadow:var(--sh-3);cursor:pointer;transition:transform .5s var(--ease)}
 .fresh-note.show{transform:translate(-50%,0)}
 .fresh-note .ico{width:16px;height:16px}
@@ -1278,8 +1285,8 @@ body.classic .aq-arr .spinner{width:14px;height:14px;border-color:rgba(0,0,0,.18
   .auth-body{padding:20px 18px 22px}
   .app{grid-template-columns:minmax(0,1fr)}
   .side{display:none}
-  .app{--hdr-h:62px}
-  .gate-top{min-height:66px;padding:10px 16px}
+  .app{--hdr-h0:62px}
+  .gate-top{min-height:calc(66px + var(--safe-t));padding:calc(10px + var(--safe-t)) calc(16px + var(--safe-r)) 10px calc(16px + var(--safe-l))}
   .gate-top::after{left:16px;width:104px}
   .gate-top .hdr-logos img{height:30px}
   .gate-top .hdr-logos img.okb{height:32px}
@@ -1289,7 +1296,7 @@ body.classic .aq-arr .spinner{width:14px;height:14px;border-color:rgba(0,0,0,.18
   .gate-top .hdr-brand{gap:10px}
   .gate-panel{position:relative;z-index:2}
   .main{padding:10px 14px calc(100px + var(--safe-b))}
-  .topbar{padding:0 12px;gap:6px}
+  .topbar{padding:var(--safe-t) calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l));gap:6px}
   .topbar::after{left:12px;width:104px}
   .hdr-brand{gap:9px}
   .hdr-logos{gap:5px}
@@ -1302,7 +1309,7 @@ body.classic .aq-arr .spinner{width:14px;height:14px;border-color:rgba(0,0,0,.18
     .hdr-logos{gap:4px}
     .hdr-logos img{height:25px}
     .hdr-logos img.okb{height:27px}
-    .hdr-name .t{font-size:clamp(12.5px,3.9vw,18px);letter-spacing:.1px;line-height:1.04;white-space:normal;overflow:visible;text-overflow:clip}
+    .hdr-name .t{font-size:clamp(12.5px,calc((100vw - var(--safe-l) - var(--safe-r)) * .039),18px);letter-spacing:.1px;line-height:1.04;white-space:normal;overflow:visible;text-overflow:clip}
     .hdr-name{overflow:visible}
   }
   .hdr-name .d{display:none}
@@ -1334,6 +1341,7 @@ body.classic .aq-arr .spinner{width:14px;height:14px;border-color:rgba(0,0,0,.18
   .hero .logo-tile{width:50px;height:50px;border-radius:16px}
 }
 @media(max-width:420px){.code input{width:44px;height:54px;font-size:24px}.code{gap:6px}.hero .big{font-size:50px}}
+:where(html.uw-420) .code input{width:44px;height:54px;font-size:24px} :where(html.uw-420) .code{gap:6px} :where(html.uw-420) .hero .big{font-size:50px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(max-width:960px){.hide-sm{display:none}}
 @media(max-width:600px){
@@ -1529,7 +1537,7 @@ body.classic .boot .msg{font-size:12px;color:#000}
 body.classic .logo-tile{width:34px;height:34px;border-radius:0;box-shadow:none;background:none}
 body.classic .logo-tile img{width:100%;height:100%}
 body.classic .gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;min-height:100vh;background:#F0F0F0}
-body.classic .gate-top{min-height:0;padding:4px 10px;background:linear-gradient(#FFFFFF,#E3E3E3);border-bottom:1px solid #A0A0A0;box-shadow:none}
+body.classic .gate-top{min-height:0;padding:calc(4px + var(--safe-t)) calc(10px + var(--safe-r)) 4px calc(10px + var(--safe-l));background:linear-gradient(#FFFFFF,#E3E3E3);border-bottom:1px solid #A0A0A0;box-shadow:none}
 body.classic .gate-top::after{display:none}
 body.classic .gate-top .hdr-logos img,body.classic .gate-top .hdr-logos img.okb{height:22px}
 body.classic .gate-top .hdr-name .t{font-size:13px}
@@ -1589,8 +1597,8 @@ body.classic .success .burst .spinner{width:14px;height:14px;border-width:2px;bo
 body.classic .sample{border-radius:0;border:1px solid #7A7A7A;background:#fff;font-size:12px;padding:8px}
 
 /* shell: side list, tool bar, status bar */
-body.classic .app{grid-template-columns:196px minmax(0,1fr)}
-body.classic .side{background:#F0F0F0;color:#000;border-right:1px solid #A0A0A0;padding:6px 6px 32px;gap:4px}
+body.classic .app{grid-template-columns:calc(196px + var(--safe-l)) minmax(0,1fr)}
+body.classic .side{background:#F0F0F0;color:#000;border-right:1px solid #A0A0A0;padding:6px 6px calc(32px + var(--safe-b)) calc(6px + var(--safe-l));gap:4px}
 body.classic .side .brand{padding:0 2px 4px;gap:5px;border-bottom:1px solid #C8C8C8;margin-bottom:2px}
 body.classic .side .brand .logo-tile.sm{width:20px;height:20px;border-radius:0}
 body.classic .side .brand .t{font:bold 13px Tahoma,Arial,sans-serif;color:#000;letter-spacing:0}
@@ -1608,9 +1616,9 @@ body.classic .nav a .ext{width:11px;height:11px}
 body.classic .side .me{background:#fff;border:1px solid #A0A0A0;border-radius:0;padding:5px 6px;gap:6px;color:#000}
 body.classic .side .me b{font-size:12px} body.classic .side .me small{font-size:11px;opacity:1;color:#444}
 body.classic .side-out{background:linear-gradient(#FDFDFD,#E1E1E1);color:#000}
-body.classic .main{padding:0 0 34px}
-body.classic .app{--hdr-h:32px}
-body.classic .topbar{z-index:700;padding:0 8px;gap:6px;background:linear-gradient(#FFFFFF,#E3E3E3);border-bottom:1px solid #A0A0A0;box-shadow:none}
+body.classic .main{padding:0 0 calc(34px + var(--safe-b))}
+body.classic .app{--hdr-h0:32px}
+body.classic .topbar{z-index:700;padding:var(--safe-t) calc(8px + var(--safe-r)) 0 calc(8px + var(--safe-l));gap:6px;background:linear-gradient(#FFFFFF,#E3E3E3);border-bottom:1px solid #A0A0A0;box-shadow:none}
 body.classic .topbar::after{display:none}
 body.classic .hdr-brand{gap:6px}
 body.classic .hdr-logos{gap:3px}
@@ -1622,7 +1630,7 @@ body.classic .hdr-name .d{font:11px Tahoma,Arial,sans-serif;color:#444;margin:0}
 body.classic .office-chip{background:none;border:0;box-shadow:none;border-radius:0;padding:0;gap:6px}
 body.classic .office-chip b{font:bold 12px Tahoma,Arial,sans-serif} body.classic .office-chip small{font-size:11px;color:#444}
 body.classic #view{padding:8px 10px}
-body.classic .statusbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:800;background:#F0F0F0;border-top:1px solid #A0A0A0;padding:3px 8px;gap:12px;align-items:center;
+body.classic .statusbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:800;background:#F0F0F0;border-top:1px solid #A0A0A0;border-left:var(--safe-l) solid transparent;border-right:var(--safe-r) solid transparent;padding:3px 8px calc(3px + var(--safe-b));gap:12px;align-items:center;
   font:12px Tahoma,Arial,sans-serif;color:#000;white-space:nowrap;overflow:hidden}
 .statusbar .sb-msg{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis}
 .statusbar .sb{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
@@ -1711,7 +1719,7 @@ body.classic .tgt.bad{border-color:#B00000;background:#FFECEC}
 body.classic .tgt-x{width:20px;height:20px;border-radius:0}
 body.classic .tgt-note{font-size:11px;margin-top:1px}
 body.classic .savebar .card{border-color:#C9C28A;background:#FFFFE1;box-shadow:0 3px 10px rgba(0,0,0,.2)}
-body.classic .upload-bar,body.classic .savebar{bottom:30px;margin-top:8px}
+body.classic .upload-bar,body.classic .savebar{bottom:calc(30px + var(--safe-b));margin-top:8px}
 body.classic .daybar{gap:6px;margin-bottom:6px;padding:4px;border:1px solid #A0A0A0;background:#F0F0F0}
 body.classic .daybar .input{min-width:130px}
 body.classic .days{gap:2px;margin-bottom:8px}
@@ -1798,7 +1806,7 @@ body.classic .modal,body.classic .modal-back.open .modal{border-radius:0;border:
 body.classic .modal-head{padding:5px 8px;gap:8px;background:linear-gradient(#FFFFFF,#E3E3E3);border-bottom:1px solid #A0A0A0}
 body.classic .modal-body{padding:10px}
 body.classic .modal-foot{padding:6px 10px;gap:6px;background:#F0F0F0;border-top:1px solid #DFDFDF}
-body.classic .toasts,body.classic:has(.savebar:not([hidden])) .toasts,body.classic:has(.upload-bar:not([hidden])) .toasts{left:auto;right:10px;top:38px;bottom:auto;transform:none;align-items:flex-end;width:min(440px,92vw)}
+body.classic .toasts,body.classic:has(.savebar:not([hidden])) .toasts,body.classic:has(.upload-bar:not([hidden])) .toasts{left:auto;right:calc(10px + var(--safe-r));top:calc(38px + var(--safe-t));bottom:auto;margin:0;transform:none;align-items:flex-end;width:min(440px,calc(92vw - var(--safe-l) - var(--safe-r)))}
 body.classic .toast,body.classic .toast.show{border-radius:0;border:1px solid #707070;background:#FFFFE1;color:#000;box-shadow:0 3px 10px rgba(0,0,0,.2);font:12px Tahoma,Arial,sans-serif;padding:6px 10px;transform:none}
 body.classic .toast.ok{background:#F2FFF0;border-color:#6BA368}
 body.classic .toast.bad{background:#FFECEC;border-color:#B00000}
@@ -1823,7 +1831,7 @@ body.classic .leaflet-tooltip.okb-tip::before{border-top-color:#707070}
   body.classic .app{grid-template-columns:minmax(0,1fr)}
   body.classic .main{padding:0 0 calc(58px + var(--safe-b))}
   body.classic .statusbar{display:none}
-  body.classic .bottom-nav{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;border:0;border-top:1px solid #A0A0A0;background:#F0F0F0;padding:2px 2px calc(2px + var(--safe-b))}
+  body.classic .bottom-nav{left:0;right:0;bottom:0;margin:0;border-radius:0;box-shadow:none;border:0;border-top:1px solid #A0A0A0;background:#F0F0F0;padding:2px calc(2px + var(--safe-r)) calc(2px + var(--safe-b)) calc(2px + var(--safe-l))}
   body.classic .bottom-nav a{border-radius:0;color:#000;font:11px Tahoma,Arial,sans-serif;border:1px solid transparent;padding:5px 2px}
   body.classic .bottom-nav a .ico{width:18px;height:18px}
   body.classic .bottom-nav a.on{background:#CCE8FF;border-color:#26A0DA;color:#000}
@@ -1841,7 +1849,7 @@ body.classic .leaflet-tooltip.okb-tip::before{border-top-color:#707070}
   body.classic .hero{padding:6px 8px}
   body.classic .hero .brand-name{display:none}
   body.classic .gate-panel{padding:10px 6px}
-  body.classic .toasts,body.classic:has(.savebar:not([hidden])) .toasts,body.classic:has(.upload-bar:not([hidden])) .toasts{right:6px;top:44px;bottom:auto}
+  body.classic .toasts,body.classic:has(.savebar:not([hidden])) .toasts,body.classic:has(.upload-bar:not([hidden])) .toasts{right:calc(6px + var(--safe-r));top:calc(44px + var(--safe-t));bottom:auto}
   body.classic .upload-bar,body.classic .savebar{bottom:calc(60px + var(--safe-b))}
   body.classic .grid-wrap{max-height:none}
   body.classic .ww{grid-template-columns:minmax(0,1fr) auto}
@@ -2157,7 +2165,7 @@ body.classic .mt-steps .st.on{background:#0A246A}
 
 /* ================= the sign-in page fits one screen ================= */
 .gate{height:100vh;height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
-.gate-top{min-height:74px;padding:11px 48px}
+.gate-top{min-height:calc(74px + var(--safe-t));padding:calc(11px + var(--safe-t)) calc(48px + var(--safe-r)) 11px calc(48px + var(--safe-l))}
 .gate-top::after{left:48px}
 .gate-top .hdr-logos img{height:40px}
 .gate-top .hdr-logos img.okb{height:44px}
@@ -2217,7 +2225,7 @@ body.classic .mn-why{border-radius:0;background:#F4F4F4}
 
 @media(max-width:960px){
   .gate{grid-template-rows:auto auto minmax(0,1fr)}
-  .gate-top{min-height:60px;padding:8px 14px}
+  .gate-top{min-height:calc(60px + var(--safe-t));padding:calc(8px + var(--safe-t)) calc(14px + var(--safe-r)) 8px calc(14px + var(--safe-l))}
   .gate-top::after{left:14px}
   .hero{padding:12px 18px 46px;gap:0;justify-content:flex-start}
   .hero p.lead,.feats{display:none}
@@ -2255,7 +2263,7 @@ body.classic .rg-btn{border-radius:0}
 }
 /* short screens: tighter still */
 @media(max-height:720px){
-  .gate-top{min-height:62px;padding-top:8px;padding-bottom:8px}
+  .gate-top{min-height:calc(62px + var(--safe-t));padding-top:calc(8px + var(--safe-t));padding-bottom:8px}
   .gate-top .hdr-logos img{height:34px}
   .gate-top .hdr-logos img.okb{height:38px}
   .gate-panel{padding-top:10px;padding-bottom:10px}
@@ -2320,6 +2328,7 @@ body.classic .rg-btn{border-radius:0}
   .dp-tools>*:not(.dp-pick){flex:0 0 auto}
 }
 @media(max-width:370px){ .dp-stat span{display:none} }
+:where(html.uw-370) .dp-stat span{display:none}
 
 /* ---------- the bottom bar: see-through until a finger or the mouse is on it ---------- */
 @media(max-width:960px){
@@ -2348,7 +2357,12 @@ body.classic .rg-btn{border-radius:0}
   .rg-btn{height:44px;padding:3px 1px;min-width:0}
   .rg-btn b{font-size:16px}
   .rg-btn b.long{font-size:10.5px;letter-spacing:-.2px}
+  body.classic .rg-btn b.long{font-size:10.5px;letter-spacing:-.2px}
 }
+@media(max-width:430px){ body.classic .rg-btn b.long{font-size:9px;letter-spacing:-.3px} }
+:where(html.uw-430) body.classic .rg-btn b.long{font-size:9px;letter-spacing:-.3px}
+@media(max-width:370px){ body.classic .rg-btn b.long{font-size:8px;letter-spacing:-.3px} }
+:where(html.uw-370) body.classic .rg-btn b.long{font-size:8px;letter-spacing:-.3px}
 /* short phone screens (an iPhone with the browser bars showing) */
 @media(max-width:520px) and (max-height:700px){
   .auth-head{margin-bottom:8px}
@@ -2459,6 +2473,34 @@ body.okb-intro .gate-top .hp.in{opacity:1;transform:none;filter:none}
 @media(max-width:700px){ .dp-tools #dpZip span{display:none} }
 /* phones: the ZIP button fits on the same row as the others (a little less space between them) */
 @media(max-width:430px){ .dp .dp-top{column-gap:5px} .dp-top .dp-tools .btn.sm{padding:0 6px} }
+:where(html.uw-430) .dp .dp-top{column-gap:5px} :where(html.uw-430) .dp-top .dp-tools .btn.sm{padding:0 6px}
+
+/* ---------- THE EDGES OF THE SCREEN (24 Dec 2026) ----------
+   What is read or pressed stays clear of the strips the device keeps for itself (see --safe-t … at the top of
+   these styles); backgrounds run under them. The headers and the Simple view's bottom bar carry it in their own
+   rules. The rest is here: a see-through border as wide as each strip moves what is inside a box away from it and
+   leaves the box's own background where it was. */
+.main{border-right:var(--safe-r) solid transparent}
+@media(max-width:960px){ .main{border-left:var(--safe-l) solid transparent} }      /* (wider than this the side menu is at the left, and the left strip is its own) */
+.gate-panel{border-left:var(--safe-l) solid transparent;border-right:var(--safe-r) solid transparent}
+.topbar::after,.gate-top::after{margin-left:var(--safe-l)}
+.bottom-nav{margin-left:var(--safe-l);margin-right:var(--safe-r)}
+.boot{padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l)}
+.modal-back,.pv{border-style:solid;border-color:transparent;border-width:var(--safe-t) var(--safe-r) 0 var(--safe-l)}
+.pv-bar{padding-bottom:var(--safe-b)}
+/* (the "please wait" cover, which is put straight into the page's body. Not ".busy" alone: a button that is working and
+   the day that is being fetched on Daily photos carry that class too, and must keep their own borders) */
+body>.busy{border-style:solid;border-color:transparent;border-width:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l)}
+.okb-ctl{margin-right:var(--safe-r)}
+/* a sheet that comes up from the bottom and has no row of buttons: its last line stays above the home indicator */
+@media(max-width:719px){ body:not(.classic) .modal>.modal-body:last-child{padding-bottom:calc(18px + var(--safe-b))} }
+/* Simple view: the page has no side padding, so the row of waterway chips on a site's page has none to reach into
+   (it reached 14 px past the page on each side, which on a phone with a side strip is under the strip) */
+body.classic .sp-jump{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+/* The rules for narrow phones (430, 420, 400 and 370 px and less) go by the width that is clear, not by the width of
+   the glass: each of them has a twin right after it, ":where(html.uw-430) …", and Edges (in the script) puts
+   uw-430 and the like on the page when the clear width is that or less. (:where() keeps the twin exactly as strong
+   as the rule it repeats, so the rules that come after them still win as before.) */
 
 /* ---------- sign-in dots (SignFx): while a sign-in is checked, the page's dots circle the card ---------- */
 #okbSignFx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
@@ -2717,6 +2759,7 @@ body.classic .gate-menu .gm-h{font:bold 11px Tahoma,Arial,sans-serif;letter-spac
 .pin-box:focus{border-color:var(--navy);box-shadow:0 0 0 4px rgba(13,71,161,.12);transform:translateY(-1px)}
 .pin-box.full{background:#F3F7FF;border-color:#9FB6E0}
 @media(max-width:400px){ .pin-boxes{gap:9px} .pin-box{width:52px;height:58px;font-size:24px} }
+:where(html.uw-400) .pin-boxes{gap:9px} :where(html.uw-400) .pin-box{width:52px;height:58px;font-size:24px}
 /* Where a finger is the pointer, the letters of a PIN box are exactly 16 px. Safari on an iPhone zooms the
    page to 16 px divided by the letter size of the box that takes the keyboard: with letters of 24 or 28 px
    that is a zoom OUT whenever it finds the page wider than the screen; at 16 px it is exactly 1, whatever
@@ -2746,8 +2789,8 @@ body.classic .gate-ver{font:11px Tahoma,Arial,sans-serif;color:#444}
    The side panel folds to its icons (the names show when pointed at);
    the header folds to a third of its height, everything in it scaled down.
    ===================================================================== */
-@property --hdr-h{syntax:"<length>";inherits:true;initial-value:76px}
-.app{transition:grid-template-columns .45s var(--ease),--hdr-h .4s var(--ease)}
+@property --hdr-h0{syntax:"<length>";inherits:true;initial-value:76px}
+.app{transition:grid-template-columns .45s var(--ease),--hdr-h0 .4s var(--ease)}
 .side{transition:padding .45s var(--ease)}
 .side .brand{justify-content:space-between}
 .side .brand .t{transition:opacity .3s var(--ease)}
@@ -2757,8 +2800,8 @@ body.classic .gate-ver{font:11px Tahoma,Arial,sans-serif;color:#444}
 .side-tog:hover{background:rgba(255,255,255,.2)}
 .nav a .nl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:220px;transition:opacity .25s var(--ease),max-width .45s var(--ease)}
 .side .me .grow,.nav-sep{transition:opacity .25s var(--ease)}
-body.side-mini .app{grid-template-columns:80px minmax(0,1fr)}
-body.side-mini .side{padding:14px 12px 18px;overflow-x:hidden}
+body.side-mini .app{grid-template-columns:calc(80px + var(--safe-l)) minmax(0,1fr)}
+body.side-mini .side{padding:14px 12px calc(18px + var(--safe-b)) calc(12px + var(--safe-l));overflow-x:hidden}
 body.side-mini .side .brand{padding:2px 0 10px;justify-content:center}
 body.side-mini .side .brand .t{display:none}
 body.side-mini .side-tog{transform:rotate(180deg)}
@@ -2771,8 +2814,8 @@ body.side-mini .side .me{flex-direction:column;padding:8px 6px;gap:8px}
 body.side-mini .side .me .grow{display:none}
 body.classic .side-tog{width:20px;height:20px;border-radius:0;background:linear-gradient(#FFFFFF,#E3E3E3);border:1px solid #A0A0A0;color:#333}
 body.classic .side-tog .ico{width:12px;height:12px}
-body.classic.side-mini .app{grid-template-columns:44px minmax(0,1fr)}
-body.classic.side-mini .side{padding:6px 4px 32px}
+body.classic.side-mini .app{grid-template-columns:calc(44px + var(--safe-l)) minmax(0,1fr)}
+body.classic.side-mini .side{padding:6px 4px calc(32px + var(--safe-b)) calc(4px + var(--safe-l))}
 body.classic.side-mini .nav a{padding:4px 2px}
 body.classic.side-mini .nav-sep{border-top:1px solid #C8C8C8;margin:6px 2px}
 /* "Icons only" is a choice for the side menu, which a phone does not show. A device that folds
@@ -2786,13 +2829,13 @@ body.classic.side-mini .nav-sep{border-top:1px solid #C8C8C8;margin:6px 2px}
 .top-fold:hover{background:var(--navy-50,#EAF1FC);color:var(--navy-900)}
 .topbar>*{transition:zoom .4s var(--ease)}
 .topbar{transition:padding .4s var(--ease)}
-body.top-mini .app{--hdr-h:26px}
-body.top-mini .topbar{padding:0 14px;gap:6px}
+body.top-mini .app{--hdr-h0:26px}
+body.top-mini .topbar{padding:var(--safe-t) calc(14px + var(--safe-r)) 0 calc(14px + var(--safe-l));gap:6px}
 body.top-mini .topbar>*{zoom:.5}
 body.top-mini .topbar::after{height:2px;width:90px;left:14px}
 body.top-mini .top-fold .ico{transform:none}
-@media(max-width:960px){ body.top-mini .app{--hdr-h:22px} body.top-mini .topbar>*{zoom:.42} }
-body.classic.top-mini .app{--hdr-h:18px}
+@media(max-width:960px){ body.top-mini .app{--hdr-h0:22px} body.top-mini .topbar>*{zoom:.42} }
+body.classic.top-mini .app{--hdr-h0:18px}
 body.classic.top-mini .topbar>*{zoom:.6}
 body.classic .top-fold{width:20px;height:20px;border-radius:2px;border-color:#A0A0A0;background:linear-gradient(#FFFFFF,#E3E3E3);color:#333}
 /* Waterways: the two download buttons beside "Register a waterway" */
@@ -5708,6 +5751,60 @@ function openOutbox() {
   const off = outboxOn(draw);
   draw();
   return m;
+}
+
+/* =====================================================================
+   THE EDGES OF THE SCREEN (24 Dec 2026)
+   A phone keeps strips of the screen for itself: the home indicator at the
+   bottom, and on an iPhone Duo that is closed a strip down the right side
+   with the clock, the battery and the camera. The styles keep clear of them
+   (--safe-t, --safe-r, --safe-b, --safe-l). Edges reads how wide the strips
+   are, for the few things styles cannot do alone: the rules for narrow
+   phones go by the width that is clear (html.uw-430 and the like).
+   ===================================================================== */
+const Edges = (() => {
+  let probe = null, last = '';
+  function read() {
+    try {
+      if (!probe || !probe.isConnected) {
+        probe = document.createElement('i');
+        probe.id = 'edgeProbe';
+        probe.setAttribute('aria-hidden', 'true');
+        probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l)';
+        (document.body || document.documentElement).appendChild(probe);
+      }
+      const c = getComputedStyle(probe), n = v => Math.max(0, parseFloat(v) || 0);
+      return { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) };
+    } catch (e) { return { t: 0, r: 0, b: 0, l: 0 }; }
+  }
+  /* the width of the page as the styles see it (a pinch to zoom in does not change it) */
+  const width = () => document.documentElement.clientWidth || innerWidth;
+  function apply() {
+    const e = read(), W = width(), side = e.l + e.r, key = [e.t, e.r, e.b, e.l, W].join();
+    if (key === last) return e;
+    last = key;
+    const h = document.documentElement;
+    /* with no strip at a side the styles' own rules for narrow phones do the work, exactly as before */
+    [430, 420, 400, 370].forEach(w => h.classList.toggle('uw-' + w, side > 0 && W - side <= w));
+    return e;
+  }
+  window.addEventListener('resize', apply);
+  window.addEventListener('orientationchange', () => setTimeout(apply, 300));
+  apply();
+  return { read: read, apply: apply, get clear() { const e = read(); return width() - e.l - e.r; } };
+})();
+
+/* Account, "How the portal looks": one line when this device keeps a strip at a side or at the top of the screen
+   (an iPhone Duo that is closed: on the right), so the empty strip beside the page is not a puzzle. The home
+   indicator at the bottom, which most phones have, is not worth a line. */
+function edgesNote() {
+  const e = Edges.read(), parts = [];
+  if (e.r >= 1) parts.push(Math.round(e.r) + ' px on the right');
+  if (e.l >= 1) parts.push(Math.round(e.l) + ' px on the left');
+  if (e.t >= 1) parts.push(Math.round(e.t) + ' px at the top');
+  if (!parts.length) return '';
+  const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
+  return '<p class="small muted mt-12" id="accEdges">This device keeps ' + list + ' of the screen for itself (its clock, battery or camera). The portal stays clear of ' + (parts.length > 1 ? 'them' : 'it') + '; only backgrounds run under.</p>';
 }
 
 /* =====================================================================
@@ -11284,7 +11381,7 @@ ROUTES.account = async el => {
     '<div class="card"><div class="card-head">' + tile('layout', '', 'sm') + '<div class="grow"><div class="h3">How the portal <em>looks</em></div>' +
     '<div class="small muted">Remembered on this device</div></div></div>' +
     '<div class="seg block" id="accView"><button data-v="modern" class="' + (isSimple() ? '' : 'on') + '">Modern view</button><button data-v="simple" class="' + (isSimple() ? 'on' : '') + '">Simple view</button></div>' +
-    '<p class="small muted mt-12">The Simple view is a plain grey screen with tables and small buttons, like a desktop program. Nothing else changes.</p></div>' +
+    '<p class="small muted mt-12">The Simple view is a plain grey screen with tables and small buttons, like a desktop program. Nothing else changes.</p>' + edgesNote() + '</div>' +
     (isViewer() ? '' : '<div class="card"><div class="card-head">' + tile('send', '', 'sm') + '<div class="grow"><div class="h3">Sending in the <em>background</em></div></div></div>' +
     '<p class="small muted">Outputs and photos are saved on this device first and sent to the OKB SSOT by themselves, even when the signal drops. ' +
     '<span id="accSync"></span></p><button class="btn ghost" id="accOutbox">' + ic('inbox') + 'Open the outbox</button></div>') +
@@ -14591,7 +14688,8 @@ function aqMenu(anchor) {
     '<small>' + (ext ? 'Not for an extension: it keeps the name of the waterway it extends.' : 'Correct the name of the waterway, then approve.') + '</small>';
   m.dataset.for = it.key;
   const r = anchor.getBoundingClientRect(), w = 280;
-  m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+  const ed = Edges.read();                                    // (inside what is clear of the device's own strips)
+  m.style.left = Math.max(8 + ed.l, Math.min(innerWidth - ed.r - w - 8, r.right - w)) + 'px';
   m.style.top = (r.bottom + 100 > innerHeight ? r.top - 96 : r.bottom + 6) + 'px';
   m.classList.add('open');
   $('[data-m="rename"]', m).onclick = () => {
