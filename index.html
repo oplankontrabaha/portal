@@ -2983,6 +2983,10 @@ body.classic .quick-top .qa .tile{width:18px;height:18px;border-radius:0}
 /* the land's soft shadow: its own layer under the map, drawn when the map is at rest (see GateMap) */
 .gate-map .gm-sh{pointer-events:none;opacity:0;transition:opacity .16s linear}
 .gate-map .gm-sh.on{opacity:1;transition:opacity .6s cubic-bezier(.22,.8,.24,1)}
+/* the names of the chosen office's cities and municipalities: written when the map is at rest, they fade in; they go as it leaves */
+.gate-map .gm-nm{pointer-events:none;opacity:0;transition:opacity .14s linear;font-family:var(--head)}
+.gate-map .gm-nm.on{opacity:1;transition:opacity .55s cubic-bezier(.22,.8,.24,1) .1s}
+@media (prefers-reduced-motion:reduce){ .gate-map .gm-nm,.gate-map .gm-nm.on{transition:none} }
 body:not(.classic) #gate .gate-panel.has-map{gap:var(--gm-gap,56px)}
 body:not(.classic) #gate .gate-panel.has-map .gate-map{display:block}
 body:not(.classic) #gate .gate-panel.has-map .auth{flex:0 0 auto;width:540px}
@@ -7250,12 +7254,19 @@ async function submitRegistration() {
      a central office the whole country.
    · Pointing at a region button or at an office in the card shows it on the
      map, and a region or a DEO can be picked on the map itself.
+   · The cities and municipalities (24 Dec 2026): the lines between them are
+     drawn inside every DEO, the finest lines on the map, in the same white
+     on grey. With the whole country showing they are only a hint; in the
+     region that is picked they are clear. An office is chosen: the names of
+     the cities and municipalities it covers are written on its area.
+     The lines and names are those of the "DPWH DEO jurisdiction map"; the
+     DEO areas are the same areas, made by merging them.
    Wide screens, modern view. If the file cannot be read the card simply
    stays in the middle of the page, as before.
    ===================================================================== */
 const GateMap = (() => {
   'use strict';
-  const FILE = 'ph-deo-map.json?v=20261222';
+  const FILE = 'ph-deo-map.json?v=20261224';
   const K = Math.cos(12.9 * Math.PI / 180);            // east–west shrink at the country's middle latitude
   /* five greys; two regions that touch never share one */
   const GREYS = ['#8d9299', '#999ea5', '#a6aab0', '#b3b6bb', '#c0c3c7'];
@@ -7267,6 +7278,10 @@ const GateMap = (() => {
   const FADE = 0.2;                                    // what is left of a region that is not the picked one
   const SIBS = 0.58;                                   // what is left of the other DEOs of a region once one of its offices is chosen
   const INNER = 0.3;                                   // how strong the DEO lines are while the whole country shows
+  const MUN = 0.62;                                    // the lines between cities and municipalities: in the region that is picked (the DEO lines are 1)
+  const MUN_FAR = 0.16;                                // … while the whole country shows (a hint), and
+  const MUN_POINT = 0.44;                              // … in a region that is pointed at then
+  const MUN_W = 0.6;                                   // how wide they are, in screen px (a DEO line is 0.8, a region line 1.2)
   const HQ = [120.9717 * K, -14.5883];                 // the DPWH Central Office: Bonifacio Drive, Port Area, Manila
   const ZMAX = 7000;                                   // the closest the map goes (screen px per degree)
   let data = null, loading = null, live = null, held = { pick: null, st: null };
@@ -7309,13 +7324,13 @@ const GateMap = (() => {
     topo.objects.deo.geometries.forEach((g, n) => {
       const p = g.properties, abbr = p.a;
       let r = regions[abbr];
-      if (!r) { r = regions[abbr] = { abbr: abbr, shapes: [], path: new Path2D(), inner: new Path2D(), box: [1e9, 1e9, -1e9, -1e9], frame: [1e9, 1e9, -1e9, -1e9], grey: hex(GREYS[SHADE[abbr] === undefined ? list.length % 5 : SHADE[abbr]]) }; list.push(r); }
-      const s = { id: g.id, abbr: abbr, name: p.n, path: new Path2D(), box: [1e9, 1e9, -1e9, -1e9], frame: [p.f[0] * K, -p.f[3], p.f[2] * K, -p.f[1]] };
+      if (!r) { r = regions[abbr] = { abbr: abbr, shapes: [], path: new Path2D(), inner: new Path2D(), muni: new Path2D(), box: [1e9, 1e9, -1e9, -1e9], frame: [1e9, 1e9, -1e9, -1e9], grey: hex(GREYS[SHADE[abbr] === undefined ? list.length % 5 : SHADE[abbr]]) }; list.push(r); }
+      const s = { id: g.id, abbr: abbr, name: p.n, path: new Path2D(), muni: null, towns: null, box: [1e9, 1e9, -1e9, -1e9], frame: [p.f[0] * K, -p.f[3], p.f[2] * K, -p.f[1]] };
       rings(g).forEach(poly => poly.forEach(rg => ring([s.path, r.path, land], s.box, rg, n)));
       r.shapes.push(s); shapes.push(s); join(r.box, s.box); join(r.frame, s.frame); join(world, s.box);
       byId[s.id] = s; byName[abbr + '|' + norm(s.name)] = s;
     });
-    const other = { path: new Path2D(), box: [1e9, 1e9, -1e9, -1e9] };
+    const other = { path: new Path2D(), muni: new Path2D(), box: [1e9, 1e9, -1e9, -1e9] };
     ((topo.objects.other && topo.objects.other.geometries) || []).forEach(g => rings(g).forEach(poly => poly.forEach(rg => ring([other.path], other.box, rg, -1))));
     if (other.box[0] < 1e8) join(world, other.box);
     /* the lines between two shapes: between two regions (drawn everywhere), or between two DEOs of one region */
@@ -7327,7 +7342,36 @@ const GateMap = (() => {
       p.moveTo(a[0], a[1]);
       for (let k = 2; k < a.length; k += 2) p.lineTo(a[k], a[k + 1]);
     });
-    return { list: list, regions: regions, byId: byId, byName: byName, other: other, between: between, world: world, land: land };
+    /* The cities and municipalities (24 Dec 2026). muni: for each DEO (and for BARMM, "OTHER") the lines between
+       its cities and municipalities, each a chain of the file's lines. towns: [name, C(ity) or M(unicipality),
+       the DEO's place in the list of shapes, east, north, the room for its name in km, 1 = part of a city].
+       A file without them (the one of 22 Dec) gives the map as it was. */
+    let lines = 0, towns = 0;
+    ((topo.objects.muni && topo.objects.muni.geometries) || []).forEach(g => {
+      const s = g.id === 'OTHER' ? other : byId[g.id];
+      if (!s || !g.arcs) return;
+      if (!s.muni) s.muni = new Path2D();
+      const paths = s === other ? [s.muni] : [s.muni, regions[s.abbr].muni];
+      (g.type === 'LineString' ? [g.arcs] : g.arcs).forEach(line => {
+        let started = false;
+        line.forEach(i => {
+          const a = arcs[i < 0 ? ~i : i], n = a.length / 2;
+          for (let k = 0; k < n; k++) {
+            const p = (i < 0 ? n - 1 - k : k) * 2;
+            if (!started) { paths.forEach(q => q.moveTo(a[p], a[p + 1])); started = true; }
+            else if (k > 0) paths.forEach(q => q.lineTo(a[p], a[p + 1]));
+          }
+        });
+        lines++;
+      });
+    });
+    (Array.isArray(topo.towns) ? topo.towns : []).forEach(t => {
+      const s = shapes[t[2]];
+      if (!s || typeof t[0] !== 'string' || !isFinite(t[3]) || !isFinite(t[4])) return;
+      (s.towns || (s.towns = [])).push({ name: t[0], city: t[1] === 'C', x: t[3] * K, y: -t[4], room: (+t[5] || 0) / 110.57, part: !!t[6] });
+      towns++;
+    });
+    return { list: list, regions: regions, byId: byId, byName: byName, other: other, between: between, world: world, land: land, muni: lines, towns: towns };
   }
 
   function load() {
@@ -7433,10 +7477,14 @@ const GateMap = (() => {
       x.a.to = wide ? (hv.abbr && sel.mode !== 'central' ? (pointed ? 1 : 0.5) : 1) : mine ? (sel.mode === 'deo' ? SIBS : 1) : pointed ? 0.5 : FADE;
       x.dark.to = wide && pointed && sel.mode !== 'central' ? 1 : 0;
       x.inn.to = mine ? 1 : wide ? (pointed ? 0.95 : INNER) : 0.3;
+      /* the lines between cities and municipalities: a hint over the whole country, clear in the region that is
+         picked (or pointed at); the regions that have stepped back show none */
+      x.mun.to = wide ? (pointed && sel.mode !== 'central' ? MUN_POINT : MUN_FAR) : mine ? MUN : 0;
       x.hot.to = (sel.mode === 'ro' && mine) || sel.mode === 'central' ? 1 : 0;
       x.tint.to = hv.ro === r.abbr && !(sel.mode === 'ro' && mine) ? 1 : 0;
     });
     live.oth.to = wide ? 1 : 0.42;
+    live.om.to = wide ? MUN_FAR : 0;
     live.vig.to = wide ? 0 : 1;                           // zoomed in: the map melts away sooner toward the edges
     live.spot.to = sel.mode === 'deo' ? 1 : 0;            // an office chosen: what is around it melts away in an oval, like a spotlight on it
     live.S.forEach(x => { x.hot.to = 0; x.tint.to = 0; });
@@ -7451,6 +7499,7 @@ const GateMap = (() => {
     const sel = read(st), key = sel.mode + ':' + sel.abbr + ':' + (sel.shape ? sel.shape.id : '') + ':' + (sel.office ? sel.office.id : '');
     if (key === live.key && !jump) return;
     live.key = key; live.sel = sel;
+    if (live.nmOn) { live.nm.classList.remove('on'); live.nmOn = false; }          // the names of the office that was chosen go; those of the new one come when the map is at rest
     caption(sel, jump);
     retarget();
     if (jump) settleNow();
@@ -7459,8 +7508,8 @@ const GateMap = (() => {
 
   /* every strength at once where it is going (a view shown without a glide) */
   function settleNow() {
-    data.list.forEach(r => { const x = live.R[r.abbr]; x.a.v = x.a.to; x.dark.v = x.dark.to; x.inn.v = x.inn.to; x.hot.v = x.hot.to; x.tint.v = x.tint.to; });
-    live.oth.v = live.oth.to; live.vig.v = live.vig.to; live.spot.v = live.spot.to;
+    data.list.forEach(r => { const x = live.R[r.abbr]; x.a.v = x.a.to; x.dark.v = x.dark.to; x.inn.v = x.inn.to; x.mun.v = x.mun.to; x.hot.v = x.hot.to; x.tint.v = x.tint.to; });
+    live.oth.v = live.oth.to; live.om.v = live.om.to; live.vig.v = live.vig.to; live.spot.v = live.spot.to;
     live.S.forEach((x, s) => { x.hot.v = x.hot.to; x.tint.v = x.tint.to; if (!x.hot.v && !x.tint.v) live.S.delete(s); });
   }
 
@@ -7489,13 +7538,14 @@ const GateMap = (() => {
       else if (live.lag <= -45 && live.qFly < 1) { live.qFly = Math.min(1, live.qFly * 1.2); live.lag = 0; }
     }
     const jump = REDUCED || !live.seen, k = jump ? 1 : 1 - Math.exp(-dt / 150), ks = jump ? 1 : 1 - Math.exp(-dt / 210);
-    data.list.forEach(r => { const x = live.R[r.abbr]; busy = glide(x.a, k) || busy; busy = glide(x.dark, k) || busy; busy = glide(x.inn, k) || busy; busy = glide(x.hot, ks) || busy; busy = glide(x.tint, k) || busy; });
-    busy = glide(live.oth, k) || busy; busy = glide(live.vig, k) || busy; busy = glide(live.spot, ks) || busy;
+    data.list.forEach(r => { const x = live.R[r.abbr]; busy = glide(x.a, k) || busy; busy = glide(x.dark, k) || busy; busy = glide(x.inn, k) || busy; busy = glide(x.mun, ks) || busy; busy = glide(x.hot, ks) || busy; busy = glide(x.tint, k) || busy; });
+    busy = glide(live.oth, k) || busy; busy = glide(live.om, ks) || busy; busy = glide(live.vig, k) || busy; busy = glide(live.spot, ks) || busy;
     live.S.forEach((x, s) => { const a = glide(x.hot, ks), b = glide(x.tint, k); if (a || b) busy = true; else if (!x.hot.v && !x.tint.v) live.S.delete(s); });
     /* blurred shadows cost the most to draw, so they are not drawn while the map moves: they fade out as it
        leaves, and come back once it is at rest (the chosen office then lifts off the map) */
     const flying = !!live.fly;
     if (flying && live.shOn) { live.sh.classList.remove('on'); live.shOn = false; }
+    if (flying && live.nmOn) { live.nm.classList.remove('on'); live.nmOn = false; }          // the names too: they are written again where the map comes to rest
     live.lift.to = flying ? 0 : 1;
     busy = glide(live.lift, flying ? 1 : k) || busy;
     if (live.warm > 0) busy = true;
@@ -7514,8 +7564,141 @@ const GateMap = (() => {
   /* at rest: the land's soft shadow is drawn once, on its own layer under the map, and fades in */
   function rest() {
     const c = live.cam, key = [c.cx.toFixed(4), c.cy.toFixed(4), c.z.toFixed(2), live.w, live.h, live.key].join();
-    if (key !== live.shKey) { live.shKey = key; shade(); }
+    if (key !== live.shKey) { live.shKey = key; shade(); names(); }
     if (!live.shOn) { live.sh.classList.add('on'); live.shOn = true; }
+    if (!live.nmOn) { live.nm.classList.add('on'); live.nmOn = true; }
+  }
+  /* An office is chosen and the map is at rest: the names of the cities and municipalities it covers are written
+     on its area (24 Dec 2026), on a layer of their own that fades in. The places with the most room are written
+     first. A name is written at the place kept for it in the file, or a little above or below it; one that would
+     still run into a name already written, into the words at the top, or off the map, is left out. */
+  function townName(t) { return /^City of /i.test(t.name) ? t.name.replace(/^City of /i, '') + ' City' : t.name; }
+  const NAME_SIZES = [13, 12, 11, 10];                 // the size the names are written in: the largest at which every name finds a place
+  const NAME_INK = '#0a2a66', NAME_GLOW = 'rgba(244,247,252,';        // the portal's navy, on a soft light edge the colour of the page (as the words at the top)
+  /* Where a name may stand, as parts of its own width and height from the place kept for it: there, just above or
+     below, a little aside; and, when none of those is free, farther out with a fine line back to its place. */
+  const NAME_NEAR = [[0, 0], [0, -0.84], [0, 0.84], [-0.36, -0.88], [0.36, -0.88], [-0.36, 0.88], [0.36, 0.88]];
+  const NAME_FAR = [[0.95, 0], [-0.95, 0], [0.8, -1.2], [-0.8, -1.2], [0.8, 1.2], [-0.8, 1.2], [0, -1.9], [0, 1.9], [1.35, -0.6], [-1.35, -0.6], [1.35, 0.6], [-1.35, 0.6],
+    [1.2, -2], [-1.2, -2], [1.2, 2], [-1.2, 2], [1.9, 0], [-1.9, 0], [0, -3], [0, 3], [1.9, -1.4], [-1.9, -1.4], [1.9, 1.4], [-1.9, 1.4],
+    [2.5, -0.7], [-2.5, -0.7], [2.5, 0.7], [-2.5, 0.7], [1.3, -3.2], [-1.3, -3.2], [1.3, 3.2], [-1.3, 3.2], [0, -4.2], [0, 4.2], [3, 0], [-3, 0], [2.6, -2.2], [-2.6, -2.2], [2.6, 2.2], [-2.6, 2.2]];
+  /* … and when none of those is free either (a crowded office), rings of places farther and farther out, the nearest first */
+  for (let k = 1; k <= 7; k++) for (let i = 0; i < 16; i++) { const a = (i + (k % 2) * 0.5) * Math.PI / 8; NAME_FAR.push([+(Math.cos(a) * (1.1 + 0.5 * k)).toFixed(2), +(Math.sin(a) * (1.6 + 0.95 * k)).toFixed(2)]); }
+  /* does the line a = [x1, y1, x2, y2] touch the box b = [left, top, right, bottom]? do two lines cross? */
+  function segBox(a, b) {
+    let t0 = 0, t1 = 1;
+    const dx = a[2] - a[0], dy = a[3] - a[1], P = [-dx, dx, -dy, dy], Q = [a[0] - b[0], b[2] - a[0], a[1] - b[1], b[3] - a[1]];
+    for (let i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+      const r = Q[i] / P[i];
+      if (P[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+    }
+    return true;
+  }
+  function segSeg(a, b) {
+    const o = (px, py, qx, qy, rx, ry) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
+    return o(a[0], a[1], a[2], a[3], b[0], b[1]) !== o(a[0], a[1], a[2], a[3], b[2], b[3]) && o(b[0], b[1], b[2], b[3], a[0], a[1]) !== o(b[0], b[1], b[2], b[3], a[2], a[3]);
+  }
+  function names() {
+    const x = live.nctx, d = live.dpr, c = live.cam, z = c.z, w = live.w, h = live.h, sel = live.sel;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, live.nmc.width, live.nmc.height);
+    live.named = []; live.nameSize = 0; live.nameMissed = 0;
+    const towns = sel.mode === 'deo' && sel.shape ? sel.shape.towns : null;
+    if (!towns || !towns.length || !w || !h) return;
+    /* the page's own lettering: if it is not on the device yet, it is asked for and the names are written again when it is */
+    try {
+      const spec = '600 12px ' + live.font;
+      if (document.fonts && !document.fonts.check(spec) && !live.fontBusy) {
+        const me = live; me.fontBusy = true;
+        document.fonts.load(spec).then(got => { me.fontBusy = false; if (live === me && got && got.length) { live.shKey = ''; kick(); } }, () => { me.fontBusy = false; });
+      }
+    } catch (e) { /* written with the lettering at hand */ }
+    x.setTransform(d, 0, 0, d, 0, 0);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineCap = 'round';
+    try { x.letterSpacing = '0.5px'; } catch (e) { /* an older browser: the letters stand a little closer */ }
+    /* what a name must keep clear of: the words at the top left (as wide as they are written), and the edges, where the map melts away */
+    const fixed = [], eb = live.el.getBoundingClientRect();
+    if (live.cap.classList.contains('on')) [live.capK, live.capB].forEach(el => {
+      try { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); if (b.width) fixed.push([b.left - eb.left - 8, b.top - eb.top - 6, b.right - eb.left + 8, b.bottom - eb.top + 6]); } catch (e) { /* no words measured: nothing to keep clear of */ }
+    });
+    const mx = w * 0.03, mt = h * 0.035, mb = h * 0.03, PAD = 2.5;
+    const sorted = towns.slice().sort((a, b) => b.room - a.room);
+    /* a long name is set on two lines, broken at the space nearest its middle */
+    const split = (text, most) => {
+      if (x.measureText(text).width <= most || text.indexOf(' ') < 0) return [text];
+      const ws = text.split(' '); let best = [text], bw = Infinity;
+      for (let i = 1; i < ws.length; i++) { const a = ws.slice(0, i).join(' '), b = ws.slice(i).join(' '), m = Math.max(x.measureText(a).width, x.measureText(b).width); if (m < bw) { bw = m; best = [a, b]; } }
+      return best;
+    };
+    const lay = (size, guard) => {
+      x.font = '600 ' + size + 'px ' + live.font;
+      const lh = size * 1.02, taken = fixed.slice(), out = [], leads = [], pts = [];
+      let missed = 0;
+      sorted.forEach(t => {
+        const sx = (t.x - c.cx) * z + w / 2, sy = (t.y - c.cy) * z + h / 2;
+        if (sx < mx || sx > w - mx || sy < mt || sy > h - mb) return;          // a place beyond the edge of the map (a far island): it has no name here
+        const rows = split(townName(t).toUpperCase(), Math.max(58, t.room * z * 1.9));
+        pts.push({ t: t, sx: sx, sy: sy, rows: rows, tw: Math.max.apply(null, rows.map(r => x.measureText(r).width)), th: rows.length * lh, done: false, far: false });
+      });
+      const inBox = (q, b) => q.sx > b[0] && q.sx < b[2] && q.sy > b[1] && q.sy < b[3];
+      const place = (me, list, far) => {
+        for (const sp of list) {
+          const px = me.sx + sp[0] * (me.tw + 10), py = me.sy + sp[1] * (me.th + 3), b = [px - me.tw / 2 - PAD, py - me.th / 2 - PAD, px + me.tw / 2 + PAD, py + me.th / 2 + PAD];
+          if (b[0] < mx || b[2] > w - mx || b[1] < mt || b[3] > h - mb || taken.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue;
+          let lead = null;
+          if (far) {
+            /* a name set aside: it does not sit on another place's spot, its line back crosses no other name, and it does not sit on another name's line */
+            if (pts.some(q => q !== me && inBox(q, b))) continue;
+            lead = [me.sx, me.sy, clamp(me.sx, b[0] + 2, b[2] - 2), clamp(me.sy, b[1] + 2, b[3] - 2)];
+            if (taken.some(q => segBox(lead, q)) || leads.some(q => segBox(q, b) || segSeg(q, lead))) continue;
+          } else {
+            if (leads.some(q => segBox(q, b))) continue;
+            /* (guard) a name at its own place does not cover the place of a name still to be written: that one could
+               then stand nowhere, not even aside, since the line back to its place would start under this name */
+            if (guard && pts.some(q => q !== me && !q.done && inBox(q, b))) continue;
+          }
+          taken.push(b);
+          if (lead) leads.push(lead);
+          me.done = true; me.far = !!far;
+          out.push({ t: me.t, rows: me.rows, x: px, y: py, b: b, far: !!far, sx: me.sx, sy: me.sy, lead: lead });
+          return true;
+        }
+        return false;
+      };
+      const todo = pts.filter(q => !place(q, NAME_NEAR, false));
+      todo.forEach(q => { if (!place(q, NAME_FAR, true)) missed++; });
+      return { size: size, lh: lh, out: out, missed: missed, far: out.filter(n => n.far).length };
+    };
+    /* The size: the largest at which every name stands at (or right by) its own place. Where the places are too
+       crowded for that at any size, a name left out counts most, then smaller letters for every name, then a
+       name set aside with a line. */
+    let best = null;
+    sizes: for (const size of NAME_SIZES) for (const guard of [false, true]) {
+      const L = lay(size, guard), score = L.missed * 100 + L.far * 3 + (NAME_SIZES[0] - size) * 2;
+      if (!best || score < best.score) { best = L; best.score = score; }
+      if (!L.missed && !L.far) break sizes;
+    }
+    x.font = '600 ' + best.size + 'px ' + live.font;
+    live.nameSize = best.size; live.nameMissed = best.missed;
+    /* first the fine lines from the names that were set aside back to their places, then the names over them */
+    best.out.forEach(n => {
+      if (!n.far) return;
+      x.beginPath(); x.moveTo(n.lead[0], n.lead[1]); x.lineTo(n.lead[2], n.lead[3]);
+      x.strokeStyle = NAME_GLOW + '.85)'; x.lineWidth = 2.6; x.stroke();
+      x.strokeStyle = NAME_INK; x.lineWidth = 0.9; x.globalAlpha = 0.8; x.stroke(); x.globalAlpha = 1;
+      x.beginPath(); x.arc(n.sx, n.sy, 2.1, 0, 6.2832); x.fillStyle = NAME_GLOW + '.95)'; x.fill();
+      x.beginPath(); x.arc(n.sx, n.sy, 1.2, 0, 6.2832); x.fillStyle = NAME_INK; x.fill();
+    });
+    best.out.forEach(n => {
+      live.named.push({ name: n.t.name, text: n.rows.join(' '), x: Math.round(n.x), y: Math.round(n.y), at: [Math.round(n.sx), Math.round(n.sy)], box: n.b.map(Math.round), far: n.far });
+      n.rows.forEach((row, i) => {
+        const y = n.y + (i - (n.rows.length - 1) / 2) * best.lh + 0.5;
+        x.shadowColor = NAME_GLOW + '.9)'; x.shadowBlur = 3 * d;
+        x.strokeStyle = NAME_GLOW + '.92)'; x.lineWidth = 2.6; x.strokeText(row, n.x, y);
+        x.shadowColor = 'transparent'; x.shadowBlur = 0;
+        x.fillStyle = NAME_INK; x.fillText(row, n.x, y);
+      });
+    });
   }
   function shade() {
     const x = live.sctx, d = live.dpr, c = live.cam, z = c.z, w = live.w, h = live.h;
@@ -7562,9 +7745,16 @@ const GateMap = (() => {
       if (m < 0.01) return;
       ctx.globalAlpha = m * x.a.v; ctx.fillStyle = live.sel.mode === 'central' ? live.gWorld : grad(r); ctx.fill(r.path);
     });
-    /* the lines: between the DEOs of a region, then between the regions */
+    /* the lines: between the cities and municipalities inside each DEO (the finest and faintest; 24 Dec 2026),
+       between the DEOs of a region, then between the regions */
     ctx.strokeStyle = '#fff';
-    seen.forEach(r => { const x = live.R[r.abbr], a = x.inn.v * (0.35 + 0.65 * x.a.v); if (a < 0.03) return; ctx.globalAlpha = a; ctx.lineWidth = 0.8 / z; ctx.stroke(r.inner); });
+    if (data.muni) {
+      ctx.lineWidth = MUN_W / z;
+      if (live.om.v * live.oth.v > 0.02) { ctx.globalAlpha = live.om.v * live.oth.v; ctx.stroke(data.other.muni); }
+      seen.forEach(r => { const x = live.R[r.abbr], a = x.mun.v * (0.3 + 0.7 * x.a.v); if (a < 0.02) return; ctx.globalAlpha = a; ctx.stroke(r.muni); });
+    }
+    /* (where the municipal lines are clear, the DEO lines are a little wider, so the two are told apart) */
+    seen.forEach(r => { const x = live.R[r.abbr], a = x.inn.v * (0.35 + 0.65 * x.a.v); if (a < 0.03) return; ctx.globalAlpha = a; ctx.lineWidth = (0.8 + (data.muni ? 0.45 * clamp((x.mun.v - MUN_FAR) / (MUN - MUN_FAR), 0, 1) : 0)) / z; ctx.stroke(r.inner); });
     ctx.globalAlpha = 1; ctx.lineWidth = 1.2 / z; ctx.stroke(data.between);
     /* a DEO pointed at (a light wash), the chosen DEO (full colour, lifted off the map by its shadow) */
     live.S.forEach((x, s) => {
@@ -7581,6 +7771,7 @@ const GateMap = (() => {
       ctx.fillStyle = grad(s); ctx.fill(s.path);
       ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
       ctx.lineWidth = 1.5 / z; ctx.stroke(s.path);
+      if (s.muni) { ctx.globalAlpha = x.hot.v * 0.86; ctx.lineWidth = 0.9 / z; ctx.stroke(s.muni); }       // its cities and municipalities, white on its colour
     });
     meltEdges(ctx, d);
     /* The first frames after the map is put on the page: every kind of drawing it will need later (a coloured
@@ -7728,7 +7919,7 @@ const GateMap = (() => {
     const d = Math.min(2, window.devicePixelRatio || 1);
     if (live.w !== w || live.h !== h || live.dpr !== d) {
       live.w = w; live.h = h; live.dpr = d; live.q = 1; live.px = d;
-      live.canvas.width = live.shc.width = Math.round(w * d); live.canvas.height = live.shc.height = Math.round(h * d);
+      live.canvas.width = live.shc.width = live.nmc.width = Math.round(w * d); live.canvas.height = live.shc.height = live.nmc.height = Math.round(h * d);
       live.melt.width = live.oval.width = Math.max(64, Math.round(w / 3)); live.melt.height = live.oval.height = Math.max(96, Math.round(h / 3)); live.meltV = live.ovalV = -1;
       live.shKey = '';
       live.gWorld = live.ctx.createLinearGradient(data.world[0], data.world[1], data.world[2], data.world[3]);
@@ -7760,15 +7951,18 @@ const GateMap = (() => {
          in with the rest of the page instead (see OKBIntro: pageAt and finish), and must not rise again when that ends. */
       if (!document.body.classList.contains('okb-intro')) el.classList.add('gm-in');
       el.addEventListener('animationend', e => { if (e.target === el && e.animationName === 'gmIn') el.classList.remove('gm-in'); });
-      el.innerHTML = '<canvas class="gm-sh"></canvas><canvas class="gm-land"></canvas><div class="gm-pin"><i></i></div><div class="gm-cap"><span class="gm-k"></span><b class="gm-t"></b></div><div class="gm-tip"></div>';
+      el.innerHTML = '<canvas class="gm-sh"></canvas><canvas class="gm-land"></canvas><canvas class="gm-nm"></canvas><div class="gm-pin"><i></i></div><div class="gm-cap"><span class="gm-k"></span><b class="gm-t"></b></div><div class="gm-tip"></div>';
       panel.appendChild(el);
-      const canvas = el.querySelector('.gm-land'), shc = el.querySelector('.gm-sh');
-      live = { el: el, panel: panel, card: card, canvas: canvas, ctx: canvas.getContext('2d'), shc: shc, sh: shc, sctx: shc.getContext('2d'), shOn: false, shKey: '', hit: document.createElement('canvas').getContext('2d'),
+      const canvas = el.querySelector('.gm-land'), shc = el.querySelector('.gm-sh'), nmc = el.querySelector('.gm-nm');
+      live = { el: el, panel: panel, card: card, canvas: canvas, ctx: canvas.getContext('2d'), shc: shc, sh: shc, sctx: shc.getContext('2d'), shOn: false, shKey: '',
+        nmc: nmc, nm: nmc, nctx: nmc.getContext('2d'), nmOn: false, named: [], om: val(MUN_FAR), font: getComputedStyle(nmc).fontFamily || 'sans-serif', hit: document.createElement('canvas').getContext('2d'),
         warm: 3, melt: document.createElement('canvas'), meltV: -1, vig: val(0), oval: document.createElement('canvas'), ovalV: -1, spot: val(0), lift: val(0), q: 1, qFly: 1, px: 1, lag: 0,
         cap: el.querySelector('.gm-cap'), capK: el.querySelector('.gm-k'), capB: el.querySelector('.gm-t'), tip: el.querySelector('.gm-tip'), pin: el.querySelector('.gm-pin'),
         w: 0, h: 0, dpr: 0, cam: { cx: 0, cy: 0, z: 1 }, fly: null, raf: 0, last: 0, seen: false, key: '', capKey: '', sel: { mode: 'all', abbr: '', shape: null, office: null }, hov: null,
         R: {}, S: new Map(), oth: val(1), grads: new Map(), greyCss: {}, darkRgb: hex(DARK), pick: held.pick };
-      data.list.forEach(r => { live.R[r.abbr] = { a: val(1), dark: val(0), inn: val(INNER), hot: val(0), tint: val(0) }; live.greyCss[r.abbr] = blend(r.grey, r.grey, 0); });
+      data.list.forEach(r => { live.R[r.abbr] = { a: val(1), dark: val(0), inn: val(INNER), mun: val(MUN_FAR), hot: val(0), tint: val(0) }; live.greyCss[r.abbr] = blend(r.grey, r.grey, 0); });
+      /* the names are written with the page's own lettering: if it arrives after they were written, they are written again */
+      try { const me = live, again = () => { if (live === me) { live.shKey = ''; kick(); } }; document.fonts.load('600 12px ' + live.font.split(',')[0]).then(again, () => {}); document.fonts.ready.then(again); } catch (e) { /* written with the lettering at hand */ }
       bindPointer();
       place(late);
       if (window.ResizeObserver) { live.ro = new ResizeObserver(() => place(false)); live.ro.observe(panel); }
@@ -7813,11 +8007,12 @@ const GateMap = (() => {
   return { load: load, mount: safe(mount), unmount: safe(unmount), use: safe(use), sync: safe(sync), hover: safe(hover), refit: safe(() => place(false)), paint: () => { if (live) draw(); },
     get ready() { return !!data; }, get on() { return !!(live && live.w); },
     /* for the checks: go straight to a view (no glide); every office's id that has a shape */
-    jump(st) { held.st = st; if (live) { live.key = ''; show(st, true); live.lift.v = live.lift.to = 1; draw(); } }, get ids() { return data ? Object.keys(data.byId) : []; },
+    jump(st) { held.st = st; if (live) { live.key = ''; show(st, true); live.lift.v = live.lift.to = 1; draw(); rest(); } }, get ids() { return data ? Object.keys(data.byId) : []; },
     hitAt(x, y) { const s = live && live.w ? under({ clientX: x, clientY: y }) : null; return s ? s.id : ''; },
     /* for the checks: what the map is showing now */
     get state() { return live ? { key: live.key, mode: live.sel.mode, abbr: live.sel.abbr, shape: live.sel.shape ? live.sel.shape.id : '', cam: [live.cam.cx, live.cam.cy, live.cam.z], w: live.w, h: live.h, busy: !!live.raf, hov: live.hov ? (live.hov.abbr || live.hov.ro || (live.hov.shape && live.hov.shape.id) || '') : '',
-      alpha: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].a.v.toFixed(3); return m; }, {}), hot: [...live.S].filter(x => x[1].hot.v > 0.5).map(x => x[0].id), cap: [live.capK.textContent, live.capB.textContent] } : null; },
+      alpha: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].a.v.toFixed(3); return m; }, {}),
+      mun: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].mun.v.toFixed(3); return m; }, {}), om: +live.om.v.toFixed(3), muni: data.muni, towns: data.towns, names: live.named.slice(), namesOn: live.nmOn, nameSize: live.nameSize || 0, nameMissed: live.nameMissed || 0, hot: [...live.S].filter(x => x[1].hot.v > 0.5).map(x => x[0].id), cap: [live.capK.textContent, live.capB.textContent] } : null; },
     spot(id) { const s = data && data.byId[id]; if (!s || !live) return null; const c = live.cam, b = live.canvas.getBoundingClientRect(); return { box: [(s.frame[0] - c.cx) * c.z + live.w / 2 + b.left, (s.frame[1] - c.cy) * c.z + live.h / 2 + b.top, (s.frame[2] - c.cx) * c.z + live.w / 2 + b.left, (s.frame[3] - c.cy) * c.z + live.h / 2 + b.top] }; } };
 })();
 

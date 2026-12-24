@@ -13,6 +13,30 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 25 December 2026: the cities and municipalities on the sign-in map
+
+`index.html` and `ph-deo-map.json` changed. Nothing on the server changes for this.
+
+Asked for: "in the log in screen map on the right can you also show the municipalities there? the dpwh deo jurisdiction artifact i made shows these. please show them here too. maintain gray scale".
+
+- **The lines between the cities and municipalities are drawn inside every DEO**, in the same white on grey as the other lines, and the finest on the map (0.6 px; a DEO line is 0.8, a region line 1.2). The map stays greyscale.
+  - The whole country showing: they are only a hint (strength 0.16).
+  - A region button pointed at: that region's lines come up a little (0.44).
+  - A region picked: its lines are clear (0.62) and its DEO lines a little wider, so the two are told apart. The regions that have stepped back show none.
+  - An office chosen: its lines are white on its colour.
+- **An office is chosen and the map is at rest: the names of its cities and municipalities are written on its area**, in the portal's own lettering (Barlow Condensed, navy with a soft light edge), on a layer of their own that fades in and goes when the map moves. "City of Tuguegarao" is written TUGUEGARAO CITY. A long name stands on two lines.
+  - The size is the largest of 13, 12, 11 and 10 px at which every name finds a place.
+  - A name stands at its own place, or just above, below or beside it. Where the places are too crowded (Abra has 27), a name is set aside with a fine line and a dot back to its place. No name runs into another, into the words at the top of the map, or off the map; no line crosses a name.
+  - On a 1440 × 900 window all 197 offices show every name that is in their view: 1,515 names, 39 of them set aside with a line. Five island towns lie beyond the edge of their office's view and are not named: Jomalig (Quezon 1st), and Magsaysay, Agutaya, Cuyo and Cagayancillo (Palawan 1st).
+  - A Regional Office (its whole region in colour) and a central office (the whole country) show the lines and no names.
+- **The file `ph-deo-map.json` was built again** from the data of the "DPWH DEO jurisdiction map" artifact (1,648 cities and municipalities). The 197 DEO areas are the same ones, with the same ids, order, names and views (each made by merging its cities and municipalities; the middle difference in area from the file of 22 December is 0.45 %). New in it: `objects.muni` (the lines inside each DEO, 2,315 of them; `OTHER` holds those of BARMM and Sulu) and `towns` (1,520 names with their place, kind, DEO and the room for the name). It is 582 KB (203 KB as sent, gzipped); it was 272 KB (90 KB).
+  - An older page reads the new file as before. This page with the older file shows the map as it was, with no lines or names.
+  - As before, the file is asked for only on a screen with room for the map (900 × 470 or more, not the Simple view), after the sign-in card is up.
+- **How it is built:** `/home/claude/phmap/muni_decode.py`, then mapshaper (`-simplify variable … keep-shapes -filter-islands min-area=0.6km2`), then `build_muni.js`. The views (`f`) are copied from the file of 22 December.
+- In the page (`GateMap`): `MUN`, `MUN_FAR`, `MUN_POINT`, `MUN_W`; `decode()` (`muni`, `towns`); the names layer `.gm-nm` and `names()` (`NAME_SIZES`, `NAME_NEAR`, `NAME_FAR`, `lay(size, guard)`); `GateMap.state` gained `mun`, `om`, `muni`, `towns`, `names`, `namesOn`, `nameSize`, `nameMissed`. Checks: `muni_test.py` (61 checks), `muni_survey.py` (all 197 offices at three window sizes), `wk_muni.py` (WebKit).
+
+---
+
 ## What is new on 24 December 2026, at night: the page keeps clear of the iPhone Duo's side strip
 
 Only `index.html` changed. The server stays at version 1.7.0.
@@ -184,10 +208,12 @@ Unchanged: `Auth.gs`, `Manage.gs`, `Users.gs`, `OfficePw.gs`, `Passwords.gs`. De
 
 **Where the shapes come from.** Every DEO is drawn with its own border, taken from the **"DPWH DEOs Borders"** tab of the Philippine Geographic Database sheet (197 DEOs, about 179,000 points, made lighter for the web: about 24,000 points, 270 KB). BARMM and Sulu have no office in the portal's list, so they are the lightest grey and cannot be picked; their outline comes from PSA/NAMRIA boundaries (PSGC 3Q 2026) as published in `philippines-json-maps` (c) James Faeldon, MIT License.
 
+*Since 25 December 2026 the file is made from the data of the "DPWH DEO jurisdiction map" artifact instead: each DEO's area is its cities and municipalities merged, and BARMM and Sulu are theirs merged. The 197 areas are the same ones (see the section of 25 December at the top).*
+
 **Good to know**
 
-- **Cavite 5th DEO** has no border in that tab yet. When it is chosen the map goes to Region IV-A and names the office, but no area is coloured. Once its border is in the sheet, `ph-deo-map.json` has to be made again.
-- `ph-deo-map.json` is made from the sheet, it is not read live. If borders or office names change in the sheet, the file must be made again and uploaded beside `index.html`.
+- **Cavite 5th DEO** has no area yet: no border in that tab, and no city or municipality under it in the jurisdiction map's data. When it is chosen the map goes to Region IV-A and names the office, but no area is coloured. Once it has one, `ph-deo-map.json` has to be made again.
+- `ph-deo-map.json` is made ahead (from the sheet until 22 December 2026, from the jurisdiction map's data since 25 December 2026); it is not read live. If borders, jurisdictions or office names change, the file must be made again and uploaded beside `index.html`.
 - The map is left out on phones and narrow windows (the card stays in the middle and the file is not even downloaded), and in the Simple view. If the file cannot be read the sign-in page works as before, without a map.
 - The blurred shadows are drawn only when the map is at rest, and a slow computer draws the moving map with fewer pixels, so the glide stays smooth everywhere.
 - While the map is zoomed in, only the regions in view are drawn. On a very fast screen (144 Hz, 165 Hz) the map is drawn on every other refresh, so the card's glide and the map's glide do not hold each other up.
@@ -273,7 +299,7 @@ Details are in **Requests from the Registration Portal** below.
 | `index.html` | The whole app page. It works on Apps Script and on GitHub Pages |
 | `appsscript.json` | Project settings: Manila time, web app access |
 | `sw.js` | **Optional, GitHub Pages only.** Lets the page open with no signal. Not used inside Apps Script |
-| `ph-deo-map.json` | **New on 22 December 2026, GitHub Pages only.** The shapes of the sign-in page's map: every DEO's own border, made from the "DPWH DEOs Borders" tab of the Philippine Geographic Database. It sits beside `index.html`. Without it the sign-in page simply has no map |
+| `ph-deo-map.json` | **New on 22 December 2026, GitHub Pages only; built again on 25 December 2026.** The shapes of the sign-in page's map: every DEO's area, the lines between its cities and municipalities and their names, made from the data of the "DPWH DEO jurisdiction map" artifact (until 22 December: from the "DPWH DEOs Borders" tab of the Philippine Geographic Database, without the municipalities). It sits beside `index.html`. Without it the sign-in page simply has no map |
 | `START-HERE.html` | **In the setup kit.** The setup steps with a Copy button for each file. A helper only: it is not pasted into Apps Script and not uploaded to GitHub |
 
 ---
