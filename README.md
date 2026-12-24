@@ -13,6 +13,53 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 25 December 2026 (early morning): the DEO a waterway is under, a search bar on Home, Daily photos for offices
+
+`index.html` changed. The server needs version 19 (1.8.0) for the last part only.
+
+Asked for on 25 Dec:
+
+- "i logged in region 10 account. but i should be able to see which DEO under it has accomplished this , adjust settings so all can see."
+- "in the home of regional and deo log ins. there must also be a search bar. ez life"
+- "there is a download pdf function when im logging in the secretariat. this function should also be available for DEOs and ROs under them. Also, daily photos should also be available for ROs and DEOs. not only central office accounts."
+- "the only way i can think of to associate the DOE with the waterways is by checking if the waterways fall within their area of jurisdiction. then they can view and modify for those. but thehy should still be able to see other waterways in their region. implement it unless there are issues"
+
+**Which DEO a waterway is under (every account sees it)**
+
+- The page of a waterway shows a label beside its type: the outline of the DEO's area and its name. The Waterways list shows it in each row, has a filter **All offices / Under my office / each office / No office on record**, and its search finds office names too.
+- How the office is found, in this order:
+  1. the DEO the SSOT names for the waterway (the OFFICE column of `SitevsWaterway`);
+  2. otherwise the DEO whose area of jurisdiction holds most of the waterway's traced points (the label then says **by location**; pointing at it tells how many of its points lie there);
+  3. otherwise the Regional Office, if the SSOT names only the region;
+  4. otherwise nothing is shown.
+- The areas are the ones of the sign-in map (`ph-deo-map.json`, 197 DEOs). Nothing new is read for a waterway that is already on screen; the file is read once, a moment after the portal opens, for DEO and Regional Office accounts.
+- **To correct one**, type the right office in the SSOT's OFFICE column. What the SSOT says always comes first.
+
+**What a DEO may change**
+
+- A DEO still sees every waterway of its region.
+- It may send output, upload photos and extend a waterway that is **under it**: the SSOT names it, or at least one traced point lies in its area or within 300 m of it (a river on the border belongs to both sides).
+- A waterway that neither source places (no office in the SSOT and no traced line) stays open to every office of the region.
+- A waterway under another office shows **View only · under <office>** in place of the three buttons. Its forms, opened by their address, explain why and lead back. In the pick lists of Output & Sketch and Photo Uploading, a DEO's own waterways come first, then the open ones, then the others, marked view only.
+- A Regional Office and the central offices are not limited. If the areas cannot be read, or the DEO has no area on the map (Cavite 5th), nobody is stopped.
+- **This is kept by the page.** The server was not changed for it: it still accepts a submission from any office of the region, as before.
+- Seen while building: where the SSOT names a DEO, the map often disagrees. Camarines Sur: 30 waterways checked, the map agrees on 2 (the SSOT's district labels and the map's areas are drawn differently). NCR: 67 checked, 36 agree. Elsewhere: 30 checked, 28 agree. This is why either source is enough.
+
+**A search bar on Home**
+
+- Between the title and the figures: **Search N waterways and drainages: name, site or office**. Every word typed must be found in the name, the site or the office. Up to 8 results, each with its site, office, status and progress.
+- Arrow keys and Enter work; **/** puts the cursor in it; the last line opens all the matches in Waterways. Central offices have it too.
+
+**Daily photos for Regional Offices and DEOs**
+
+- With server version 1.8.0, an office's menu has **Daily photos** after Home. It shows the photos of **its own region** only, day by day, with the same PDF report and ZIP as the Secretariat has, for that region.
+- The server decides the region from the account, not from what the page asks, and gives an office no uploader contacts.
+- Until version 19 is deployed, the menu of an office is as before and nothing is asked of the server. The page looks at the server's version each time it opens.
+
+**Checked on the practice copy:** which DEO and the DEO rule 44 checks in the page and 24 on the real lists outside it (all 518 waterways: 466 fall under a DEO, 52 under none); Home search 29; Daily photos for offices 39 in the page and 9 on the server code; the older checks all pass.
+
+---
+
 ## What is new on 25 December 2026 (later): colour for what is pointed at, the shape of each office, dots that form the map
 
 `index.html` and `ph-deo-map.json` changed.
@@ -409,7 +456,8 @@ You do not need to run `setup` again. The new "Deleted Items" tab is made the fi
 | Enter or change targets | No | Yes |
 | Correct or delete a volume entry | No | Yes, with a reason |
 | Delete a photo | No | Yes, with a reason |
-| Daily photos | No | Yes |
+| Daily photos and its PDF report | Its own region (server 1.8.0 and later) | Yes, every region |
+| Change a waterway under another DEO | A DEO: no (view only). A Regional Office: yes | Yes |
 | Approve offices and waterway requests | No | Yes |
 | See and decide on requests waiting in the Registration Portal | No | Yes |
 

@@ -84,6 +84,44 @@ a{color:var(--navy);text-decoration:none}
 .tile.shape svg{width:74%;height:74%;overflow:visible;filter:drop-shadow(0 1px 1.2px rgba(4,20,56,.32))}
 .tile.shape.orange svg{filter:drop-shadow(0 1px 1.2px rgba(122,38,4,.34))}
 .tile.shape path{fill:#fff;fill-rule:evenodd;stroke:#fff;stroke-width:1.5;stroke-linejoin:round}
+/* which DEO a waterway is under (25 Dec 2026): a small label with the shape of the DEO's area */
+.deo-chip{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px 0 3px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1);
+  font-size:11.5px;font-weight:700;letter-spacing:.2px;color:var(--navy-900);white-space:nowrap;vertical-align:middle;max-width:100%;cursor:default}
+.deo-chip .deo-ic{flex:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#1A56C4,#0D47A1);display:grid;place-items:center}
+.deo-chip .deo-ic svg{width:11px;height:11px;overflow:visible;display:block}
+.deo-chip .deo-ic path{fill:#fff;fill-rule:evenodd;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+.deo-chip .deo-ic .ic{width:11px;height:11px;stroke:#fff}
+.deo-chip b{overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.deo-chip small{font-weight:600;color:var(--muted);font-size:10.5px}
+.deo-chip.mine{border-color:#F7C7A6;background:#FFF6EF}
+.deo-chip.mine .deo-ic{background:linear-gradient(135deg,#FB8D4F,#F26522)}
+.w-deo{display:inline-block;vertical-align:middle}
+.w-deo[hidden]{display:none}
+.w-deo.in{animation:deoIn .45s cubic-bezier(.16,1,.3,1) both}
+@keyframes deoIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.w-acts{display:contents}
+.w-acts.wait>*{opacity:.55;pointer-events:none;transition:opacity .25s ease}
+.view-only{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:14px;background:#EEF3FC;border:1px solid #D5E0F5;color:var(--navy);font-weight:700;font-size:13.5px;
+  box-shadow:var(--sh-1);animation:deoIn .45s cubic-bezier(.16,1,.3,1) both;max-width:100%}
+.view-only .ic{width:17px;height:17px;flex:none}
+.view-only span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.juris-stop p{margin:10px 0 0;line-height:1.55}
+.juris-stop .row{margin-top:16px}
+.wp-sec{display:flex;align-items:center;gap:10px;margin:14px 2px 2px;font-size:11.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted)}
+.wp-sec:first-child{margin-top:2px}
+.wp-sec i{font-style:normal;font-weight:700;letter-spacing:0;background:#E7EFFC;color:var(--navy);border-radius:999px;padding:1px 9px;font-size:11.5px}
+.wp-sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.ww.ww-lock{opacity:.78}
+.ww.ww-lock .t{color:#3D4D6A}
+.ww .ww-deo{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-weight:600}
+.ww .ww-deo.in{animation:deoIn .4s cubic-bezier(.16,1,.3,1) both}
+.ww .ww-deo .ic{width:13px;height:13px}
+body.classic .deo-chip{height:auto;padding:0 5px;border-radius:0;box-shadow:none;border:1px solid #A0A0A0;background:none;color:#000;font:11px Tahoma,Arial,sans-serif;letter-spacing:0}
+body.classic .deo-chip .deo-ic{display:none}
+body.classic .view-only{height:auto;padding:2px 8px;border-radius:0;box-shadow:none;background:#F0F0F0;border:1px solid #A0A0A0;color:#000;font:12px Tahoma,Arial,sans-serif}
+body.classic .wp-sec{margin:8px 0 2px;font:bold 11px Tahoma,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#000}
+body.classic .wp-sec i{background:none;color:#444;padding:0}
+@media (prefers-reduced-motion: reduce){ .w-deo.in,.view-only,.ww .ww-deo.in{animation:none} }
 .ico{width:20px;height:20px;flex:0 0 auto}
 
 /* ---------- cards ---------- */
@@ -2953,6 +2991,27 @@ body.classic .ww-split,body.classic .ww-side{gap:8px}
 .op-opt .pill{flex:0 0 auto}
 .op-none{padding:14px;color:var(--muted);font-size:13.5px}
 .op-legend{padding:10px 16px 12px;margin:0}
+/* the search bar of Home (25 Dec 2026): the suggestions hang under it, over the figures */
+.hs{position:relative;z-index:40;margin:0 0 16px}
+.hs .input-wrap .input{height:52px;border-radius:16px;font-size:15.5px;padding-left:48px;padding-right:58px;box-shadow:var(--sh-1);transition:box-shadow .25s var(--ease),border-color .25s var(--ease)}
+.hs .input-wrap .input:focus{box-shadow:0 10px 28px rgba(13,71,161,.16),0 0 0 3px rgba(13,71,161,.10)}
+.hs .input-wrap .ico{left:18px;width:19px;height:19px}
+.hs .hs-key{position:absolute;right:14px;top:50%;transform:translateY(-50%);min-width:26px;height:26px;padding:0 7px;border-radius:8px;border:1px solid var(--line);background:#F3F6FB;color:var(--muted);
+  font:700 12.5px/24px ui-monospace,Menlo,Consolas,monospace;text-align:center;pointer-events:none;transition:opacity .2s ease}
+.hs .input:focus~.hs-key,.hs .input:not(:placeholder-shown)~.hs-key{opacity:0}
+.hs .hs-sug{position:absolute;left:0;right:0;top:100%;z-index:41;max-height:min(480px,62vh)}
+.hs .op-opt .hs-pct{flex:0 0 auto;min-width:52px;text-align:right;font-weight:800;color:var(--navy-900);font-size:13.5px}
+.hs .hs-all{display:flex;align-items:center;gap:8px;width:100%;margin-top:4px;padding:10px 12px;border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px;background:none;color:var(--navy);
+  font:700 13px/1 inherit;cursor:pointer;text-align:left}
+.hs .hs-all.on,.hs .hs-all:hover{background:#EEF3FC}
+.hs .hs-all .ic{width:15px;height:15px}
+@media(max-width:700px){ .hs .input-wrap .input{height:48px;font-size:15px;padding-right:16px} .hs .hs-key{display:none} .hs .op-opt .hs-pct{display:none} }
+@media(pointer:coarse){ .hs .hs-key{display:none} }
+body.classic .hs{margin:0 0 8px}
+body.classic .hs .input-wrap .input{height:24px;border-radius:0;box-shadow:none;border-color:#7A7A7A;font-size:12px;padding-left:26px;padding-right:8px}
+body.classic .hs .input-wrap .ico{left:6px;width:13px;height:13px}
+body.classic .hs .hs-key{display:none}
+body.classic .hs .hs-all{border-radius:0;padding:4px 6px;font:12px Tahoma,Arial,sans-serif}
 @media(max-width:700px){ .op-find{left:54px;right:60px;width:auto;top:10px} .op-find .input-wrap .input{height:44px} .op-opt .pill{display:none} }
 body.classic .op-find .input-wrap .input{height:24px;border-radius:0;box-shadow:none;border-color:#7A7A7A;font-size:12px}
 body.classic .op-sug{border-radius:0;padding:1px;box-shadow:2px 2px 6px rgba(0,0,0,.3)}
@@ -3985,6 +4044,267 @@ function dropWaterwayCache(name) {
   if (S.region) S.region._at = 0;
 }
 
+/* =====================================================================
+   WHICH DEO IS A WATERWAY UNDER (25 Dec 2026)
+   The OKB tools before the portal were signed in to by region, so most waterways carry no office. The SSOT names
+   one for some (the OFFICE column of its list of waterways, typed by hand). For the rest the portal works it out
+   from the map: the DEO whose area the waterway's traced line lies in. The areas are those of the sign-in map
+   (ph-deo-map.json: the DEO each city and municipality is under, simplified for the web).
+     · The office the SSOT names comes first. Checked against the SSOT on 25 Dec 2026: where it names a DEO, the
+       map says another for 28 of the 30 waterways of Camarines Sur and 31 of the 67 of NCR (2 of 30 elsewhere).
+     · A DEO may change (send output, upload photos, extend) a waterway that EITHER the SSOT or the map puts
+       under it; a line within 300 m of its area counts as in it (rivers are often the border).
+     · A waterway that neither places (no DEO named, no line on the map, or a line outside every area) stays
+       open to the offices of its region, as before.
+     · A Regional Office and an administrator are not limited. Every account still SEES every waterway of its
+       region.
+     · To correct one: type the right office in the OFFICE column of the SSOT.
+   The server lets any office of a region send for the region's waterways, as it always has. This is the page's
+   guard against sending for a neighbour's waterway by mistake; when the areas cannot be read, nobody is stopped.
+   ===================================================================== */
+const Juris = (() => {
+  'use strict';
+  const FILE = 'ph-deo-map.json?v=20261225';            // the file of the sign-in map: read once, kept by the browser
+  let areas = null, asked = null;
+  /* The file is TopoJSON: each border once, as small whole-number steps; a shape lists the borders around it
+     (a number below 0 is walked backwards). Here each DEO becomes its rings, east and north in degrees. */
+  function decode(topo) {
+    const sc = topo.transform.scale, tr = topo.transform.translate;
+    const arcs = topo.arcs.map(a => {
+      const out = new Float64Array(a.length * 2); let x = 0, y = 0;
+      for (let i = 0; i < a.length; i++) { x += a[i][0]; y += a[i][1]; out[2 * i] = x * sc[0] + tr[0]; out[2 * i + 1] = y * sc[1] + tr[1]; }
+      return out;
+    });
+    const ringOf = r => {
+      let n = 1; r.forEach(i => { n += arcs[i < 0 ? ~i : i].length / 2 - 1; });
+      const out = new Float64Array(n * 2); let k = 0;
+      r.forEach((i, at) => {
+        const a = arcs[i < 0 ? ~i : i], m = a.length / 2;
+        for (let j = at ? 1 : 0; j < m; j++) { const p = (i < 0 ? m - 1 - j : j) * 2; out[k++] = a[p]; out[k++] = a[p + 1]; }      // a border starts where the one before it ended
+      });
+      return out.subarray(0, k);
+    };
+    return topo.objects.deo.geometries.map(g => {
+      const polys = g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : [], rings = [];
+      polys.forEach(poly => poly.forEach(r => rings.push(ringOf(r))));
+      const box = [1e9, 1e9, -1e9, -1e9];
+      rings.forEach(r => { for (let i = 0; i < r.length; i += 2) { if (r[i] < box[0]) box[0] = r[i]; if (r[i] > box[2]) box[2] = r[i]; if (r[i + 1] < box[1]) box[1] = r[i + 1]; if (r[i + 1] > box[3]) box[3] = r[i + 1]; } });
+      return { id: g.id, name: (g.properties && g.properties.n) || '', abbr: (g.properties && g.properties.a) || '', rings: rings, box: box };
+    });
+  }
+  function load() {
+    if (asked) return asked;
+    if (typeof fetch !== 'function') { asked = Promise.resolve(null); return asked; }
+    asked = fetch(FILE).then(r => { if (!r.ok) throw new Error('map ' + r.status); return r.json(); })
+      .then(t => { areas = decode(t); return areas; })
+      .catch(() => { asked = null; return null; });        // (asked again the next time it is needed)
+    return asked;
+  }
+  /* inside an area: a line from the point crosses its rings an odd number of times (islands and holes alike) */
+  function inside(a, lng, lat) {
+    const b = a.box;
+    if (lng < b[0] || lng > b[2] || lat < b[1] || lat > b[3]) return false;
+    let c = false;
+    for (let k = 0; k < a.rings.length; k++) {
+      const r = a.rings[k];
+      for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+        const yi = r[i + 1], yj = r[j + 1];
+        if ((yi > lat) !== (yj > lat) && lng < (r[j] - r[i]) * (lat - yi) / (yj - yi) + r[i]) c = !c;
+      }
+    }
+    return c;
+  }
+  /* inside an area, or within km of its border */
+  function near(a, lng, lat, km) {
+    const kx = 111.32 * Math.cos(lat * Math.PI / 180), ky = 110.57, dx = km / kx, dy = km / ky, b = a.box;
+    if (lng < b[0] - dx || lng > b[2] + dx || lat < b[1] - dy || lat > b[3] + dy) return false;
+    if (inside(a, lng, lat)) return true;
+    const lim = km * km;
+    for (let k = 0; k < a.rings.length; k++) {
+      const r = a.rings[k];
+      for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+        const ax = (r[j] - lng) * kx, ay = (r[j + 1] - lat) * ky, ex = (r[i] - lng) * kx - ax, ey = (r[i + 1] - lat) * ky - ay, L = ex * ex + ey * ey;
+        let t = L ? -(ax * ex + ay * ey) / L : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const px = ax + ex * t, py = ay + ey * t;
+        if (px * px + py * py <= lim) return true;
+      }
+    }
+    return false;
+  }
+  /* the area a place is in (the one found last is tried first: the points of a line are neighbours) */
+  let last = null;
+  function at(lat, lng) {
+    if (!areas || !isFinite(lat) || !isFinite(lng)) return null;
+    if (last && inside(last, lng, lat)) return last;
+    for (let i = 0; i < areas.length; i++) if (areas[i] !== last && inside(areas[i], lng, lat)) { last = areas[i]; return last; }
+    return null;
+  }
+  /* points [[lat, lng] …] → { n, out (in no area), by: [[area id, points, area name] …] most first } */
+  function tally(pts) {
+    const count = new Map(); let out = 0, n = 0;
+    (pts || []).forEach(p => { if (!p || !isFinite(p[0]) || !isFinite(p[1])) return; n++; const a = at(+p[0], +p[1]); if (a) count.set(a, (count.get(a) || 0) + 1); else out++; });
+    return { n: n, out: out, by: Array.from(count).sort((x, y) => y[1] - x[1] || (x[0].name < y[0].name ? -1 : 1)).map(x => [x[0].id, x[1], x[0].name]) };
+  }
+  const plain = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+  /* the area of an office: by its id, else by its region and name */
+  function area(id, abbr, short) {
+    if (!areas) return null;
+    return areas.find(a => a.id === id) || (short ? areas.find(a => a.abbr === abbr && plain(a.name) === plain(short)) : null) || null;
+  }
+  function touches(a, pts, km) {
+    if (!a) return false;
+    for (let i = 0; i < (pts || []).length; i++) { const p = pts[i]; if (p && isFinite(p[0]) && isFinite(p[1]) && near(a, +p[1], +p[0], km)) return true; }
+    return false;
+  }
+  return { load: load, at: at, tally: tally, area: area, touches: touches, plain: plain, get ready() { return !!areas; }, get count() { return areas ? areas.length : 0; } };
+})();
+const JURIS_NEAR_KM = 0.3;        // a line this close to a DEO's area counts as in it
+
+/* The office a name typed in the SSOT stands for, among the offices of that region: a DEO ("MM2ND DEO",
+   "Region V / DPWH CamSur 1st DEO (1st District)", "ILIGAN CITY DEO"), or its Regional Office when the words
+   name the region only ("REGION VII"). null: no office is named, or one the list of offices does not have. */
+function officeNamed(text, abbr) {
+  const raw = String(text || '');
+  if (!raw.trim() || !abbr) return null;
+  let t = ' ' + Juris.plain(raw.replace(/\([^)]*\)/g, ' ')) + ' ';
+  t = t.replace(/ DISTRICT ENGINEERING OFFICE /g, ' DEO ').replace(/ CAMSUR /g, ' CAMARINES SUR ').replace(/ CAMNORTE /g, ' CAMARINES NORTE ')
+    .replace(/ MM ?(?=\d)/g, ' METRO MANILA ').replace(/ QC ?(?=\d)/g, ' QUEZON CITY ')
+    .replace(/ LPM /g, ' LAS PINAS MUNTINLUPA ').replace(/ MN /g, ' MALABON NAVOTAS ').replace(/ NM /g, ' NORTH MANILA ').replace(/ SM /g, ' SOUTH MANILA ');
+  const offices = ((S.boot && S.boot.offices) || []).filter(o => norm(o.abbr) === norm(abbr));
+  let best = null, len = 0;
+  offices.forEach(o => {
+    if (o.type !== 'DEO') return;
+    const key = Juris.plain(String(o.short || o.name || '').replace(/district engineering office/i, 'DEO')).replace(/ DEO$/, '');
+    if (key && key.length > len && t.includes(' ' + key + ' ')) { best = o; len = key.length; }
+  });
+  if (best) return best;
+  if (/ DEO /.test(t) || / OUTSIDE | MULTIPLE /.test(t)) return null;
+  const ro = offices.find(o => o.type === 'RO');
+  return ro && (/ REGION | REGIONAL /.test(t) || t.includes(' ' + Juris.plain(abbr) + ' ')) ? ro : null;
+}
+/* the office of an area of the map: by its id, else by its name among the DEOs (the area itself when the list has none) */
+function jurisOffice(id, name, abbr) {
+  const hit = officeById(id);
+  if (hit) return hit;
+  const want = Juris.plain(name), a = Juris.area(id);
+  return ((S.boot && S.boot.offices) || []).find(o => o.type === 'DEO' && (!a || o.abbr === a.abbr) && Juris.plain(String(o.short || o.name).replace(/district engineering office/i, 'DEO')) === want) ||
+    { id: id, short: name, name: name, type: 'DEO', abbr: (a && a.abbr) || abbr || '' };
+}
+/* the traced points of every waterway of a region, by name|site, from the lines of its map: { key: [[lat, lng] …] } */
+function jurisPoints(data) {
+  const out = {};
+  ((data && data.lines) || []).forEach(l => {
+    const k = norm(l.n) + '|' + norm(l.s), a = out[k] || (out[k] = []);
+    (l.r || []).forEach(run => (run || []).forEach(p => a.push(p)));
+  });
+  return out;
+}
+/* Where a waterway is placed. pts: its traced points [[lat, lng] …] ([] when it has no line).
+   → { named (the office the SSOT names, or null), tally, top (the DEO most of its line lies in, or null),
+       office (the one to show: the DEO named, else top, else the Regional Office named), src 'ssot' | 'map' | '' } */
+function jurisPlace(w, pts) {
+  const named = officeNamed(w.office, w.abbr);
+  const t = Juris.ready && pts && pts.length ? Juris.tally(pts) : null;
+  let top = null;
+  if (t && t.by.length) top = jurisOffice(t.by[0][0], t.by[0][2], w.abbr);
+  const office = named && named.type === 'DEO' ? named : top || named || null;
+  return { named: named, tally: t, top: top, office: office, src: !office ? '' : office === top && !(named && named.type === 'DEO') ? 'map' : 'ssot' };
+}
+/* May the account that is signed in change this waterway? → { ok, why, place, owner }
+   why: 'all' (not a DEO account) · 'ssot' / 'map' (it is under this DEO) · 'open' (nobody's on record) ·
+        'unknown' (the areas are not on hand: nobody is stopped) · 'other' (under another office: not ok) */
+function jurisMay(w, pts) {
+  const me = S.me;
+  if (!me || me.role !== 'DEO') return { ok: true, why: 'all' };
+  const pl = jurisPlace(w, pts);
+  if (pl.named && pl.named.id === me.officeId) return { ok: true, why: 'ssot', place: pl };
+  if (!Juris.ready) return { ok: true, why: 'unknown', place: pl };
+  const mine = Juris.area(me.officeId, me.abbr, me.officeShort);
+  if (!mine) return { ok: true, why: 'unknown', place: pl };        // this office has no area on the map: nothing can be told
+  const namedDeo = pl.named && pl.named.type === 'DEO' ? pl.named : null;
+  if (pts && pts.length) {
+    if (Juris.touches(mine, pts, JURIS_NEAR_KM)) return { ok: true, why: 'map', place: pl };
+    if (!namedDeo && !pl.top) return { ok: true, why: 'open', place: pl };
+  } else if (!namedDeo) return { ok: true, why: 'open', place: pl };
+  return { ok: false, why: 'other', place: pl, owner: namedDeo || pl.top };
+}
+const jurisWait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+/* The same, waiting for what it needs: the areas, and (when the waterway's own points are not given) the lines of
+   the region. A few seconds at most; when they cannot be had, nobody is stopped. */
+async function jurisCheck(w, pts) {
+  if (!S.me || S.me.role !== 'DEO') return { ok: true, why: 'all' };
+  const named = officeNamed(w.office, w.abbr);
+  if (named && named.id === S.me.officeId) return { ok: true, why: 'ssot' };
+  await jurisWait(Juris.load(), 8000);
+  if (!pts) {
+    const m = await jurisWait(regionMapData().then(x => x.data).catch(() => null), 8000);
+    if (!m) return { ok: true, why: 'unknown' };
+    pts = jurisPoints(m)[norm(w.name) + '|' + norm(w.site)] || [];
+  }
+  return jurisMay(w, pts);
+}
+/* Every waterway of a region placed, once the areas and the region's lines are on hand:
+   { key: { ok, why, place, owner } }; null when they cannot be had. Kept while the same figures and lines are in use. */
+const JU = { d: null, m: null, out: null, me: '' };
+async function jurisTable(d) {
+  const got = await Promise.all([jurisWait(Juris.load(), 12000), jurisWait(regionMapData().then(x => x.data).catch(() => null), 12000)]);
+  const m = got[1];
+  if (!got[0] || !m || !d || !d.waterways) return null;
+  const who = S.me ? S.me.role + ':' + (S.me.officeId || '') : '';
+  if (JU.d === d && JU.m === m && JU.me === who && JU.out) return JU.out;
+  const pts = jurisPoints(m), out = {};
+  d.waterways.forEach(w => {
+    const k = norm(w.name) + '|' + norm(w.site), r = jurisMay(w, pts[k] || []);
+    if (!r.place) r.place = jurisPlace(w, pts[k] || []);
+    out[k] = r;
+  });
+  JU.d = d; JU.m = m; JU.me = who; JU.out = out;
+  return out;
+}
+function jurisKey(w) { return norm(w.name) + '|' + norm(w.site); }
+/* a waterway's points as the server sends them ([row, lat, lng, …]) → [[lat, lng] …] */
+function jurisPts(points) { return (points || []).map(p => [p[1], p[2]]); }
+/* the small label: the shape of the DEO's area, its name, and "by location" when the map placed it */
+function deoChip(pl, tip) {
+  const o = pl && pl.office;
+  if (!o) return '';
+  const code = officeShape(o), mine = !!S.me && S.me.officeId === o.id;
+  return '<span class="deo-chip' + (mine ? ' mine' : '') + '" title="' + esc(tip || '') + '"><span class="deo-ic">' +
+    (code ? '<svg viewBox="-3 -3 70 70" aria-hidden="true"><path d="' + shapePath(code) + '"/></svg>' : ic('building')) + '</span>' +
+    '<b>' + esc(o.short || o.name) + '</b>' + (pl.src === 'map' ? '<small>by location</small>' : '') + '</span>';
+}
+function jurisTip(pl, w) {
+  if (!pl || !pl.office) return '';
+  const t = pl.tally, name = o => (o && (o.short || o.name)) || '', parts = [];
+  if (pl.src === 'ssot') parts.push('The office the SSOT names for this waterway' + (w && w.office ? ' (“' + w.office + '”)' : '') + '.');
+  else parts.push('The SSOT names no DEO for this waterway. Its traced line lies in the area of ' + name(pl.office) + (t && t.n ? ' (' + t.by[0][1] + ' of its ' + t.n + ' mapped points)' : '') + '.');
+  if (pl.src === 'ssot' && pl.top && pl.top.id !== pl.office.id) parts.push('On the map its line lies in the area of ' + name(pl.top) + '.');
+  const also = t ? t.by.slice(1).map(x => jurisOffice(x[0], x[2])).filter(o => o.id !== pl.office.id).map(name) : [];
+  if (also.length) parts.push('Part of it also lies in: ' + also.join(', ') + '.');
+  return parts.join(' ');
+}
+/* A form was opened for a waterway. A DEO that may not change it is shown why, and where it can go instead.
+   → true when the form must not be drawn. */
+async function jurisStop(el, w, points, doing) {
+  if (!S.me || S.me.role !== 'DEO') return false;
+  const slow = setTimeout(() => { if (!el.childElementCount) el.innerHTML = '<div class="card"><div class="skel" style="height:300px"></div></div>'; }, 160);
+  let r;
+  try { r = await jurisCheck(w, jurisPts(points)); } finally { clearTimeout(slow); }
+  if (r.ok) { if ($('.skel', el)) el.innerHTML = ''; return false; }
+  if (!document.body.contains(el)) return true;
+  const who = (r.owner && (r.owner.short || r.owner.name)) || 'another office';
+  el.innerHTML = '<button class="back" onclick="history.back()">' + ic('back') + ' Back</button>' +
+    '<div class="card juris-stop"><div class="card-head">' + tile('eye', 'navy') + '<div class="grow"><div class="h3">View <em>only</em></div>' +
+    '<div class="small muted">' + esc(w.name) + ' · ' + esc(w.site) + '</div></div></div>' +
+    '<p>This waterway is under <b>' + esc(who) + '</b>' + (r.place && r.place.src === 'map' ? ' (its traced line lies in that office\'s area)' : r.place && r.place.src === 'ssot' ? ' (the office the SSOT names for it)' : '') +
+    '. <b>' + esc(S.me.officeShort || S.me.office || 'Your office') + '</b> can see its figures, map and photos, but cannot ' + esc(doing) + ' it.</p>' +
+    '<p class="small muted">Who can: ' + esc(who) + ', the Regional Office and the OKB Secretariat. If this waterway is your office\'s, ask the OKB Secretariat to name your office for it in the SSOT (the OFFICE column); the portal follows it.</p>' +
+    '<div class="row wrap"><a class="btn primary" href="#/waterway/' + encodePath(w.name, w.site) + '">' + ic('waves') + 'Open the waterway</a>' +
+    '<a class="btn ghost" href="#/waterways">' + ic('search') + 'All waterways</a></div></div>';
+  setStatus('View only: this waterway is under ' + who + '.', []);
+  return true;
+}
+
 /* Searchable list to pick a waterway of the region; calls onPick(w). */
 async function waterwayPicker(el, o) {
   if (!savedRegion()) el.innerHTML = '<div class="card"><div class="skel" style="height:220px"></div></div>';
@@ -3995,6 +4315,9 @@ async function waterwayPicker(el, o) {
     '<p>' + esc(o.sub || '') + '</p></div></div>' +
     '<div class="filters"><div class="input-wrap">' + ic('search') + '<input class="input" id="wpSearch" placeholder="Search ' + list.length + ' waterways and drainages"></div></div>' +
     '<div class="list" id="wpList"></div>';
+  /* a DEO: the waterways under it come first, the ones under other offices are marked (25 Dec 2026: see Juris) */
+  let JT = null;
+  const deoMe = !!S.me && S.me.role === 'DEO';
   const draw = () => {
     const q = norm($('#wpSearch', el).value);
     const found = list.filter(w => !q || norm(w.name).includes(q) || norm(w.site).includes(q));
@@ -4005,20 +4328,37 @@ async function waterwayPicker(el, o) {
       waterwayGrid(box, found, d.abbr === 'ALL', o.onPick, false);
       return;
     }
-    const items = found.slice(0, 120);
-    box.className = 'list';
-    box.innerHTML = items.length ? items.map(w =>
-      '<div class="ww" data-i="' + list.indexOf(w) + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '') +
+    const row = (w, lock) =>
+      '<div class="ww' + (lock ? ' ww-lock' : '') + '" data-i="' + list.indexOf(w) + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '') +
       '<div style="min-width:0"><div class="t">' + esc(w.name) + '</div><div class="meta"><span>' + esc(w.site) + '</span>' +
       (d.abbr === 'ALL' ? '<span class="pill navy">' + esc(w.abbr) + '</span>' : '') +
-      '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + pendingPill(w.name) + '</div></div>' +
-      '<span class="btn ghost sm icon">' + ic('chev') + '</span></div>').join('') +
-      (found.length > items.length ? '<div class="empty small">Showing the first ' + items.length + '. Type a name to find the rest.</div>' : '')
+      '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + pendingPill(w.name) +
+      (lock ? '<span class="ww-deo" title="Your office can view this waterway; it cannot send for it">' + ic('eye') + 'View only · ' + esc(lock) + '</span>' : '') + '</div></div>' +
+      '<span class="btn ghost sm icon">' + ic('chev') + '</span></div>';
+    box.className = 'list';
+    let html = '', shown = 0;
+    if (deoMe && JT) {
+      const of = w => JT[jurisKey(w)] || { ok: true, why: 'unknown' };
+      const mine = found.filter(w => { const r = of(w); return r.ok && r.why !== 'open'; }), open = found.filter(w => of(w).ok && of(w).why === 'open'), others = found.filter(w => !of(w).ok);
+      const sec = (label, items, lockOf) => {
+        if (!items.length) return;
+        const part = items.slice(0, Math.max(0, 120 - shown)); shown += part.length;
+        html += '<div class="wp-sec">' + label + '<i>' + items.length + '</i></div>' + part.map(w => row(w, lockOf ? lockOf(w) : '')).join('');
+      };
+      sec('Under ' + esc(S.me.officeShort || 'your office'), mine);
+      sec('No office on record · open to the offices of the region', open);
+      sec('Under other offices · view only', others, w => { const r = of(w); return (r.owner && (r.owner.short || r.owner.name)) || 'another office'; });
+    } else {
+      const items = found.slice(0, 120); shown = items.length;
+      html = items.map(w => row(w, '')).join('');
+    }
+    box.innerHTML = found.length ? html + (found.length > shown ? '<div class="empty small">Showing the first ' + shown + '. Type a name to find the rest.</div>' : '')
       : '<div class="empty">' + tile('search', 'soft', 'lg') + 'No waterway matches your search.</div>';
-    $$('.ww', box).forEach(row => { row.onclick = () => o.onPick(list[+row.dataset.i]); });
+    $$('.ww', box).forEach(r => { r.onclick = () => o.onPick(list[+r.dataset.i]); });
   };
   $('#wpSearch', el).oninput = debounce(draw, 140);
   draw();
+  if (deoMe) jurisTable(d).then(t => { if (t && document.body.contains(el) && $('#wpList', el)) { JT = t; draw(); } }).catch(() => {});
 }
 
 /* Output & Sketch, before a waterway is chosen: the map of the waterways, with a
@@ -5009,8 +5349,9 @@ async function ahFill(mode, alive) {
     if (isSecretariat()) top(ahPre('adminUsers', {}, 10));
   } else if (!viewer && S.me.abbr) top(ahPre('places', { abbr: S.me.abbr }, 15));
   if (mode === 'lists' || saveData()) return;
-  /* 2 · Daily photos: today's page when it is not on hand, then the other days of its date row */
-  if (all) {
+  /* 2 · Daily photos: today's page when it is not on hand, then the other days of its date row
+     (an office too, since server 1.8.0: the photos of its own region) */
+  if (dailyOpen()) {
     const t = S.cache['daily:'];
     if (t) ahDays(t).forEach(top);
     else top(Object.assign(ahDay('', 60), { after: d => ahDays(d).forEach(j => { j.top = true; ahAdd(j); }) }));
@@ -5862,10 +6203,15 @@ function refreshBoot(force) {
   if (S.bootBusy || (!force && Date.now() - (S.bootAt || 0) < 20000)) return Promise.resolve();
   S.bootBusy = true;
   return api('bootstrap').then(b => {
-    const was = codesOff();
+    const was = codesOff(), hadDaily = !!(S.token && S.me) && dailyOpen();
     S.boot = b;
     S.bootAt = Date.now();
     savedPut('boot', b);
+    /* the portal opened from the settings kept on this device, and the server has since been given a page more
+       (Daily photos for offices, server 1.8.0): the menu is drawn again with it */
+    if (S.token && S.me && !$('#app').hidden && dailyOpen() !== hadDaily) {
+      try { renderShell(); setActiveNav(currentRoute().name); } catch (e) { /* the menu as it was */ }
+    }
     /* the version under the card follows the server (the kept copy may be older) */
     const ver = document.getElementById('gateVer');
     if (ver) ver.textContent = gateVersion(b);
@@ -10426,6 +10772,19 @@ async function memoSamplePng(scale) {
 function isAdmin() { return !!S.me && S.me.role === 'ADMIN'; }
 function isViewer() { return !!S.me && S.me.role === 'VIEW'; }
 function seesAll() { return isAdmin() || isViewer(); }
+/* Is the server at least this version? (It says its version with its settings, when the portal opens.) */
+function serverAtLeast(v) {
+  const said = String((S.boot && S.boot.app && S.boot.app.version) || '');
+  if (!/^\d+(\.\d+)*$/.test(said)) return false;
+  const now = said.split('.').map(Number), want = String(v).split('.').map(Number);
+  for (let i = 0; i < Math.max(now.length, want.length); i++) { const a = now[i] || 0, b = want[i] || 0; if (a !== b) return a > b; }
+  return true;
+}
+/* Daily photos (with its PDF report and its ZIP): the accounts that see every region, and since server 1.8.0 every
+   Regional Office and DEO too. An office is sent the photos of its own region only (25 Dec 2026). */
+function dailyOpen() { return seesAll() || (!!S.me && serverAtLeast('1.8.0')); }
+/* the one region an office's Daily photos are of ('' for an account that sees every region) */
+function dailyOwn() { return seesAll() ? '' : ((S.me && S.me.abbr) || ''); }
 function isSecretariat() {
   if (!isAdmin() || S.me.accountId || S.me.username) return false;
   /* an older server does not say; then the Secretariat is known by its office */
@@ -10462,6 +10821,9 @@ function navItems() {
     items.push({ id: WR_PAGE, label: 'Registration', tip: 'Registration: waterway requests to approve or reject', icon: 'approve', admin: true });
     items.push({ id: 'targets', label: 'Targets', icon: 'target', admin: true });
     items.push({ id: 'admin', label: 'Admin console', icon: 'shield', admin: true });
+  } else if (dailyOpen()) {
+    /* a Regional Office or a DEO: the Daily photos of its region, after Home (25 Dec 2026) */
+    items.splice(1, 0, { id: 'daily', label: 'Daily photos', icon: 'image', tip: 'Daily photos: what was taken each day in your region, with the PDF photo report' });
   }
   items.push({ id: 'account', label: 'Account', icon: 'user' });
   return items;
@@ -10525,6 +10887,7 @@ function enterApp(fresh, keepGate) {
     const land = landPath();
     if (at === land) route(); else location.hash = land;
   } else route();
+  if (S.me && (S.me.role === 'DEO' || S.me.role === 'RO')) setTimeout(() => { try { Juris.load(); } catch (e) { /* asked for when needed */ } }, 2600);
   api('me').then(me => {
     const before = JSON.stringify(S.me);
     S.me = Object.assign({}, S.me, me);
@@ -10749,6 +11112,11 @@ ROUTES.home = async el => {
     '<div class="page-head"><div class="grow"><div class="label">' + greeting() + ', ' + esc(me.officeShort) + '</div>' +
     '<h1 class="h1">' + (d.abbr === 'ALL' ? 'Nationwide <em>accomplishments</em>' : esc(regionShort(d.abbr)) + ' <em>dashboard</em>') + '</h1>' +
     '<p>' + (d.abbr === 'ALL' ? 'All regions · ' : esc(d.regionName) + ' · ') + 'OKB data as of ' + esc(d.asOf) + '</p></div></div>' +
+    /* the search bar (25 Dec 2026): a name, a site or an office → the waterways that match, a click opens one */
+    '<div class="hs" id="homeFind"><div class="input-wrap">' + ic('search') +
+    '<input class="input" id="hsQ" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hsSug" aria-autocomplete="list" ' +
+    'aria-label="Search the waterways and drainages" placeholder="Search ' + fmtNum(d.waterways.length, 0) + ' waterways and drainages: name, site or office">' +
+    '<kbd class="hs-key" aria-hidden="true">/</kbd></div><div class="op-sug hs-sug" id="hsSug" role="listbox" hidden></div></div>' +
     '<div class="kpis stagger">' +
       kpiCard('navy', 'waves', 'Waterways', t.waterways, 0, '', (t.drainages ? fmtNum(t.drainages, 0) + ' drainages · ' : '') + fmtNum(t.sites, 0) + ' OKB sites') +
       kpiCard('', 'target', 'Target volume', t.planned, 0, 'm³', 'Planned by the offices') +
@@ -10781,6 +11149,7 @@ ROUTES.home = async el => {
     (d.byRegion && !nation ? '<div class="card mt-16"><div class="card-head">' + tile('globe', '', 'sm') + '<div class="grow"><div class="h3">This <em>region</em></div></div></div><div id="homeRegions"></div></div>' : '');
   countUp(el);
   animateBars(el);
+  homeSearch(el, d);
   $$('.prog[data-w]', el).forEach(p => { p.onclick = () => go('/waterway/' + encodePath(p.dataset.w, p.dataset.s)); });
   if (d.byRegion) mountRegionGrid($('#homeRegions', el), d.byRegion, nation);
   if (ro) drawOffices($('#officesCard', el), d.offices, d.abbr);
@@ -10803,6 +11172,84 @@ ROUTES.home = async el => {
     if (first.fresh) first.fresh.then(x => { if (x) drawUnmapped(um, d, x); }).catch(() => {});
   }).catch(() => { if (um) um.remove(); });
 };
+
+/* The search bar of Home. Every word typed must be found in the waterway's name, its site, or its office (the DEO
+   it is under, once that is known: see Juris). A name that starts with what was typed comes first. */
+function homeSearch(el, d) {
+  const q = $('#hsQ', el), sug = $('#hsSug', el);
+  if (!q || !sug) return;
+  const list = d.waterways;
+  let JT = null, found = [], total = 0, at = -1;
+  const officeOf = w => { const r = JT && JT[jurisKey(w)]; const o = r && r.place ? r.place.office : null; return o ? (o.short || o.name) : ''; };
+  const mark = (text, words) => {
+    let out = esc(text);
+    words.forEach(wd => { if (wd) out = out.replace(new RegExp('(' + wd.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); });
+    return out;
+  };
+  const open = w => go('/waterway/' + encodePath(w.name, w.site));
+  const all = () => { WF.q = q.value.trim(); WF.type = ''; WF.status = ''; WF.site = ''; WF.deo = ''; go('/waterways'); };
+  const close = () => { sug.hidden = true; q.setAttribute('aria-expanded', 'false'); };
+  const paint = () => {
+    $$('.op-opt', sug).forEach(b => b.classList.toggle('on', +b.dataset.i === at));
+    const a = $('.hs-all', sug); if (a) a.classList.toggle('on', at === found.length);
+  };
+  const show = () => {
+    const raw = q.value.trim(), words = norm(raw).split(' ').filter(Boolean), shown = raw.split(/\s+/).filter(x => x.length > 1);
+    if (!words.length) { found = []; total = 0; at = -1; close(); return; }
+    const hay = w => norm(w.name) + ' | ' + norm(w.site) + ' | ' + norm(officeOf(w)) + ' | ' + norm(w.office);
+    const t = norm(raw);
+    const score = w => { const n = norm(w.name), si = norm(w.site); return n.indexOf(t) === 0 ? 0 : n.includes(t) ? 1 : si.indexOf(t) === 0 ? 2 : si.includes(t) ? 3 : 4; };
+    const hits = list.filter(w => { const h = hay(w); return words.every(x => h.includes(x)); }).sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name, 'en', { numeric: true }));
+    total = hits.length; found = hits.slice(0, 8); at = found.length ? 0 : -1;
+    sug.innerHTML = found.length ? found.map((w, i) => {
+      const off = officeOf(w);
+      return '<button type="button" role="option" class="op-opt' + (i === at ? ' on' : '') + '" data-i="' + i + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '', 'sm') +
+        '<span class="op-t"><b>' + mark(titleCase(w.name), shown) + '</b><small>' + mark(w.site, shown) + (off ? ' · ' + mark(off, shown) : '') + (d.abbr === 'ALL' && w.abbr ? ' · ' + esc(regionShort(w.abbr)) : '') + '</small></span>' +
+        '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span><span class="hs-pct">' + (w.percent === null || w.percent === undefined ? '' : fmtPct(w.percent)) + '</span></button>';
+    }).join('') + '<button type="button" class="hs-all" data-all="1">' + ic('search') + (total > found.length ? 'See all ' + fmtNum(total, 0) + ' in Waterways' : 'Open these in Waterways') + '</button>'
+      : '<div class="op-none">No waterway matches “' + esc(raw) + '”.</div>';
+    sug.hidden = false;
+    q.setAttribute('aria-expanded', 'true');
+    $$('.op-opt', sug).forEach(b => {
+      b.onmousedown = e => e.preventDefault();               // the box keeps the cursor
+      b.onclick = () => open(found[+b.dataset.i]);
+      b.onmouseenter = () => { at = +b.dataset.i; paint(); };
+    });
+    const a = $('.hs-all', sug);
+    if (a) { a.onmousedown = e => e.preventDefault(); a.onclick = all; a.onmouseenter = () => { at = found.length; paint(); }; }
+  };
+  q.addEventListener('input', debounce(show, 90));
+  q.addEventListener('focus', () => { if (q.value.trim()) show(); });
+  q.addEventListener('blur', () => setTimeout(close, 130));
+  q.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (sug.hidden || !found.length) return;
+      e.preventDefault();
+      const n = found.length + 1;                             // the waterways, then "See all"
+      at = (at + (e.key === 'ArrowDown' ? 1 : -1) + n) % n;
+      paint();
+      const b = $('.op-opt.on, .hs-all.on', sug); if (b) b.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      if (!q.value.trim()) return;
+      e.preventDefault();
+      if (at >= 0 && at < found.length) open(found[at]); else all();
+    } else if (e.key === 'Escape') {
+      if (q.value) { q.value = ''; close(); e.stopPropagation(); } else q.blur();
+    }
+  });
+  /* "/" anywhere on the page puts the cursor in the bar (not while something is being typed elsewhere) */
+  const slash = e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || MODALS.length) return;
+    const a = document.activeElement;
+    if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+    if (!document.body.contains(q)) return;
+    e.preventDefault(); q.focus(); q.select();
+  };
+  document.addEventListener('keydown', slash);
+  onCleanup(() => document.removeEventListener('keydown', slash));
+  /* the office of each waterway arrives a moment later; what is shown is drawn again with it */
+  jurisTable(d).then(t => { if (t && document.body.contains(q)) { JT = t; if (!sug.hidden) show(); } }).catch(() => {});
+}
 
 /* ---------------- UNMAPPED WATERWAYS ----------------
    A waterway in the OKB list with no traced line on the map: it cannot be sketched,
@@ -11011,7 +11458,7 @@ function activityList(list) {
 }
 
 /* ---------------- WATERWAYS ---------------- */
-const WF = { q: '', type: '', status: '', site: '' };
+const WF = { q: '', type: '', status: '', site: '', deo: '' };      // deo: an office id, '-' (no office on record) or '' (all)
 /* The name of a region is a link to the Waterways tab on that region: above the name of a site on its
    page, and above the name of a waterway on its page (regionLink). The address is #/waterways/<region>.
    The tab then shows that region with no filter left on from before, and the address is set back to
@@ -11036,7 +11483,7 @@ ROUTES.waterways = async (el, args) => {
     const to = seesAll() && norm(asked) === 'ALL' ? 'ALL' : regionOpens(asked);
     if (to) {
       if (seesAll() && (S.regionAbbr || 'ALL') !== to) { S.regionAbbr = to; S.region = null; }
-      WF.q = ''; WF.type = ''; WF.status = ''; WF.site = '';
+      WF.q = ''; WF.type = ''; WF.status = ''; WF.site = ''; WF.deo = '';
     }
     try { history.replaceState(null, '', location.pathname + location.search + '#/waterways'); WF_ASKED = ''; }
     catch (e) { WF_ASKED = location.hash; }
@@ -11053,7 +11500,8 @@ ROUTES.waterways = async (el, args) => {
     '<button class="btn ghost" id="wfPdf" type="button" title="The accomplishments of the waterways shown below, as a PDF">' + ic('download') + '<span>PDF</span></button>' +
     (isViewer() ? '' : '<a class="btn accent" href="#/register">' + ic('plus') + 'Register a waterway</a>') + '</div></div>' +
     '<div class="filters"><div class="input-wrap">' + ic('search') + '<input class="input" id="wfQ" placeholder="Search name or site" value="' + esc(WF.q) + '"></div>' +
-    '<select class="input" id="wfSite" style="width:auto;min-width:180px"><option value="">All sites</option>' + sites.map(s => '<option' + (s === WF.site ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></div>' +
+    '<select class="input" id="wfSite" style="width:auto;min-width:180px"><option value="">All sites</option>' + sites.map(s => '<option' + (s === WF.site ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select>' +
+    '<select class="input" id="wfDeo" style="width:auto;min-width:190px;max-width:100%" aria-label="Office the waterways are under" hidden><option value="">All offices</option></select></div>' +
     '<div class="filters"><div class="chips" id="wfType">' + [['', 'All'], ['Waterway', 'Waterways'], ['Drainage', 'Drainages']].map(x =>
       '<button class="chip' + (WF.type === x[0] ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
     '<div class="chips" id="wfStatus">' + [['', 'Any status'], ['ONGOING', 'Ongoing'], ['COMPLETED', 'Completed'], ['NOT YET STARTED', 'Not started'], ['NO TARGET', 'No target']].map(x =>
@@ -11068,10 +11516,15 @@ ROUTES.waterways = async (el, args) => {
   const open = w => go('/waterway/' + encodePath(w.name, w.site));
   const WM = waterwaysMap(el, d, open);
   let shownNow = [];
+  /* which office each waterway is under (25 Dec 2026: see Juris), once the areas and the lines are on hand */
+  let JT = null;
+  const officeOf = w => { const r = JT && JT[jurisKey(w)]; return r && r.place ? r.place.office : null; };
+  const underDeo = w => !WF.deo || !JT || (WF.deo === '-' ? !officeOf(w) : (officeOf(w) || {}).id === WF.deo);
+  const deoTag = w => { const o = officeOf(w), r = JT && JT[jurisKey(w)]; return o ? '<span class="ww-deo" title="' + esc(jurisTip(r.place, w)) + '">' + ic('building') + esc(o.short || o.name) + '</span>' : ''; };
   const draw = () => {
     const q = norm(WF.q);
-    const items = d.waterways.filter(w => (!q || norm(w.name).includes(q) || norm(w.site).includes(q)) &&
-      (!WF.type || w.type === WF.type) && (!WF.status || w.status === WF.status) && (!WF.site || w.site === WF.site))
+    const items = d.waterways.filter(w => (!q || norm(w.name).includes(q) || norm(w.site).includes(q) || (JT && officeOf(w) && norm(officeOf(w).short || officeOf(w).name).includes(q))) &&
+      (!WF.type || w.type === WF.type) && (!WF.status || w.status === WF.status) && (!WF.site || w.site === WF.site) && underDeo(w))
       .sort((a, b) => (b.percent === null ? -1 : b.percent) - (a.percent === null ? -1 : a.percent) || a.name.localeCompare(b.name));
     shownNow = items;
     const box = $('#wfList', el);
@@ -11090,7 +11543,7 @@ ROUTES.waterways = async (el, args) => {
       '<div class="ww" data-w="' + esc(w.name) + '" data-s="' + esc(w.site) + '" data-k="' + esc(norm(w.name) + '|' + norm(w.site)) + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '') +
       '<div style="min-width:0"><div class="t">' + esc(titleCase(w.name)) + '</div><div class="meta"><span>' + esc(w.site) + '</span>' +
       (d.abbr === 'ALL' ? '<span class="pill navy">' + esc(w.abbr) + '</span>' : '') +
-      '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + pendingPill(w.name) +
+      '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + pendingPill(w.name) + deoTag(w) +
       (w.photos ? '<span>' + ic('camera') + ' ' + w.photos + '</span>' : '') + (w.lastUpdate ? '<span>Updated ' + esc(dateLabel(w.lastUpdate)) + '</span>' : '') + '</div>' +
       '<div class="bar thin ' + barClass(w.percent) + '"><i data-w="' + Math.min(100, w.percent || 0) + '"></i></div></div>' +
       '<div class="pct">' + fmtPct(w.percent) + '<small>' + (w.planned ? fmtNum(w.accomplished, 0) + ' / ' + fmtNum(w.planned, 0) + ' m³' : (w.accomplished ? fmtNum(w.accomplished, 0) + ' m³' : 'no target')) + '</small></div></div>').join('') +
@@ -11108,7 +11561,39 @@ ROUTES.waterways = async (el, args) => {
   $$('#wfStatus .chip', el).forEach(c => { c.onclick = () => { WF.status = c.dataset.v; $$('#wfStatus .chip', el).forEach(x => x.classList.toggle('on', x === c)); draw(); }; });
   $('#wfCsv', el).onclick = () => accCsv(d, shownNow);
   $('#wfPdf', el).onclick = () => accPdf(d, shownNow, $('#wfPdf', el));
+  $('#wfDeo', el).onchange = e => { WF.deo = e.target.value; draw(); };
   draw();
+  /* The offices arrive a moment after the list (the areas and the lines are read behind it). The rows on screen
+     are given their office where they stand, so nothing is drawn twice; the list of offices fills in. */
+  jurisTable(d).then(t => {
+    const sel = $('#wfDeo', el);
+    if (!t || !sel || !document.body.contains(el)) return;
+    JT = t;
+    const count = {}; let none = 0;
+    d.waterways.forEach(w => { const o = officeOf(w); if (o) (count[o.id] = count[o.id] || { o: o, n: 0 }).n++; else none++; });
+    const rows = Object.keys(count).map(k => count[k]).sort((a, b) => (a.o.type === 'RO' ? 1 : 0) - (b.o.type === 'RO' ? 1 : 0) || String(a.o.short || a.o.name).localeCompare(String(b.o.short || b.o.name), 'en', { numeric: true }));
+    const mine = S.me && S.me.role === 'DEO' ? count[S.me.officeId] : null;
+    if (WF.deo && WF.deo !== '-' && !count[WF.deo]) WF.deo = '';
+    sel.innerHTML = '<option value="">All offices</option>' +
+      (mine ? '<option value="' + esc(mine.o.id) + '">Under my office (' + mine.n + ')</option>' : '') +
+      rows.filter(x => x !== mine).map(x => '<option value="' + esc(x.o.id) + '">' + esc(x.o.short || x.o.name) + ' (' + x.n + ')</option>').join('') +
+      (none ? '<option value="-">No office on record (' + none + ')</option>' : '');
+    sel.value = WF.deo;
+    sel.hidden = false;
+    if (WF.deo) { draw(); return; }
+    if (isSimple()) return;
+    $$('#wfList .ww[data-w]', el).forEach(r => {
+      if ($('.ww-deo', r)) return;
+      const w = d.waterways.find(x => x.name === r.dataset.w && x.site === r.dataset.s), tag = w ? deoTag(w) : '';
+      if (!tag) return;
+      const meta = $('.meta', r);
+      if (!meta) return;
+      const holder = document.createElement('span'); holder.innerHTML = tag;
+      const node = holder.firstChild; node.classList.add('in');
+      const pills = $$('.pill', meta), last = pills[pills.length - 1];          // after the status (and "waiting to send"), before the photos and the date
+      meta.insertBefore(node, last ? last.nextSibling : null);
+    });
+  }).catch(() => {});
 };
 
 /* The map beside the list of waterways: every waterway of the region as a line in the colour of its
@@ -11544,11 +12029,11 @@ ROUTES.waterway = async (el, args) => {
     '<button class="back" onclick="history.back()">' + ic('back') + ' Back</button>' +
     '<div class="page-head"><div class="grow"><div class="label">' + (w.site ? '<a class="label-link" href="#/sites/' + encodePath(w.abbr, w.site) + '" title="Open this site: its waterways and their photos">' + esc(w.site) + '</a>' : '') + ' · ' + regionLink(w.abbr, w.region) + '</div>' +
     '<h1 class="h1">' + esc(w.name) + '</h1><p><span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span> ' +
-    '<span class="pill navy">' + esc(w.type) + '</span>' + (w.office ? ' <span class="small muted">SSOT office: ' + esc(w.office) + '</span>' : '') + '</p></div>' +
+    '<span class="pill navy">' + esc(w.type) + '</span> <span class="w-deo" id="wDeo" hidden></span>' + '</p></div>' +
     '<div class="row wrap">' + (admin ? '<button class="btn primary" id="wTarget">' + ic('target') + (w.target === null ? 'Enter target' : 'Change target') + '</button>' : '') +
-    (viewer ? '' : '<a class="btn accent" href="#/output/' + encodePath(w.name, w.site) + '">' + ic('brush') + 'Submit output</a>' +
+    (viewer ? '' : '<span class="w-acts' + (S.me.role === 'DEO' && !Juris.ready ? ' wait' : '') + '" id="wActs"><a class="btn accent" href="#/output/' + encodePath(w.name, w.site) + '">' + ic('brush') + 'Submit output</a>' +
     '<a class="btn ghost" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('camera') + 'Photos</a>' +
-    '<a class="btn ghost" href="#/register/extend/' + encodePath(w.name, w.site) + '">' + ic('route') + 'Extend</a>') + '</div></div>' +
+    '<a class="btn ghost" href="#/register/extend/' + encodePath(w.name, w.site) + '">' + ic('route') + 'Extend</a></span>') + '</div></div>' +
     pendingNote(w.name) +
     rhStrip(d.registration) +
     '<div class="stat-row stagger" style="margin-bottom:16px">' +
@@ -11566,7 +12051,7 @@ ROUTES.waterway = async (el, args) => {
       '<button class="btn ghost sm dp-dates-btn" id="dpDateBtn" type="button">' + ic('calendar') + '<span>Dates</span></button>' +
       '<button class="btn ghost sm" id="dpLayBtn" type="button" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
       '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + dpSizeNow() + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' : '') +
-      (viewer ? '' : '<a class="btn ghost sm" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a>') + '</div></div>' +
+      (viewer ? '' : '<a class="btn ghost sm" id="wUp" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a>') + '</div></div>' +
     '<div class="dp ww-dp" id="wPhotos"></div></div></div>' +
     '<aside class="ww-side"><div class="card ww-map-card"><div class="card-head">' + tile('layers', 'soft', 'sm') + '<div class="grow"><div class="h3">Cleaned <em>stretches</em></div>' +
     '<div class="small muted say-line" id="wMapSay">' + fmtNum(segPct, 1) + '% of ' + fmtNum(st.segmentsTotal, 0) + ' stretches cleaned · ' + fmtNum(st.pointsTotal, 0) + ' mapped points</div></div></div>' +
@@ -11579,6 +12064,24 @@ ROUTES.waterway = async (el, args) => {
   const wBox = $('#wPhotos', el), wList = d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p));
   /* the registration history: the strip under the head opens the window */
   $$('#wHist', el).forEach(b => { b.onclick = () => rhOpen(w, d.registration); });
+  /* Which DEO it is under, for every account (25 Dec 2026). And a DEO that may not change it: the three buttons
+     give way to "View only". The areas are read once; when they cannot be had the page stays as it is. */
+  (async () => {
+    const pts = jurisPts(d.points), acts = $('#wActs', el), chip = $('#wDeo', el);
+    await jurisWait(Juris.load(), 8000);
+    if (!document.body.contains(el)) return;
+    const pl = jurisPlace(w, pts);
+    if (chip && pl.office) { chip.innerHTML = deoChip(pl, jurisTip(pl, w)); chip.hidden = false; chip.classList.add('in'); }
+    else if (chip && w.office) { chip.innerHTML = '<span class="small muted">SSOT office: ' + esc(w.office) + '</span>'; chip.hidden = false; }
+    if (!acts) return;
+    const may = jurisMay(w, pts);
+    acts.classList.remove('wait');
+    if (may.ok) return;
+    const who = (may.owner && (may.owner.short || may.owner.name)) || 'another office';
+    acts.innerHTML = '<span class="view-only" title="' + esc((S.me.officeShort || 'Your office') + ' can see this waterway, but cannot send output, upload photos or extend it. Who can: ' + who + ', the Regional Office and the OKB Secretariat.') + '">' +
+      ic('eye') + '<span>View only · under ' + esc(who) + '</span></span>';
+    const up = $('#wUp', el); if (up) up.remove();
+  })();
   waterwayPhotos(wBox, wList, reload);
   if (d.photos.length) {
     $('#dpLayBtn', el).onclick = () => dpLayoutNext();
@@ -11854,6 +12357,7 @@ ROUTES.output = async (el, args) => {
      what it holds when the output is sent, so nothing is saved over newer work.) */
   let d;
   try { d = await getWaterway(name, site, false, { page: true, keep: true }); } finally { clearTimeout(ph); }
+  if (await jurisStop(el, d.waterway, d.points, 'send output for')) return;      // a DEO, and the waterway is under another office
   wwRecheck(name, site, d, 'This waterway has newer data · show it');
   const w = d.waterway;
   /* marks and volumes still waiting in the outbox are shown as already made */
@@ -12299,6 +12803,7 @@ ROUTES.photos = async (el, args) => {
   el.innerHTML = '';
   let d;
   try { d = await getWaterway(name, site, false, { page: true }); } finally { clearTimeout(ph); }
+  if (await jurisStop(el, d.waterway, d.points, 'upload photos to')) return;      // a DEO, and the waterway is under another office
   const w = d.waterway;
   const line = pointsFromServer(d.points);
   const P = { items: [], seq: 0 };
@@ -12925,6 +13430,13 @@ ROUTES.register = async (el, args) => {
         keepDraft();
         try {
           const det = await getWaterway(w.name, w.site);
+          /* a DEO, and the waterway is under another office: it is not taken as the one to extend */
+          const may = await jurisCheck(w, jurisPts(det.points));
+          if (!may.ok) {
+            toast(w.name + ' is under ' + ((may.owner && (may.owner.short || may.owner.name)) || 'another office') + '. ' + (S.me.officeShort || 'Your office') + ' can view it, but cannot extend it.', 'bad', 9000);
+            T.parent = null; T.parentPts = []; e.target.value = ''; drawMap();
+            return;
+          }
           T.parentPts = pointsFromServer(det.points);
           T.parentGap = det.stats.gapThreshold;
           drawMap(!T.segs.some(seg => seg.length));
@@ -17077,7 +17589,7 @@ function dpTodayCheck(el, t) {
 }
 
 ROUTES.daily = async (el, args) => {
-  if (!seesAll()) { go('/home'); return; }
+  if (!dailyOpen()) { go('/home'); return; }
   const named = /^\d{4}-\d{2}-\d{2}$/.test(args[0] || '') ? args[0] : '';
   const mine = () => document.body.contains(el);
   /* no day in the address: today, or the latest day with photos while today has none */
@@ -17207,12 +17719,14 @@ function dpDraw(el, key, d, auto) {
     '<i style="transform:' + dayBar(x, mx) + '"></i></button>'; };
   /* One slim bar: the title, the four counts and the tools. Under it the dates, then the pictures. */
   page.innerHTML =
-    '<div class="dp-top"><div class="dp-title" title="Every photo the offices uploaded, on the day it was taken. Open a photo to see its details' + (isAdmin() ? ' or delete it' : '') + '."><div class="label">OKB photo list</div>' +
+    '<div class="dp-top"><div class="dp-title" title="' + (dailyOwn() ? 'Every photo of ' + esc(regionShort(dailyOwn())) + ', on the day it was taken. Open a photo to see its details.'
+      : 'Every photo the offices uploaded, on the day it was taken. Open a photo to see its details' + (isAdmin() ? ' or delete it' : '') + '.') +
+    '"><div class="label">OKB photo list' + (dailyOwn() ? ' · ' + esc(regionShort(dailyOwn())) : '') + '</div>' +
     '<h1 class="h1">Daily <em>photos</em></h1></div>' +
     '<div class="dp-stats" id="dpStats"></div>' +
     '<div class="dp-tools"><div class="dp-pick"><input class="input" type="date" id="dpDate" value="' + esc(d.date) + '" max="' + esc(d.today) + '" aria-label="Day to show">' +
     '<button class="btn ' + (isToday ? 'primary' : 'ghost') + ' sm" id="dpToday">' + ic('calendar') + 'Today</button>' +
-    '<select class="input" id="dpRegion" aria-label="Region"><option value="">All regions</option>' +
+    '<select class="input" id="dpRegion" aria-label="Region"' + (dailyOwn() ? ' hidden' : '') + '><option value="">All regions</option>' +
     regions.map(r => '<option' + (r === DP.abbr ? ' selected' : '') + '>' + esc(r) + '</option>').join('') + '</select></div>' +
     '<div class="seg" id="dpView"><button data-v="pictures" class="' + (DP.view === 'pictures' ? 'on' : '') + '" title="Pictures">' + ic('image') + '<span>Pictures</span></button>' +
     '<button data-v="list" class="' + (DP.view === 'list' ? 'on' : '') + '" title="List">' + ic('table') + '<span>List</span></button></div>' +
@@ -17259,8 +17773,9 @@ function dpDraw(el, key, d, auto) {
   bindDays();
   $$('#dpView button', page).forEach(b => { b.onclick = () => { if (DP.view === b.dataset.v) return; DP.view = b.dataset.v; $$('#dpView button', page).forEach(x => x.classList.toggle('on', x === b)); draw('same'); }; });
   $('#dpRegion', page).onchange = e => { DP.abbr = e.target.value; draw('same'); paintMap(); };
-  $('#dpPdf', page).onclick = () => photoReportMenu(d, DP.abbr);
-  $('#dpZip', page).onclick = () => zipDay(page._shown || [], d.date, DP.abbr, d.more);
+  /* (an office: the report and the ZIP are of its region, and say so) */
+  $('#dpPdf', page).onclick = () => photoReportMenu(d, dailyOwn() || DP.abbr);
+  $('#dpZip', page).onclick = () => zipDay(page._shown || [], d.date, dailyOwn() || DP.abbr, d.more);
   $('#dpLayBtn', page).onclick = () => dpLayoutNext();
   $('#dpDateBtn', page).onclick = () => dpDatesToggle();
   dpDatesPaint();
@@ -18580,7 +19095,7 @@ async function sitePage(el, abbrIn, siteIn) {
           const dated = /^\d{4}-\d{2}-\d{2}$/.test(x.date), parts = dated ? dayParts(x.date) : { wd: 'No', day: '–', long: '' };
           const html = '<div class="sp-day"' + (narrow ? '' : ' style="grid-column:span ' + span + '"') + '><div class="sp-day-head"><span class="sp-cal"><small>' + parts.wd + '</small><b>' + parts.day + '</b></span>' +
             '<div class="grow"><b title="' + (dated ? esc(parts.long + ', ' + dateLabel(x.date)) : 'No date') + '">' + (dated ? esc(dateLabel(x.date)) : 'No date') + '</b><small>' + sitePlural(x.photos.length, 'photo') + (by.length ? ' · ' + esc(by.join(', ')) : '') + '</small></div>' +
-            (dated && seesAll() ? '<a class="btn ghost sm icon" href="#/daily/' + x.date + '" title="Open this day in Daily photos" aria-label="Open this day in Daily photos">' + ic('calendar') + '</a>' : '') +
+            (dated && dailyOpen() ? '<a class="btn ghost sm icon" href="#/daily/' + x.date + '" title="Open this day in Daily photos" aria-label="Open this day in Daily photos">' + ic('calendar') + '</a>' : '') +
             '<button type="button" class="btn ghost sm icon" data-dzip="' + gi + ':' + di + '" title="Download the photos of this day" aria-label="Download the photos of this day">' + ic('download') + '</button></div>' +
             '<div class="pg-pics" style="' + dpSizeStyle() + '">' + dpCollage(items, DP.layout, first, span, spDayW(dBox, N, narrow, span)) + '</div></div>';
           first = false;
