@@ -3,13 +3,51 @@
 One app for every Oplan Kontra Baha report. Regional Offices and District Engineering Offices sign in with **their office and its password** (version 1.4; the e-mailed code is switched off for now) and can:
 
 - **Output & Sketch**: report the volume dredged and paint the cleaned stretches on the map.
-- **Photo Desk**: upload field photos. The date and location come from the camera, or the office enters the date and pins the spot.
+- **Photo Desk**: upload field photos. The date and location come from the camera, or the office enters the date and pins the spot. **Let the System Identify** finds the waterway from the location inside the photos.
 - **Register Waterway**: trace a new waterway or an extension, in one line or in several separate segments (click the last point again to end a segment, then click where the next one starts). It goes to an administrator for approval.
 - Open the **24/7 Flood Report**, which is linked for now and not yet merged into the app.
 
 **Administrators** (the OKB Secretariat, the **OKB Task Force** and the **Bureau of Equipment**) see every region and can enter targets, correct or delete entries, see the photos uploaded each day, and approve registrations. They also see, and can decide on, the requests that still wait in the **Registration Portal**. Those requests have their own tab, **Registration**, which opens first after an administrator signs in while requests are waiting. Every waterway's page says when it was registered, who applied and who approved.
 
 The app uses **the same data** as your current tools: the OKB SSOT, the OKB Photo Uploading List and the Philippine Geographic Database.
+
+---
+
+## What is new on 25 December 2026 (morning): Let the System Identify, and the word LOADING after a sign-in
+
+`index.html` changed. The server is not changed for these two.
+
+Asked for on 25 Dec:
+
+- "when uploading photo thru the portal. add also a button above. "Let the System Identify" "if your photos have location details embeded, system can upload it on the right waterway" this is a feature of my photo uploading thing."
+- "change the repetitive pulsation when loading after log in. instead make the particles form Loading . . ."
+
+**Let the System Identify (Photo Uploading)**
+
+- On the first page of Photo Uploading, above the list: **Let the System Identify**, with the line "If your photos have location details embedded, the system can upload them to the right waterway."
+- Press it and choose the photos (60 at most). The page reads the location the camera saved inside each photo, measures it against the traced lines of the region's waterways, and names the waterway, with a small map of its line and the photos. **Upload to this waterway** opens that waterway's form with the photos already on it, their dates and pins read as always. Nothing is sent until **Upload** is pressed there.
+- The limits are the Photo Desk's own:
+  - one photo: within 120 m of the line, and clearly nearer than the next waterway (75 m nearer, or 1.8 times as near);
+  - several photos: all nearest to the same waterway, the middle one within 150 m and none beyond 300 m;
+  - near but not clear (within 600 m): up to three waterways are offered to choose from;
+  - photos of two or more waterways: each group is offered on its own, since photos are sent one waterway at a time;
+  - no location in the photos, or no line within 600 m: it says so and the list is used. Nothing is guessed, and the phone's own position is never used.
+- Photos with no location go along to the form, where they are pinned by hand as before.
+- The lines are the region's map lines (up to 140 points a waterway); the few waterways nearest the photos are then measured again on their full lines.
+- A DEO is told when the waterway found is under another office (view only), as everywhere else.
+- A waterway with no traced line cannot be found this way: choose it from the list.
+- The location is read on the device, from the first half megabyte of each photo (JPEG photos; a HEIC, PNG or WebP photo is taken along and pinned by hand). Nothing is sent to the server for this step.
+
+**The word LOADING after a sign-in**
+
+- After a sign-in the dots gather and burst as before. If the portal's first page is not there 0.85 beat (about 1.6 s) after the sign-in was answered, half of the dots come back and form the word **LOADING** in the middle of the page, in the titles' lettering and navy, with three orange dots after it that come one after another and leave together, round after round. Before, the pulse was played again and again.
+- When the first page is there, the word lets go: its dots burst outward to their own places all over the page and the portal comes in, about 0.9 s after the page arrived (it was up to a whole pulse, 2.7 s).
+- A first page that is there in time shows no word: one pulse and the portal, exactly as before.
+- Once started the word is always finished and stays a moment, so half a word is never flashed.
+- The dots of the word are every other dot of the page, so an even pattern stays behind it. Its size follows the number of dots at hand: about 500 px wide on a computer, about 290 px on a phone.
+- The longest wait is still 20 seconds, and the safety net for a tab that was put away is unchanged. The Simple view and "reduce motion" show no dots, as before.
+
+**Checked on the practice copy:** Let the System Identify 65 checks in Chrome and 6 in WebKit (the engine of Safari); the word 66 checks, 6 more in WebKit, and a frame-by-frame measurement that no dot jumps or jolts (60 steps a second, at 1440 x 900 and 390 x 844); the older checks all pass.
 
 ---
 

@@ -2991,6 +2991,49 @@ body.classic .ww-split,body.classic .ww-side{gap:8px}
 .op-opt .pill{flex:0 0 auto}
 .op-none{padding:14px;color:var(--muted);font-size:13.5px}
 .op-legend{padding:10px 16px 12px;margin:0}
+/* "Let the System Identify" (25 Dec 2026): the button above the list of Photo uploading, and its window */
+.idf{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:14px 18px 14px 14px;border:1px solid #F7C7A6;border-radius:18px;background:linear-gradient(135deg,#FFF8F2,#FFEFE2);
+  box-shadow:var(--sh-1);cursor:pointer;text-align:left;font:inherit;color:var(--ink);transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s var(--ease)}
+.idf:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(242,101,34,.18);border-color:#F2A070}
+.idf:active{transform:translateY(0)}
+.idf .tile{flex:none}
+.idf .idf-t{flex:1;min-width:0}
+.idf .idf-t b{display:block;font-size:16px;color:var(--navy-900);letter-spacing:.1px}
+.idf .idf-t small{display:block;margin-top:2px;font-size:13px;color:#5B4A3F;line-height:1.4}
+.idf .idf-go{flex:none;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#FB8D4F,#F26522);color:#fff;font-weight:700;font-size:13.5px;
+  box-shadow:0 6px 16px rgba(242,101,34,.28)}
+.idf .idf-go .ic{width:16px;height:16px;stroke:#fff}
+.idf-body{min-height:120px}
+.idf-wait{display:flex;flex-direction:column;gap:10px;padding:8px 2px}
+.idf-found{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--sh-1);animation:deoIn .5s cubic-bezier(.16,1,.3,1) both}
+.idf-found .grow{min-width:0}
+.idf-found b.nm{display:block;font-size:16px;color:var(--navy-900);line-height:1.25;overflow-wrap:anywhere}
+.idf-found .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:5px;font-size:12.5px;color:var(--muted)}
+.idf-say{margin:12px 2px 0;line-height:1.55}
+.idf-note{margin:8px 2px 0;font-size:13px;color:var(--muted);line-height:1.5}
+.idf-map{height:230px;margin-top:12px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#E8EEF7}
+.idf-acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
+.idf-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.idf-opt{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--sh-1);cursor:pointer;text-align:left;font:inherit;color:var(--ink);
+  transition:transform .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease);animation:deoIn .45s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.idf-opt:hover{transform:translateY(-1px);border-color:#C9D6EC;box-shadow:0 10px 22px rgba(7,27,69,.12)}
+.idf-opt .grow{min-width:0}
+.idf-opt b{display:block;font-size:14.5px;color:var(--navy-900);overflow-wrap:anywhere}
+.idf-opt small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.idf-opt .go{flex:none;display:inline-flex;align-items:center;gap:6px;color:var(--navy);font-weight:700;font-size:13px}
+.idf-opt .go .ic{width:15px;height:15px}
+.idf-opt.lock{cursor:default;opacity:.8}
+.idf-opt.lock:hover{transform:none;border-color:var(--line);box-shadow:var(--sh-1)}
+.idf-pin{width:14px;height:14px;border-radius:50%;background:#F26522;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(7,27,69,.45)}
+@media(max-width:700px){ .idf{padding:12px;gap:12px;align-items:flex-start} .idf .idf-go{display:none} .idf .idf-t b{font-size:15px} .idf-map{height:190px} .idf-acts .btn{flex:1 1 auto} }
+body.classic .idf{border-radius:0;box-shadow:none;background:#FFF8E1;border:1px solid #C9A227;padding:6px 8px;margin:0 0 8px;gap:8px}
+body.classic .idf:hover{transform:none;box-shadow:none}
+body.classic .idf .idf-t b{font:bold 12px Tahoma,Arial,sans-serif;color:#000} body.classic .idf .idf-t small{font:11px Tahoma,Arial,sans-serif;color:#333}
+body.classic .idf .idf-go{height:22px;border-radius:0;box-shadow:none;background:#E1E1E1;color:#000;border:1px solid #ADADAD;font:12px Tahoma,Arial,sans-serif;padding:0 8px}
+body.classic .idf .idf-go .ic{stroke:#000}
+body.classic .idf-found,body.classic .idf-opt{border-radius:0;box-shadow:none;border-color:#A0A0A0}
+body.classic .idf-map{border-radius:0}
+@media (prefers-reduced-motion: reduce){ .idf,.idf-found,.idf-opt{animation:none;transition:none} }
 /* the search bar of Home (25 Dec 2026): the suggestions hang under it, over the figures */
 .hs{position:relative;z-index:40;margin:0 0 16px}
 .hs .input-wrap .input{height:52px;border-radius:16px;font-size:15.5px;padding-left:48px;padding-right:58px;box-shadow:var(--sh-1);transition:box-shadow .25s var(--ease),border-color .25s var(--ease)}
@@ -4313,8 +4356,16 @@ async function waterwayPicker(el, o) {
   el.innerHTML =
     '<div class="page-head"><div class="grow"><div class="label">' + esc(o.kicker || '') + '</div><h1 class="h1">' + o.title + '</h1>' +
     '<p>' + esc(o.sub || '') + '</p></div></div>' +
+    (o.identify ? '<button type="button" class="idf" id="wpIdf" title="Choose your photos: the system reads where each was taken and finds the waterway">' + tile('sparkle', 'orange') +
+      '<span class="idf-t"><b>Let the System Identify</b><small>If your photos have location details embedded, the system can upload them to the right waterway.</small></span>' +
+      '<span class="idf-go">' + ic('camera') + 'Choose photos</span></button><input type="file" id="wpIdfFiles" accept="image/*" multiple hidden>' : '') +
     '<div class="filters"><div class="input-wrap">' + ic('search') + '<input class="input" id="wpSearch" placeholder="Search ' + list.length + ' waterways and drainages"></div></div>' +
     '<div class="list" id="wpList"></div>';
+  if (o.identify) {
+    const pickFiles = $('#wpIdfFiles', el);
+    $('#wpIdf', el).onclick = () => pickFiles.click();
+    pickFiles.onchange = e => { const files = Array.from(e.target.files || []); e.target.value = ''; if (files.length) photoIdentify(d, files, o.identify); };
+  }
   /* a DEO: the waterways under it come first, the ones under other offices are marked (25 Dec 2026: see Juris) */
   let JT = null;
   const deoMe = !!S.me && S.me.role === 'DEO';
@@ -6351,12 +6402,13 @@ function leaveGate() {
   const from = ROUTE_SEQ, t0 = Date.now(), there = () => firstPageIn(from);
   enterApp(true, true);
   /* The dots gather and burst (the pulse) and the portal comes in when they have spread. While the portal's first
-     page is still loading, the pulse is played again and again, so the portal does not come in showing grey
-     placeholders: it comes in with the pulse during which its first page arrived, FIRST_PAGE_WAIT seconds after
-     the sign-in at the latest (24 Dec 2026). */
+     page is still loading, half of the dots form the word LOADING in the middle of the page, so the portal does
+     not come in showing grey placeholders: it comes in when the word lets go, as soon as its first page is there,
+     FIRST_PAGE_WAIT seconds after the sign-in at the latest (25 Dec 2026; before that the pulse was played again
+     and again). */
   SignFx.end(true, revealApp, there, FIRST_PAGE_WAIT);
   /* A safety net: the portal comes in, and the page gets its own dots back, even if the dots never report (the tab
-     was put in the background, or the drawing was lost). The dots bring the portal in within about 3 seconds of
+     was put in the background, or the drawing was lost). The dots bring the portal in within about 2.5 seconds of
      its first page being there; the net acts 3.6 s after that moment, and never earlier than 6 s after the
      sign-in. Once the portal is in, what is left of the drawn dots is cleared after 3 s (they fade in 1.6 s). */
   clearInterval(leaveGate.t);
@@ -8614,8 +8666,8 @@ void main(){
     /* the page's dots on this screen; on a very large screen a share of them (the page's own dots fill the rest back in) */
     let homes = [];
     for (let y = GRID / 2; y < H; y += GRID) for (let x = GRID / 2; x < W; x += GRID) homes.push(x, y);
-    /* the middle of the page's pattern: half-way between its first and its last dot, each way (a pulse played
-       again turns about it, so that every dot lands on a dot of the page again; see plan) */
+    /* the middle of the page's pattern: half-way between its first and its last dot, each way (the word LOADING
+       is set on it; see planWord) */
     const mid = [(GRID / 2 + homes[homes.length - 2]) / 2, (GRID / 2 + homes[homes.length - 1]) / 2];
     let n = homes.length / 2;
     if (n > MAX) {
@@ -8631,7 +8683,7 @@ void main(){
       pos: new Float32Array(n * 3), col: new Float32Array(n * 4), size: new Float32Array(n),
       fromP: new Float32Array(n * 3), fromC: new Float32Array(n * 4), fromS: new Float32Array(n),
       delay: new Float32Array(n), wait: new Float32Array(n), like: null, tb: 0, ok: false, faded: false, raf: 0,
-      mid, prev: null, opp: null, w2: null, T1: 0, last: Infinity, rep: 0, go: 0, t1: 0, ready: null, most: 20, askAt: 0, isIn: 0
+      mid, word: null, go: 0, t1: 0, ready: null, most: 20, askAt: 0, isIn: 0
     };
     for (let i = 0; i < n; i++) {
       st.pos[3 * i] = st.home[2 * i]; st.pos[3 * i + 1] = st.home[2 * i + 1]; st.pos[3 * i + 2] = 0;
@@ -8648,7 +8700,7 @@ void main(){
      they are spread (right away when nothing is running).
      ok (signed in): they spread as the opening animation ends; otherwise they fly straight back.
      ready (signed in only): asked whether the portal's first page is there. While it says no, the dots do not
-     end: their pulse is played again and again (see plan), for most seconds at the longest. */
+     end: half of them form the word LOADING (see planWord), for most seconds at the longest. */
   function end(ok, landed, ready, most) {
     if (!st) { if (landed) landed(); return; }
     if (landed) st.landed = landed;
@@ -8685,35 +8737,126 @@ void main(){
       s.wait[i] = (A.wait0 + A.waitFar * Math.hypot(hx - cx, hy - cy) / far + A.waitRnd * s.rnd[4 * i + 2]) * A.unit;
     }
     s.home = home; s.like = A; s.tb = now(); s.phase = 'out'; s.faded = false;
-    s.prev = s.opp = s.w2 = null; s.T1 = 0; s.last = Infinity; s.rep = 0; s.go = 0; s.t1 = s.tb; s.askAt = 0; s.isIn = 0;
+    s.word = null; s.go = 0; s.t1 = s.tb; s.askAt = 0; s.isIn = 0;
     document.body.classList.add('sfx', 'sfx-opening');
   }
 
-  /* The portal's first page is still loading when the dots spread: the pulse is played again, and again, until
-     the page is there (24 Dec 2026). In a pulse played again every dot flies from its place on the page straight
-     through the middle of the page to the place opposite, and in the next one back again; so the whole field
-     gathers in the middle and bursts outward, the nearer places first, with the waits and the flight of the first
-     pulse. The middle is the middle of the page's own pattern of dots, so the places opposite are exactly the
-     page's dots again, each of them taken by one dot.
-     A new pulse starts every EVERY beats: a dot that has landed rests a moment and leaves again, so the dots
-     near the middle are on their way in while the last pulse's outermost dots are still landing, and the page
-     is never still while it waits. The first of them starts (T1) as early as it can without any dot leaving
-     before it has landed from the first pulse. */
-  const EVERY = 1;                   // beats from one pulse played again to the next
-  const REST = 0.06;                 // beats a dot rests on the page, at the least, before it leaves again
-  const YOUNG = 0.2;                 // beats: a pulse younger than this has moved hardly a dot and can still be called off
-  function plan() {
-    const s = st, A = s.like, n = s.n, U = A.unit, cx = s.mid[0], cy = s.mid[1];
-    const far = Math.hypot(Math.max(cx, s.W - cx), Math.max(cy, s.H - cy)) || 1;
-    s.prev = new Float32Array(s.home); s.opp = new Float32Array(2 * n); s.w2 = new Float32Array(n);
-    let t1 = 0;
-    for (let i = 0; i < n; i++) {
-      const hx = 2 * cx - s.prev[2 * i], hy = 2 * cy - s.prev[2 * i + 1];
-      s.opp[2 * i] = hx; s.opp[2 * i + 1] = hy;
-      s.w2[i] = (A.wait0 + A.waitFar * Math.hypot(hx - cx, hy - cy) / far + A.waitRnd * s.rnd[4 * i + 2]) * U;
-      t1 = Math.max(t1, s.wait[i] + A.fly * U - s.w2[i]);
+  /* The portal's first page is still loading when the dots have burst outward: half of them come back and form
+     the word LOADING in the middle of the page, with three dots after it that come and go one after another,
+     until the page is there (25 Dec 2026; before that the pulse was played again and again).
+     The dots of the word are every other dot of the page (a chessboard), so the page keeps an even pattern
+     behind it, and when the word lets go they burst outward to their own places all over the page, the nearest
+     places first, as in the pulse.
+     It is decided WORD_AT beats after the sign-in was answered, the moment the pulse used to be played again: a
+     first page that is there by then never shows the word. Once started the word is always finished and stays a
+     moment (WORD_HOLD), so half a word is never flashed. All times are in beats of the opening's last part. */
+  const WORD = 'LOADING';
+  const WORD_AT = 0.85;              // is the first page there? If not, the word starts to form
+  const WORD_SWEEP = 0.18;           // the dots turn towards the word from its left to its right, over this long
+  const WORD_FLY = 0.5;              // … and each takes this long to reach its place in it
+  const WORD_HOLD = 0.2;             // the finished word stays at least this long
+  const WORD_OUT = 0.6;              // a dot's way back to its place on the page
+  const WORD_OUT_WAIT = 0.18;        // … the farthest places are left for this much later than the nearest
+  const WORD_GO = 0.35;              // the page's own dots return this long after the word lets go
+  const WORD_IN = 0.15;              // … and the portal comes in this long after that
+  const WORD_DOTS = 1.1;             // one round of the three dots: one, two, three, none
+  const WORD_GRID = 4.4;             // px between the dots of the word, when there are dots enough for its size
+  const INK = [10 / 255, 42 / 255, 102 / 255, 0.94], INK_S = 3.1;     // the word: the navy of the titles
+  const DOTS = [242 / 255, 101 / 255, 34 / 255, 0.96];                  // its three dots: their orange
+
+  /* The word as places for dots: its letters in the titles' lettering, sampled on a fine honeycomb grid, and three
+     round dots after it. count = how many dots there are for it; (cx, cy) = where its middle goes.
+     → { n, x, y (Float32Array), g (Uint8Array: 0 = a letter, 1…3 = which of the three dots), dx, dy (the middles
+         of the three dots), left, total } or null when it cannot be drawn */
+  function wordShape(count, cx, cy, W, H) {
+    let cv, c;
+    try { cv = document.createElement('canvas'); c = cv.getContext('2d', { willReadFrequently: true }); } catch (e) { c = null; }
+    if (!c || count < 60) return null;
+    const font = px => '700 ' + px + 'px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+    const draw = px => {
+      c.font = font(px);
+      const m = c.measureText(WORD), w = Math.ceil(m.width), cap = Math.ceil(m.actualBoundingBoxAscent || px * 0.7);
+      cv.width = w + 4; cv.height = cap + 4;
+      c.font = font(px); c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
+      c.fillText(WORD, 2, cap + 2);
+      const d = c.getImageData(0, 0, cv.width, cv.height).data;
+      let area = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i] >= 120) area++;
+      const r = Math.max(4.2, px * 0.082);
+      return { px, w, cap, d, cw: cv.width, ch: cv.height, area, r, gap: px * 0.26, pitch: px * 0.3 };
+    };
+    /* its size: as large as the dots at hand can draw WORD_GRID apart, within the window */
+    let L = draw(100);
+    if (!L.area) return null;
+    const inkAt = px => (L.area + 3 * Math.PI * L.r * L.r) * (px / L.px) * (px / L.px);
+    let px = 100 * Math.sqrt(count * 0.94 * 0.866 * WORD_GRID * WORD_GRID / inkAt(100));
+    const span = (L.w + L.gap + 2 * L.pitch + 2 * L.r) / L.px;                  // the whole of it, in font sizes
+    px = Math.max(34, Math.min(px, Math.min(W * 0.86, 620) / span, H * 0.2));
+    L = draw(Math.round(px));
+    const total = L.w + L.gap + 2 * L.pitch + 2 * L.r, left = cx - total / 2, top = cy - L.cap / 2;
+    /* the letters: a honeycomb of places, as fine as the dots allow (never finer than 3.4 px) */
+    const each = Math.max(7, Math.min(37, Math.round(Math.PI * L.r * L.r / (0.866 * WORD_GRID * WORD_GRID))));      // dots in each of the three
+    const forLetters = Math.max(20, Math.floor(count * 0.97) - 3 * each);
+    let g = Math.max(3.4, Math.sqrt(L.area / (forLetters * 0.866)) * 1.015), pts = [];
+    for (let tries = 0; tries < 6; tries++) {
+      pts = [];
+      for (let j = 0, y = 2 + g * 0.3; y < L.ch - 1; j++, y += g * 0.866) {
+        for (let x = 2 + g * 0.3 + (j & 1 ? g / 2 : 0); x < L.cw - 1; x += g) {
+          if (L.d[4 * (Math.round(y) * L.cw + Math.round(x)) + 3] >= 120) pts.push(left + x - 2, top + y - 2, 0);
+        }
+      }
+      if (pts.length / 3 <= forLetters) break;
+      g *= Math.sqrt(pts.length / 3 / forLetters) * 1.01;                       // a few too many: a little coarser
     }
-    s.T1 = t1 + REST * U;
+    /* the three dots: each a small round cluster: one dot with six around it when they are few, otherwise a
+       sunflower's pattern (it fills a disc evenly with any number) */
+    const dx = [], dy = [];
+    for (let k = 0; k < 3; k++) {
+      const mx = left + L.w + L.gap + L.r + k * L.pitch, my = top + L.cap - L.r;
+      dx.push(mx); dy.push(my);
+      for (let j = 0; j < each; j++) {
+        const few = each <= 7, rr = few ? (j ? L.r * 0.66 : 0) : L.r * 0.93 * Math.sqrt((j + 0.5) / each), a = few ? (j - 1) * Math.PI / 3 + Math.PI / 6 : j * 2.39996323 + k;
+        pts.push(mx + Math.cos(a) * rr, my + Math.sin(a) * rr, k + 1);
+      }
+    }
+    const n = pts.length / 3;
+    if (n < 40 || n > count) return null;
+    const x = new Float32Array(n), y = new Float32Array(n), grp = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { x[i] = pts[3 * i]; y[i] = pts[3 * i + 1]; grp[i] = pts[3 * i + 2]; }
+    return { n, x, y, g: grp, dx, dy, left, total, px: L.px, grid: g };
+  }
+
+  function planWord() {
+    const s = st, A = s.like, U = A.unit, n = s.n, tb = now() - s.tb;
+    s.word = false;                                 // (stays so if the word cannot be drawn: the dots then simply rest on the page)
+    /* every other dot of the page */
+    let ids = [];
+    for (let i = 0; i < n; i++) {
+      const a = Math.round((s.home[2 * i] - GRID / 2) / GRID), b = Math.round((s.home[2 * i + 1] - GRID / 2) / GRID);
+      if (((a + b) & 1) === 0) ids.push(i);
+    }
+    const sh = wordShape(ids.length, s.mid[0], s.mid[1], s.W, s.H);
+    if (!sh) return;
+    /* when there are more of them than the word needs, an even share of them goes (by each dot's own chance) */
+    if (ids.length > sh.n) { ids.sort((p, q) => s.rnd[4 * p + 1] - s.rnd[4 * q + 1]); ids = ids.slice(0, sh.n); }
+    /* the dots from the left of the page take the left of the word, and so on across: on the way back the word
+       opens outward, each part towards its own side */
+    ids.sort((p, q) => s.home[2 * p] - s.home[2 * q] || s.home[2 * p + 1] - s.home[2 * q + 1]);
+    const order = []; for (let k = 0; k < sh.n; k++) order.push(k);
+    order.sort((p, q) => sh.x[p] - sh.x[q] || sh.y[p] - sh.y[q]);
+    const of = new Int32Array(n).fill(-1), x = new Float32Array(sh.n), y = new Float32Array(sh.n), g = new Uint8Array(sh.n),
+      tw = new Float32Array(sh.n), rw = new Float32Array(sh.n);
+    const cx = s.mid[0], cy = s.mid[1], far = Math.hypot(Math.max(cx, s.W - cx), Math.max(cy, s.H - cy)) || 1;
+    let lastW = 0;
+    for (let k = 0; k < sh.n; k++) {
+      const i = ids[k], t = order[k], r = s.rnd[4 * i + 2];
+      of[i] = k; x[k] = sh.x[t]; y[k] = sh.y[t]; g[k] = sh.g[t];
+      tw[k] = WORD_SWEEP * U * (0.85 * clamp((sh.x[t] - sh.left) / sh.total) + 0.15 * r);
+      rw[k] = (0.02 + WORD_OUT_WAIT * Math.hypot(s.home[2 * i] - cx, s.home[2 * i + 1] - cy) / far + 0.03 * r) * U;
+      if (tw[k] > lastW) lastW = tw[k];
+    }
+    s.word = { n: sh.n, of, x, y, g, tw, rw, dx: sh.dx, dy: sh.dy, t0: tb, fly: WORD_FLY * U, formed: tb + lastW + WORD_FLY * U,
+      tR: 0, out: WORD_OUT * U, px: sh.px, grid: sh.grid };
   }
   /* Is the portal's first page there? Asked a few times a second. It counts once it has been there twice running,
      so a page that is just handing over to another one (Registration with nothing waiting, on to Daily photos)
@@ -8770,29 +8913,17 @@ void main(){
     const A = s.phase === 'out' ? s.like : null, tb = A ? tn - s.tb : 0, flyA = A ? A.fly * A.unit : 1;
     const circling = s.phase === 'in' || !!A;
     const { cx, cy, hw, hh } = s.box, mn = Math.min(s.W, s.H), spin = clock * 0.012;
-    const again = A && s.w2 && s.last > 0 ? EVERY * A.unit : 0;      // pulses are being played again, one every so many seconds
+    /* the word LOADING: forming, standing or letting go. Its three dots come one after another and leave together,
+       round after round; the first round starts with all three there, as the word has just formed them. */
+    const wd = A && s.word ? s.word : null;
+    const on3 = [1, 1, 1];
+    if (wd && tb > wd.formed) {
+      const ph = ((tb - wd.formed) / (WORD_DOTS * A.unit) + 0.72) % 1, off = 1 - smooth((ph - 0.80) / 0.16);
+      for (let j = 0; j < 3; j++) on3[j] = smooth((ph - 0.08 - 0.2 * j) / 0.14) * off;
+    }
     let landed = 0;
     for (let i = 0; i < s.n; i++) {
       const i2 = 2 * i, i3 = 3 * i, i4 = 4 * i, r0 = s.rnd[i4], r1 = s.rnd[i4 + 1], r2 = s.rnd[i4 + 2], r3 = s.rnd[i4 + 3];
-      if (again) {
-        const tw = tb - s.T1 - s.w2[i];
-        if (tw >= 0) {
-          /* this dot is in a pulse played again (its m-th): from its place on the page to the place opposite, or
-             back, with the first pulse's flight, sway and lift. In flight it looks as it does around the card,
-             darker and clearer; when it lands it is a dot of the page again. After the last pulse it stays. */
-          let m = Math.floor(tw / again) + 1;
-          if (m > s.last) m = s.last;
-          const eo = inOut((tw - (m - 1) * again) / flyA), ao = Math.sin(Math.PI * eo), odd = m & 1;
-          const ax = odd ? s.prev[i2] : s.opp[i2], ay = odd ? s.prev[i2 + 1] : s.opp[i2 + 1], bx = odd ? s.opp[i2] : s.prev[i2], by = odd ? s.opp[i2 + 1] : s.prev[i2 + 1];
-          s.pos[i3] = ax + (bx - ax) * eo + ao * s.sw[i2] * 30;
-          s.pos[i3 + 1] = ay + (by - ay) * eo + ao * s.sw[i2 + 1] * 30;
-          s.pos[i3 + 2] = ao * 90;
-          s.col[i4] = DOT[0] + (ORB[0] - DOT[0]) * ao; s.col[i4 + 1] = DOT[1] + (ORB[1] - DOT[1]) * ao;
-          s.col[i4 + 2] = DOT[2] + (ORB[2] - DOT[2]) * ao; s.col[i4 + 3] = DOT[3] + (ORB[3] - DOT[3]) * ao;
-          s.size[i] = DOT_S + ao * 1.2;
-          continue;
-        }
-      }
       let tx, ty, tz, tc, ts, bow, lift, e;
       if (circling) {
         /* its place around the card: rings with the card's shape, most close to it, fewer farther out, slowly turning */
@@ -8823,6 +8954,30 @@ void main(){
           sz += (DOT_S + ao * 1.2 - sz) * eo;
         }
       } else if (s.phase === 'out') c3 += 0.14 * arc;                // a small glint in flight
+      if (wd) {
+        const k = wd.of[i];
+        if (k >= 0) {
+          /* a dot of the word: from wherever the pulse has it, to its place in the word (f), and from there back to
+             its own place on the page (b) when the word lets go. Both are eased at both ends and it is their
+             product that moves the dot, so it never jumps or stops short, whenever the word is told to go. */
+          const f = inOut((tb - wd.t0 - wd.tw[k]) / wd.fly), b = wd.tR ? inOut((tb - wd.tR - wd.rw[k]) / wd.out) : 0, m = f * (1 - b);
+          if (m > 0) {
+            const gk = wd.g[k];
+            let wx = wd.x[k], wy = wd.y[k], wa = 1, ws = INK_S;
+            if (gk) {
+              /* one of the three dots: when it is "off" its cluster has drifted apart and is nearly clear */
+              const on = on3[gk - 1], mx = wd.dx[gk - 1], my = wd.dy[gk - 1], open = 1 + 1.5 * (1 - on);
+              wx = mx + (wx - mx) * open; wy = my + (wy - my) * open - 5 * (1 - on); wa = 0.06 + 0.94 * on; ws = INK_S * (0.7 + 0.45 * on);
+            }
+            wx += Math.sin(clock * 1.3 + r0 * 40) * 0.45; wy += Math.cos(clock * 1.1 + r3 * 40) * 0.45;      // it hovers a little: never quite still
+            const af = Math.sin(Math.PI * f) * (1 - b), ab = Math.sin(Math.PI * b) * f, wc = gk ? DOTS : INK;
+            x += (wx - x) * m + (af * 0.7 + ab) * s.sw[i2] * 26; y += (wy - y) * m + (af * 0.7 + ab) * s.sw[i2 + 1] * 26;
+            z += (0 - z) * m + (af * 0.5 + ab) * 80;
+            c0 += (wc[0] - c0) * m; c1 += (wc[1] - c1) * m; c2 += (wc[2] - c2) * m; c3 += (wc[3] * wa - c3) * m;
+            sz += (ws - sz) * m;
+          }
+        }
+      }
       s.pos[i3] = x; s.pos[i3 + 1] = y; s.pos[i3 + 2] = z;
       s.col[i4] = c0; s.col[i4 + 1] = c1; s.col[i4 + 2] = c2; s.col[i4 + 3] = c3;
       s.size[i] = sz;
@@ -8831,22 +8986,22 @@ void main(){
     if (A) {
       /* The opening's own schedule, counted from "go": the page's own dots return under the drawn ones (at go),
          the dots count as spread and the portal may come in (shown), and the drawn ones fade away.
-         While the portal's first page is not there, pulses are played again (see plan). When it arrives, the
-         pulse then under way is the last one, and go is that pulse's usual moment (its pageDots), or the moment
-         of arrival when that has passed. A pulse that has hardly begun (YOUNG) is called off instead, so the one
-         before it is the last. With the page there from the start this is the schedule as it always was. */
-      const U = A.unit, PU = EVERY * U;
-      if (!s.go && !s.w2 && tb >= 0.85 * U && !firstIn(s, tn)) plan();
-      const mc = s.w2 && tb >= s.T1 ? Math.floor((tb - s.T1) / PU) + 1 : 0;          // pulses played again that have started
-      if (!s.go && firstIn(s, tn)) {
-        s.last = mc && tb - (s.T1 + (mc - 1) * PU) < YOUNG * U ? mc - 1 : mc;
-        s.go = Math.max(tb, (s.last ? s.T1 + (s.last - 1) * PU : 0) + A.pageDots * U);
+         With the first page there by WORD_AT this is the schedule as it always was. Otherwise the word LOADING
+         forms (see planWord) and stands until the page is there; then it lets go (tR), at the earliest a moment
+         after it was finished, and go follows WORD_GO later, with the portal WORD_IN after that. */
+      const U = A.unit;
+      if (!s.go && s.word === null && tb >= WORD_AT * U && !firstIn(s, tn)) {
+        try { planWord(); } catch (e) { s.word = false; console.error(e); }         // (it cannot be drawn: the dots simply rest on the page)
       }
-      s.rep = Math.min(mc, s.last);
+      if (!s.go && firstIn(s, tn)) {
+        const w = s.word;
+        if (w) { w.tR = Math.max(tb, w.formed + WORD_HOLD * U); s.go = w.tR + WORD_GO * U; }
+        else s.go = Math.max(tb, A.pageDots * U);
+      }
       if (s.go && tb >= s.go) {
         const te = tb - s.go;
         if (!s.faded) { s.faded = tb; document.body.classList.remove('sfx'); }
-        if (s.landed && te >= (A.shown - A.pageDots) * U) settle();
+        if (s.landed && te >= (s.word ? WORD_IN : A.shown - A.pageDots) * U) settle();
         alpha = 1 - smooth((te - (A.fadeFrom - A.pageDots) * U) / (A.fadeLen * U));
         if (alpha <= 0) { stop(); return; }
       }
@@ -12789,13 +12944,219 @@ function hoverPin(getMap) {
    enters the date and pins the spot (within 200 m of the waterway).
    ===================================================================== */
 
+/* =====================================================================
+   LET THE SYSTEM IDENTIFY (25 Dec 2026)
+   The photos an office chooses on the first page of Photo uploading are measured against the traced lines of the
+   region's waterways, by the location the camera saved inside each photo. The limits are the Photo Desk's own.
+   ===================================================================== */
+let PH_HAND = null;            // { key, files, at }: photos on their way to the form of the waterway that was found
+const IDF = { ONE: 120, GAP: 75, RATIO: 1.8, MEDIAN: 150, MAX: 300, NEAR: 600 };       // metres
+/* metres from a place to a line given as runs of [lat, lng] */
+function metresToRuns(lat, lng, runs) {
+  const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110574;
+  let best = Infinity;
+  (runs || []).forEach(run => {
+    if (!run || !run.length) return;
+    let ax = (run[0][1] - lng) * kx, ay = (run[0][0] - lat) * ky;
+    if (run.length === 1) { const d = Math.hypot(ax, ay); if (d < best) best = d; return; }
+    for (let i = 1; i < run.length; i++) {
+      const bx = (run[i][1] - lng) * kx, by = (run[i][0] - lat) * ky, ex = bx - ax, ey = by - ay, L = ex * ex + ey * ey;
+      let t = L ? -(ax * ex + ay * ey) / L : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const d = Math.hypot(ax + ex * t, ay + ey * t);
+      if (d < best) best = d;
+      ax = bx; ay = by;
+    }
+  });
+  return best;
+}
+const idfMedian = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
+/* What the photos say. geo: [{ lat, lng, … }] (the photos that carry a location) · lines: [{ k, runs }]
+   → { kind: 'one', k, n, median, max, photos }         they were taken at this waterway (photos: the ones near it)
+     { kind: 'pick', list: [{ k, d }], n, photos }      near these (three at most), not clearly one of them
+     { kind: 'split', groups: [{ k, n, median, photos }], left }   photos of several waterways
+     { kind: 'far', k, d }                              the nearest line is too far (k: that waterway, or '')
+     { kind: 'none' }                                   no photo carries a location
+   res: for each photo its five nearest lines (for the window, and for measuring again on the full lines) */
+function identifyMatch(geo, lines) {
+  if (!geo.length) return { kind: 'none', res: [] };
+  const res = geo.map(p => {
+    const r = lines.map(l => ({ k: l.k, d: metresToRuns(p.lat, p.lng, l.runs) })).filter(x => isFinite(x.d)).sort((a, b) => a.d - b.d);
+    return { p: p, best: r[0] || null, second: r[1] || null, ranked: r.slice(0, 5) };
+  }).filter(r => r.best);
+  if (!res.length) return { kind: 'far', k: '', d: Infinity, res: res };
+  const votes = new Map();
+  res.forEach(r => { const v = votes.get(r.best.k) || { k: r.best.k, n: 0, ds: [], photos: [], res: [] }; v.n++; v.ds.push(r.best.d); v.photos.push(r.p); v.res.push(r); votes.set(r.best.k, v); });
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  const ranked = Array.from(votes.values()).sort((a, b) => b.n - a.n || sum(a.ds) - sum(b.ds));
+  const near = ranked.filter(v => Math.min.apply(null, v.ds) <= IDF.NEAR);
+  if (!near.length) { const all = res.slice().sort((a, b) => a.best.d - b.best.d)[0]; return { kind: 'far', k: all.best.k, d: all.best.d, res: res }; }
+  if (near.length > 1) {
+    return { kind: 'split', res: res, left: res.length - sum(near.map(v => v.n)),
+      groups: near.map(v => ({ k: v.k, n: v.n, median: idfMedian(v.ds), photos: v.photos })) };
+  }
+  const g = near[0], median = idfMedian(g.ds), max = Math.max.apply(null, g.ds);
+  const sure = r => r.best.d <= IDF.ONE && (!r.second || r.second.d - r.best.d >= IDF.GAP || r.second.d / Math.max(r.best.d, 1) >= IDF.RATIO);
+  if (g.n === 1 ? sure(g.res[0]) : (median <= IDF.MEDIAN && max <= IDF.MAX)) return { kind: 'one', k: g.k, n: g.n, median: median, max: max, left: res.length - g.n, photos: g.photos, res: res };
+  /* near, but not clearly one waterway: the ones its photos rank nearest, three at most */
+  const agg = new Map();
+  g.res.forEach(r => r.ranked.forEach((c, rank) => { const it = agg.get(c.k) || { k: c.k, score: 0, ds: [], first: 0 }; it.score += 1 / (rank + 1); it.ds.push(c.d); if (!rank) it.first++; agg.set(c.k, it); }));
+  const list = Array.from(agg.values()).map(x => ({ k: x.k, d: idfMedian(x.ds), first: x.first, score: x.score }))
+    .sort((a, b) => b.first - a.first || b.score - a.score || a.d - b.d).filter(c => c.d <= IDF.NEAR).slice(0, 3);
+  return list.length ? { kind: 'pick', list: list, n: g.n, photos: g.photos, res: res } : { kind: 'far', k: g.k, d: median, res: res };
+}
+function idfDistance(m) { return !isFinite(m) ? '' : m < 15 ? 'on its traced line' : m < 950 ? 'about ' + fmtNum(Math.round(m / 5) * 5, 0) + ' m from its traced line' : 'about ' + fmtNum(m / 1000, 1) + ' km from its traced line'; }
+/* a waterway's points as the server sends them → runs of [lat, lng], one for each of its segments */
+function idfRuns(points) {
+  const runs = []; let seg = null, cur = null;
+  (points || []).forEach(p => { if (!isFinite(p[1]) || !isFinite(p[2])) return; if (p[3] !== seg || !cur) { cur = []; runs.push(cur); seg = p[3]; } cur.push([p[1], p[2]]); });
+  return runs;
+}
+/* The window. d: the region's figures · files: the photos chosen · send(w, files): opens the form of a waterway
+   with photos on it */
+async function photoIdentify(d, files, send) {
+  const photos = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
+  if (!photos.length) { toast('Choose photos (pictures taken by a camera or a phone).', 'bad'); return; }
+  if (photos.length > 60) { toast('Choose at most 60 photos at a time.', 'bad'); return; }
+  let stopped = false, mapObj = null;
+  const m = openModal({ title: 'Let the system <em>identify</em>', icon: 'sparkle', iconKind: 'orange', wide: true,
+    sub: photos.length + (photos.length === 1 ? ' photo' : ' photos') + ' chosen', body: '<div class="idf-body" id="idfBody"></div>',
+    onClose: () => { stopped = true; if (mapObj) { try { mapObj.remove(); } catch (e) { /* gone */ } mapObj = null; } } });
+  const body = $('#idfBody', m.el);
+  const many = n => n + (n === 1 ? ' photo' : ' photos');
+  const wait = (text, part) => {
+    if (m.closed) return;
+    body.innerHTML = '<div class="idf-wait"><div class="small">' + esc(text) + '</div><div class="bar mid"><i style="width:' + Math.round(Math.max(0.03, Math.min(1, part)) * 100) + '%"></i></div></div>';
+  };
+  const acts = list => '<div class="idf-acts">' + list.map((a, i) => '<button type="button" class="btn ' + a[1] + '" data-a="' + i + '">' + (a[2] ? ic(a[2]) : '') + '<span>' + a[0] + '</span></button>').join('') + '</div>';
+  const bind = list => $$('[data-a]', body).forEach(b => { b.onclick = () => list[+b.dataset.a][3](); });
+  const toList = () => { m.close(); const q = document.getElementById('wpSearch'); if (q) { try { q.focus({ preventScroll: false }); } catch (e) { q.focus(); } } };
+  const say = (html, buttons) => { if (m.closed) return; body.innerHTML = html + acts(buttons); bind(buttons); };
+  try {
+    /* 1 · the location inside each photo (the same reader as the upload form) */
+    /* (the camera's details sit at the very start of a photo: its first half megabyte is read, not the whole file,
+       so sixty large photos are gone through in a moment, on a phone too) */
+    const geo = []; let none = 0, other = 0;
+    for (let i = 0; i < photos.length; i++) {
+      if (stopped) return;
+      wait('Reading where photo ' + (i + 1) + ' of ' + photos.length + ' was taken…', (i + 0.5) / photos.length * 0.6);
+      let ex = null;
+      try {
+        const head = await photos[i].slice(0, 524288).arrayBuffer();
+        if (head.byteLength >= 2 && new DataView(head).getUint16(0) !== 0xFFD8) other++;          // not a JPEG photo (HEIC, PNG, WebP …): its details are kept another way
+        ex = readExif(head);
+      } catch (e) { ex = null; }
+      if (ex && isFinite(ex.lat) && isFinite(ex.lng) && ex.lat >= 4 && ex.lat <= 22 && ex.lng >= 114 && ex.lng <= 128) geo.push({ lat: ex.lat, lng: ex.lng, file: photos[i] });
+      else none++;
+    }
+    const otherNote = other ? ' The location is read from JPEG photos: ' + many(other) + ' of another kind (HEIC, PNG or WebP) could not be read.' : '';
+    if (stopped) return;
+    if (!geo.length) {
+      return say('<p class="idf-say"><b>' + (photos.length === 1 ? 'This photo carries no location.' : 'None of your ' + photos.length + ' photos carries a location.') + '</b></p>' +
+        '<p class="idf-note">A camera saves the place inside the photo only when its location setting is on. Photos received through a chat app, screenshots, and photos picked from some phone galleries lose it. ' +
+        (/Android/i.test(navigator.userAgent || '') ? 'Android phones often hold the location back when a web page asks for photos. ' : '') + (otherNote ? otherNote.trim() + ' ' : '') +
+        'Choose the waterway from the list; on its form you can pin each photo on the map by hand.</p>', [['Choose from the list', 'primary', 'search', toList]]);
+    }
+    /* 2 · the lines of the region's waterways */
+    wait('Comparing with the traced lines of ' + fmtNum(d.waterways.length, 0) + ' waterways…', 0.7);
+    let data = null;
+    try { data = (await regionMapData()).data; } catch (e) { data = null; }
+    if (stopped) return;
+    const wOf = {}; d.waterways.forEach(w => { wOf[jurisKey(w)] = w; });
+    const lines = ((data && data.lines) || []).map(l => ({ k: norm(l.n) + '|' + norm(l.s), runs: (l.r || []).filter(r => r && r.length) })).filter(l => l.runs.length && wOf[l.k]);
+    if (!lines.length) {
+      return say('<p class="idf-say"><b>The traced lines of the waterways could not be read just now.</b></p><p class="idf-note">Check the signal and try again, or choose the waterway from the list.</p>',
+        [['Choose from the list', 'primary', 'search', toList]]);
+    }
+    let r = identifyMatch(geo, lines);
+    /* 3 · the few waterways nearest the photos are measured again on their full lines */
+    const close = new Set();
+    (r.res || []).forEach(x => x.ranked.forEach(c => { if (c.d <= IDF.NEAR * 1.5 && close.size < 6) close.add(c.k); }));
+    if (close.size) {
+      wait('Measuring against the nearest ' + (close.size === 1 ? 'waterway' : close.size + ' waterways') + '…', 0.85);
+      const full = {};
+      await Promise.all(Array.from(close).map(k => jurisWait(getWaterway(wOf[k].name, wOf[k].site).then(x => { const runs = idfRuns(x.points); if (runs.length) full[k] = runs; }).catch(() => {}), 9000)));
+      if (stopped) return;
+      if (Object.keys(full).length) r = identifyMatch(geo, lines.map(l => (full[l.k] ? { k: l.k, runs: full[l.k] } : l)));
+      r.full = full;
+    }
+    const runsOf = k => (r.full && r.full[k]) || (lines.find(l => l.k === k) || {}).runs || [];
+    /* which office each is under, and whether this account may send for it (a DEO) */
+    let JT = null;
+    try { JT = await jurisWait(jurisTable(d), 6000); } catch (e) { JT = null; }
+    if (stopped) return;
+    const may = w => (JT && JT[jurisKey(w)]) || jurisMay(w, [].concat.apply([], runsOf(jurisKey(w))));
+    const under = w => { const x = may(w); return x.place && x.place.office ? deoChip(x.place, jurisTip(x.place, w)) : ''; };
+    const lockNote = w => { const x = may(w); return x.ok ? '' : 'It is under ' + esc((x.owner && (x.owner.short || x.owner.name)) || 'another office') + ': ' + esc(S.me.officeShort || 'your office') + ' can view it, but cannot upload to it.'; };
+    const card = w => '<div class="idf-found">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '') +
+      '<div class="grow"><b class="nm">' + esc(w.name) + '</b><div class="meta"><span>' + esc(w.site) + '</span><span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + under(w) + '</div></div></div>';
+    const drawMap = (w, pins) => {
+      const box = $('#idfMap', body);
+      if (!box) return;
+      makeMap(box, { zoomControl: false }).then(map => {
+        if (m.closed) { map.remove(); return; }
+        mapObj = map;
+        const g = L.featureGroup().addTo(map);
+        runsOf(jurisKey(w)).forEach(run => { L.polyline(run, { color: '#fff', weight: 8, opacity: 0.9 }).addTo(g); L.polyline(run, { color: '#0D47A1', weight: 4.5 }).addTo(g); });
+        pins.forEach(p => L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: '<div class="idf-pin"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), interactive: false, keyboard: false }).addTo(g));
+        const b = g.getBounds();
+        setTimeout(() => { if (m.closed) return; try { map.invalidateSize(); if (b.isValid()) map.fitBounds(b, { padding: [26, 26], maxZoom: 18, animate: false }); } catch (e) { /* the window was closed */ } }, 480);
+      }).catch(() => { if (box) box.remove(); });
+    };
+    const leftNote = (n0, far) => (n0 ? '<p class="idf-note">' + many(n0) + (n0 === 1 ? ' carries' : ' carry') + ' no location. ' + (n0 === 1 ? 'It goes' : 'They go') + ' along to the form, where you pin ' + (n0 === 1 ? 'it' : 'them') + ' on the map.' + esc(otherNote) + '</p>' : '') +
+      (far ? '<p class="idf-note">' + many(far) + (far === 1 ? ' was' : ' were') + ' taken far from this waterway. ' + (far === 1 ? 'It goes' : 'They go') + ' along too: remove ' + (far === 1 ? 'it' : 'them') + ' on the form if ' + (far === 1 ? 'it belongs' : 'they belong') + ' elsewhere.</p>' : '');
+    const found = (w, n, median, pins, all) => {
+      const lock = lockNote(w);
+      say('<p class="idf-say" style="margin-top:0">Your ' + (photos.length === 1 ? 'photo was' : 'photos were') + ' taken at:</p>' + card(w) +
+        '<p class="idf-say"><b>' + many(n) + '</b> with a location, ' + esc(idfDistance(median)) + (n > 1 ? ' (the middle one)' : '') + '.</p>' +
+        leftNote(none, all - n) + (lock ? '<p class="idf-note" style="color:var(--warn)"><b>' + lock + '</b></p>' : '') +
+        '<div class="idf-map" id="idfMap"></div>',
+        lock ? [['Choose from the list', 'ghost', 'search', toList], ['Open the waterway', 'primary', 'waves', () => { m.close(); go('/waterway/' + encodePath(w.name, w.site)); }]]
+          : [['Not this one', 'ghost', 'search', toList], ['Upload to this waterway', 'accent', 'upload', () => { m.close(); send(w, photos); }]]);
+      drawMap(w, pins);
+    };
+    if (r.kind === 'one') return found(wOf[r.k], r.n, r.median, r.photos, geo.length);
+    if (r.kind === 'pick') {
+      body.innerHTML = '<p class="idf-say" style="margin-top:0"><b>Your ' + (photos.length === 1 ? 'photo is' : 'photos are') + ' near ' + (r.list.length === 1 ? 'a waterway' : r.list.length + ' waterways') +
+        ', but not close enough to be sure.</b> Which one is it?</p><div class="idf-list">' + r.list.map((c, i) => { const w = wOf[c.k], lock = lockNote(w);
+          return '<button type="button" class="idf-opt' + (lock ? ' lock' : '') + '" data-k="' + i + '" style="--i:' + i + '"' + (lock ? ' disabled title="' + lock + '"' : '') + '>' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '', 'sm') +
+            '<span class="grow"><b>' + esc(w.name) + '</b><small>' + esc(w.site) + ' · ' + esc(idfDistance(c.d)) + (lock ? ' · view only' : '') + '</small></span>' + (lock ? '' : '<span class="go">This one' + ic('chev') + '</span>') + '</button>'; }).join('') + '</div>' +
+        leftNote(none, 0) + acts([['None of these', 'ghost', 'search', toList]]);
+      bind([['None of these', 'ghost', 'search', toList]]);
+      $$('.idf-opt:not(.lock)', body).forEach(b => { b.onclick = () => { const c = r.list[+b.dataset.k]; found(wOf[c.k], r.n, c.d, r.photos, geo.length); }; });
+      return;
+    }
+    if (r.kind === 'split') {
+      body.innerHTML = '<p class="idf-say" style="margin-top:0"><b>Your photos were taken at ' + r.groups.length + ' waterways.</b> Photos are sent one waterway at a time: start with one, then come back here for the next.</p>' +
+        '<div class="idf-list">' + r.groups.map((g, i) => { const w = wOf[g.k], lock = lockNote(w);
+          return '<button type="button" class="idf-opt' + (lock ? ' lock' : '') + '" data-k="' + i + '" style="--i:' + i + '"' + (lock ? ' disabled title="' + lock + '"' : '') + '>' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '', 'sm') +
+            '<span class="grow"><b>' + esc(w.name) + '</b><small>' + esc(w.site) + ' · ' + many(g.n) + ' · ' + esc(idfDistance(g.median)) + (lock ? ' · view only' : '') + '</small></span>' +
+            (lock ? '' : '<span class="go">Upload ' + (g.n === 1 ? 'this one' : 'these ' + g.n) + ic('chev') + '</span>') + '</button>'; }).join('') + '</div>' +
+        (r.left || none ? '<p class="idf-note">' + many((r.left || 0) + none) + ' could not be placed (no location, or far from every line). Add ' + ((r.left || 0) + none === 1 ? 'it' : 'them') + ' on the form of the waterway ' + ((r.left || 0) + none === 1 ? 'it belongs' : 'they belong') + ' to.</p>' : '') +
+        acts([['Choose from the list', 'ghost', 'search', toList]]);
+      bind([['Choose from the list', 'ghost', 'search', toList]]);
+      $$('.idf-opt:not(.lock)', body).forEach(b => { b.onclick = () => { const g = r.groups[+b.dataset.k]; m.close(); send(wOf[g.k], g.photos.map(p => p.file)); }; });
+      return;
+    }
+    /* far from every line */
+    const nw = r.k ? wOf[r.k] : null;
+    say('<p class="idf-say" style="margin-top:0"><b>No traced waterway is near where your ' + (photos.length === 1 ? 'photo was' : 'photos were') + ' taken.</b></p>' +
+      '<p class="idf-note">' + (nw && isFinite(r.d) ? 'The nearest one on the map, ' + esc(titleCase(nw.name)) + ' (' + esc(nw.site) + '), is ' + esc(idfDistance(r.d).replace(' from its traced line', '')) + ' away. ' : '') +
+      'If the waterway is in the list, choose it there (it may have no traced line yet). If it is new, register it first.</p>',
+      [['Choose from the list', 'primary', 'search', toList]]);
+  } catch (err) {
+    if (!m.closed) say('<p class="idf-say"><b>The photos could not be checked.</b></p><p class="idf-note">' + esc(err && err.message ? err.message : String(err)) + '</p>', [['Choose from the list', 'primary', 'search', toList]]);
+  }
+}
+
 ROUTES.photos = async (el, args) => {
   const [name, site] = args;
   if (!name) {
     return waterwayPicker(el, {
       kicker: 'Photo Uploading', title: 'Upload <em>photos</em>',
-      sub: 'Choose the waterway the photos were taken at.',
-      onPick: w => go('/photos/' + encodePath(w.name, w.site))
+      sub: 'Choose the waterway the photos were taken at, or let the system find it from your photos.',
+      onPick: w => go('/photos/' + encodePath(w.name, w.site)),
+      /* "Let the System Identify": the photos chosen there are handed to the form of the waterway found */
+      identify: (w, files) => { PH_HAND = { key: jurisKey(w), files: files, at: Date.now() }; go('/photos/' + encodePath(w.name, w.site)); }
     });
   }
   /* the placeholder only shows if the waterway is not on hand within a moment */
@@ -12960,6 +13321,9 @@ ROUTES.photos = async (el, args) => {
   drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
   drop.ondragleave = () => drop.classList.remove('over');
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); };
+  /* photos chosen through "Let the System Identify" for this waterway: they are put on the form as if added here */
+  if (PH_HAND && PH_HAND.key === jurisKey(w) && Date.now() - PH_HAND.at < 300000) { const handed = PH_HAND.files; PH_HAND = null; addFiles(handed); }
+  else if (PH_HAND && Date.now() - PH_HAND.at >= 300000) PH_HAND = null;
 
   const editDate = it => {
     const v = it.taken ? it.taken.replace(' ', 'T').slice(0, 16) : '';
