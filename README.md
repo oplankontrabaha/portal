@@ -13,6 +13,51 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 25 December 2026 (later): colour for what is pointed at, the shape of each office, dots that form the map
+
+`index.html` and `ph-deo-map.json` changed.
+
+Asked for on 24 Dec:
+
+- "the highlight of a region in the map, when the region is mouseovered, is not very contrast with the map. since map is greyscale, the highlighted area should be colored and bright. see colors used in the second photo. use that for highlighted area."
+- "these are the icons of DEOs in the log in. change that. use a thumbnail icon equivalent to the shape of their DEO's area of jurisdiction"
+- "in the intro animation . when the particles spread to the background there should also be some particles that will move together to form the map."
+
+**What is pointed at shows in colour**
+
+- A region pointed at (its button, the map itself, or its Regional Office in the list) lights up with **each of its DEOs in its own bright colour**. The colours are the six of the "DPWH DEO jurisdiction map" (its Shaded Relief design): `#2f9bff`, `#ff7a2a`, `#ffd21f`, `#19c79a`, `#ff5a9e`, `#9d6bff`. Each DEO has the colour it has on that map, so two DEOs that touch never share one (360 pairs of neighbours, none alike).
+- A DEO pointed at in an open region shows in its own colour, with its cities and municipalities in white on it.
+- Everything else stays grey. With nothing pointed at, the map is drawn exactly as before (compared pixel for pixel). The chosen office keeps the portal's orange.
+- The number of each DEO's colour is in `ph-deo-map.json` (property `c`, 0 to 5), taken from the artifact's own data. Nothing else in the file changed. It is asked for as `ph-deo-map.json?v=20261225`.
+
+**The icon of an office is the shape of its area**
+
+- In the list of offices, a DEO's tile shows the outline of its district and a Regional Office's tile the outline of its region: white on the same navy (DEO) or orange (Regional Office) tile. The office that was chosen, above the PIN boxes, has the same tile. So has the list in the template wizard.
+- The tile is 40 px (it was 34), the shape about 30 px. A row is as tall as before.
+- The outlines are kept **in the page itself** (`OKB_SHAPES`: 197 DEOs and 17 regions, each fitted into a square of 64 by 64, two letters per point, about 31,000 characters), so they are there at once, on a phone too, where the map's own file is not read.
+- Cavite 5th DEO keeps the line icon: its area is not on the map yet. The central offices keep the shield.
+- The Simple view shows no icon tiles, as before.
+
+**Some of the opening animation's dots form the map**
+
+- Where the map has its place, in the last part of the opening animation the dots floating on the map's side of the card leave together and land on the map's land, each in the grey the map has there. The map itself then fades in over them (1.5 beats into the last part; it was 0.95) and they fade away.
+- **No dot is added.** They are the spare dots that used to draw the card a second time; the card still has a dot for every one of its places on a window of 1440 by 900 or larger (on a small window it gives up to an eighth of them).
+- If a region is picked while the dots are still on their way, they let go at once and the map comes in as it did before. With no room for the map (a phone), no map file, or less motion asked for, nothing changes.
+
+**A sign-in is taken only for the office that was chosen.** A Regional Office or a DEO is let in only when the server answers for that same office; anything else is refused on the page with a message, and nobody is signed in. (The server refuses first since its version 1.7.1; see below.)
+
+---
+
+## What is new on 25 December 2026 (server 1.7.1): a lost heading no longer changes who signs in
+
+The server reads its sheet by the headings of each tab. A heading erased by hand made it blind to that column, and an office's sign-in then failed in a confusing way. Now:
+
+- A heading that is simply blank, where the server itself wrote it, is typed back by the server and noted in its activity list.
+- A heading typed over with other words is refused with a message that names the tab, the heading and its cell. Nothing is read, made or saved on a guess.
+- A session opens only for the account that was asked for. There is no "otherwise" case.
+
+---
+
 ## What is new on 25 December 2026: the cities and municipalities on the sign-in map
 
 `index.html` and `ph-deo-map.json` changed. Nothing on the server changes for this.

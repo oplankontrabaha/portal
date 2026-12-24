@@ -78,6 +78,12 @@ a{color:var(--navy);text-decoration:none}
 .tile.sm{width:34px;height:34px;border-radius:11px}
 .tile.lg{width:56px;height:56px;border-radius:18px}
 .tile svg{width:52%;height:52%}
+/* the icon of an office in a list is the shape of the area it looks after (25 Dec 2026): white on the tile, and a
+   little larger than a line icon so the shape can be read. The row keeps its height. */
+.tile.shape{width:40px;height:40px;border-radius:12px;margin:-3px 0}
+.tile.shape svg{width:74%;height:74%;overflow:visible;filter:drop-shadow(0 1px 1.2px rgba(4,20,56,.32))}
+.tile.shape.orange svg{filter:drop-shadow(0 1px 1.2px rgba(122,38,4,.34))}
+.tile.shape path{fill:#fff;fill-rule:evenodd;stroke:#fff;stroke-width:1.5;stroke-linejoin:round}
 .ico{width:20px;height:20px;flex:0 0 auto}
 
 /* ---------- cards ---------- */
@@ -6246,13 +6252,42 @@ function officeStatusPill(o) {
   if (o.status === 'PENDING') return '<span class="pill wait"><span class="dot"></span>Pending</span>';
   return '<span class="pill no">Not registered</span>';
 }
+/* The small outline of every DEO and of every region (25 Dec 2026), for the icon beside an office in a list. Each is
+   fitted into a square of 64 by 64, a few dozen points, two letters per point (A = 0 ... _ = 63, across then down),
+   a dot between its pieces. Made from the same lines as the sign-in map (build_extra.js); kept here in the page so
+   the icons are there at once, on a phone too, where the map's own file is not read. */
+const OKB_SHAPES = {"deo":{"NCR-LAS-PINAS-MUNTINLUPA-DEO":"f0fyexdvetbrbqYlYjWfUeTZOWMTNPLKMJMHNHNGRAXCWEbJbPfQjYpVrWtUtRvQvJ0KyPzUxZydxpyv0yw4v4u2r4o4m7h_d-d2","NCR-MALABON-NAVOTAS-DEO":"q6o6n5l6l5i7i6g5cycxbvcuRhNYANFIGFIEOKOLQMaVhQnZneqctcufwfxh1j8e_h_i8j3nzpwnsopqlpmtltnvlxmyk0n0n3q4","NCR-METRO-MANILA-1ST-DEO":"bWaafZiaiWjXkWfRfOhKjJiHkElCmDpAqBsBtDuCwCxFvKvMuLsMrLpMoPoQnRqZoZoapapdnelimlpnnuntlvjzezb-X_X1U0QsUqVpXoXqYqZobrbqdqbpdmcmdjYgThOdRZPWQTSTUVYUYVaV","NCR-METRO-MANILA-2ND-DEO":"NoNmOmPiRiPmRmSiMfObOWUVTUWUXWWbXbXdWfXgYfaefihglgrjqrrtq4p4o7m9l8f_b3Y2YxSsUqOoOm.WIeAlFtFzJyMzNxRzTxTwVuQtTqTrRoRnTlUkTfWcVcSaRbOYM","NCR-METRO-MANILA-3RD-DEO":"_L_M6O5Q2UzUqUpWlXlYjZkaiahcgcgfhghjkmjobwY6Y7X6U7T6U7P7O4N4O2NyPzTxUybuZsWvQrOtOqLlKlJkBaAWDXEWGVGXIXMcPaQbSaUaVaTWUWXOaObPePeOkMkJjIkIlFpErFvFyGyHzHzI1H2I6I6K8K9J_K","NCR-NORTH-MANILA-DEO":"PPROSQdPdMeNeOgOgNhMjMjOmPkX9r_u-w7z4z2y3wwsttqtnwlxgwetctZuMtCuBrKpFkEjFiLqOqOpMpOoMnOnOmMlOlMkOkOjMjNiMhNgLgLcMbKaJVMVOWNTDUAQMRPO","NCR-QUEZON-CITY-1ST-DEO":"I_E7F3E2IsKpQjRhPeObNaNXOXPVRUTTSRWQXOhOkPoKoHqHuGuFwGyFzC2B7A3E4G2I1M1O2P1T2U5T6V4W3b1a0b1fygykxnuqsqspponnmqmoinjsgtatbuavcxawayO5","NCR-QUEZON-CITY-2ND-DEO":"M0AqKhdVdShTeRgPeOeNoNsLrIsCvCvExExH0C2D3F9F9H_I-M8J5N3T2T2U3W3Y0azcxfwivjwovpyqyu4y515243200008y9y7u6k9l3l1kygzfwcwbwXyXwStQuOtNvNx","NCR-SOUTH-MANILA-DEO":"aZWPTMRMRKPMQKPJOLPJOINKOINHLKNGMFMDLDLEJIFFGDKBOBOATBWAXAZDdEfDiAkBnAtDsFtGwFzDuLuMiYjckephpmqmqnrnrsxs68y9v_s-o5k6k8j7k5j1i1jzireresWtVlYkVb","CAR-ABRA-DEO":"PORNYLbGfFiBkBoCqAuCwK0K1L3S3W2X2a2c4e3g0h0ivlusqzo7n8c_Y-X7X3U2S0PzMxPqQlKlImHjJhJb","CAR-APAYAO-1ST-DEO":"FaGZIZLYNVMUSUdAjAlMpMrPpWygxlts1u4x6548z-x9s9s8q6o6k_h-e7c8b7Z7Y6Y0VpSoNoLe","CAR-APAYAO-2ND-DEO":"-l9s7u7244x1s_n6pznwjwhkakP4K4K5I8G-D9E8C6D2CyHoChBdESEOFJKJMFOEOCQBUATFWAcBcCiFiMkNoRsR1W2Y9a8c8f9f-i","CAR-BAGUIO-CITY-DEO":"7J9f_n936326v6q0SyRuOrOjSjThRdKbFQAIBFXFaGjGlHsHwJ2I","CAR-BENGUET-1ST-DEO":"4R3X4g2hyuwuvwtwp9Y_Q6L5L3JxJtIsIqHqHpFnCmFhFXITLSRSSWXZZbcdhbgahZeYkUoPrIrCyC4A9L6M.YpZpZmZhOgQkSlRlRoWoXp","CAR-BENGUET-2ND-DEO":"OzGyHwGvKnNiOiSZQYQMTMVHbCjClAmAqBrDtExDyDzL4O5U4fxhqhqnpomwi1c5f7e7e9a_Y-W9U6Q5P3","CAR-IFUGAO-1ST-DEO":"ZUZRcPiPnT0V1Y3Z1d2g3h7g7k_n9p9r8t6t5u6x5y4w1zyys1o0n1j0f2a2V5N_M_I-G7CyAtBgAaDYFSIOMEPBTBXATRWV","CAR-IFUGAO-2ND-DEO":"uqrrotltlwjxkyj0gyfvdvcvbscpboamPkMhKhHhEjElCmAjDVOTQUZUoMtM1L_L_Q-T_f8j7j5n0o","CAR-LOWER-KALINGA-DEO":"3k1pzpwtvyqwhxd1Y3W4T2S4P4O8L-F_C8E5E3G1HwKsLoMnKkLhNePePbSWWTWRSOSKUIUEaFcGiDkAkCmEoCpDoEqFqKrMxN1Q3R4P5Q9X9a7h4h","CAR-MOUNTAIN-PROVINCE-1ST-DEO":"KwKiIbJVOONLUJZJcFcAiBtBzD1F3P3Uzbycumqnomlph0e3c9a_W9U6TzSyO0Mz","CAR-MOUNTAIN-PROVINCE-2ND-DEO":"_n2nuopnavKvAyBxEpIiJfHYLbQcUbaZbVeVfTiVkUpRsO2N8R9Z-a","CAR-UPPER-KALINGA-DEO":"umsnrsown1l3l5j8m_g-e9a4V2H1NnRjSfRYZTaRfQgMcJdHcCfAgBjBjDmCnDsGtGxA1B2C0K0O3R4T0Vxawduesgsk","I-ILOCOS-NORTE-1ST-DEO":"ymyozs1v0ws2n4m5j5i4e5Z3U_T_R7M5M3K4H4HyLtQiPaMRSMULYNgNkJjFkDpBqArAsDtDtExJ2K4I4J1Z1d","I-ILOCOS-NORTE-2ND-DEO":"GXFVKPNQPOPRTRUTVTVUXXZXaUeOjQoPpRsQtPvPyN8G_K6V7a6d8g5l4mzkvlpqjtezU2R5N1LuItArAqEnFjIgIfFc","I-ILOCOS-SUR-1ST-DEO":"P6N3PsRpSlQkPkPjQiRkTkZgZcccbYXXaVXUXSXQaQcOcNfOfMeLeKdJdGeEdApDrFtNyTtbppmtk0k5k6e3Z4Y6X_V_","I-ILOCOS-SUR-2ND-DEO":"juhwgzezf6c_a7c5a3b2a2a1YzZuUvStUqVmTaRZTXTQVPVLUITESDSAUAXBWDWGZFeFdKbOcSgSkWkalcpdtcudrgqjstptou","I-LA-UNION-1ST-DEO":"hugwf2e1c8a_W_L7K3J3H1H0K3M2OzMxNwRrShRfRcPVRPXLcHcDeAgDiEnBsDvAwDvGwHuLuOvQxQzSzTxVxWyV0XzYzZ1Z1a0c2e1izj0m4p4s0ywwtxqwnxkx","I-LA-UNION-2ND-DEO":"V0UwVrSlTiTaSXQXQVSQSLYNbNdLeGfGgAjClCnCqDsCvDsJsPoQlVmamgimmmopnrprptquqys4r-f_c4Y1X3","I-PANGASINAN-1ST-DEO":"wyyzz8x9u8q4o4m9j_h-g_g-c_a-d8d6XuTvSyQxOyMuPoNlOjNePdOYNYOTQQOPPJQGTDXEXCaAcAdBeBfGdKePkSjTmVoYpXpWqWrXyawbxcvexhwjyjwlvlunrpvs.lFmGmHoJmMoPoRmShMfKeLeJgIhGiHjF","I-PANGASINAN-2ND-DEO":"qiunsnpmonmtpupwmym1j4h8c9b_RuQpNoMfKfJcJYFVITJRKRMPPSRSURZShPmMrGtEsAxAzHzN4O3P1T2U4T4V6W5X2WzXzUwRqUoToSmSiViZafagcecgbhfkfojmknnlnj","I-PANGASINAN-3RD-DEO":"R2O_B9B5C4D5E5C2D0IyJxKxJtGoGlFlFhIgMhOfLfLcJdHbJWLWFVEVFTENDNEMBEHEIAJAYHqF0J2O4Q6X8c8f-k8s4u3w4y22120305x8v5n1n0l0g3W5UzSz","I-PANGASINAN-4TH-DEO":"MkKhEeGcGYFZFaCaCYJVJUKSRORLQHYDYCaCbBcEeDfEqAvGvIwKvLxLwPxQyV2c3i2h0i0jtltovsttstssrtqy918334s_p8l5j6e4e1a0ZzbudmemgohnjomngfceZgZkWlWnVoUoSmPnOpLqLpNm","II-BATANES-DEO":"UQSMUJVIYBaAdDbGcIaJZN.i1g1gzhvjumrlopmsntposlunymzlzk1.a_Y9Z1c2d5d8b8.V7U6U3V3W4","II-CAGAYAN-1ST-DEO":"R2M3I7F6HxIyKxKwHwGtIpKlBkCjFiFeHbHXGWDXAWDOHRJQdYgYlWsQtOuPvOuLwE2D3E5K-P_U8b5g2hzlynztzw00x3y5w7x8Y8X7X3","II-CAGAYAN-2ND-DEO":"NjOeTcVdjlhplplskviwmwk0k1m1l2j8k_i_f9d9c8a7b3a1byezfygoZlWkWhUgTgRhSgQgOj.hGdEbBdAgBhAiF.tWsUuTtSuQxPyR.XOVMWIXL","II-CAGAYAN-3RD-DEO":"itYwTwQrPsLpHoFiDiChAbCZEZKeMfOeNYOTSUVRaPiQiVjV-V8W8Y9c_f-h-i-n_p0qot","II-ISABELA-1ST-DEO":"xbzbzc3c6b7e6e7f8e7d8d_i9i8q9s6v1tjzb2a0V0SwPwLtLsOsOoLnLoGoDaAYAVCQKPPNVNgKqJ","II-ISABELA-2ND-DEO":"S6S0TwSeQdQUOTPNSJUJXAaAaDeGfMjXjdrdscvcwewfxfwjtkulsksmmomqsuuyryrxnzn3q4q8o_k_i8i4g4c8X-V-V9S7T6","II-ISABELA-3RD-DEO":"7e0ewdtnsorsnvjqeofldhYeWaRZQXUWTUQTQSTRWTYTbWeWfXzQ2S5Q6R-Q_S-W7Z.OnMmIlInGnGoDoBmAjEiHeHbJcLbNZOZPdMfUhViVjXkbickanUnUqRp","II-ISABELA-4TH-DEO":"3T_U9X9Z1pxrmpXwNjEiDdCcAbBbBaDaHYJdNcOaRaTbXeZeacfbhaiZhXdZbYaWSVVSXSYPbPcPeTiWkajdofsjyc1S","II-NUEVA-VIZCAYA-DEO":"TSVRYSZRdSiQmQoOpPqOqLqKtKtHvEwCyDyB1C3F2G3K4R_S-U7U5W3k0kzm2sxvuyqzmwhwgxcyc0a1Z9U9T7M-M9J8K9I-F7C6B1EuGsGoDnBmAcHWMT","II-NUEVA-VIZCAYA-2ND-DEO":"rdsftgthphqiwour1x3y31s7q_jzinimYiMkJgEeGWKVNMMHOAQARCUCUIXJXLUQVTYUeThUiQlNoNqPsOwL2N1Q4T7T6Uxe","II-QUIRINO-DEO":"8M_NyeT7P9F1HyGwFwEvBsAqEqFpDoCmGnJmMiPhUbQaNXOUKTISGOJNKFLERCWDZHaHmXxS","III-AURORA-DEO":"P_N3PxOuQrMfNdUaTYjLrAzBxDyFzEyGwJyJxMsQqTpUvLtKsNoQeSXZXfafbhZjZkVpUtSvRvQwR2","III-BATAAN-1ST-DEO":"ARCPGQIOLOOOOPPOTQZPaQbNeLfMfOhOiKjLlLmNrPrQtQsOoLnHnCsCsEwLyK0L3T-X-Y_a_d9e7c7a6b9f9p_s9u8z-5775647z7w9p8m9l8g7U7S3WwYuQtOuMtIkGkHgEbBcBaAYCV","III-BATAAN-2ND-DEO":"0P2T3k7t6x8y7091-8492-z_v-u8n7l5VzXxVuSqRmSgQbRXMVKSBCNCSDUEXDeEhCmCnBpCsAvBxDuFwExJ","III-BATAAN-3RD-DEO":"b5a4b3Z1azZxbwbtasbrZmYlWmVkUkSlRjQkOhMgKdKZKYLXNXPWOVQVXSaWfWcahijkjqltlwx01z05x9u-s-s9q-p9o8m9n_m_k-i8g7f8f7b6.mElGnJnKjIiJhIgKZJUKVIdFdDfBlAmC","III-BULACAN-1ST-DEO":"uzt0t2r2r8o_n-n9i7e4f0cyd1b1X2V1S1QzP0N1L0KyIzI0AyDpCmDlFgKeHdIZJYIWJSLSRTdMiLhJiInHnFoFmBpArAsDsIvL2M3O2T3V9T-U_X_Z9Z7b6b5f2i1n0n0r2t3v3x0xyzxyv0","III-BULACAN-2ND-DEO":"doXnWmTmSpQqNqLtMuJvHtEtIzH0DwBxAqCqCpDpFnFoJmJlGhIcKaLXOVOSNRJSIRJNNOPMRMROTQTTVRWSVRTSTQRORMSLUNXMXNaObReRfPjQlRlTnU_T-ezfueugmgkjij","III-BULACAN-3RD-DEO":"XzXyUzTxSyQyNzExCwAoDpDnGmBiCgGgIZEWDTFSGQFOJMNMQJZGoGrNyQ6Q7c_t-0-5n5k4l2j1f1e2b3a0","III-NUEVA-ECIJA-1ST-DEO":"ezd3V8U_P-Q7P6P3NyPsLsHoFjEbPYTbVdXbWaYZZUcTdPZCdBjBkAoArCuCyEzG0S7g2j2mwntrqrmqlsixhw.sTsXuXuYtZsatcvazc1byZvYvWsV","III-NUEVA-ECIJA-2ND-DEO":"7n9s7u56z6u4s0ozhzc1Y3W3R5P8N9K6E4EzA0AyBzBwCuAtArCmGmInIjMiNgOgSdTZbTdOiPmPoLwJwG2C_e9l8n","III-PAMPANGA-1ST-DEO":"X-T_R7P6Q1RyQxQvRtTtTrRrSqRpSmUmUkRjQgNfLbMaIYIVMWMTPRQRSNRMSLQMPLWIYKbIcEeEdDfBiAiGkHqIrLtMwKyH1G1LzM0O3Q3T2XyXxZ1dzdzfwexgvgwjvkslsnpnirdrcydybzZ3Z5","III-PAMPANGA-2ND-DEO":"tPtRoQoUtWrYucyezi0i2j3l0mzp0rzs1s1u0uxxxzz1y4y6w_u9u7r8r-q8n8m8j7h2f2dybxcvcuYtWmUmSkSaQUJPILKGPESDWAWIZJiJkLmKqMrNrO","III-PAMPANGA-3RD-DEO":"9N-N-S_S9U-X8X7b1gxetfqhohmimjpiqjolpmosnulsgvhwgwgydwdvbuWrUsQqEqApAdIbMYRYUWVSXRdPdRfQhRjQpRuNxP2Q3O","III-TARLAC-DEO":"0W1Y5c-c_e9g7k8m3n6r2w1zzyu0m0gxI-A4DnGhLfJcLaQZRVVSVQXOcNgRmNpMtBvCyQ","III-TARLAC-2ND-DEO":"sYxWzX0U4P1K7J9O9T_V_X9b9d8f8h-j9l9p8o4p4q2qzovqnqlrktiufvYyV0P2LuFnAkbWiY","III-ZAMBALES-1ST-DEO":"izf2i_g-f9d8f6d7d5c3ctaiTZUYUWWWXVWSWRURUOVKSIUHTEYEaAbAdChDiGnPlRjUicogrjtnsptrlriwgygz","III-ZAMBALES-2ND-DEO":"YsWpWnRnRqSsTzR1O9M_L9J_FnDiJaFaEWGUGTLRNOMNSAtAzF2K2W4Y6Y8f5f4h2gzjzloqntpwozqzs2r4m6i9e8f9d_d-Y9Y7a6d5d3a2b1bzc1e0f1hyfweybwbs","IV-A-BATANGAS-1ST-DEO":"LpKnKlJkIiKkLjMhKdLdKbLaLXKRLQKPJPHOHMJLJKHKHJGIGHJHGEGDHCGCHAPCQGWIUJUKVMXOZMaNeNePiRlRoTpYqZqayewhxoxqyszq1t5s5t4xyzxvtthpboZpYpWqVuYzY0X1QzP0S8Q_L6M4K1L0KwLt","IV-A-BATANGAS-2ND-DEO":"pqdtcsYranalbibfXbTZQaKjHlFhJcLcMZIUKTKQSPTQSSYRZPbTgSgWfYkYpdphshsivhzi0k0f3f2k4k-j_n_p2wzwwstsrq.JsBpAlBnGpMpOrNr","IV-A-BATANGAS-3RD-DEO":"g1e4W5Y2Q2Q1S0TzUuRuPvNsMuKsLqJlJiLeCZCXAWGRIRJTUPWMaLgGoGuI3J6N7b_h9i5h2a1b1dxgwgwfsjtlsoroqlmlmgodmbiakViRbQZSVRTSSUQUPVRYSdRhSiQmQpRqWtWxXzaxcxcwewfrfpjolsi0i1.VbUZVYXabYccbgVjUg","IV-A-BATANGAS-4TH-DEO":"AdCcCbFUDQEOJNKQLQMOLLNJPHPJQIVDXJbKdJeKcSdWiZhatcwbzf2g3f6i8i8j9k6n5s6w8y72-1_3_43805u8v5t0m3k2l1kwhxi2fzbzX0XzUyUuOoIoJlIjJgHgCh","IV-A-CAVITE-DEO":"e9a3X1WvUrYqardqcqbnYnVjVgUfUcSaPZYSbNeLhBkAmAkBjEgGhIlHmFpLqLqNuSuTvWwXpXoYmYoholnlmqpwp0r3s9n_m9j6i7","IV-A-CAVITE-2ND-DEO":"OkLkIiHiFeBdBWEUFUGTGUITJTLTOSPSROXLZJbJeMdMePeSlYlZiZhZdZfdgjjllpopqornus8n_n-q6s3s1wrzpxnyi2ixevbvXtWqSqRpPrMpLl","IV-A-CAVITE-3RD-DEO":"ncobrcsbtcqhphnmmqqootpwnxmyi6j7Y_X4V1VwSqTlUlThUgTeSWUWVUdUbUaRbPWKXIVITFSDaAaCaFdIiShWjXhahdmana","IV-A-LAGUNA-1ST-DEO":"wlxlxoswtxs0o0mzkzk2j2j3j7g_a0Z0ZzWxWuUuUwSxSvQvPsOrQpVlWjXjXlalYkYjakahZgZeehfdebbYZZXYVdTfRcSbRRSRTQRORNTKTJWGbGaFbDaBcAfFfHlIlKnMkPpYuk","IV-A-LAGUNA-2ND-DEO":"DGGDJBKCLAOCNDOESFTHXKaQiZkemenjmjmmlnmppqqpsrtqvpxmzo2o4n8n-r9t-u9w14x6t_r-p3m0dybyTvHwFvDvCuGlIjLjJgLaHcIXKUKSLSOMPLOKMMJLILIKGJBNBK","IV-A-LAGUNA-3RD-DEO":"UJYCcAgHjIkLnJoFrFsGsMuMxPySzR4c-i_m8oxowssvpvmxf0d2b6X7T9P9N-I_J6E2CxAjCkGeKdTUUSTQUOTK","IV-A-QUEZON-1ST-DEO":"cabcbfephshvjwh0m4l6g6d9Z_V5X3X0b0bzbydubuXlZkYiViTdSdSaOYPJRFSAVBXIcSbThadb.oQnPlOnJoJsIxLxNvLuMvPtQtRwUwZsdqdqYrZrY.mtnumwlu","IV-A-QUEZON-2ND-DEO":"FnAlAhBcGbIbNZQVaQbOhOlRrbsfxcybzb0Z3Z6c6e_i5k2k0nzmspksexdxewcwZtYuVtSqPrNqKqJpFp","IV-A-QUEZON-3RD-DEO":"ySyUwUwWxZxa0e0f6j5k2g1h4j8r9u91-2_54918x3y1y0yzywwrrmqjlgmgkeifighdcecaVRTQSRQPNPMNIMFJEJBHBFAFADBCEDEEFHHGPISOTMWMYOYQcPjVnVnTpQpOtPwS","IV-A-QUEZON-4TH-DEO":"GbJcLaRfajgkhifhefkhkfldkekcfadXiTiRjRiYlXkalbpbsW_eyhxhvjsjrivowrppnsoukufpcqanYnXoVkNjMgKfIiEgDhEjDjAfBd.YbTYPUQRbaeece.IjGlGkHiIi","IV-A-RIZAL-1ST-DEO":"YhXiWfTfThRhSdRbSZSYSXRUSSVRVPXRcNfOgMgKjIlDkBjAsBtDuNtQtUsVrTqUoSlTkSkTnXhYdbddffegfifkhkgsgvftgsereqcocm.hwi6k8j_g3","IV-A-RIZAL-2ND-DEO":"m0nwlrjqiogpfmdncmbqZqZwZnYnYiWhadfccZcYgXjakZkWlTkKjJbIcJdLbPZRYUWTQWPTNSNQOQOOPPPNOMOKQHMIQESETBZCZAmAmEmFnKmMrQuRvTuWvYyYybzcyczfygzhuhrjporrrspsp2r5o6k_j-j6l5.c8a7axbyc4e4d6c6","MIMAROPA-MARINDUQUE-DEO":"XFYFZHbGfIiIiGkGkEoHpJnJoKqJsOpOrQuQwO0Q4V2W2Z0XzXzZ2c3e6f5g8i4j3nuttwqyqzs1r4q8n_k_g9c7a2MwJpFnFlGdDUIPJLKKKJNHMDLCNAPCODQDSGVI.zLzMtLuI.3Y7c7e5c4d3a.0G4G5J2H1I","MIMAROPA-MINDORO-OCCIDENTAL-DEO":"ntnskrjhgbdYaYaXZWYRXRVSVTUSSQTOWNjPnOoRkWwd1e1s031_z-w-v8w7t5p0qx.PCRFQGRGRHQGKDKBMA.RCSBTDRD","MIMAROPA-MINDORO-ORIENTAL-DEO":"RPWTZScTfShRmWqZwgyi1j2m1o1p4q6p9q_s8w6w5u2vzyy1x2p2l1lwbtRnAeHSHLKKOLOJPJPKNLOOPO.xmwjvitjsismqsusxo","MIMAROPA-PALAWAN-1ST-DEO":"Q6N3O2N2O1Q1RyS1T0VyUxVxXvXsVrVpUoVnUmVmWpasapYoYmWlWkXjXlYkXiZjZgZfZcbZcbdcbhdkblbocpepdtftfuhyd2a1X3T_S_S8.pJoJmElEmAtGuFvEvFxGyHyJwJtIrKqJ.nSnRpPoOnQlMmKoLpLoMqNqOrPqQqR.jxluovpwoymxnyk0izixiw.hYhXiYlXlWlXka.wMvNuLvKwK.eifiekdj","MIMAROPA-PALAWAN-2ND-DEO":"hQhOmKpKpLqLuHuFwFwDzA1F4E5F4G7I1NuPtSpYlagfcgagZhZiYmUmNsPiSeVdXYcUcSeRgS.H_E6F6E4G2I1J7.QxPwQtRsTtSw.MvMuOtPt.H1G0HzI1","MIMAROPA-PALAWAN-3RD-DEO":"Z0W4U7U9S_N6P5N3H6ExHuIqKqMpOmSjWeYcZbYabYcVbUgRhNjNjPhPjQjSlSmNlMlHnIoGqHtHtDuDtBuCvBvA7M5StVpVmYkXiYhejgimglgieiemgmgoioiphp","MIMAROPA-ROMBLON-DEO":"EvGvIsFqEqEoCoBnBoAlBjCfDeFeHbIWHSGQGOKMMMQITITLRLQMSPSTPWOhNlKtMwLxKwIzI3G0GyDyEs.pasXuWwWzW7X_e9l5p4n0myhrfqd.eNfRhShWfYcXbTcSbQcPdMeM","MIMAROPA-SOUTHERN-MINDORO-DEO":"mJnMlPmSlYpdrjpkmoiqjshvhyj1f0g6f5e6d3c3b5Y5V_UxXdVHfIgIgFjDmCnDoDqAqCmG","V-ALBAY-1ST-DEO":"XyPrPqJoHhGhEfGdHWGSALAGJFNKWNebefffhmknnpnqsttvtytzv0uwxwyz1113y3o1k6.0i2j3k4j5k7k7l_m-p7q6s4u4v81614222111y0zyvxvyuyo0oxlxkwjxi.kZpbqbtcufyfxgwjqfmc","V-ALBAY-2ND-DEO":"dpYrUuStRqPpHsGrJpJnDkAlEgIXMUUZTfWiUkTkTlUmTnWpYoalbidiefhfihjhiogp.oRoUrRsRtUvTuSzTzUwUxWsYpXpWlWiSjSiRlRnS.2W9Y-a_c1bwZ","V-ALBAY-3RD-DEO":"j7g-c7b4U1O2N4G7ByCuBrBlFhEeHdHcCTASFOLLOMPLQJOGSGTHTFaBhChFiFmDqDtBwDyK3L3M_T5Yzmssrvwu6x7y6114w5u3","V-CAMARINES-NORTE-DEO":"vRwRyP0Q2S1T2U3T4U8U-b9e-e_l9n5v2yRjPnJsCtAsBoFnGlEiEdFdFfGfGdFbGbHbJcHYJTKUNTNROSPQSPTNVPWOYQZPXNaNiQhSjTkTlRlSlUnRoToSrUpOrNtNuP","V-CAMARINES-NORTE-SUB-DEO":"p5hzdzcwZwavYtTrKlOhSXVUUQVMTMULUJVISBTAUAbIbLaLfMhQjSkSpYpZrXsZuZudsesjwpzq0szu14x5w9w_.vVxVxZ.dHdJeLcKcH","V-CAMARINES-SUR-1ST-DEO":"AUaNhRlSnUmVoVpXsX4g3i2n-s_w6uzpwriyfsYnWnYmWmVkRiQjPiOiOjLiKgLeJcKbGZCZBWCV","V-CAMARINES-SUR-2ND-DEO":"6g9i_p5s6u1x533411xyvyuxmuirhsbpYpUlQkPiMhMgFaEYAXDXGSJTLSVLaKdHmNqPrQsQnVlVlWnYrXpcvbybyc1d4c9c8f","V-CAMARINES-SUR-3RD-DEO":"4z5y2x0yyxu0tyqyp0l0g2f0dtarcqcododmYmTnQmQkNkIlFmHfCgAeAdDdGZJYJScRdRdQiOlJnNnPpQrPtRwVzY0fzf3g4k-p_r-s_v8y","V-CAMARINES-SUR-4TH-DEO":"mnkoemcqawbya0a1d1f4X4X3S2SyPwOuMtMqKmGlFiIhIfFYIUJRGVCSASAPCPCNEMCJEJHLIJKJKIJHJGLILKMMKMKOLONMQQPURWTVTSVTWWYVZWbVeXfXfYmZoZoWpWoUqVsa0f2e4g8h9k_m_n8m7n2mzpwq.mUjWgWfVfThTjTkRkSlS.zYxVyRzR0Y","V-CAMARINES-SUR-5TH-DEO":"-h8l8m5o1oxqwpwmsmqlmmhpirhqdqepbnYnWsXvZuavP1O3IyHuDpCiDhCgBfEdAVFSFQLOLNQLULVKXKZLcJfKhIjJjKoIxKxNzM4N4S_a_c","V-CATANDUANES-DEO":"tUuWxXxYyX0Zza0bzc0dzf0h0iyizlymxqyrxszt0vwxwwtxt5q7p3i3e7f-c_X7W5T3P2O3N1O0LvSrWhWXXWYTWOWKWEXEYFaFeAfCkIjJlLmQoRqVrStS.qQpPpNtQsR","V-MASBATE-1ST-DEO":"POSTXUZVaahkfjdiYZTZRVPVQUOTNRLRMPLQKNEMCKBKCGAEDDEEDDFBGDICIDIEJENKMKOL.4q6p6s5s6t7w9z-494-5-7_7--313zzvxqwqvnwoxnxkyk1n3o.CDBCDBDC","V-MASBATE-2ND-DEO":"qNrQtStWwUxVxXzY0X2Y6ezk3p2q4q4v0wyvxwuwvutpojhjfkasXuT0Q2O5L7J-H_F9K1MqNrPrPpSoRkSkTjQgNjMhNdOcQZQURUSQRNPNOASCUCZFXGZLWMWPZMaMaJdHhInN","V-MASBATE-3RD-DEO":"4-3_1_tzmukuisdpWnToQnRmPkRgOdIaHYIXPVQTQQOQOOKISAXJYIXFZDcEfJhIhGkHmNtVwc1j1kxhwevewfvgxjxlyk0q3w2348.LuKtKqLq.eCgDgE","V-SORSOGON-DEO":"NXPYWVXXYXZacbfYlVpVrNuPvP0U4W6Z7Y8T_S9V9a5d4p5r5t2u0tyn0l2h1d0cuesercncmgkhkkijhmenblaoYpXnYmWmXlUkUnTmThRiQmOkLjHfEfAbGX.swjyirlnkmporp.fphrgreq","V-SORSOGON-2ND-DEO":"p2p4n5o6o8n9i_c9X4W0U1TzPxMpMlWkVdTaWbXXbXdZffhhlgmdlblSlOqJrEtAyBzHuJtLuNtRsRsSqTsVtVuVtXvZubvfsotsstswozo1.QXQWRWSYRY","VI-AKLAN-DEO":"rwq0n4j7e7d4e2e0czcwZtZqboZlaiaecZbUNOIOEQDTATDPEIJGKEVNbOfPgPhQiRjRoVvWwZyc4h3i0gydxdweyhyi0h2i3k3l1k0k1m3l4i_l_n7n7r3r2twswutx.1hxeyd","VI-ANTIQUE-DEO":"atboejdceZdXeVeQgPgGfEVDZAbAjDjEjGiIjNiQkUldqkqnoqnqnrlsjwfzd4c8d9a_Y9b0Zv","VI-CAPIZ-1ST-DEO":"HaHXIVEQCRBQAOBNFLGGSHWGXHWIcPcReQmVhYgagdfdhefgfhgijfkanboaua2V7T8R_Q9V8W7a3g2i3k3m1nvoprntmwo1i3g3d5XyPyPwLvKtKnGfHdGc","VI-CAPIZ-2ND-DEO":"ookpiqhucwYvSvMsE0BxAtBmAjEjJgNcOXQYTVTTaTbSfSfOiNjNjMlPpPqNpLqLsNvNyQxRxVxWzbzf2i6i9k_m9p_q9u3w3u2rqtnq","VI-GUIMARAS-DEO":"uputrwrynzn3l4k5g5f6d6c4e5e4d2b3W-S_Q9R8P6O1PzM0MzJxLtQsSrQoVmVlSnRjQiQfRcTbTZWXZUYQaQcRdQePhOiMhJiGoDoBqA0H1L0R2V1W1Zzdyhwkxl","VI-ILOILO-1ST-DEO":"8U_Z-c8c7d1dvfoflhggcjYjQqMqKrIuIxGyF2D2C4A3BpHdRVUUXKaIdIeHgJlLoTrTvVyU0S3S","VI-ILOILO-2ND-DEO":"b1cvgsdrdoanakYhShOfNbKZLYLUMSPURTSLRGSCVAbEiDkBnBoCrBtFtHsHsOqStWuYyczf1g1hzgsiposrtvsws0q2p5l-i_d9c_b8Z7a7Z4b3a2","VI-ILOILO-3RD-DEO":"rttuswquntmuk2h3h5e4e6f6e8d9c8d6b4a5Z9W8T-T_O5L1MwMsTrWmVkUkWhdfcbeYoUnQqMrJyA0DxJxIwIxJwKyLxMzL0MzQwTyUyXyYwZxbubtcugtitovowtuu.yyw1uxvwzv.wpxjykxo","VI-ILOILO-4TH-DEO":"rZuUyWzU3W2Z8c-e7g7i8j7k-k_o9n7p6o4o0rzpwnvrsrqupunumsfpbqZsZrVtRrNqIgGfGeDeAbBYAVDWETGRKRMUPTQVSVUYWZXYZccchhli","VI-ILOILO-6TH-DEO":"z0xzw0rzk_g-c6a6Y3W3V2RyOzMwLwMtLrMjMhBTMGWLeKkMrJtGsEuEvB2AzFxHvKxQvYuYrWpZpdoergtl3n5s7s8u7w-x705745z300","VI-ILOILO-CITY-DEO":"rAzF3G4I5M8O3Y4c7a-c-d-f_i9j-l6o8p7w4w5yz6o4n5k5W_H_A9D2G2H2J3L3K0LzMwRsSqQoQlOkNdLbPYWbWVbUdSbQcOfPiMmO","VII-BOHOL-1ST-DEO":"bzXxVtYlXlUhNiMfMaQSUPXLZKYIZHbHbFcGbHcIfFmDmBsAsCvFvIyK0K0M7Q5U2X1c0d0ewewfvkxqwsrup2.NzPzTwYzZ2P-I_G-H7E5.NMJQJLML.SIWKUMRLQJ.NPPPRROTMR","VII-BOHOL-2ND-DEO":"NWOUQRSSURVQdRePgQjUlTlRoToWqWxbzazZ0Z2c4e6j5k5i4i4l2k2lwolrnommlpjphtdwdvbvWrVrSqRrQoPpOrNsNvMvLuKvGtFrCqAkDkEiGaIZIaKaKZ._R8V9V-Y8Y7X5X4Y5a3b2a2X1W1V3V4T5T6V6T","VII-BOHOL-3RD-DEO":"_c_i8k3l1h0hwlsmrtntnviwfyayVxLzAyBsFrGqElFhIhJcLaNWOXPWPTQTRRTPUSVRXTYSeXfWfYjUlRoQoOpPnT6M7N6O6P5R9S8S8U3Y6Z9c","VII-CEBU-1ST-DEO":"0RxRsTqYjdekeqbrZqXrT5U9U_C5FzLtMmOlQhVXbQcNhHoHpFsDrCvBwA0B2J5K6N9N8P3S","VII-CEBU-2ND-DEO":"P6O4PwVxaichbfdbaacZdUgPjClAwEvNsOrQqUoVnalckjiogtdzZ2W8T_P-","VII-CEBU-3RD-DEO":"sQrUsVtVvXvatapelimnlnlojqgqdtW5V8T_N6R2SyWsWoXmdgfahZgVkQjOnJoHqGsAyCyEwLwRvR","VII-CEBU-4TH-DEO":"xVsbtctduevdzeyfznxt0ypxm3n5l7l_f9d8itkqkplnljlkkjigmcmYqbpZoXpWnRnOtIuEwExD1C0F2GyLyS.RSNUNRNQJJMGOAQCRETNXQXSUT.ZKaMZNYNYL.lNkPkN","VII-CEBU-5TH-DEO":"HtErFpDmBnAmBiDiEiGiGgGfGbHWIPJNIMKJLISIRMRQOTRiPjQkQlRmRrOyO0Q1O3L0KxJxIuHv.1fxfvezX4Z6c5e.vevgrhpjmjmhoepYsYua._P_Q9U5W5U8Q","VII-CEBU-6TH-DEO":"NUMQNCQARLULVPZSYUbUaWhdbgZfadZdXdZgYgagbiZkUoRnOqLoMkKiLdNc.Z4T9P7R3Q2N3M2NyPxQsekfkgokqnptktlrooqlvhxfze0f0f1d5b6Z6.0w1x1z02y4z4w_v_u9v8v6t5u9t-n9q5r5s3u2v0v2x2vz","VII-CEBU-7TH-DEO":"lAsGoNlbhgglfmhofsgueva-Z_V-T-XjagaabadZdWcSaSZRaNbLcPdOfFiDiC","VII-CEBU-CITY-DEO":"URVPaNdKkBqAxCyF0GzY0hzi0kylwpzryv0xw0v3r3o6o8m_g-e6b4YwYuXsRqQsMtNnLjLdPXRW","NIR-BACOLOD-CITY-DEO":"YxOxAuFrHmIkHiIeKbJbLbMXKWKVNWOXOObScVfXoWva8b_dvhmkgkfocsat","NIR-NEGROS-OCCIDENTAL-1ST-DEO":"hpgrdsbvW0Z1Y5Z6Y9Q7P2NzH2D1FwIrKsVoOnLmImGkAiAhCgCZAYATARBRBOKLOMUGbChDjEpHsIvH3J5L7K9L_P5S","NIR-NEGROS-OCCIDENTAL-2ND-DEO":"sfgyc_JvKtJsMqNmNgLXMRLONKRMYMcLdKdHeGgGgEhDmDvA1H1LzMzN2O2S","NIR-NEGROS-OCCIDENTAL-3RD-DEO":"uBvE9QkwX9X_W_R6Q1MzJtKpHoFpEoGmFlEmCkEhDcEaCXHRJJPIdJiHpA","NIR-NEGROS-OCCIDENTAL-4TH-DEO":"mtmvjwhxi1g2a4M2M1L1LyMxKoFiEZATFOKPMOPMPJSHhIfPiPmRoPtOuNyRzTyWzY_c6nurnr","NIR-NEGROS-OCCIDENTAL-5TH-DEO":"G4JwIvJrGpHoLkNgRfZWcUtD0A1E2E1G4G5H3J4J5L4O3P2R1Q1SyWwktourssttqwozh2d_T7R4.qzrzr0o4n3","NIR-NEGROS-ORIENTAL-1ST-DEO":"gChAoApCwEvIvNrVrYnimjkoiphritgwi5h9f-e_T3V1UzVzPwVpXheVlNlLiKkJkG","NIR-NEGROS-ORIENTAL-2ND-DEO":"2y306273786-2_15w5t4q4j5i4Z4TqNfOcMZKWJWHRKQKPGODOMEOGQFPDOCQAYEWFXIVLlWlXnZqbrcqeqcpbocmgnfrhtnypzrzt","NIR-NEGROS-ORIENTAL-3RD-DEO":"512505w9w8u8r7q9m-f6atZlYjRgIfAZAXMLTCYCYDWEXIYIaKbNaPgXljsjskyj7k8o_o-u","NIR-SIQUIJOR-DEO":"303101yzvys2r4n6i6e5b5Y1X1UyQvIoBkAhCgCcDbDZFZLbPbSYZZcYfTiTjRkOkHmFsFxK1W7a7c3c1e0j4p-p_t9x6z","VIII-BILIRAN-DEO":"VnSlSiOePcObLaKZPYRWaTcUhUpYtZzjyl1o2s7w726619w8v9v8u9r8p-p8n8n9l_h-g9d6d5a2YyXyUu.NENIJKFIDFFCHAKANB","VIII-EASTERN-SAMAR-DEO":"hJfLhMiOfSeVfZhagbecgciggggkhkhmjpiqovnxkzk3n3n1p2u-u_t_q8r7q6q5m7l5j5j7i8h6g6g7f6e8Z5W6WxZtVrVmTlTiViYgXZUQSQRISHTCVAYDYEbEcDcEfDgEjH","VIII-LEYTE-1ST-DEO":"x_v-u7n3m0l0ktjtepboWqWmTkQgOaQYTSTQQORNOLOJRHRFSBWCYBaEaAcAdDdFfCgEkBmEmGpGoIpKoKnMcRhXdZgbiajbkcjdlemfpeqgqjvktovrvxx1.mCpFoGlFlD","VIII-LEYTE-2ND-DEO":"gShVlZmdpbtdvexl2o4q4x141-z_x8v8i7g2e3e0cyZvateufrmpopponolnkjikiiejehZdVcZZZWXTNUKTKQLMJJJFHDICHAJBKJNNQMSOYNbKcKgHiJkM","VIII-LEYTE-3RD-DEO":"qwoxq1p2n3f4e7f-e_d_a1bxavctasbqaqZoblalYmZkYkWkUiVgUeUcWcXbWaTaSYUXVWRVQRRQPQQPPPNKNFRAeMmZnYnWlTlQnPoQtSsStUsXvZwcvfykxlwoxtuu","VIII-LEYTE-4TH-DEO":"P2N1M0KyJzHyJvGrGwCwBuFmElEhAdCbCYGWFTGRPPQNPKUHaInHpLqOnQlTqUwZwc1a1c3d4c6f5g8i-h_i9k7jymwqqpqsuvwxv0x3t4q0nsiqfnelcjZkZlVnVpWpWqVwS1","VIII-LEYTE-5TH-DEO":"cialZrbvc2b4Y5X7V7U9O_Q9P6SzPvMtLkMiOhPfQXQVRWTURJNDRATFfFhGjIlHnNtQuRuSuU0Zsdresfrg","VIII-NORTHERN-SAMAR-1ST-DEO":"CYCTAPCMDMEOGOHRJQKRKPOPOOQOPPRQSSWQWSWTXRZRbThSpUsTtU1T6R9S_l2wxutxtwsxqzozmynxlvkxboXnStKtIqImJjHgHd.VQTRQOSMTOVO","VIII-NORTHERN-SAMAR-2ND-DEO":"RrL4J0KvAqJgHNNMOKNITJVIYLcJdNhLhMjMjKiIkHlHmJrI0P3S2S2T3T5T5W7Z_a-b6c7d5g5j7i8j6m5l5n6n9m_k-m_n-p7o6p3q4n1jyhxhsonoesYuTt.gLfMdNdL","VIII-SAMAR-1ST-DEO":"_Q-W8ZvewmunwqwutuowjzhyiuevetaqamXjSiOiJeHbDXAQFQJMMNSTTSUTTUVVYTZTbRmWlZncrTsUwV7Q.HsIuIwHwEv.FoGpEqEo","VIII-SAMAR-2ND-DEO":"o1m0f1eyfwesdqapanXpWoWmXlZlYjcjfgedgahaiZfXaZXVUTYRdPeNcKeKdEmAnKqKuUvdrgpfojrkrqvswttys_r-.PbRbRdTcSdUfTgWiVlSjShTiTh.XcZdXgWeVc","VIII-SOUTHERN-LEYTE-1ST-DEO":"qirotsttuxw0w6v8w_v-u8p6l1h0fwavSvPsPoRoXmYkYjbicggeicgSeOeMfEhAkAjHkLjMkPpQrf","VIII-SOUTHERN-LEYTE-2ND-DEO":"keiehfinhodjYVWUPUQRPOPJdHdGcFeElAnBnElGnLmQpTqUrTtVubsgpg.u_t_s8r6q6mzixhvgoholrprszv3u5w9w_","VIII-TACLOBAN-CITY-DEO":"XsZrYmUlSpQpIkSdOXFOXEjAiDkGiJhOiUhcheljmmompmqjuovmxmypwtwy23421y3t6r472_u-u8q9p4q1o1mwgybw","IX-ISABELA-CITY-DEO":"vEvGwIvKvLwOwPvOuRvU0Y1c0d0gwhxjwjwlvowqutwty0y-X_S9R-R4T0TuSsOtNnKmKaOcRbSaSWWTWSeNhIkHlFqD.UPSNSJUGWEZDeAgBiDeGfJcOaPYOYNUMSMSO","IX-ZAMBOANGA-CITY-1ST-DEO":"JDMGSDvDzA2B3F4H4K3K4O0WxY0a0czixkxoypxsy1x4w3w8y8y-392-y-r7k5c0YxVzPtMpLiHUHOHNIKHF","IX-ZAMBOANGA-CITY-2ND-DEO":"SjSiWeXZZZaXYRaKfGgElAnErGrMrLvNtRqUpVpTnTmSlTkcjdifhfikgmiofrdtdwb0a5X9U_S-T-Q9RzSvRuUpTk.d6c8c5d4d2f1j0k2j4g4g5","IX-ZAMBOANGA-DEL-NORTE-1ST-DEO":"vNwM0N1005y5y6q7o8n-j9f_b_X9Q9O7N6M5K4K1ZyatetcqdobnbmdhZbbXeVfWiUbMeLgNjKkIhGiEhDgEfCeAlCqGtEuGrJsL","IX-ZAMBOANGA-DEL-NORTE-2ND-DEO":"T7P_O-Q4S4U2S2Q0PvRtOsNtMsNqNoQlQiOhLdPbPTRSTNWKiJoLrKvA0GvItLwPvSwUwVxXvXtbjdjfkglikijnhohrfugxezhzg3e4Y5","IX-ZAMBOANGA-DEL-NORTE-3RD-DEO":"RpOpMuEmFjDiDkCkAiDfKcTZWacYfWiSjTkVoWvVxT1U4R5T4U5V6V8W6X7b9e_e9f7f6l2l2kujojmnjohnfkdlblanUoTqRq","IX-ZAMBOANGA-DEL-NORTE-4TH-DEO":"vQnjojhqguh0h1e1e5Z-N_O6R3YzYyWxWuYrYoZkakZibhcfeeecbceXcSbSaQcPbOcOfIkFlDkAnBoApBoEyO","IX-ZAMBOANGA-DEL-SUR-1ST-DEO":"w2u4m7k6i6h-e8c3U4U3V1T0R1PzOzOyLxLvIuItGsEoCoBiChEdAcDYBVFRFNHNILIEKEKCMCNFVFYHgFkFlDoCvCwByByg7f8i9g-h_j8k8n9o7r_t9x_x-y7z626455z2","IX-ZAMBOANGA-DEL-SUR-2ND-DEO":"gIkKkLmMmNnNoPqOrPrRxQzU1W1X7b6h5kxnyrysvptqtsxuxyy10033254-3-191_z_x9w7s6r3o1owqvpuiuexgzd0czcyYvXrZqWnYnZpbqcpdqfodkZiZhafadXcWdVeVXXWWVWTVSSTRSPSLUNSLSLQJNEMFIKINGUBbAdBdEeF","IX-ZAMBOANGA-SIBUGAY-1ST-DEO":"nllomqksiphrgqdkbjakanXoZpZrVvUtSuTqRpPrPnQlQkRjTmUlSfQeQZPVRWRVVVUXWZbWbVbUdShUhQgPhLfJfIbGcAhBkEkGmGkInGqGrIuGvHvJwKuMuUtVsVrXpYrbobph.RySvTuXxXzY1a1avbucvevgxfygzhzj2f1d1d2g4g5f5d4a7W8V_S-R5Q4","IX-ZAMBOANGA-SIBUGAY-2ND-DEO":"EpJbOaKWNQRQRRTRUPbOdLfMhKjNlPqOsJzJ8K6U-W9X_Z-d_d_h8f5h6j1l0j0ixixjvixfweydxbwavbsbpYnYmZlYiZfbadUkTnRpQrQsWrWsVsUvSyRxSuQuRvOzL0I2F1DxBzAy","X-BUKIDNON-1ST-DEO":"vnwqxyy3x_p-qzmvmrnrnqmokqenboWnNkPdPcRbVVVPUNZJcIbGZFcAnAmHoLoPsUtavbyguj","X-BUKIDNON-2ND-DEO":"JiIgGfEbGbEYHXGVKRIQHPHNKJJHLGLEJBPDQEVEYFdFdCgDhEgIiIiLlIpOrOtNvOxM9N9Y7c8h_l_q4q4x0y0zsxr2o2n3g4f9c-W9V-S8Q6O7L8L6J6F3G1EzDyAzBvEtErGrItJpIn","X-BUKIDNON-3RD-DEO":"fQfOgMfLgKfJjIkHiEkElCpBvBzAzC4C1J3K4N1NyRwRvTwWugshqlnnoolxn1n3Y6X9R_M2KtHoMoNlMhOfObQaPXRVRQ","X-BUKIDNON-4TH-DEO":"WIcLhLjMoMpNuMxNxO0O3Q6O7R7S5S5Y_d2d0fzexfwfsaqcqapaqXpWmWmXjXXVYXXZXbVfXhVkVmTnUoToUsXtWyX0W3S0SyRxQuMsMpLpKmLlKjIiIgGfEbBaAXHVHSYPYM","X-CAGAYAN-DE-ORO-CITY-1ST-DEO":"sSqRrVpVpYpaqbocofnfommmmomplokvh0i1h3i3i6k7h_c_Z9XxSmPiPhOgQeRfUeTdUcVcWaWYXZXXaVaUcUcVeTfTgTeQgNgLjHlGmDoDpAxCuFtMuNuQ","X-CAGAYAN-DE-ORO-CITY-2ND-DEO":"OxAxEtDqFnEmClChEeFXMQNSMXOZSbXbadhboWsSsQuOvQwPxQ0O4O7P9Q8T-U4a9d_g8j9n6o6s8t7vzw","X-CAMIGUIN-DEO":"6t9w82613419w_t-o3c1QwPtIpCfCaDXCTDRDOGLFJIHLGODQCbAjDqLsPwQ0T6n5o5r6s","X-ILIGAN-CITY-DEO":"_r9t0txquvqwmuksgremclchTfXjXoVqRpQnOoPqLqMsKtJrIrIpFoGrFsBqAoAnElGjIjKhNaPYNPTPWSZQgSgRlSsRuQxU2e4p6r","X-LANAO-DEL-NORTE-1ST-DEO":"sVuVtTvTwWyVxUzUzT0S3U5T5Q2N8P8R-T_Y7b7e2gzgyerdrbrdodnWiYiegegceacbcdaeVfUeTgQfQeKfLiKjLlOkQlSoVoXsZvVyStOsOrMrKtIsHtHvGvHnEoEnDlClAkFeIdJaLbOaSVaRqSqU","X-LANAO-DEL-NORTE-2ND-DEO":"PWRXSWTYSZVZVhWhWfXeZebddddehfoprqrrovozj1Y0Z2Y4Q3P1O0M0NxKuItIsAqAoBlElFjDjFgBeDbGcIZNX.pPsOrNtMwNwQxQyJ3H4O7O7N8P_P_S-S-U9U9V5V5T0UzX1X0ZyZzbscnekahafWdWaWYVaTZQfQiRjQkQ","X-MISAMIS-OCCIDENTAL-DEO":"X4XyHxGJHJHKGMIQJPKHNDOCMBKCMAPARBQDVGXGYEcFgIiLmNlPmRnRoTqUsXsarbyhxl1p1u2w23573908p_m_j9j8X7","X-MISAMIS-OCCIDENTAL-2ND-DEO":"X8W-V-U_S9T9S7R8Q7N9G9GiGPHMGAXBXKiKiMlNpOzL2L2T5b5m3n1pzpzrswryr0p1q2o2l4l5h5e4","X-MISAMIS-ORIENTAL-1ST-DEO":"EZDVHRPQPPQPQQTRTTXUeZibidninmomwlzjzg1e2X0P2N2H4F6N7P8S7T7X6Y6b7e9f-h-j_l8l8014v6q6j4d1XoWgQfPgWyUyS2P3I3A2C0D1E0CtFoFg","X-MISAMIS-ORIENTAL-2ND-DEO":"VkVlXlUpTrUsRsPwNxNyIyFxEyCxAxCtCoEkJgNePeOg.lkjmglfkgihghdfcfZgZpZrXoNrNsSvYya4b_Y_b7hygxfugqgngmilimj","XI-DAVAO-CITY-DEO":"jBkDkEmFkInQoQsUzU3T1W1Z5X7b6c9g7i_i_j-l6p4s4v2xpzn2n7m5n0ixdxV0T3P5L-D3B0CzCyAwBuAuCrGuMpKnLlKjKcFaDWGXGTJUMTYUYObLaGaC","XI-DAVAO-CITY-2ND-DEO":"OIOHSGSAcAddffgakZmcngshvkslsnwlvpxpxqysvsuwqwqxrys1q2p1p2r5p9o_S9Q7R4U4UwOpNlRgRePeQbOWTUOQPQOK","XI-DAVAO-CITY-3RD-DEO":"jcjsfpaoZiWfQgQhPmOmMjMAiAiSkUkWjViYic.jsosqsrqsnxlynzoznzoxovqx5v8t_s_r8q9q7n7m6l2m2l0mykylukugwfu","XI-DAVAO-DE-ORO-1ST-DEO":"o4e-d_Z7a5WzXtXrWrXoWlWkZjXiWhagaccbdYgXjYkbkdonmnmqkukxsz1x13z1v1.aQXRUWSWSTPRPNLLKARASDUCXCZEaFbCbAdAdKbJcL","XI-DAVAO-DE-ORO-2ND-DEO":"gxbkaibiaeWdSePaSXRWPWPUROQLTMSAWAWDaGhBkBjCoRwhthvquqw9k_a-a5d1ew","XI-DAVAO-DEL-NORTE-DEO":"zs0u3vzxyzy103z4z7x7q_q6s3r1sxqwprnqoofoanZoFoFlDiGiIjOjOdPaPUNRNGKAjAkPpRpXtZuduexe0Y4W4Y7Y7Z5d8h7l5l5m4r","XI-DAVAO-DEL-NORTE-2ND-DEO":"VVUVUSVPUOUBWAaBjBjDkEmJoKnOoQmTlYjaiagdebbdagVh.o_n-k4l0jviugvfshoijjjkjllomrrqtpyr7.j-h-f6h5j5k7k8","XI-DAVAO-DEL-SUR-DEO":"sZsbrfsksrssvszwzywzw1x2u6qznzo1n4k7j8h8d_b9a7R_O-N4P3S1QyPyMwKrJlIlKbIZJYKYMXLWLSMSQQSQUPUNXMZJdAgC3E3J0MzOwRwStV","XI-DAVAO-OCCIDENTAL-DEO":"gjhffcfXdUaSZMZJbHaFcFbAdCgGjGiHkIjLlNqYrfqkoqf0a-Y_U-V8Z6eveq","XI-DAVAO-ORIENTAL-1ST-DEO":"b5afYYbZVNSCSBUBWAeAeEfFeHgIfKkMnRpQrSqTqXsYrbscthtiqjqkqmsmqprqqrrttsrypyo3m3l5k9l_f_f9d8a9Z8b7","XI-DAVAO-ORIENTAL-2ND-DEO":"i_h7e3f1dzbubqambkbgafaZXXUUUNSMSLSKSJjAnBoCoLnNoOqNtNtPrPpTnUsYscrcobpYmUjShThXfVmfjnkujvk0i3i8","XII-COTABATO-1ST-DEO":"szr2u4u5r3r6u7v-s_t9r7r9o9n7n6p6n2n0m0l4i2i0g0h4i4j6g6c9e2d2cyZxZvXvZrYrXpVoSqRqSoNpQcVbWWXUZUaNdAjDpDqGqItUpZpcocpeofompovsusssstrtsvsxxzy1v0.Y3W4U3V1","XII-COTABATO-2ND-DEO":"wwr5o7n9m-l9h_e-d_d7e6b6XxTsbfaddYbTcTcSbRaRXOTOPTOSMULROITHXKcKeJfFnEoAuCuDvJuJyNuOvTvWwWwXucuf0m0txt","XII-COTABATO-3RD-DEO":"lposr0t0s3v3v5v6q9q-o_m9m7d6d5c5c3d1c0cvdvdnZmbiZgbfadYcWfVeWbWZSaQYRPUMRAXBZEbEbGbIdIeJeLhMfUfXeXeYbXZYZbbbdcchfhgajcjWiUkSoSqUsUrWsZqdremm","XII-SARANGANI-DEO":"wnyjxfvdvbvYxVtTrQpPmPoKuJvKyJ0H0F2F4I5R8S9W9a_f8n8r3204z6y5z3xzvyuwsvrtsrtsuo.ZpCdAcAbCXaiiiiglgllolmqgq","XII-SOUTH-COTABATO-1ST-DEO":"eqepZjWgVhUhTeRcPcLXMRPRONRMQLRKQIUIXBiCjAlBnDlGiGkMgUlUpXpYrYtc0gxmxwpvoxozn4j_h-e-e2Z2Z0YzXr","XII-SOUTH-COTABATO-2ND-DEO":"ufylzl1m1p2p4o_w-y5y6_s_DsDhAhBfIeIdObSeTdWcYacbdZbXYWWTWLZIaKgIeEgAjCkHrMsMtNyJ5M2TyTzUyVzWwXxavb","XII-SULTAN-KUDARAT-1ST-DEO":"hpdqboZqZuWjUoUqTqNqMsHtAtAhWhYdXZXTZTYSbReSgYhXjcnhlinjmjnnsmtkvjuh1e3e3b7a8a7i8i8m_r-s3sxpssrslokjiigl","XII-SULTAN-KUDARAT-2ND-DEO":"DhCfDeCbBaCZBYCXDYFWCVERBGCENDUEWCZDZIlFvFuBxBxA0A1B2GzKZKZYiYnXpVwVxUxSyS0N4e6h8h-j-l5k3m1n0owlpnppjpirkrl2h9h_d_Z7X7Q2PwNwIrHmFkEl","XIII-AGUSAN-DEL-NORTE-DEO":"mjmmjmhkjgibjWhShNdEdCfBjLjJlGkFlDlAwDzF0H0P2Zzioi.RnVnboendqe1g4h7q7s6r5t5u8u_i_e-e9d9d7P7M9MzOzKtLrLoMnKkJfLkPn","XIII-AGUSAN-DEL-SUR-1ST-DEO":"pKqFqAxKyNzZ2d4i8p6r4r3s3v1x0xyvxvwyx2w309y-s_r9q-q8c8c_M_K8K3IzJtDsHnHjKiWiXkakkkkiiYkUmTmR","XIII-AGUSAN-DEL-SUR-2ND-DEO":"6z3yw2t0syoyo0n2l2k0h0f1dyFyFvJsGnElCfAdQdQaeaecfbgdmcobkVlUkQkNmNoPpOrNrKtJuJuLvLwNvQxTyUyV2Z2c7e5g6h4j9p9u_u-v_w","XIII-BUTUAN-CITY-DEO":"M8J1FxDUFRGLMIPIQIRLaLaDcDcBfA8AzN0TzVwXtXrcngoqqqqwt9s6n5o9m9j_M_","XIII-DINAGAT-ISLANDS-DEO":"gsgqendoeoepaoZqXqWoXoWmVlUiVkWkVjXdZdWbYbZdbbYXZXYVaTYTYPcPbMcJeLgKiDlApIlRmVlXncldmfofogmhmkpmqpoxozm1o3o4q5r6q-o9o_m_l8l3h0i1i0gyhxeyfwduetftesfr.YtavYv","XIII-SURIGAO-DEL-NORTE-1ST-DEO":"qSqVrXqZoZoarctbvgxgwislrmqmqnjnflfmhngodlbhZgZeXeXdWdWbZaXXZTZRfLhHgEkAlBlFmHpQ.awa1Y4Y8X-V_U9R8R4O4R2Q1R0TzSuRrSqRoSmWmVpYoZqXrXv.XTSYRXTTYQZPYMaP.gphqipkqkthtgsevdvdsfreq.apdtcuauavZvYsZrar.VaTYWVYZWa.PVPSQSRU","XIII-SURIGAO-DEL-NORTE-2ND-DEO":"QxMzGcHQLNLKNMRNSQUPWQXSZRYSZUZSaTbReScUcWbXdeghqkrmtnvm3p4r4s5t5w3wr_q5o2m0XwZsWqQoPq.bMaKbJaKZIbGcEdEeBgAgDiHlHhKeJ.hWiXhbeVgVhUiV.dAdDbEaGZEaCYDYCYBaC.nMoOpNpPoRmQmN.fOfNgNjRfQ.eTeRfQgR","XIII-SURIGAO-DEL-SUR-1ST-DEO":"zrzswxtxr0r1s2p2j6j8l-k_h-g9d9f6bzauWqVeSYNSMOMMVCVAYBZCaBZEWFWGaIcHbJcMhSlQoNqNnapcqcshthvkwjxlwnynypxp","XIII-SURIGAO-DEL-SUR-2ND-DEO":"s_r-r3g3i1h0jygygrZjchafddWaXWVTSSRQSOQOMJNGOGNDLDLAPAQCVDWFZHaGfHfGcFeEiElHrFsGrIuIuMsMrPrQtQtSrVoXpasbucniqnulzh0hzlzoyuzvxyw3x4y5w7u8"},"region":{"X":"gjfidkbjalYmWmVnTnSpOqPrOsQuPvPxNxLxKyHyFvCuEsDqDpGoKkMkPhUiXgZWcUeTfTfUiWlXmYoXoVpUoQpPoNpMpHsFxJzL0L2J2F3D4G4I5L4L4R2U5U5Y6a5c8e9i_l9n-r_x-1607353552516z7y8v8u7s8q5p6q4q2o0nxkt.KcKjGmFmDoDnAnATAUBRGUJZ","I":"rHsKrMrOkSiYkYjbmdmfpfohokmkkmkohviwjylzp0r4p7n6l7k6j8i9g8d_b7Z6Y7W7V4T5UxUwXvWya0a2b2e2h0fxfreqfpfmhigehahYfXfUhTgShRhPiOiMkHkDlCnCoBpArCsB.YwZxYyWx","XI":"dSbUbXXaXcVfUhUkWlWjanZocuczV_T_T-V9X4YyXuVrVnUmSoNoNnOmMiNePdRZSZSXRVRTRRSQRPQORLTLSJVKWHUAeAeBgBhCiAjAlCnAtAtEyHyJzOyPyQySzSwYvasarctfrfrdpbpcpdocqgpjptmmmekcjZhXgTgR.eddYbXcVfX","XII":"gEgFhEjHkGlHoHoGrFrEsEtEtHuItJuMtNvQvSuTrYoYneqipjplvkwjwixiyjzo0p1r2w03y9w_u7t6r4vyuvrvo2k2QtKlJiKhJhKfJcJbRbRdYcYaaaaYbXgdfegfifjejdmcmblblahagZhYgXhSfRgQgNfNeOeMcMdNcNdPeQcQdRcRdSdTcSbScRbQbRZQaRYSYQWOXNTMUJWIWHXGYAeB","NCR":"SMVOWNTJSHVHXJaJaHbEeEgDhAkAlBpCrCrDuBwBtGuHtIvJuJuLtLuNsNsQuRvRwTvWsWrYscrcseqgqisirmqmpomompkzk4l7j9j8h9f_e_e7e5azZyYuaraqZsapbparbpZoajahagZdYeYdXdYcXdWcYbVcWbVZXbWXXXUWXWSPPMRK","CAR":"TUWTaQcQeKcHdCeCgAhAhBhAiAkBkDmErGqNoNnNmPoRmUoUrZuavcvesitotsstnvmygze1c0b4Y_V_S-R7Q6R2UwUuVsZrYnZlWlWiSgUcQc","XIII":"TlWlZkZiVUXQaSbSaTbVhXjZhajbkakdlfpdoirlsoprqsnsmuowpwpvtvtwsytzs0t2s3s4v3u-t_s9n9l_k9i9h_g-f-e9V9W6T0SvQvSsSoRmRi.aLaKYKXIZHYGZHYEZEZCaDbAcCbHdKcNdOcPbMaM.nOmPnPoRlSjPmK.kTjWhViUiSjS.aQbOcP","MIMAROPA":"O1M4J7H7G9C_D8I2J2L0M0VqWrVpXoYmZmZlZmblciahagdidhbfcfcedecddaebedefdgfhejfjglemcnaqVsVuUuVvSzQ1.qEpCnCoBsBvBwCxC0E0F2F1K2M0N0PzPyQxQxPuNuLtKsG.kTiQiRiPlRmRnSnT.6A8B9C7E5D5A.jXjWiTkUkV.hkijjkikjlhmgl","NIR":"rUpclklmlqlrkrkslukvlvmxnxq3n9k_j-h_e-c2W0SxQuPrOrOqNqOmNlPjPhWhZecebXcUaPdOfKfDjDmAqCtBvDwCxFyGvPsS","II":"RERBVAfGmIqGqDsDuHtJrMrWscvcvdwcwewhyhyiwotusvouk0Y_W7V4T3P3N1PwQtRtTsYrZodmejddfZfXcXaSYSZPYOZNbNcHYFVCUDUCTC","III":"S1U6T8Q8O7N2M2K0LzKzLyKyLxLwJwJxIzGyGxFvFqElBgBfCeBbCZAYBYBWDWEUHWKbMbOYQYSXTVUWXVZXcSbOfNjOjTmYmWrUqT0K6D_E-F-G_F_H9J_J5Q4Q8K7K6M4NyPtUtXvYuaubrerhojpmnrnxixgyfye0czd1ZyVyTxSx","IV-A":"JpIoEnDoEqCpDrCsBqBiAhBhAgBgAeBfBdFbJWJYLXMbOaObReRgVfXcYdYbZcZaYZXbVdVYTWSZQVPWPVQSPRQOPPRNVNWHYBZCdNhReSeRdSfahehgihnlvovnulxmykxlthwewhxhxjyjzj1h_l4n4m3n0n3r3t2t3v6z5y7288694937340zxxwywxuxrsoroqlphmgmgnZqYsZuWvUxRvOwNwOtMsLsJuItKs.LoMpMoNnOmPlNkNiKjKn.lLkKjKkHnGqIqJpIpKnLpNpQnTmSmQnQ.qjmfmeultl.uMuNwOvQrN.0Q1RxR.JwHvHuKw","V":"pbpdpepfsduewgxfzfxiykynwrursprkrjukvhshrjoknjnimjhffgedfcdZbWUSSRUQTPRNPNPLNKNJSIKFJHHHIGHEJDJBLAMBMAQCQAUCVEYGYIZJZLYOaPdPfNeLfJeKcIeHdHeHfGgHfIgHhKiJjKnLoKpMtNuPsPqQlPkRkTnVoYrb.ktlwmvnwp0qyr0szw5u4w8w_t7o6o5m3n2l3l1jzh0d5b7a6c1d1ezczeudtdqgrfrftfuhs.3K4M3P4Q3R3T2T2S0SzUwSvQxPyNyHzG1K.ahbiejelgodkajZgWfVeXdXcYd.oqpsqwlqlo.uZuavZxavbsa.rYtYsbra.yb0cwb","VI":"lRlPnQoOsNuQxRvUvVwT0S5O6P5S4R6T5V5X5Z4Z3b3d4g3f3h1g0jxkylxlwkwmvltnrnqprrqupwmvmwkwjzezU1R4P4M9K_I-I7K5K0KyIwLpOlNeNcMaOYNTPSPKOIFHGFHCKAPEUFYIbIcLfOdMbMcOdOfPdPeQfQfOiPjR.n6k-j-j9i9g_g8e8f7g6h5g4g2i1i0k0kymxozo2","VII":"OqRmUiUgWdYaYZZWcTfKeIfHfGgHfDhAjAiFhHjIiMjNhSiZheiegfggdjakXnXoVoUvSyQ5L_K_K8MyOuNsNrOs.h5d3d1c0a0aydueuisjpkpmmqmrltntmuoxpypzq0szszu0uyw1y00y1xzv1u3q5.wWuVvTyV.uVsXqXsTuU.a4c3d5Z7Y5.gifjfhjg.0QzSyTyS","VIII":"qKqMrMrNpRrTpUqUrWqWqYsbrcuesgsiuiuhvixmvjtktjsjrlmjlljgfgfcdabbbafYfWgUfUdUaSaQZRXNUNRJOBOAPBRATCXCcBdAgAgBhBhAjAnEmFmHnHnIoHqIrK.fskxk1l2m4k5i4i7g2f2g_d8Z7a3Z2ZzbvasYoWmUnUqSpRoRpQpRnQlRkRhObPZTdScUcVfYfbccdccddecfdeggighfjgl.RYPWSVUWWZWbSb.YVaWaYbYbaaZaY","IX":"4E5E6Y8Y9Y8b9d7f6e1f1h3i2l0n0oznyo0p0r2s2u0vytwrxpuptrsqrpqoroqmsntntlrlskrjolpmomnskpiqjrgshrfrgphpgngiehdgbgYiUmUoWnVqUoRrRtSuRwPwPzO0O3M5L-J_E9C5C2EzIxGvIqIpKoJnKlIiLeNcNaRXZWbTcVeVkUnSnQlOmOmLoItHxHyD1DzA3C4B3C.gthsjujsmvkvlwkvhygv.M9M-M8O7P9"}};
+const SHAPE_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const shapePaths = {};
+function shapePath(code) {
+  if (shapePaths[code]) return shapePaths[code];
+  const d = code.split('.').map(r => { let p = ''; for (let i = 0; i + 1 < r.length; i += 2) p += (i ? 'L' : 'M') + SHAPE_ABC.indexOf(r[i]) + ' ' + SHAPE_ABC.indexOf(r[i + 1]); return p + 'Z'; }).join('');
+  return (shapePaths[code] = d);
+}
+/* the outline for an office: by its ID; a DEO listed under another ID (the template wizard's own list) by its region and name */
+function officeShape(o) {
+  if (!o) return '';
+  if (o.type === 'RO') return OKB_SHAPES.region[o.abbr] || '';
+  if (o.type !== 'DEO') return '';
+  if (o.id && OKB_SHAPES.deo[o.id]) return OKB_SHAPES.deo[o.id];
+  const want = norm(String(o.short || o.name || '').replace(/district engineering office/i, 'DEO'));
+  const hit = ((S.boot && S.boot.offices) || []).find(x => x.type === 'DEO' && x.abbr === o.abbr && norm(x.short) === want);
+  return hit ? OKB_SHAPES.deo[hit.id] || '' : '';
+}
+/* the tile beside an office in a list: the shape of its area; where there is none (a central office, an office whose
+   area is not on the map yet) the line icon as before */
+function officeTile(o) {
+  const code = officeShape(o);
+  if (!code) return tile(o.type === CENTRAL ? 'shield' : o.type === 'RO' ? 'building' : 'users', o.type === 'DEO' ? '' : 'orange', 'sm');
+  return '<span class="tile sm shape' + (o.type === 'RO' ? ' orange' : '') + '"><svg viewBox="-3 -3 70 70" aria-hidden="true"><path d="' + shapePath(code) + '"/></svg></span>';
+}
 function officeList(abbr, q, selected) {
   const offices = ((S.boot && S.boot.offices) || []).filter(o => (!abbr || officeGroup(o) === abbr) &&
     (!q || norm(o.name + ' ' + o.short).includes(norm(q))));
   if (!offices.length) return '<div class="empty small">' + (abbr || q ? 'No office matches.' : 'Choose your region first.') + '</div>';
   return offices.map(o =>
     '<button type="button" class="office' + (o.id === selected ? ' on' : '') + '" data-id="' + esc(o.id) + '">' +
-    tile(o.type === CENTRAL ? 'shield' : o.type === 'RO' ? 'building' : 'users', o.type === 'DEO' ? '' : 'orange', 'sm') +
+    officeTile(o) +
     '<span class="o-main"><b>' + esc(o.type === 'RO' ? 'Regional Office · ' + o.abbr : o.short) + '</b><small>' +
     esc(o.type === CENTRAL ? (o.name === o.short ? 'Central office · administrator access' : o.name + ' · administrator access') : o.name) + '</small></span>' +
     officeStatusPill(o) + '</button>').join('');
@@ -6662,7 +6697,7 @@ function renderSignInPw(body) {
       };
     } else {
       note.innerHTML =
-        '<div class="si-office">' + tile(central ? 'shield' : o.type === 'RO' ? 'building' : 'users', o.type === 'DEO' ? '' : 'orange', 'sm') +
+        '<div class="si-office">' + officeTile(o) +
         '<div class="grow"><b>' + esc(o.type === 'RO' ? 'Regional Office · ' + o.abbr : o.short) + '</b><small>' +
         esc(central ? 'Central office · administrator access' : o.name) + '</small></div>' +
         '<button type="button" class="btn ghost sm" id="siOther">' + ic('back') + '<span>Change</span></button></div>' +
@@ -6775,6 +6810,13 @@ async function signInOffice() {
   SignFx.begin();                      // the page's dots circle the card while the password is checked
   try {
     const res = await api('loginPassword', central ? { officeId: o.id, email: email, password: pwEl.value } : { officeId: o.id, password: pwEl.value });
+    /* A Regional Office or a DEO is let in only as itself (25 Dec 2026). On 24 Dec a lost heading in the server's
+       sheet made the server answer a Region X sign-in with a Secretariat session; the server refuses that itself
+       now (version 18), and the page has the last word here. */
+    if (!central && !(res && res.me && res.me.officeId === o.id)) {
+      const e = new Error('The server answered for another account, so you were not signed in. Please try again. If it happens again, tell the OKB Secretariat.');
+      e.code = 'MISMATCH'; throw e;
+    }
     try { localStorage.setItem('okb-last-office', JSON.stringify({ id: o.id, email: email })); } catch (e) { /* ignore */ }
     if (central) SI.coEmail = email;
     S.token = res.token; S.me = res.me; S.expires = res.expires; wrTold(res.waiting);
@@ -7254,6 +7296,10 @@ async function submitRegistration() {
      a central office the whole country.
    · Pointing at a region button or at an office in the card shows it on the
      map, and a region or a DEO can be picked on the map itself.
+   · What is pointed at shows in colour (25 Dec 2026): a region with each of
+     its DEOs in the bright colour it has on the "DPWH DEO jurisdiction map"
+     (two DEOs that touch never share one), a DEO in its own colour. All the
+     rest stays grey; the chosen office keeps the portal's orange.
    · The cities and municipalities (24 Dec 2026): the lines between them are
      drawn inside every DEO, the finest lines on the map, in the same white
      on grey. With the whole country showing they are only a hint; in the
@@ -7266,12 +7312,14 @@ async function submitRegistration() {
    ===================================================================== */
 const GateMap = (() => {
   'use strict';
-  const FILE = 'ph-deo-map.json?v=20261224';
+  const FILE = 'ph-deo-map.json?v=20261225';
   const K = Math.cos(12.9 * Math.PI / 180);            // east–west shrink at the country's middle latitude
   /* five greys; two regions that touch never share one */
   const GREYS = ['#8d9299', '#999ea5', '#a6aab0', '#b3b6bb', '#c0c3c7'];
   const SHADE = { NCR: 3, CAR: 4, I: 1, II: 2, III: 0, 'IV-A': 2, MIMAROPA: 1, V: 4, VI: 3, VII: 2, NIR: 0, VIII: 1, IX: 3, X: 1, XI: 4, XII: 2, XIII: 3 };
-  const DARK = '#5d636c';                              // a region pointed at leans toward this
+  /* what is pointed at: the six bright colours of the "DPWH DEO jurisdiction map" (its Shaded Relief design).
+     Each DEO has the number of its colour in the file (c), as on that map: neighbours always differ. */
+  const VIVID = ['#2f9bff', '#ff7a2a', '#ffd21f', '#19c79a', '#ff5a9e', '#9d6bff'];
   const OTHER = '#d5d9df';                             // BARMM and Sulu
   const HOT = ['#fb8d4f', '#f26522', '#e2571a'];       // the chosen office: the portal's orange, lit from the top left
   const WHITE = [255, 255, 255];
@@ -7325,7 +7373,7 @@ const GateMap = (() => {
       const p = g.properties, abbr = p.a;
       let r = regions[abbr];
       if (!r) { r = regions[abbr] = { abbr: abbr, shapes: [], path: new Path2D(), inner: new Path2D(), muni: new Path2D(), box: [1e9, 1e9, -1e9, -1e9], frame: [1e9, 1e9, -1e9, -1e9], grey: hex(GREYS[SHADE[abbr] === undefined ? list.length % 5 : SHADE[abbr]]) }; list.push(r); }
-      const s = { id: g.id, abbr: abbr, name: p.n, path: new Path2D(), muni: null, towns: null, box: [1e9, 1e9, -1e9, -1e9], frame: [p.f[0] * K, -p.f[3], p.f[2] * K, -p.f[1]] };
+      const s = { id: g.id, abbr: abbr, name: p.n, path: new Path2D(), muni: null, towns: null, rgb: hex(VIVID[(((p.c === undefined ? n : +p.c) % 6) + 6) % 6]), box: [1e9, 1e9, -1e9, -1e9], frame: [p.f[0] * K, -p.f[3], p.f[2] * K, -p.f[1]] };
       rings(g).forEach(poly => poly.forEach(rg => ring([s.path, r.path, land], s.box, rg, n)));
       r.shapes.push(s); shapes.push(s); join(r.box, s.box); join(r.frame, s.frame); join(world, s.box);
       byId[s.id] = s; byName[abbr + '|' + norm(s.name)] = s;
@@ -7474,14 +7522,15 @@ const GateMap = (() => {
     data.list.forEach(r => {
       const x = live.R[r.abbr], mine = !wide && r.abbr === sel.abbr, pointed = hv.abbr === r.abbr;
       /* an office is chosen: the rest of its region steps back a little too, so the chosen area stands out */
-      x.a.to = wide ? (hv.abbr && sel.mode !== 'central' ? (pointed ? 1 : 0.5) : 1) : mine ? (sel.mode === 'deo' ? SIBS : 1) : pointed ? 0.5 : FADE;
-      x.dark.to = wide && pointed && sel.mode !== 'central' ? 1 : 0;
-      x.inn.to = mine ? 1 : wide ? (pointed ? 0.95 : INNER) : 0.3;
+      /* pointed at (its button, the map, or its Regional Office in the list): every DEO of the region in its own bright colour */
+      const lit = (pointed || hv.ro === r.abbr) && sel.mode !== 'central' && !(sel.mode === 'ro' && mine);
+      x.a.to = lit ? 1 : wide ? (hv.abbr && sel.mode !== 'central' ? 0.5 : 1) : mine ? (sel.mode === 'deo' ? SIBS : 1) : FADE;
+      x.col.to = lit ? 1 : 0;
+      x.inn.to = mine ? 1 : lit ? 0.95 : wide ? INNER : 0.3;
       /* the lines between cities and municipalities: a hint over the whole country, clear in the region that is
          picked (or pointed at); the regions that have stepped back show none */
-      x.mun.to = wide ? (pointed && sel.mode !== 'central' ? MUN_POINT : MUN_FAR) : mine ? MUN : 0;
+      x.mun.to = mine ? MUN : lit ? MUN_POINT : wide ? MUN_FAR : 0;
       x.hot.to = (sel.mode === 'ro' && mine) || sel.mode === 'central' ? 1 : 0;
-      x.tint.to = hv.ro === r.abbr && !(sel.mode === 'ro' && mine) ? 1 : 0;
     });
     live.oth.to = wide ? 1 : 0.42;
     live.om.to = wide ? MUN_FAR : 0;
@@ -7508,7 +7557,7 @@ const GateMap = (() => {
 
   /* every strength at once where it is going (a view shown without a glide) */
   function settleNow() {
-    data.list.forEach(r => { const x = live.R[r.abbr]; x.a.v = x.a.to; x.dark.v = x.dark.to; x.inn.v = x.inn.to; x.mun.v = x.mun.to; x.hot.v = x.hot.to; x.tint.v = x.tint.to; });
+    data.list.forEach(r => { const x = live.R[r.abbr]; x.a.v = x.a.to; x.col.v = x.col.to; x.inn.v = x.inn.to; x.mun.v = x.mun.to; x.hot.v = x.hot.to; });
     live.oth.v = live.oth.to; live.om.v = live.om.to; live.vig.v = live.vig.to; live.spot.v = live.spot.to;
     live.S.forEach((x, s) => { x.hot.v = x.hot.to; x.tint.v = x.tint.to; if (!x.hot.v && !x.tint.v) live.S.delete(s); });
   }
@@ -7538,7 +7587,7 @@ const GateMap = (() => {
       else if (live.lag <= -45 && live.qFly < 1) { live.qFly = Math.min(1, live.qFly * 1.2); live.lag = 0; }
     }
     const jump = REDUCED || !live.seen, k = jump ? 1 : 1 - Math.exp(-dt / 150), ks = jump ? 1 : 1 - Math.exp(-dt / 210);
-    data.list.forEach(r => { const x = live.R[r.abbr]; busy = glide(x.a, k) || busy; busy = glide(x.dark, k) || busy; busy = glide(x.inn, k) || busy; busy = glide(x.mun, ks) || busy; busy = glide(x.hot, ks) || busy; busy = glide(x.tint, k) || busy; });
+    data.list.forEach(r => { const x = live.R[r.abbr]; busy = glide(x.a, k) || busy; busy = glide(x.col, k) || busy; busy = glide(x.inn, k) || busy; busy = glide(x.mun, ks) || busy; busy = glide(x.hot, ks) || busy; });
     busy = glide(live.oth, k) || busy; busy = glide(live.om, ks) || busy; busy = glide(live.vig, k) || busy; busy = glide(live.spot, ks) || busy;
     live.S.forEach((x, s) => { const a = glide(x.hot, ks), b = glide(x.tint, k); if (a || b) busy = true; else if (!x.hot.v && !x.tint.v) live.S.delete(s); });
     /* blurred shadows cost the most to draw, so they are not drawn while the map moves: they fade out as it
@@ -7734,16 +7783,24 @@ const GateMap = (() => {
     /* only the regions that are in view are drawn (zoomed in, most of the country is off the map) */
     const vx1 = lx0 + w / z, vy1 = ly0 + h / z, seen = data.list.filter(r => r.box[2] >= lx0 && r.box[0] <= vx1 && r.box[3] >= ly0 && r.box[1] <= vy1);
     seen.forEach(r => {
-      const x = live.R[r.abbr], base = x.dark.v > 0.01 ? [r.grey[0] + (live.darkRgb[0] - r.grey[0]) * x.dark.v * 0.42, r.grey[1] + (live.darkRgb[1] - r.grey[1]) * x.dark.v * 0.42, r.grey[2] + (live.darkRgb[2] - r.grey[2]) * x.dark.v * 0.42] : r.grey;
+      const x = live.R[r.abbr], base = r.grey;
       const g = ctx.createLinearGradient(lx0, ly0, lx1, ly1);
       g.addColorStop(0, blend(base, WHITE, 0.24)); g.addColorStop(0.5, blend(base, WHITE, 0.07)); g.addColorStop(1, blend(base, WHITE, 0));
       ctx.globalAlpha = x.a.v; ctx.fillStyle = g; ctx.fill(r.path);
     });
     /* a Regional Office (its whole region) or a central office (the whole country) in colour */
     seen.forEach(r => {
-      const x = live.R[r.abbr], m = Math.max(x.hot.v, x.tint.v * 0.5);
+      const x = live.R[r.abbr], m = x.hot.v;
       if (m < 0.01) return;
       ctx.globalAlpha = m * x.a.v; ctx.fillStyle = live.sel.mode === 'central' ? live.gWorld : grad(r); ctx.fill(r.path);
+    });
+    /* a region that is pointed at (25 Dec 2026): each of its DEOs in its own bright colour, over the grey; the white
+       lines between them are drawn next, so the colours meet on a line */
+    seen.forEach(r => {
+      const x = live.R[r.abbr], m = x.col.v * (1 - x.hot.v);
+      if (m < 0.01) return;
+      ctx.globalAlpha = m * x.a.v;
+      r.shapes.forEach(sh => { ctx.fillStyle = vgrad(sh); ctx.fill(sh.path); });
     });
     /* the lines: between the cities and municipalities inside each DEO (the finest and faintest; 24 Dec 2026),
        between the DEOs of a region, then between the regions */
@@ -7756,9 +7813,14 @@ const GateMap = (() => {
     /* (where the municipal lines are clear, the DEO lines are a little wider, so the two are told apart) */
     seen.forEach(r => { const x = live.R[r.abbr], a = x.inn.v * (0.35 + 0.65 * x.a.v); if (a < 0.03) return; ctx.globalAlpha = a; ctx.lineWidth = (0.8 + (data.muni ? 0.45 * clamp((x.mun.v - MUN_FAR) / (MUN - MUN_FAR), 0, 1) : 0)) / z; ctx.stroke(r.inner); });
     ctx.globalAlpha = 1; ctx.lineWidth = 1.2 / z; ctx.stroke(data.between);
-    /* a DEO pointed at (a light wash), the chosen DEO (full colour, lifted off the map by its shadow) */
+    /* a DEO pointed at (its own bright colour, with its cities and municipalities in white on it), the chosen DEO
+       (the portal's orange, lifted off the map by its shadow) */
     live.S.forEach((x, s) => {
-      if (x.tint.v > 0.01 && x.hot.v < 0.99) { ctx.globalAlpha = x.tint.v * 0.5 * (1 - x.hot.v); ctx.fillStyle = grad(s); ctx.fill(s.path); ctx.globalAlpha = x.tint.v * (1 - x.hot.v); ctx.lineWidth = 1.2 / z; ctx.stroke(s.path); }
+      const m = x.tint.v * (1 - x.hot.v);
+      if (m < 0.01) return;
+      ctx.globalAlpha = m; ctx.fillStyle = vgrad(s); ctx.fill(s.path);
+      if (s.muni) { ctx.globalAlpha = m * 0.8; ctx.lineWidth = 0.8 / z; ctx.stroke(s.muni); }
+      ctx.globalAlpha = m; ctx.lineWidth = 1.3 / z; ctx.stroke(s.path);
     });
     meltOval(ctx, d);
     ctx.setTransform(z * d, 0, 0, z * d, (w / 2 - c.cx * z) * d, (h / 2 - c.cy * z) * d);
@@ -7833,6 +7895,16 @@ const GateMap = (() => {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(live.oval, 0, 0, w, h);
     ctx.globalCompositeOperation = 'source-over';
+  }
+  function vgrad(sh) {                                     // the bright colour of a DEO, lit from its top left (as the greys are)
+    let g = live.vgrads.get(sh);
+    if (!g) {
+      const b = sh.box, c = sh.rgb;
+      g = live.ctx.createLinearGradient(b[0], b[1], b[2], b[3]);
+      g.addColorStop(0, blend(c, WHITE, 0.2)); g.addColorStop(0.55, blend(c, WHITE, 0.02)); g.addColorStop(1, blend(c, [0, 0, 0], 0.07));
+      live.vgrads.set(sh, g);
+    }
+    return g;
   }
   function grad(o) {                                       // the orange of a shape, lit from its top left
     let g = live.grads.get(o);
@@ -7924,7 +7996,7 @@ const GateMap = (() => {
       live.shKey = '';
       live.gWorld = live.ctx.createLinearGradient(data.world[0], data.world[1], data.world[2], data.world[3]);
       live.gWorld.addColorStop(0, HOT[0]); live.gWorld.addColorStop(0.55, HOT[1]); live.gWorld.addColorStop(1, HOT[2]);
-      live.grads = new Map();
+      live.grads = new Map(); live.vgrads = new Map();
       live.key = '';
       show(held.st, true);                                // the same view, fitted to the new size
     }
@@ -7959,8 +8031,8 @@ const GateMap = (() => {
         warm: 3, melt: document.createElement('canvas'), meltV: -1, vig: val(0), oval: document.createElement('canvas'), ovalV: -1, spot: val(0), lift: val(0), q: 1, qFly: 1, px: 1, lag: 0,
         cap: el.querySelector('.gm-cap'), capK: el.querySelector('.gm-k'), capB: el.querySelector('.gm-t'), tip: el.querySelector('.gm-tip'), pin: el.querySelector('.gm-pin'),
         w: 0, h: 0, dpr: 0, cam: { cx: 0, cy: 0, z: 1 }, fly: null, raf: 0, last: 0, seen: false, key: '', capKey: '', sel: { mode: 'all', abbr: '', shape: null, office: null }, hov: null,
-        R: {}, S: new Map(), oth: val(1), grads: new Map(), greyCss: {}, darkRgb: hex(DARK), pick: held.pick };
-      data.list.forEach(r => { live.R[r.abbr] = { a: val(1), dark: val(0), inn: val(INNER), mun: val(MUN_FAR), hot: val(0), tint: val(0) }; live.greyCss[r.abbr] = blend(r.grey, r.grey, 0); });
+        R: {}, S: new Map(), oth: val(1), grads: new Map(), vgrads: new Map(), greyCss: {}, pick: held.pick };
+      data.list.forEach(r => { live.R[r.abbr] = { a: val(1), col: val(0), inn: val(INNER), mun: val(MUN_FAR), hot: val(0) }; live.greyCss[r.abbr] = blend(r.grey, r.grey, 0); });
       /* the names are written with the page's own lettering: if it arrives after they were written, they are written again */
       try { const me = live, again = () => { if (live === me) { live.shKey = ''; kick(); } }; document.fonts.load('600 12px ' + live.font.split(',')[0]).then(again, () => {}); document.fonts.ready.then(again); } catch (e) { /* written with the lettering at hand */ }
       bindPointer();
@@ -8003,8 +8075,60 @@ const GateMap = (() => {
     const s = data.byId[o.id] || data.byName[o.abbr + '|' + norm(o.short)];
     point(s ? { shape: s } : null);
   }
+  /* For the opening animation (25 Dec 2026): about n places on the map as it stands at rest, each with the colour the
+     map has there, so some of the animation's dots can gather into the map before the map itself shows.
+     -> { pts: [[x, y, r, g, b] ...] (the page's own px; colours 0 to 1), key: which view this was }, or null when
+     the map is not on the page (or is on its way somewhere). The places are laid out row by row, every other row
+     moved half a step, each nudged a little: an even field of dots, not a grid. */
+  function viewKey() { return live && live.w ? [live.key, live.w, live.h, Math.round(live.canvas.getBoundingClientRect().left), Math.round(live.canvas.getBoundingClientRect().top)].join('|') : ''; }
+  function dots(n) {
+    if (!live || !data || !live.w || !live.h || !(n > 0) || live.fly) return null;
+    /* The picture at rest is drawn once more on a canvas of its own and read from there. The map's own canvas is
+       never read back: a canvas that is read is kept in ordinary memory by some browsers from then on, and the
+       map's glides would lose the graphics card. */
+    const cv = live.canvas, W = cv.width, H = cv.height, px = live.px, b = cv.getBoundingClientRect();
+    if (!W || !H) return null;
+    settleNow();
+    const real = { canvas: live.canvas, ctx: live.ctx, seen: live.seen, warm: live.warm };
+    let img = null;
+    try {
+      const off = document.createElement('canvas'); off.width = W; off.height = H;
+      live.canvas = off; live.ctx = off.getContext('2d', { willReadFrequently: true });
+      live.warm = 0;
+      draw();
+      img = live.ctx.getImageData(0, 0, W, H).data;
+    } catch (e) { img = null; }
+    live.canvas = real.canvas; live.ctx = real.ctx; live.seen = real.seen; live.warm = real.warm;
+    kick();                                                 // (the map's own canvas shows the same picture)
+    if (!img) return null;
+    const solid = (X, Y) => X >= 0 && Y >= 0 && X < W && Y < H && img[(Y * W + X) * 4 + 3] > 120;
+    const probe = Math.max(2, Math.round(3 * px));
+    let land = 0;
+    for (let Y = 0; Y < H; Y += probe) for (let X = 0; X < W; X += probe) if (solid(X, Y)) land++;
+    if (land < 40) return null;
+    const step = Math.max(2.4 * px, Math.sqrt(land * probe * probe / n / 0.866)), pts = [];
+    let seedN = 20261225;                                   // the same places each time (the checks compare pictures)
+    const rnd = () => { seedN = (seedN * 1664525 + 1013904223) >>> 0; return seedN / 4294967296; };
+    for (let row = 0, y = step / 2; y < H; y += step * 0.866, row++) {
+      for (let x = (row & 1) ? step : step / 2; x < W; x += step) {
+        const X = Math.round(x + (rnd() - 0.5) * step * 0.3), Y = Math.round(y + (rnd() - 0.5) * step * 0.3);
+        if (!solid(X, Y)) continue;
+        let k = (Y * W + X) * 4, sum = img[k] + img[k + 1] + img[k + 2];
+        /* on one of the white lines: the colour of the land beside it */
+        if (sum > 690) [[2, 0], [-2, 0], [0, 2], [0, -2], [3, 3], [-3, -3], [3, -3], [-3, 3]].forEach(o => {
+          const X2 = X + Math.round(o[0] * px), Y2 = Y + Math.round(o[1] * px);
+          if (!solid(X2, Y2)) return;
+          const k2 = (Y2 * W + X2) * 4, s2 = img[k2] + img[k2 + 1] + img[k2 + 2];
+          if (s2 < sum) { sum = s2; k = k2; }
+        });
+        pts.push([b.left + X / px, b.top + Y / px, img[k] / 255, img[k + 1] / 255, img[k + 2] / 255]);
+      }
+    }
+    return { pts: pts, key: viewKey(), step: step / px };
+  }
   const safe = fn => function () { try { return fn.apply(null, arguments); } catch (e) { try { unmount(); } catch (x) { live = null; } } };
   return { load: load, mount: safe(mount), unmount: safe(unmount), use: safe(use), sync: safe(sync), hover: safe(hover), refit: safe(() => place(false)), paint: () => { if (live) draw(); },
+    roomy: roomy, viewKey: () => { try { return viewKey(); } catch (e) { return ''; } }, dots: n => { try { return dots(n); } catch (e) { return null; } },
     get ready() { return !!data; }, get on() { return !!(live && live.w); },
     /* for the checks: go straight to a view (no glide); every office's id that has a shape */
     jump(st) { held.st = st; if (live) { live.key = ''; show(st, true); live.lift.v = live.lift.to = 1; draw(); rest(); } }, get ids() { return data ? Object.keys(data.byId) : []; },
@@ -8012,7 +8136,7 @@ const GateMap = (() => {
     /* for the checks: what the map is showing now */
     get state() { return live ? { key: live.key, mode: live.sel.mode, abbr: live.sel.abbr, shape: live.sel.shape ? live.sel.shape.id : '', cam: [live.cam.cx, live.cam.cy, live.cam.z], w: live.w, h: live.h, busy: !!live.raf, hov: live.hov ? (live.hov.abbr || live.hov.ro || (live.hov.shape && live.hov.shape.id) || '') : '',
       alpha: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].a.v.toFixed(3); return m; }, {}),
-      mun: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].mun.v.toFixed(3); return m; }, {}), om: +live.om.v.toFixed(3), muni: data.muni, towns: data.towns, names: live.named.slice(), namesOn: live.nmOn, nameSize: live.nameSize || 0, nameMissed: live.nameMissed || 0, hot: [...live.S].filter(x => x[1].hot.v > 0.5).map(x => x[0].id), cap: [live.capK.textContent, live.capB.textContent] } : null; },
+      mun: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].mun.v.toFixed(3); return m; }, {}), om: +live.om.v.toFixed(3), col: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].col.v.toFixed(3); return m; }, {}), tint: [...live.S].filter(x => x[1].tint.v > 0.5 && x[1].hot.v < 0.5).map(x => x[0].id), colours: VIVID.slice(), muni: data.muni, towns: data.towns, names: live.named.slice(), namesOn: live.nmOn, nameSize: live.nameSize || 0, nameMissed: live.nameMissed || 0, hot: [...live.S].filter(x => x[1].hot.v > 0.5).map(x => x[0].id), cap: [live.capK.textContent, live.capB.textContent] } : null; },
     spot(id) { const s = data && data.byId[id]; if (!s || !live) return null; const c = live.cam, b = live.canvas.getBoundingClientRect(); return { box: [(s.frame[0] - c.cx) * c.z + live.w / 2 + b.left, (s.frame[1] - c.cy) * c.z + live.h / 2 + b.top, (s.frame[2] - c.cx) * c.z + live.w / 2 + b.left, (s.frame[3] - c.cy) * c.z + live.h / 2 + b.top] }; } };
 })();
 
@@ -8453,7 +8577,9 @@ const OKBIntro = (() => {
   /* something went wrong (e.g. the server cannot be reached): end at once */
   function abort() { if (st.stop) st.stop(true); }
   /* times: the beat of the last part (part 3) and the moment it starts, for the sign-in dots, which copy that part */
-  return { start, gateReady, abort, get running() { return st.running; }, get times() { const T = timeline(); return { unit: T.d, p3: T.p3 }; } };
+  return { start, gateReady, abort, get running() { return st.running; }, get times() { const T = timeline(); return { unit: T.d, p3: T.p3, mapIn: T.mapIn, topIn: T.topIn, end: T.end }; },
+    /* for the checks: how many dots there are, how many form the map, and where those are now */
+    get probe() { return st.probe ? st.probe() : null; } };
 
 /* the timeline in seconds, built from the settings */
 function timeline() {
@@ -8471,6 +8597,7 @@ function timeline() {
   T.p3 = T.p2 + 1.8 * b + p2;    // part 3 starts: the header
   T.topIn = T.p3 + 0.95 * d;     // the title and footer fade in
   T.dots = T.p3 + 1.15 * d;      // the page's own dots fade in
+  T.mapIn = T.p3 + 1.5 * d;      // the sign-in map fades in, once the dots that form it have landed (25 Dec 2026)
   T.hdr = T.p3 + 1.45 * d;       // once the dots are spread: the header bar, then its pieces one by one
   T.hdrStep = 0.16 * d;
   T.end = T.p3 + 2.7 * d;
@@ -8543,7 +8670,8 @@ function pageAt(t) {
     top.classList.toggle('line', t >= T.hdr + 4 * T.hdrStep);
   }
   if (card) card.classList.toggle('show', t >= T.cardIn);
-  { const gm = card && card.parentNode ? card.parentNode.querySelector('.gate-map') : null; if (gm) gm.classList.toggle('show', t >= T.topIn); }   // the sign-in map, a moment after the card
+  /* the sign-in map: a moment after the card; or, when some of the dots form it first, once they have landed */
+  { const gm = card && card.parentNode ? card.parentNode.querySelector('.gate-map') : null; if (gm) gm.classList.toggle('show', t >= mapAt()); }
   if (brand) brand.classList.toggle('show', t >= T.topIn);
   if (foot) foot.classList.toggle('show', t >= T.topIn);
   body.classList.toggle('dots', t >= T.dots);
@@ -8645,6 +8773,9 @@ let haveTex = false;
 
 const SMALL = Math.min(innerWidth, innerHeight) < 600;
 const N = Math.round(clamp(innerWidth * innerHeight / 140, 5600, 14000));   // particles (more on a bigger screen)
+/* Where the sign-in map has its place (a wide window), about this many of them form the map in the last part
+   (25 Dec 2026). No dot is added for it: they are the spare ones that drew the card a second time (see assign). */
+const NMAP = (() => { try { return typeof GateMap !== 'undefined' && GateMap.roomy && GateMap.roomy() ? Math.round(clamp(N * 0.22, 1200, 3200)) : 0; } catch (e) { return 0; } })();
 const G = N;                                                              // + one big soft glow
 const P = new Float32Array((N + 1) * 3), C = new Float32Array((N + 1) * 4), S = new Float32Array(N + 1);
 bP = gl.createBuffer(); bC = gl.createBuffer(); bS = gl.createBuffer(); bQ = gl.createBuffer();
@@ -8671,7 +8802,8 @@ const seed = new Float32Array(N * 3), dir = new Float32Array(N * 3);
 const kind = new Uint8Array(N), spark = new Uint8Array(N), colB = new Float32Array(N * 3);
 const sw1 = new Float32Array(N * 3), sw2 = new Float32Array(N * 3), sw3 = new Float32Array(N * 3), birth = new Float32Array(N);
 const logoP = new Float32Array(N * 3), logoC = new Float32Array(N * 3), dLogo = new Float32Array(N);
-// group: 0 = draws the card (part 2), 1 = writes the title/footer (part 3), 2 = becomes a background dot (part 3)
+// group: 0 = draws the card (part 2), 1 = writes the title/footer (part 3), 2 = becomes a background dot (part 3),
+//        3 = lands on the sign-in map and forms it (part 3)
 const grp = new Uint8Array(N), tgt = new Float32Array(N * 2), tgtC = new Float32Array(N * 4), d2 = new Float32Array(N), d3 = new Float32Array(N);
 let haveLogo = false, haveUI = false, logoW = 500, logoH = 270, szLogo = 2.2, szUI = 1.7;
 let cardC = [0, 0], cardR = 300, cardHW = 200, cardHH = 260, cardRad = 24;
@@ -8878,6 +9010,12 @@ function perimeter(r, rad, step, f) {
   }
 }
 let cardPts = null, topPts = null, dotPts = null;
+/* the sign-in map: the places its dots land on, the view they were taken from, and whether dots form it this time */
+let mapPts = null, mapKey = '', haveMap = false, mapGone = -1, nMapNow = 0;
+const szMap = 3;
+/* when the map itself fades in: after its dots have landed; with no dots for it, a moment after the card (as before).
+   If the map was moved meanwhile (a region picked while the card is already there), the dots let go at once. */
+function mapAt() { return !haveMap ? T.topIn : mapGone >= 0 ? Math.min(T.mapIn, Math.max(T.topIn, mapGone)) : T.mapIn; }
 function buildUI() {
   // the card and the title are traced on two separate sheets, so each part knows its own points
   const sheets = [0, 1].map(() => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; return cv.getContext('2d', { willReadFrequently: true }); });
@@ -8924,6 +9062,14 @@ function buildUI() {
   dotPts = [];
   for (let gy = 10; gy < H; gy += 20) for (let gx = 10; gx < W; gx += 20) dotPts.push([gx - W / 2, gy - H / 2]);
   dotPts.sort(() => Math.random() - .5);
+  // the sign-in map, when it is on the page: places on its land, each in the grey the map has there
+  mapPts = null; mapKey = ''; mapGone = -1;
+  if (NMAP) {
+    try {
+      const m = GateMap.dots(NMAP);
+      if (m && m.pts.length >= 120) { mapPts = m.pts.map(p => [p[0] - W / 2, p[1] - H / 2, p[2], p[3], p[4]]); mapKey = m.key; }
+    } catch (e) { mapPts = null; }
+  }
   const cr = card.getBoundingClientRect();
   cardC = [cr.left + cr.width / 2 - W / 2, cr.top + cr.height / 2 - H / 2];
   cardR = Math.hypot(cr.width, cr.height) / 2; cardHW = cr.width / 2; cardHH = cr.height / 2;
@@ -8936,9 +9082,16 @@ function assign() {
   if (!cardPts || !haveLogo) return;
   const nDot = Math.min(dotPts.length, Math.round(N * 0.36));
   const nTop = Math.min(Math.round(topPts.length * 1.1), Math.round(N * 0.14));
-  const nCard = N - nDot - nTop;
+  /* The map's dots are taken from the card's: the card has more dots than places, so many of its places are drawn
+     twice. Those spare ones go to the map; on a small window, where there are few, the card gives up to an eighth
+     of its places as well. With no map on the page nothing changes. */
+  const spare = Math.max(0, N - nDot - nTop - cardPts.length);
+  const nMap = mapPts ? Math.max(0, Math.min(mapPts.length, NMAP, spare + Math.floor(cardPts.length * 0.125))) : 0;
+  const nCard = N - nDot - nTop - nMap;
   const order = [...Array(N).keys()].sort(() => Math.random() - .5);
-  const toCard = order.slice(0, nCard), toTop = order.slice(nCard, nCard + nTop), toDot = order.slice(nCard + nTop);
+  const toCard = order.slice(0, nCard);
+  let free = order.slice(nCard), toMap = [];
+  haveMap = nMap > 0; nMapNow = nMap;
   // the card: the logo's top rows draw the card's top, so the logo unfolds into it
   toCard.sort((p, q) => (logoP[p * 3 + 1] + Math.random() * 30) - (logoP[q * 3 + 1] + Math.random() * 30));
   const cl = []; for (let k = 0; k < nCard; k++) cl.push(cardPts[k % cardPts.length]);
@@ -8950,6 +9103,34 @@ function assign() {
   }
   // the floaters: where each one floats around the card during part 2
   const floatAng = i => Math.atan2(Math.sin(rnd[i * 4 + 3] * 6.283 + T.p3 * 0.15) * 0.75, Math.cos(rnd[i * 4 + 3] * 6.283 + T.p3 * 0.15));
+  /* the map (25 Dec 2026): the floaters on the map's side of the card leave together and land on its land. The ones
+     floating higher take the places farther up, so they fan out and do not cross; the nearer places are reached
+     first, as with the background dots, only closer together in time: the map forms as one. */
+  if (nMap) {
+    let mx = 0, my = 0; mapPts.forEach(p => { mx += p[0]; my += p[1]; }); mx /= mapPts.length; my /= mapPts.length;
+    /* where a floater is when the last part starts (the same sums as in draw) */
+    const fpos = {}, at = i => {
+      if (fpos[i]) return fpos[i];
+      const off = 16 + Math.min(W, H) * 0.2 * Math.pow(rnd[i * 4 + 1], 1.5);
+      rrPoint(cardHW + off, cardHH + off, cardRad + off, (rnd[i * 4 + 3] + T.p3 * 0.012) % 1, RP);
+      return (fpos[i] = [cardC[0] + RP[0], cardC[1] + RP[1]]);
+    };
+    const far2 = i => { const q = at(i); return (q[0] - mx) * (q[0] - mx) + (q[1] - my) * (q[1] - my) * 0.35; };   // (nearness across counts most: the map is beside the card)
+    free.sort((p, q) => far2(p) - far2(q));
+    toMap = free.slice(0, nMap); free = free.slice(nMap).sort(() => Math.random() - .5);
+    toMap.sort((p, q) => at(p)[1] - at(q)[1]);
+    const ml = mapPts.slice().sort(() => Math.random() - .5).slice(0, nMap).sort((p, q) => (p[1] + (Math.random() - .5) * H * 0.04) - (q[1] + (Math.random() - .5) * H * 0.04));
+    let dMin = Infinity, dMax = 0;
+    ml.forEach(p => { const dd = Math.hypot(p[0] - cardC[0], p[1] - cardC[1]); if (dd < dMin) dMin = dd; if (dd > dMax) dMax = dd; });
+    for (let k = 0; k < nMap; k++) {
+      const i = toMap[k], p = ml[k];
+      grp[i] = 3; tgt[i * 2] = p[0]; tgt[i * 2 + 1] = p[1];
+      /* a little deeper than the map's own grey, so the dots read as land on the light page */
+      tgtC[i * 4] = p[2] * 0.72; tgtC[i * 4 + 1] = p[3] * 0.72; tgtC[i * 4 + 2] = p[4] * 0.75; tgtC[i * 4 + 3] = 0.96;
+      d3[i] = 0.1 + (Math.hypot(p[0] - cardC[0], p[1] - cardC[1]) - dMin) / Math.max(1, dMax - dMin) * 0.24 + rnd[i * 4 + 2] * 0.05;
+    }
+  }
+  const toTop = free.slice(0, nTop), toDot = free.slice(nTop);
   // the title: floaters above the card write it
   toTop.sort((p, q) => Math.cos(rnd[p * 4 + 3] * 6.283 + T.p3 * 0.15) - Math.cos(rnd[q * 4 + 3] * 6.283 + T.p3 * 0.15));
   const tl = []; for (let k = 0; k < nTop; k++) tl.push(topPts[k % topPts.length]);
@@ -9043,7 +9224,10 @@ function draw(t) {
   const spin = t * 0.012;            // the floaters drift slowly around the card, following its shape
   // the dots melt into the solid logo once they have landed; it turns back into dots when part 2 begins
   const solidA = haveTex ? smooth((u - 3.75) / 0.55) * (1 - smooth((t - T.p2 + 0.12 * a1) / (0.3 * a1))) : 0;
-  const fade = [1 - smooth((t - T.cardIn - 0.05 * b2) / (0.7 * b2)), 1 - smooth((t - T.topIn - 0.05 * d3s) / (0.6 * d3s)), 1 - smooth((t - T.dots - 0.05 * d3s) / (0.7 * d3s))];
+  /* the map was moved since its places were taken (a region picked while the card is already there): its dots let go */
+  if (haveMap && mapGone < 0 && t > T.p2) { let now = mapKey; try { now = GateMap.viewKey(); } catch (e) { /* as it was */ } if (now !== mapKey) mapGone = t; }
+  const fade = [1 - smooth((t - T.cardIn - 0.05 * b2) / (0.7 * b2)), 1 - smooth((t - T.topIn - 0.05 * d3s) / (0.6 * d3s)), 1 - smooth((t - T.dots - 0.05 * d3s) / (0.7 * d3s)),
+    haveMap ? (mapGone >= 0 ? 1 - smooth((t - mapGone) / (0.2 * d3s)) : 1) * (1 - smooth((t - T.mapIn - 0.1 * d3s) / (0.5 * d3s))) : 0];
 
   for (let i = 0; i < N; i++) {
     const i3 = i * 3, i4 = i * 4, r0 = rnd[i4], r1 = rnd[i4 + 1];
@@ -9136,12 +9320,12 @@ function draw(t) {
       if (g !== 0) {
         const eE = inOut((t - T.p3 - d3[i] * d3s) / (0.9 * d3s));
         if (eE > 0) {
-          const arc = Math.sin(Math.PI * eE), dot = g === 2;
-          x += (tgt[i * 2] - x) * eE + arc * sw3[i3] * (dot ? 30 : 60); y += (tgt[i * 2 + 1] - y) * eE + arc * sw3[i3 + 1] * (dot ? 30 : 60);
-          z += (0 - z) * eE + arc * (dot ? 90 : 140);
+          const arc = Math.sin(Math.PI * eE), dot = g === 2, land = g === 3, wob = dot ? 30 : land ? 42 : 60;
+          x += (tgt[i * 2] - x) * eE + arc * sw3[i3] * wob; y += (tgt[i * 2 + 1] - y) * eE + arc * sw3[i3 + 1] * wob;
+          z += (0 - z) * eE + arc * (dot ? 90 : land ? 110 : 140);
           cr += (tgtC[i4] - cr) * eE; cg += (tgtC[i4 + 1] - cg) * eE; cb += (tgtC[i4 + 2] - cb) * eE;
           a += (tgtC[i4 + 3] + (dot ? 0.14 * arc : 0) - a) * eE;
-          s += ((dot ? 2.3 : szUI) + arc * 1.2 - s) * eE;
+          s += ((dot ? 2.3 : land ? szMap : szUI) + arc * 1.2 - s) * eE;
         }
       }
       a *= fade[g];
@@ -9264,7 +9448,7 @@ function finish(failed) {
   playing = false; cancelAnimationFrame(raf);
   try { if (typeof newBus === 'function') newBus(); } catch (e) { /* no sound */ }
   removeEventListener('resize', onResize);
-  st.onGate = null; st.stop = null; st.running = false;
+  st.onGate = null; st.stop = null; st.probe = null; st.running = false;
   if (top) { top.classList.add('in', 'line'); hPieces.forEach(el => el.classList.add('in')); }
   [card, brand, foot].forEach(el => { if (el) el.classList.add('show'); });
   /* the sign-in map: how much of it shows at this moment (all of it at the natural end, none of it at an early Skip) */
@@ -9413,6 +9597,11 @@ function traceWhenReady() {
     .then(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (!ended && bindPage()) buildUI(); })));
 }
 st.onGate = () => { if (!ended) traceWhenReady(); };
+st.probe = () => {
+  const out = { n: N, want: NMAP, map: haveMap ? nMapNow : 0, mapAt: mapAt(), gone: mapGone, t: clock, w: W, h: H, places: [cardPts ? cardPts.length : 0, topPts ? topPts.length : 0, dotPts ? dotPts.length : 0, mapPts ? mapPts.length : 0], pts: [] };
+  if (haveUI) for (let i = 0; i < N; i++) if (grp[i] === 3) { const k = 1400 / (1400 - P[i * 3 + 2]); out.pts.push([+(P[i * 3] * k + W / 2).toFixed(1), +(P[i * 3 + 1] * k + H / 2).toFixed(1), +C[i * 4 + 3].toFixed(3), +(tgt[i * 2] + W / 2).toFixed(1), +(tgt[i * 2 + 1] + H / 2).toFixed(1)]); }
+  return out;
+};
 let rt = 0;
 function onResize() { clearTimeout(rt); rt = setTimeout(() => { if (ended) return; haveUI = false; layout(); show(clock); }, 150); }
 addEventListener('resize', onResize);
@@ -10019,7 +10208,7 @@ function memoStep(box, m, dir) {
           '<button type="button" class="btn ghost sm pk-back">' + ic('back') + '<span>All regions</span></button></div>'
         : '<div class="flabel pk-label">' + list.length + ' offices matching “' + esc(MT.q) + '”</div>') +
         '<div class="office-list pk-list">' + (list.length ? list.slice(0, 60).map(([o, i]) =>
-          '<button type="button" class="office' + (i === MT.id ? ' on' : '') + '" data-i="' + i + '">' + tile(o.k === 'RO' ? 'building' : 'users', o.k === 'RO' ? 'orange' : '', 'sm') +
+          '<button type="button" class="office' + (i === MT.id ? ' on' : '') + '" data-i="' + i + '">' + officeTile({ type: o.k === 'RO' ? 'RO' : 'DEO', abbr: o.r, name: o.n }) +
           '<span class="o-main"><b>' + esc(o.k === 'RO' ? 'Regional Office · ' + o.r : o.n.replace(/District Engineering Office/, 'DEO')) + '</b><small>' + esc(o.k === 'RO' ? o.n + ' · ' + o.a : o.a) + '</small></span>' +
           (i === MT.id ? '<span class="pill ok">' + ic('check') + 'Chosen</span>' : '') + '</button>').join('')
           : '<div class="pk-none muted small">No office matches. Check the spelling, or choose a region.</div>') + '</div>';
