@@ -13,6 +13,45 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 25 December 2026 (noon): every DEO a waterway touches, and other regions are refused
+
+`index.html` and the server changed (server 1.9.0, deployed 25 Dec 2026, 11:43 AM).
+
+Decided on 25 Dec, 11:17 AM, in answer to three questions:
+
+- (should the server refuse a DEO's submission for a waterway under another office?) "refuse if another region. allow if same region"
+- (which of the SSOT's two lists of offices is right?) "both are right. but as I've said. use the location and of the points. and check if inside jurisdiction. but catch is that sometimes waterways are the boundaries of to DEOs or regions. sometimes not just 2.. so can be both"
+- (LOADING in capitals?) "OK"
+
+**Which DEOs a waterway is under**
+
+- The traced points decide. Every point is looked up in the areas of the sign-in map (`ph-deo-map.json`, 197 DEOs). A waterway is under **every** DEO
+  1. whose area holds at least 3% of its points (two or more), or
+  2. along whose border it runs: a fifth of its points lie in that area or within 50 m of it.
+- So a river that is the border shows two, three, up to five DEOs, of one region or of two, the one with most of the line first. Pointing at a label tells how many of the points lie in that area.
+- A waterway with no line in any area is under the offices the SSOT names for it, in **both** of its lists: the OFFICE column of `SitevsWaterway`, and `WaterwayVsOffice`. With no line and no office named, nothing is shown.
+- Measured on the SSOT of 25 Dec: of the 362 waterways with a line, 299 are under one DEO, 51 under two to five (Pasig River and San Juan River: five), 12 under none (11 of them in Maguindanao, where the map has no DEO). 11 NCR drainages without a line show the two or three offices the two lists name.
+- **To correct one**: correct its line. The words in the SSOT count only for a waterway without a line.
+
+**Who may send for a waterway**
+
+- **Same region: allowed.** A Regional Office or a DEO may send output, upload photos and extend for every waterway of its region, whichever DEO it is under. When it is under another DEO, a line above the form says whose it is and that the sender is recorded. This replaces the "View only" of that morning.
+- **Another region: refused by the server**, for output, photos, extensions and for opening the waterway: "This waterway belongs to another region."
+- **A river on the border of two regions is open to both.** 11 waterways are registered under one region while their line also lies in the next: Caingin Creek, Marilao River and Meycuayan River (NCR, also III); Manggahan Floodway, Marikina River, Nangka River, Pasig River, Sapang Buli and Zapote River (NCR, also IV-A); Obando Flood Dike (III, also NCR); Abulug Calog Norte - Simayung (CAR, also II).
+  - The offices of the second region find them in Waterways, Home's search, Output & Sketch, Photo Uploading, Let the System Identify and Extend, marked with the region they are registered under. Their photos are in the Daily photos of both.
+  - The totals, sites, CSV and PDF of a region stay its own, so nothing is counted twice.
+- The server uses the page's rule on the same file, once a day and whenever a line is added, and keeps the short list of border waterways in the script's properties. If the file cannot be read, the list it has stays in use.
+
+**Where it shows**
+
+- The page of a waterway: one label for each DEO, the office signed in marked in orange.
+- The Waterways list: the DEOs in each row, in the Simple view as a column **DEO** that sorts. The filter finds a waterway under each of its DEOs.
+- Output & Sketch and Photo Uploading: a DEO finds the waterways under it first, then **Other waterways of the region**.
+
+**Checked:** the page's rule, the server's and a separate calculation give the same DEOs for all 362 lines; 75 checks of the pages, 26 of the rule on the real lists, 113 of the server on the practice copy; on the live server: another region refused, Daily photos of a DEO with its own region only, and the same 11 border waterways.
+
+---
+
 ## What is new on 25 December 2026 (morning): Let the System Identify, and the word LOADING after a sign-in
 
 `index.html` changed. The server is not changed for these two.
@@ -34,7 +73,7 @@ Asked for on 25 Dec:
   - no location in the photos, or no line within 600 m: it says so and the list is used. Nothing is guessed, and the phone's own position is never used.
 - Photos with no location go along to the form, where they are pinned by hand as before.
 - The lines are the region's map lines (up to 140 points a waterway); the few waterways nearest the photos are then measured again on their full lines.
-- A DEO is told when the waterway found is under another office (view only), as everywhere else.
+- A DEO is told when the waterway found is under another office; it may still upload to it (see the section above).
 - A waterway with no traced line cannot be found this way: choose it from the list.
 - The location is read on the device, from the first half megabyte of each photo (JPEG photos; a HEIC, PNG or WebP photo is taken along and pinned by hand). Nothing is sent to the server for this step.
 
@@ -53,7 +92,7 @@ Asked for on 25 Dec:
 
 ## What is new on 25 December 2026 (early morning): the DEO a waterway is under, a search bar on Home, Daily photos for offices
 
-`index.html` changed. The server needs version 19 (1.8.0) for the last part only.
+`index.html` changed. The last part needs server 1.8.0 or later (live since 25 Dec, 11:43 AM, as 1.9.0).
 
 Asked for on 25 Dec:
 
@@ -65,23 +104,9 @@ Asked for on 25 Dec:
 **Which DEO a waterway is under (every account sees it)**
 
 - The page of a waterway shows a label beside its type: the outline of the DEO's area and its name. The Waterways list shows it in each row, has a filter **All offices / Under my office / each office / No office on record**, and its search finds office names too.
-- How the office is found, in this order:
-  1. the DEO the SSOT names for the waterway (the OFFICE column of `SitevsWaterway`);
-  2. otherwise the DEO whose area of jurisdiction holds most of the waterway's traced points (the label then says **by location**; pointing at it tells how many of its points lie there);
-  3. otherwise the Regional Office, if the SSOT names only the region;
-  4. otherwise nothing is shown.
+- *How the offices are found, and who may send, was changed at noon the same day: see the section above.*
 - The areas are the ones of the sign-in map (`ph-deo-map.json`, 197 DEOs). Nothing new is read for a waterway that is already on screen; the file is read once, a moment after the portal opens, for DEO and Regional Office accounts. Since 25 Dec, 5:40 AM, the sign-in map and this rule share one request for the file (`mapFileOnce`): right after a sign-in on a computer it had been asked for a second time.
-- **To correct one**, type the right office in the SSOT's OFFICE column. What the SSOT says always comes first.
-
-**What a DEO may change**
-
-- A DEO still sees every waterway of its region.
-- It may send output, upload photos and extend a waterway that is **under it**: the SSOT names it, or at least one traced point lies in its area or within 300 m of it (a river on the border belongs to both sides).
-- A waterway that neither source places (no office in the SSOT and no traced line) stays open to every office of the region.
-- A waterway under another office shows **View only · under <office>** in place of the three buttons. Its forms, opened by their address, explain why and lead back. In the pick lists of Output & Sketch and Photo Uploading, a DEO's own waterways come first, then the open ones, then the others, marked view only.
-- A Regional Office and the central offices are not limited. If the areas cannot be read, or the DEO has no area on the map (Cavite 5th), nobody is stopped.
-- **This is kept by the page.** The server was not changed for it: it still accepts a submission from any office of the region, as before.
-- Seen while building: where the SSOT names a DEO, the map often disagrees. Camarines Sur: 30 waterways checked, the map agrees on 2 (the SSOT's district labels and the map's areas are drawn differently). NCR: 67 checked, 36 agree. Elsewhere: 30 checked, 28 agree. This is why either source is enough.
+- Seen while building: where the SSOT names a DEO, the map often disagrees. Camarines Sur: 30 waterways checked, the map agrees on 2 (the SSOT's district labels and the map's areas are drawn differently). NCR: 67 checked, 36 agree. Elsewhere: 30 checked, 28 agree.
 
 **A search bar on Home**
 
@@ -92,7 +117,7 @@ Asked for on 25 Dec:
 
 - With server version 1.8.0, an office's menu has **Daily photos** after Home. It shows the photos of **its own region** only, day by day, with the same PDF report and ZIP as the Secretariat has, for that region.
 - The server decides the region from the account, not from what the page asks, and gives an office no uploader contacts.
-- Until version 19 is deployed, the menu of an office is as before and nothing is asked of the server. The page looks at the server's version each time it opens.
+- The page looks at the server's version each time it opens; with an older server the menu of an office is as before.
 
 **Checked on the practice copy:** which DEO and the DEO rule 44 checks in the page and 24 on the real lists outside it (all 518 waterways: 466 fall under a DEO, 52 under none); Home search 29; Daily photos for offices 39 in the page and 9 on the server code; the older checks all pass.
 
@@ -489,13 +514,13 @@ You do not need to run `setup` again. The new "Deleted Items" tab is made the fi
 
 | | RO / DEO | Administrator |
 |---|---|---|
-| See waterways | Its own region | Every region, plus the table by region |
+| See waterways | Its own region, and those on its border | Every region, plus the table by region |
 | Output & Sketch, Photo Desk, Register Waterway | Yes | Yes |
 | Enter or change targets | No | Yes |
 | Correct or delete a volume entry | No | Yes, with a reason |
 | Delete a photo | No | Yes, with a reason |
 | Daily photos and its PDF report | Its own region (server 1.8.0 and later) | Yes, every region |
-| Change a waterway under another DEO | A DEO: no (view only). A Regional Office: yes | Yes |
+| Send for a waterway under another DEO | Of its region: yes. Of another region: refused by the server, unless the line also lies in its own region | Yes |
 | Approve offices and waterway requests | No | Yes |
 | See and decide on requests waiting in the Registration Portal | No | Yes |
 
@@ -521,7 +546,7 @@ Administrators are: e-mails in `ADMIN_EMAILS` (the Secretariat), and accounts of
 - Only a scrambled check of each password is kept (in the script's own settings). The Accounts tab shows **when** a password was set ("Password Set"), never the password.
 - **To switch the e-mailed code back on:** in the Apps Script project, Project Settings ▸ Script Properties, add `OKB_EMAIL_CODES` with the value `on`. No new version is needed; remove it to go back to passwords.
 - One approved e-mail per RO or DEO. A newer approved memorandum replaces the older account.
-- Regional Offices and DEOs see **every waterway of their region**. Each submission is saved under the office that sent it.
+- Regional Offices and DEOs see **every waterway of their region**, and the ones registered next door whose line also lies in their region. Each submission is saved under the office that sent it.
 
 ### Bureau of Equipment and OKB Task Force
 

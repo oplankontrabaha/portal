@@ -95,33 +95,32 @@ a{color:var(--navy);text-decoration:none}
 .deo-chip small{font-weight:600;color:var(--muted);font-size:10.5px}
 .deo-chip.mine{border-color:#F7C7A6;background:#FFF6EF}
 .deo-chip.mine .deo-ic{background:linear-gradient(135deg,#FB8D4F,#F26522)}
-.w-deo{display:inline-block;vertical-align:middle}
+.w-pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.w-deo{display:contents}
 .w-deo[hidden]{display:none}
-.w-deo.in{animation:deoIn .45s cubic-bezier(.16,1,.3,1) both}
+.w-deo.in>*{animation:deoIn .45s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*60ms)}
+/* the offices in the Simple view's table */
+.xgrid td.g-deo{min-width:156px}
+.xgrid td.g-deo .in{display:inline-block;animation:deoIn .4s cubic-bezier(.16,1,.3,1) both}
 @keyframes deoIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
-.w-acts{display:contents}
-.w-acts.wait>*{opacity:.55;pointer-events:none;transition:opacity .25s ease}
-.view-only{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:14px;background:#EEF3FC;border:1px solid #D5E0F5;color:var(--navy);font-weight:700;font-size:13.5px;
-  box-shadow:var(--sh-1);animation:deoIn .45s cubic-bezier(.16,1,.3,1) both;max-width:100%}
-.view-only .ic{width:17px;height:17px;flex:none}
-.view-only span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.juris-stop p{margin:10px 0 0;line-height:1.55}
-.juris-stop .row{margin-top:16px}
+/* a line of explanation that opens above a form (whose waterway it is) */
+.j-note{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s cubic-bezier(.16,1,.3,1),opacity .35s ease}
+.j-note.in{grid-template-rows:1fr;opacity:1}
+.j-note>div{overflow:hidden;min-height:0}
+.j-note .callout{align-items:center;padding:10px 14px}
+.j-note .callout .ico{margin-top:0;flex:none}
 .wp-sec{display:flex;align-items:center;gap:10px;margin:14px 2px 2px;font-size:11.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted)}
 .wp-sec:first-child{margin-top:2px}
 .wp-sec i{font-style:normal;font-weight:700;letter-spacing:0;background:#E7EFFC;color:var(--navy);border-radius:999px;padding:1px 9px;font-size:11.5px}
 .wp-sec::after{content:"";flex:1;height:1px;background:var(--line)}
-.ww.ww-lock{opacity:.78}
-.ww.ww-lock .t{color:#3D4D6A}
 .ww .ww-deo{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-weight:600}
 .ww .ww-deo.in{animation:deoIn .4s cubic-bezier(.16,1,.3,1) both}
 .ww .ww-deo .ic{width:13px;height:13px}
 body.classic .deo-chip{height:auto;padding:0 5px;border-radius:0;box-shadow:none;border:1px solid #A0A0A0;background:none;color:#000;font:11px Tahoma,Arial,sans-serif;letter-spacing:0}
 body.classic .deo-chip .deo-ic{display:none}
-body.classic .view-only{height:auto;padding:2px 8px;border-radius:0;box-shadow:none;background:#F0F0F0;border:1px solid #A0A0A0;color:#000;font:12px Tahoma,Arial,sans-serif}
 body.classic .wp-sec{margin:8px 0 2px;font:bold 11px Tahoma,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#000}
 body.classic .wp-sec i{background:none;color:#444;padding:0}
-@media (prefers-reduced-motion: reduce){ .w-deo.in,.view-only,.ww .ww-deo.in{animation:none} }
+@media (prefers-reduced-motion: reduce){ .w-deo.in>*,.ww .ww-deo.in,.xgrid td.g-deo .in{animation:none} .j-note{transition:none} }
 .ico{width:20px;height:20px;flex:0 0 auto}
 
 /* ---------- cards ---------- */
@@ -3022,8 +3021,6 @@ body.classic .ww-split,body.classic .ww-side{gap:8px}
 .idf-opt small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 .idf-opt .go{flex:none;display:inline-flex;align-items:center;gap:6px;color:var(--navy);font-weight:700;font-size:13px}
 .idf-opt .go .ic{width:15px;height:15px}
-.idf-opt.lock{cursor:default;opacity:.8}
-.idf-opt.lock:hover{transform:none;border-color:var(--line);box-shadow:var(--sh-1)}
 .idf-pin{width:14px;height:14px;border-radius:50%;background:#F26522;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(7,27,69,.45)}
 @media(max-width:700px){ .idf{padding:12px;gap:12px;align-items:flex-start} .idf .idf-go{display:none} .idf .idf-t b{font-size:15px} .idf-map{height:190px} .idf-acts .btn{flex:1 1 auto} }
 body.classic .idf{border-radius:0;box-shadow:none;background:#FFF8E1;border:1px solid #C9A227;padding:6px 8px;margin:0 0 8px;gap:8px}
@@ -4088,22 +4085,21 @@ function dropWaterwayCache(name) {
 }
 
 /* =====================================================================
-   WHICH DEO IS A WATERWAY UNDER (25 Dec 2026)
-   The OKB tools before the portal were signed in to by region, so most waterways carry no office. The SSOT names
-   one for some (the OFFICE column of its list of waterways, typed by hand). For the rest the portal works it out
-   from the map: the DEO whose area the waterway's traced line lies in. The areas are those of the sign-in map
-   (ph-deo-map.json: the DEO each city and municipality is under, simplified for the web).
-     · The office the SSOT names comes first. Checked against the SSOT on 25 Dec 2026: where it names a DEO, the
-       map says another for 28 of the 30 waterways of Camarines Sur and 31 of the 67 of NCR (2 of 30 elsewhere).
-     · A DEO may change (send output, upload photos, extend) a waterway that EITHER the SSOT or the map puts
-       under it; a line within 300 m of its area counts as in it (rivers are often the border).
-     · A waterway that neither places (no DEO named, no line on the map, or a line outside every area) stays
-       open to the offices of its region, as before.
-     · A Regional Office and an administrator are not limited. Every account still SEES every waterway of its
-       region.
-     · To correct one: type the right office in the OFFICE column of the SSOT.
-   The server lets any office of a region send for the region's waterways, as it always has. This is the page's
-   guard against sending for a neighbour's waterway by mistake; when the areas cannot be read, nobody is stopped.
+   WHICH DEOS IS A WATERWAY UNDER (25 Dec 2026)
+   The OKB tools before the portal were signed in to by region, so most waterways carry no office. The portal works
+   it out from the map, by the location of the waterway's traced points:
+     · every point is looked up in the areas of the DEOs (ph-deo-map.json, the file of the sign-in map: the DEO each
+       city and municipality is under, simplified for the web);
+     · a DEO counts when at least 3% of the points (two or more) lie in its area, or when a fifth of them lie in it
+       or within 50 m of it: the line runs along its border.
+   A river is often the border itself, so a waterway can be under several DEOs, of more than one region: on 25 Dec
+   2026, 51 of the 362 waterways with a line were under two to five, 11 of them across two regions.
+     · A waterway with no line in any area is under the offices the SSOT names for it: the OFFICE column of its list
+       of waterways, and the second list, WaterwayVsOffice (both are right: it can be under two).
+     · An office may send for every waterway of its region, whichever DEO it is under, and for the waterways of a
+       neighbouring region whose line also lies in its own. Those the server brings apart ("shared", server 1.9.0:
+       see withShared). For a waterway of any other region the server refuses.
+     · The server uses the same rule on the same file (lineRegions_ in Data.gs). Change both or neither.
    ===================================================================== */
 /* ph-deo-map.json is asked for once, however many parts of the page read it (the sign-in map, and the DEO a waterway
    is under). What comes back is only read, never changed, so both can keep it. A reading that failed is not kept:
@@ -4155,50 +4151,53 @@ const Juris = (() => {
       .catch(() => { asked = null; return null; });        // (asked again the next time it is needed)
     return asked;
   }
-  /* inside an area: a line from the point crosses its rings an odd number of times (islands and holes alike) */
-  function inside(a, lng, lat) {
-    const b = a.box;
-    if (lng < b[0] || lng > b[2] || lat < b[1] || lat > b[3]) return false;
-    let c = false;
-    for (let k = 0; k < a.rings.length; k++) {
-      const r = a.rings[k];
-      for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
-        const yi = r[i + 1], yj = r[j + 1];
-        if ((yi > lat) !== (yj > lat) && lng < (r[j] - r[i]) * (lat - yi) / (yj - yi) + r[i]) c = !c;
-      }
-    }
-    return c;
-  }
-  /* inside an area, or within km of its border */
-  function near(a, lng, lat, km) {
-    const kx = 111.32 * Math.cos(lat * Math.PI / 180), ky = 110.57, dx = km / kx, dy = km / ky, b = a.box;
-    if (lng < b[0] - dx || lng > b[2] + dx || lat < b[1] - dy || lat > b[3] + dy) return false;
-    if (inside(a, lng, lat)) return true;
-    const lim = km * km;
-    for (let k = 0; k < a.rings.length; k++) {
-      const r = a.rings[k];
-      for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
-        const ax = (r[j] - lng) * kx, ay = (r[j + 1] - lat) * ky, ex = (r[i] - lng) * kx - ax, ey = (r[i + 1] - lat) * ky - ay, L = ex * ex + ey * ey;
-        let t = L ? -(ax * ex + ay * ey) / L : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
-        const px = ax + ex * t, py = ay + ey * t;
-        if (px * px + py * py <= lim) return true;
-      }
-    }
-    return false;
-  }
-  /* the area a place is in (the one found last is tried first: the points of a line are neighbours) */
-  let last = null;
-  function at(lat, lng) {
-    if (!areas || !isFinite(lat) || !isFinite(lng)) return null;
-    if (last && inside(last, lng, lat)) return last;
-    for (let i = 0; i < areas.length; i++) if (areas[i] !== last && inside(areas[i], lng, lat)) { last = areas[i]; return last; }
-    return null;
-  }
-  /* points [[lat, lng] …] → { n, out (in no area), by: [[area id, points, area name] …] most first } */
+  /* Where a line lies. pts [[lat, lng] …] → { n, out (points in no area), by: every area that holds a point of it or
+     comes within NEAR km of one, the one with the most points first: [{ id, name, abbr, inside, by }] }
+       inside: its points in the area (a line from the point crosses the area's rings an odd number of times, islands
+               and holes alike) · by: those, and the ones within NEAR km of the area's border */
+  const NEAR = 0.05;
   function tally(pts) {
-    const count = new Map(); let out = 0, n = 0;
-    (pts || []).forEach(p => { if (!p || !isFinite(p[0]) || !isFinite(p[1])) return; n++; const a = at(+p[0], +p[1]); if (a) count.set(a, (count.get(a) || 0) + 1); else out++; });
-    return { n: n, out: out, by: Array.from(count).sort((x, y) => y[1] - x[1] || (x[0].name < y[0].name ? -1 : 1)).map(x => [x[0].id, x[1], x[0].name]) };
+    const P = (pts || []).filter(p => p && isFinite(p[0]) && isFinite(p[1])), n = P.length, by = [], held = new Uint8Array(n);
+    if (!n || !areas) return { n: n, out: n, by: by };
+    let s = 90, t = -90, w = 180, e = -180;
+    P.forEach(p => { if (p[0] < s) s = +p[0]; if (p[0] > t) t = +p[0]; if (p[1] < w) w = +p[1]; if (p[1] > e) e = +p[1]; });
+    const kx = 111.32 * Math.cos((s + t) / 2 * Math.PI / 180), ky = 110.57, dx = NEAR / kx, dy = NEAR / ky, lim = NEAR * NEAR;
+    areas.forEach(a => {
+      const b = a.box;
+      if (b[0] > e + dx || b[2] < w - dx || b[1] > t + dy || b[3] < s - dy) return;
+      const seg = [];                                   // only the pieces of its border level with the line matter
+      a.rings.forEach(r => {
+        for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+          const yi = r[i + 1], yj = r[j + 1];
+          if ((yi < s - dy && yj < s - dy) || (yi > t + dy && yj > t + dy)) continue;
+          seg.push(r[j], yj, r[i], yi, (r[i] < w - dx && r[j] < w - dx) || (r[i] > e + dx && r[j] > e + dx) ? 0 : 1);
+        }
+      });
+      let inside = 0, near = 0;
+      for (let q = 0; q < n; q++) {
+        const lat = +P[q][0], lng = +P[q][1];
+        let c = false, d = Infinity;
+        for (let k = 0; k < seg.length; k += 5) {
+          const xj = seg[k], yj = seg[k + 1], xi = seg[k + 2], yi = seg[k + 3];
+          if ((yi > lat) !== (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c;
+          if (seg[k + 4] && d > lim) {
+            const ax = (xj - lng) * kx, ay = (yj - lat) * ky, ex = (xi - lng) * kx - ax, ey = (yi - lat) * ky - ay, L = ex * ex + ey * ey;
+            let u = L ? -(ax * ex + ay * ey) / L : 0; u = u < 0 ? 0 : u > 1 ? 1 : u;
+            const px = ax + ex * u, py = ay + ey * u, z = px * px + py * py;
+            if (z < d) d = z;
+          }
+        }
+        if (c) { inside++; near++; held[q] = 1; } else if (d <= lim) near++;
+      }
+      if (near) by.push({ id: a.id, name: a.name, abbr: a.abbr, inside: inside, by: near });
+    });
+    let out = 0; for (let q = 0; q < n; q++) if (!held[q]) out++;
+    by.sort((x, y) => y.inside - x.inside || y.by - x.by || (x.name < y.name ? -1 : 1));
+    return { n: n, out: out, by: by };
+  }
+  /* the areas a line is under, by the rule above */
+  function under(t) {
+    return t.by.filter((x, i) => (i === 0 && x.inside > 0) || (x.inside >= 0.03 * t.n && (x.inside >= 2 || x.inside >= 0.2 * t.n)) || x.by >= 0.2 * t.n);
   }
   const plain = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
   /* the area of an office: by its id, else by its region and name */
@@ -4206,22 +4205,17 @@ const Juris = (() => {
     if (!areas) return null;
     return areas.find(a => a.id === id) || (short ? areas.find(a => a.abbr === abbr && plain(a.name) === plain(short)) : null) || null;
   }
-  function touches(a, pts, km) {
-    if (!a) return false;
-    for (let i = 0; i < (pts || []).length; i++) { const p = pts[i]; if (p && isFinite(p[0]) && isFinite(p[1]) && near(a, +p[1], +p[0], km)) return true; }
-    return false;
-  }
-  return { load: load, at: at, tally: tally, area: area, touches: touches, plain: plain, get ready() { return !!areas; }, get count() { return areas ? areas.length : 0; } };
+  return { load: load, tally: tally, under: under, area: area, plain: plain, get ready() { return !!areas; }, get count() { return areas ? areas.length : 0; } };
 })();
-const JURIS_NEAR_KM = 0.3;        // a line this close to a DEO's area counts as in it
 
 /* The office a name typed in the SSOT stands for, among the offices of that region: a DEO ("MM2ND DEO",
-   "Region V / DPWH CamSur 1st DEO (1st District)", "ILIGAN CITY DEO"), or its Regional Office when the words
+   "Region V / DPWH CamSur 1st DEO (1st District)", "ILIGAN CITY DEO", "MM1DEO"), or its Regional Office when the words
    name the region only ("REGION VII"). null: no office is named, or one the list of offices does not have. */
 function officeNamed(text, abbr) {
   const raw = String(text || '');
   if (!raw.trim() || !abbr) return null;
   let t = ' ' + Juris.plain(raw.replace(/\([^)]*\)/g, ' ')) + ' ';
+  t = t.replace(/ (MM|QC)(\d)DEO(?= )/g, (m, a, k) => ' ' + a + k + ({ 1: 'ST', 2: 'ND', 3: 'RD' }[k] || 'TH') + ' DEO').replace(/ (LPM|MN|NM|SM)DEO(?= )/g, ' $1 DEO');
   t = t.replace(/ DISTRICT ENGINEERING OFFICE /g, ' DEO ').replace(/ CAMSUR /g, ' CAMARINES SUR ').replace(/ CAMNORTE /g, ' CAMARINES NORTE ')
     .replace(/ MM ?(?=\d)/g, ' METRO MANILA ').replace(/ QC ?(?=\d)/g, ' QUEZON CITY ')
     .replace(/ LPM /g, ' LAS PINAS MUNTINLUPA ').replace(/ MN /g, ' MALABON NAVOTAS ').replace(/ NM /g, ' NORTH MANILA ').replace(/ SM /g, ' SOUTH MANILA ');
@@ -4245,125 +4239,124 @@ function jurisOffice(id, name, abbr) {
   return ((S.boot && S.boot.offices) || []).find(o => o.type === 'DEO' && (!a || o.abbr === a.abbr) && Juris.plain(String(o.short || o.name).replace(/district engineering office/i, 'DEO')) === want) ||
     { id: id, short: name, name: name, type: 'DEO', abbr: (a && a.abbr) || abbr || '' };
 }
+/* ---------- the waterways on a region's border ----------
+   An office is also given the waterways registered under a neighbouring region whose line lies in its own region too
+   (server 1.9.0): "shared", in the figures and in the map lines. They are kept apart there, so the totals, the sites
+   and the counts of a region are its own. Where a waterway is chosen or looked up they stand with the others: */
+const SHARED_OF = new WeakMap();
+function withShared(d) {
+  if (!d || !d.shared || !d.shared.length) return d;
+  let x = SHARED_OF.get(d);
+  if (!x) { x = Object.assign({}, d, { own: d.waterways.length, waterways: d.waterways.concat(d.shared.map(w => Object.assign({}, w, { shared: true }))) }); SHARED_OF.set(d, x); }
+  return x;
+}
+function mapLines(m) { return !m ? [] : m.shared && m.shared.length ? (m.lines || []).concat(m.shared) : m.lines || []; }
+/* the regions those are registered under, for a sentence: "NCR", "NCR and Region III" */
+function sharedFrom(d) {
+  const a = []; ((d && d.shared) || []).forEach(w => { const r = regionShort(w.abbr); if (!a.includes(r)) a.push(r); });
+  return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
+}
+
 /* the traced points of every waterway of a region, by name|site, from the lines of its map: { key: [[lat, lng] …] } */
 function jurisPoints(data) {
   const out = {};
-  ((data && data.lines) || []).forEach(l => {
+  mapLines(data).forEach(l => {
     const k = norm(l.n) + '|' + norm(l.s), a = out[k] || (out[k] = []);
     (l.r || []).forEach(run => (run || []).forEach(p => a.push(p)));
   });
   return out;
 }
-/* Where a waterway is placed. pts: its traced points [[lat, lng] …] ([] when it has no line).
-   → { named (the office the SSOT names, or null), tally, top (the DEO most of its line lies in, or null),
-       office (the one to show: the DEO named, else top, else the Regional Office named), src 'ssot' | 'map' | '' } */
-function jurisPlace(w, pts) {
-  const named = officeNamed(w.office, w.abbr);
-  const t = Juris.ready && pts && pts.length ? Juris.tally(pts) : null;
-  let top = null;
-  if (t && t.by.length) top = jurisOffice(t.by[0][0], t.by[0][2], w.abbr);
-  const office = named && named.type === 'DEO' ? named : top || named || null;
-  return { named: named, tally: t, top: top, office: office, src: !office ? '' : office === top && !(named && named.type === 'DEO') ? 'map' : 'ssot' };
+/* the offices the SSOT names for a waterway, in its two lists; a DEO before a Regional Office */
+function jurisNamed(w) {
+  const out = [];
+  [w.office].concat(String(w.office2 || '').split(';')).forEach(t => { const o = officeNamed(t, w.abbr); if (o && !out.some(x => x.id === o.id)) out.push(o); });
+  return out.some(o => o.type === 'DEO') ? out.filter(o => o.type === 'DEO') : out;
 }
-/* May the account that is signed in change this waterway? → { ok, why, place, owner }
-   why: 'all' (not a DEO account) · 'ssot' / 'map' (it is under this DEO) · 'open' (nobody's on record) ·
-        'unknown' (the areas are not on hand: nobody is stopped) · 'other' (under another office: not ok) */
-function jurisMay(w, pts) {
-  const me = S.me;
-  if (!me || me.role !== 'DEO') return { ok: true, why: 'all' };
-  const pl = jurisPlace(w, pts);
-  if (pl.named && pl.named.id === me.officeId) return { ok: true, why: 'ssot', place: pl };
-  if (!Juris.ready) return { ok: true, why: 'unknown', place: pl };
-  const mine = Juris.area(me.officeId, me.abbr, me.officeShort);
-  if (!mine) return { ok: true, why: 'unknown', place: pl };        // this office has no area on the map: nothing can be told
-  const namedDeo = pl.named && pl.named.type === 'DEO' ? pl.named : null;
-  if (pts && pts.length) {
-    if (Juris.touches(mine, pts, JURIS_NEAR_KM)) return { ok: true, why: 'map', place: pl };
-    if (!namedDeo && !pl.top) return { ok: true, why: 'open', place: pl };
-  } else if (!namedDeo) return { ok: true, why: 'open', place: pl };
-  return { ok: false, why: 'other', place: pl, owner: namedDeo || pl.top };
+/* Where a waterway is placed. pts: its traced points [[lat, lng] …] ([] when it has no line).
+   → { offices (the ones it is under, the one with most of its line first; [] when nothing places it), src 'map' | 'ssot' | '',
+       tally, parts (for src 'map': the points in each) } */
+function jurisPlace(w, pts) {
+  const t = Juris.ready && pts && pts.length ? Juris.tally(pts) : null, parts = t ? Juris.under(t) : [];
+  if (parts.length) return { offices: parts.map(x => jurisOffice(x.id, x.name, x.abbr)), src: 'map', tally: t, parts: parts };
+  const named = jurisNamed(w);
+  return { offices: named, src: named.length ? 'ssot' : '', tally: t, parts: [] };
+}
+/* is it under the office that is signed in? (a DEO account) */
+function jurisMine(pl) { return !!S.me && S.me.role === 'DEO' && !!pl && pl.offices.some(o => o.id === S.me.officeId); }
+const officeName = o => (o && (o.short || o.name)) || '';
+/* the offices as words, the one signed in first; with max, the rest as "+2" */
+function jurisNames(pl, max) {
+  const me = S.me && S.me.role === 'DEO' ? S.me.officeId : '';
+  const l = pl.offices.filter(o => o.id === me).concat(pl.offices.filter(o => o.id !== me)).map(officeName);
+  return max && l.length > max ? l.slice(0, max).join(', ') + ' +' + (l.length - max) : l.join(', ');
 }
 const jurisWait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
-/* The same, waiting for what it needs: the areas, and (when the waterway's own points are not given) the lines of
-   the region. A few seconds at most; when they cannot be had, nobody is stopped. */
-async function jurisCheck(w, pts) {
-  if (!S.me || S.me.role !== 'DEO') return { ok: true, why: 'all' };
-  const named = officeNamed(w.office, w.abbr);
-  if (named && named.id === S.me.officeId) return { ok: true, why: 'ssot' };
-  await jurisWait(Juris.load(), 8000);
-  if (!pts) {
-    const m = await jurisWait(regionMapData().then(x => x.data).catch(() => null), 8000);
-    if (!m) return { ok: true, why: 'unknown' };
-    pts = jurisPoints(m)[norm(w.name) + '|' + norm(w.site)] || [];
-  }
-  return jurisMay(w, pts);
-}
-/* Every waterway of a region placed, once the areas and the region's lines are on hand:
-   { key: { ok, why, place, owner } }; null when they cannot be had. Kept while the same figures and lines are in use. */
-const JU = { d: null, m: null, out: null, me: '' };
+/* Every waterway of a region placed, once the areas and the region's lines are on hand: { key: place }; null when they
+   cannot be had. Kept while the same figures and lines are in use. */
+const JU = { d: null, m: null, out: null };
 async function jurisTable(d) {
   const got = await Promise.all([jurisWait(Juris.load(), 12000), jurisWait(regionMapData().then(x => x.data).catch(() => null), 12000)]);
   const m = got[1];
   if (!got[0] || !m || !d || !d.waterways) return null;
-  const who = S.me ? S.me.role + ':' + (S.me.officeId || '') : '';
-  if (JU.d === d && JU.m === m && JU.me === who && JU.out) return JU.out;
+  if (JU.d === d && JU.m === m && JU.out) return JU.out;
   const pts = jurisPoints(m), out = {};
-  d.waterways.forEach(w => {
-    const k = norm(w.name) + '|' + norm(w.site), r = jurisMay(w, pts[k] || []);
-    if (!r.place) r.place = jurisPlace(w, pts[k] || []);
-    out[k] = r;
-  });
-  JU.d = d; JU.m = m; JU.me = who; JU.out = out;
+  d.waterways.forEach(w => { const k = jurisKey(w); out[k] = jurisPlace(w, pts[k] || []); });
+  JU.d = d; JU.m = m; JU.out = out;
   return out;
 }
 function jurisKey(w) { return norm(w.name) + '|' + norm(w.site); }
 /* a waterway's points as the server sends them ([row, lat, lng, …]) → [[lat, lng] …] */
 function jurisPts(points) { return (points || []).map(p => [p[1], p[2]]); }
-/* the small label: the shape of the DEO's area, its name, and "by location" when the map placed it */
-function deoChip(pl, tip) {
-  const o = pl && pl.office;
-  if (!o) return '';
-  const code = officeShape(o), mine = !!S.me && S.me.officeId === o.id;
-  return '<span class="deo-chip' + (mine ? ' mine' : '') + '" title="' + esc(tip || '') + '"><span class="deo-ic">' +
-    (code ? '<svg viewBox="-3 -3 70 70" aria-hidden="true"><path d="' + shapePath(code) + '"/></svg>' : ic('building')) + '</span>' +
-    '<b>' + esc(o.short || o.name) + '</b>' + (pl.src === 'map' ? '<small>by location</small>' : '') + '</span>';
+/* one small label for each office: the shape of the DEO's area and its name */
+function deoChips(pl, w) {
+  if (!pl) return '';
+  return pl.offices.map((o, i) => {
+    const code = officeShape(o), x = pl.parts[i], mine = !!S.me && S.me.officeId === o.id;
+    const tip = !x ? jurisTip(pl, w) : x.inside ? fmtNum(x.inside, 0) + ' of its ' + fmtNum(pl.tally.n, 0) + ' mapped points lie in the area of ' + officeName(o) + '.' : 'Its line runs along the border of ' + officeName(o) + '.';
+    return '<span class="deo-chip' + (mine ? ' mine' : '') + '" style="--i:' + i + '" title="' + esc(tip) + '"><span class="deo-ic">' +
+      (code ? '<svg viewBox="-3 -3 70 70" aria-hidden="true"><path d="' + shapePath(code) + '"/></svg>' : ic('building')) + '</span><b>' + esc(officeName(o)) + '</b></span>';
+  }).join('');
+}
+/* … and as one tag in a row of a list */
+function deoTag(pl, w) {
+  return pl && pl.offices.length ? '<span class="ww-deo" title="' + esc(jurisTip(pl, w)) + '">' + ic('building') + esc(jurisNames(pl, 2)) + '</span>' : '';
 }
 function jurisTip(pl, w) {
-  if (!pl || !pl.office) return '';
-  const t = pl.tally, name = o => (o && (o.short || o.name)) || '', parts = [];
-  if (pl.src === 'ssot') parts.push('The office the SSOT names for this waterway' + (w && w.office ? ' (“' + w.office + '”)' : '') + '.');
-  else parts.push('The SSOT names no DEO for this waterway. Its traced line lies in the area of ' + name(pl.office) + (t && t.n ? ' (' + t.by[0][1] + ' of its ' + t.n + ' mapped points)' : '') + '.');
-  if (pl.src === 'ssot' && pl.top && pl.top.id !== pl.office.id) parts.push('On the map its line lies in the area of ' + name(pl.top) + '.');
-  const also = t ? t.by.slice(1).map(x => jurisOffice(x[0], x[2])).filter(o => o.id !== pl.office.id).map(name) : [];
-  if (also.length) parts.push('Part of it also lies in: ' + also.join(', ') + '.');
-  return parts.join(' ');
+  if (!pl || !pl.offices.length) return '';
+  const named = [w && w.office].concat(String((w && w.office2) || '').split(';')).map(x => String(x || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i);
+  const ssot = named.length ? ' In the SSOT: ' + named.join(' · ') + '.' : '';
+  if (pl.src !== 'map') return 'It has no traced line in the area of a DEO, so this is the office the SSOT names.' + ssot;
+  return 'Its traced line lies in ' + pl.parts.map((x, i) => 'the area of ' + officeName(pl.offices[i]) + (x.inside ? ' (' + fmtNum(x.inside, 0) + ' of its ' + fmtNum(pl.tally.n, 0) + ' mapped points)' : ' (along its border)')).join(', ') + '.' + ssot;
 }
-/* A form was opened for a waterway. A DEO that may not change it is shown why, and where it can go instead.
-   → true when the form must not be drawn. */
-async function jurisStop(el, w, points, doing) {
-  if (!S.me || S.me.role !== 'DEO') return false;
-  const slow = setTimeout(() => { if (!el.childElementCount) el.innerHTML = '<div class="card"><div class="skel" style="height:300px"></div></div>'; }, 160);
-  let r;
-  try { r = await jurisCheck(w, jurisPts(points)); } finally { clearTimeout(slow); }
-  if (r.ok) { if ($('.skel', el)) el.innerHTML = ''; return false; }
-  if (!document.body.contains(el)) return true;
-  const who = (r.owner && (r.owner.short || r.owner.name)) || 'another office';
-  el.innerHTML = '<button class="back" onclick="history.back()">' + ic('back') + ' Back</button>' +
-    '<div class="card juris-stop"><div class="card-head">' + tile('eye', 'navy') + '<div class="grow"><div class="h3">View <em>only</em></div>' +
-    '<div class="small muted">' + esc(w.name) + ' · ' + esc(w.site) + '</div></div></div>' +
-    '<p>This waterway is under <b>' + esc(who) + '</b>' + (r.place && r.place.src === 'map' ? ' (its traced line lies in that office\'s area)' : r.place && r.place.src === 'ssot' ? ' (the office the SSOT names for it)' : '') +
-    '. <b>' + esc(S.me.officeShort || S.me.office || 'Your office') + '</b> can see its figures, map and photos, but cannot ' + esc(doing) + ' it.</p>' +
-    '<p class="small muted">Who can: ' + esc(who) + ', the Regional Office and the OKB Secretariat. If this waterway is your office\'s, ask the OKB Secretariat to name your office for it in the SSOT (the OFFICE column); the portal follows it.</p>' +
-    '<div class="row wrap"><a class="btn primary" href="#/waterway/' + encodePath(w.name, w.site) + '">' + ic('waves') + 'Open the waterway</a>' +
-    '<a class="btn ghost" href="#/waterways">' + ic('search') + 'All waterways</a></div></div>';
-  setStatus('View only: this waterway is under ' + who + '.', []);
-  return true;
+/* What an office is told above a form when the waterway is not (only) its own. It stops nobody: an office may send for
+   every waterway of its region, and for the ones on its region's border. '' = nothing to say. */
+function jurisSay(w, pl) {
+  const me = S.me;
+  if (!me || (me.role !== 'DEO' && me.role !== 'RO')) return '';
+  if (w.abbr && me.abbr && norm(w.abbr) !== norm(me.abbr)) return '<b>Registered under ' + esc(regionShort(w.abbr)) + '.</b> Its line also lies in ' + esc(regionShort(me.abbr)) + ', so your office can send for it too.';
+  if (me.role !== 'DEO' || !pl || !pl.offices.length || jurisMine(pl)) return '';
+  return '<b>Under ' + esc(jurisNames(pl)) + '.</b> It is in your region, so your office can still send for it, and is recorded as the sender.';
+}
+/* puts that line into the holder above a form: at once when the areas are on hand, else it opens when they are */
+function jurisNote(holder, w, points) {
+  if (!holder || !S.me || (S.me.role !== 'DEO' && S.me.role !== 'RO')) return;
+  const put = () => {
+    if (!document.body.contains(holder)) return;
+    const say = jurisSay(w, jurisPlace(w, jurisPts(points)));
+    if (!say) return;
+    holder.innerHTML = '<div><div class="callout">' + ic('info') + '<div class="small">' + say + '</div></div></div>';
+    if (!holder.classList.contains('wait')) { holder.classList.add('in'); return; }
+    requestAnimationFrame(() => requestAnimationFrame(() => holder.classList.add('in')));
+  };
+  if (Juris.ready) { put(); return; }
+  holder.classList.add('wait');
+  jurisWait(Juris.load(), 8000).then(put);
 }
 
 /* Searchable list to pick a waterway of the region; calls onPick(w). */
 async function waterwayPicker(el, o) {
   if (!savedRegion()) el.innerHTML = '<div class="card"><div class="skel" style="height:220px"></div></div>';
-  const d = await getRegion();
+  const d = withShared(await getRegion());
   const list = d.waterways.slice().sort((a, b) => a.name.localeCompare(b.name));
   el.innerHTML =
     '<div class="page-head"><div class="grow"><div class="label">' + esc(o.kicker || '') + '</div><h1 class="h1">' + o.title + '</h1>' +
@@ -4378,42 +4371,40 @@ async function waterwayPicker(el, o) {
     $('#wpIdf', el).onclick = () => pickFiles.click();
     pickFiles.onchange = e => { const files = Array.from(e.target.files || []); e.target.value = ''; if (files.length) photoIdentify(d, files, o.identify); };
   }
-  /* a DEO: the waterways under it come first, the ones under other offices are marked (25 Dec 2026: see Juris) */
+  /* the offices each waterway is under (25 Dec 2026: see Juris). A DEO finds its own first, then the others of the
+     region: it may send for those too. */
   let JT = null;
   const deoMe = !!S.me && S.me.role === 'DEO';
   const draw = () => {
-    const q = norm($('#wpSearch', el).value);
-    const found = list.filter(w => !q || norm(w.name).includes(q) || norm(w.site).includes(q));
+    const q = norm($('#wpSearch', el).value), of = w => (JT && JT[jurisKey(w)]) || null;
+    const found = list.filter(w => !q || norm(w.name).includes(q) || norm(w.site).includes(q) || (of(w) && norm(jurisNames(of(w))).includes(q)));
     const box = $('#wpList', el);
     setStatus(found.length + ' of ' + list.length + ' shown. Click a row to choose the waterway.', []);
     if (isSimple()) {
       box.className = '';
-      waterwayGrid(box, found, d.abbr === 'ALL', o.onPick, false);
+      waterwayGrid(box, found, d.abbr === 'ALL' || !!d.own, o.onPick, false, of);
       return;
     }
-    const row = (w, lock) =>
-      '<div class="ww' + (lock ? ' ww-lock' : '') + '" data-i="' + list.indexOf(w) + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '') +
+    const row = (w, own) =>
+      '<div class="ww" data-i="' + list.indexOf(w) + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '') +
       '<div style="min-width:0"><div class="t">' + esc(w.name) + '</div><div class="meta"><span>' + esc(w.site) + '</span>' +
-      (d.abbr === 'ALL' ? '<span class="pill navy">' + esc(w.abbr) + '</span>' : '') +
-      '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + pendingPill(w.name) +
-      (lock ? '<span class="ww-deo" title="Your office can view this waterway; it cannot send for it">' + ic('eye') + 'View only · ' + esc(lock) + '</span>' : '') + '</div></div>' +
+      (d.abbr === 'ALL' || w.shared ? '<span class="pill navy"' + (w.shared ? ' title="Registered under ' + esc(regionShort(w.abbr)) + '. Its line also lies in your region."' : '') + '>' + esc(w.abbr) + '</span>' : '') +
+      '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + pendingPill(w.name) + (own && of(w).offices.length < 2 ? '' : deoTag(of(w), w)) + '</div></div>' +
       '<span class="btn ghost sm icon">' + ic('chev') + '</span></div>';
     box.className = 'list';
     let html = '', shown = 0;
-    if (deoMe && JT) {
-      const of = w => JT[jurisKey(w)] || { ok: true, why: 'unknown' };
-      const mine = found.filter(w => { const r = of(w); return r.ok && r.why !== 'open'; }), open = found.filter(w => of(w).ok && of(w).why === 'open'), others = found.filter(w => !of(w).ok);
-      const sec = (label, items, lockOf) => {
+    const mine = deoMe && JT ? found.filter(w => jurisMine(of(w))) : [];
+    if (mine.length) {
+      const sec = (label, items, own) => {
         if (!items.length) return;
         const part = items.slice(0, Math.max(0, 120 - shown)); shown += part.length;
-        html += '<div class="wp-sec">' + label + '<i>' + items.length + '</i></div>' + part.map(w => row(w, lockOf ? lockOf(w) : '')).join('');
+        html += '<div class="wp-sec">' + label + '<i>' + items.length + '</i></div>' + part.map(w => row(w, own)).join('');
       };
-      sec('Under ' + esc(S.me.officeShort || 'your office'), mine);
-      sec('No office on record · open to the offices of the region', open);
-      sec('Under other offices · view only', others, w => { const r = of(w); return (r.owner && (r.owner.short || r.owner.name)) || 'another office'; });
+      sec('Under ' + esc(S.me.officeShort || 'your office'), mine, true);
+      sec('Other waterways of the region', found.filter(w => !jurisMine(of(w))), false);
     } else {
       const items = found.slice(0, 120); shown = items.length;
-      html = items.map(w => row(w, '')).join('');
+      html = items.map(w => row(w, false)).join('');
     }
     box.innerHTML = found.length ? html + (found.length > shown ? '<div class="empty small">Showing the first ' + shown + '. Type a name to find the rest.</div>' : '')
       : '<div class="empty">' + tile('search', 'soft', 'lg') + 'No waterway matches your search.</div>';
@@ -4421,7 +4412,7 @@ async function waterwayPicker(el, o) {
   };
   $('#wpSearch', el).oninput = debounce(draw, 140);
   draw();
-  if (deoMe) jurisTable(d).then(t => { if (t && document.body.contains(el) && $('#wpList', el)) { JT = t; draw(); } }).catch(() => {});
+  jurisTable(d).then(t => { if (t && document.body.contains(el) && $('#wpList', el)) { JT = t; draw(); } }).catch(() => {});
 }
 
 /* Output & Sketch, before a waterway is chosen: the map of the waterways, with a
@@ -4429,7 +4420,7 @@ async function waterwayPicker(el, o) {
    opens that waterway. */
 async function outputPicker(el) {
   if (!savedRegion()) el.innerHTML = '<div class="card"><div class="skel" style="height:62vh"></div></div>';
-  const d = await getRegion();
+  const d = withShared(await getRegion());
   const list = d.waterways.slice().sort((a, b) => a.name.localeCompare(b.name));
   const pick = w => go('/output/' + encodePath(w.name, w.site));
   el.innerHTML = regionPills() +
@@ -4471,7 +4462,7 @@ async function outputPicker(el) {
     list.forEach(w => { byKey[keyOf(w)] = w; });
     const renderer = L.canvas({ padding: 0.3 });
     const runs = [];
-    (data.lines || []).forEach(line => {
+    mapLines(data).forEach(line => {
       const k = norm(line.n) + '|' + norm(line.s), w = byKey[k];
       if (!w) return;
       (line.r || []).forEach(run => {
@@ -5021,7 +5012,7 @@ function savedRegion() {
 }
 function regionSig(d) {
   const t = d.totals || {};
-  return [d.version, d.waterways.length, t.planned, t.accomplished, t.photos, t.avgPercent, t.completed,
+  return [d.version, d.waterways.length, (d.shared || []).length, t.planned, t.accomplished, t.photos, t.avgPercent, t.completed,
     (d.offices || []).filter(o => o.status === 'ACTIVE').length].join('|');
 }
 function fetchRegion(want) {
@@ -5428,7 +5419,7 @@ async function ahFill(mode, alive) {
   const linked = waterwayLinks($('#view'));
   aheadWant(linked.map(x => ahWw(x)));
   const latest = (a, b) => (b.photos ? 1 : 0) - (a.photos ? 1 : 0) || String(b.lastPhoto || '').localeCompare(String(a.lastPhoto || ''));
-  const ww = reg.waterways.slice().sort(latest), sites = sitesFrom(reg).sort(latest);
+  const ww = withShared(reg).waterways.slice().sort(latest), sites = sitesFrom(reg).sort(latest);
   ww.slice(0, 40).forEach(w => top(ahWw(w)));
   sites.slice(0, 12).forEach(x => top(ahSite(x)));
   ww.slice(40).forEach(w => add(ahWw(w)));
@@ -5661,7 +5652,7 @@ setInterval(() => {
 
 /* Map lines of the region. → { data, fresh? } where fresh is a promise of
    newer lines (or null) when a saved copy was given first. */
-function mapSig(m) { return (m.g || '') + ':' + m.lines.length + ':' + m.lines.reduce((n, l) => (n + l.p * 31 + l.c) % 1000000007, 0); }
+function mapSig(m) { return (m.g || '') + ':' + m.lines.length + ':' + (m.shared || []).length + ':' + mapLines(m).reduce((n, l) => (n + l.p * 31 + l.c) % 1000000007, 0); }
 async function regionMapData() {
   const want = wantedRegion();
   const k = 'map:' + want;
@@ -11282,7 +11273,7 @@ ROUTES.home = async el => {
     /* the search bar (25 Dec 2026): a name, a site or an office → the waterways that match, a click opens one */
     '<div class="hs" id="homeFind"><div class="input-wrap">' + ic('search') +
     '<input class="input" id="hsQ" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hsSug" aria-autocomplete="list" ' +
-    'aria-label="Search the waterways and drainages" placeholder="Search ' + fmtNum(d.waterways.length, 0) + ' waterways and drainages: name, site or office">' +
+    'aria-label="Search the waterways and drainages" placeholder="Search ' + fmtNum(withShared(d).waterways.length, 0) + ' waterways and drainages: name, site or office">' +
     '<kbd class="hs-key" aria-hidden="true">/</kbd></div><div class="op-sug hs-sug" id="hsSug" role="listbox" hidden></div></div>' +
     '<div class="kpis stagger">' +
       kpiCard('navy', 'waves', 'Waterways', t.waterways, 0, '', (t.drainages ? fmtNum(t.drainages, 0) + ' drainages · ' : '') + fmtNum(t.sites, 0) + ' OKB sites') +
@@ -11345,9 +11336,11 @@ ROUTES.home = async el => {
 function homeSearch(el, d) {
   const q = $('#hsQ', el), sug = $('#hsSug', el);
   if (!q || !sug) return;
+  d = withShared(d);
   const list = d.waterways;
   let JT = null, found = [], total = 0, at = -1;
-  const officeOf = w => { const r = JT && JT[jurisKey(w)]; const o = r && r.place ? r.place.office : null; return o ? (o.short || o.name) : ''; };
+  /* the offices it is under, as words (max: how many are named before "+2"; none: all of them) */
+  const officeOf = (w, max) => { const pl = JT && JT[jurisKey(w)]; return pl && pl.offices.length ? jurisNames(pl, max) : ''; };
   const mark = (text, words) => {
     let out = esc(text);
     words.forEach(wd => { if (wd) out = out.replace(new RegExp('(' + wd.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); });
@@ -11363,15 +11356,15 @@ function homeSearch(el, d) {
   const show = () => {
     const raw = q.value.trim(), words = norm(raw).split(' ').filter(Boolean), shown = raw.split(/\s+/).filter(x => x.length > 1);
     if (!words.length) { found = []; total = 0; at = -1; close(); return; }
-    const hay = w => norm(w.name) + ' | ' + norm(w.site) + ' | ' + norm(officeOf(w)) + ' | ' + norm(w.office);
+    const hay = w => norm(w.name) + ' | ' + norm(w.site) + ' | ' + norm(officeOf(w)) + ' | ' + norm(w.office) + ' | ' + norm(w.office2);
     const t = norm(raw);
     const score = w => { const n = norm(w.name), si = norm(w.site); return n.indexOf(t) === 0 ? 0 : n.includes(t) ? 1 : si.indexOf(t) === 0 ? 2 : si.includes(t) ? 3 : 4; };
     const hits = list.filter(w => { const h = hay(w); return words.every(x => h.includes(x)); }).sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name, 'en', { numeric: true }));
     total = hits.length; found = hits.slice(0, 8); at = found.length ? 0 : -1;
     sug.innerHTML = found.length ? found.map((w, i) => {
-      const off = officeOf(w);
+      const off = officeOf(w, 2);
       return '<button type="button" role="option" class="op-opt' + (i === at ? ' on' : '') + '" data-i="' + i + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '', 'sm') +
-        '<span class="op-t"><b>' + mark(titleCase(w.name), shown) + '</b><small>' + mark(w.site, shown) + (off ? ' · ' + mark(off, shown) : '') + (d.abbr === 'ALL' && w.abbr ? ' · ' + esc(regionShort(w.abbr)) : '') + '</small></span>' +
+        '<span class="op-t"><b>' + mark(titleCase(w.name), shown) + '</b><small>' + mark(w.site, shown) + (off ? ' · ' + mark(off, shown) : '') + ((d.abbr === 'ALL' || w.shared) && w.abbr ? ' · ' + esc(regionShort(w.abbr)) : '') + '</small></span>' +
         '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span><span class="hs-pct">' + (w.percent === null || w.percent === undefined ? '' : fmtPct(w.percent)) + '</span></button>';
     }).join('') + '<button type="button" class="hs-all" data-all="1">' + ic('search') + (total > found.length ? 'See all ' + fmtNum(total, 0) + ' in Waterways' : 'Open these in Waterways') + '</button>'
       : '<div class="op-none">No waterway matches “' + esc(raw) + '”.</div>';
@@ -11657,12 +11650,13 @@ ROUTES.waterways = async (el, args) => {
   }
   if (WF_ASKED) onCleanup(() => { if (location.hash !== WF_ASKED) WF_ASKED = ''; });
   if (!savedRegion()) el.innerHTML = regionPills() + '<div class="card"><div class="skel" style="height:320px"></div></div>';
-  const d = await getRegion();
+  const d = withShared(await getRegion());                 // with the ones on the region's border (an office)
   const sites = d.sites.slice().sort();
   if (WF.site && sites.indexOf(WF.site) < 0) WF.site = '';
   el.innerHTML = regionPills() +
     '<div class="page-head"><div class="grow"><div class="label">' + esc(d.abbr === 'ALL' ? 'All regions' : d.regionName) + '</div>' +
-    '<h1 class="h1">Water<em>ways</em></h1><p>' + fmtNum(d.waterways.length, 0) + ' waterways and drainages in the OKB SSOT</p></div>' +
+    '<h1 class="h1">Water<em>ways</em></h1><p>' + fmtNum(d.own === undefined ? d.waterways.length : d.own, 0) + ' waterways and drainages in the OKB SSOT' +
+    (d.shared && d.shared.length ? ', and ' + d.shared.length + ' on the border, registered under ' + esc(sharedFrom(d)) : '') + '</p></div>' +
     '<div class="row wf-dl"><button class="btn ghost" id="wfCsv" type="button" title="The accomplishments of the waterways shown below, as a table for Excel">' + ic('table') + '<span>CSV</span></button>' +
     '<button class="btn ghost" id="wfPdf" type="button" title="The accomplishments of the waterways shown below, as a PDF">' + ic('download') + '<span>PDF</span></button>' +
     (isViewer() ? '' : '<a class="btn accent" href="#/register">' + ic('plus') + 'Register a waterway</a>') + '</div></div>' +
@@ -11683,14 +11677,13 @@ ROUTES.waterways = async (el, args) => {
   const open = w => go('/waterway/' + encodePath(w.name, w.site));
   const WM = waterwaysMap(el, d, open);
   let shownNow = [];
-  /* which office each waterway is under (25 Dec 2026: see Juris), once the areas and the lines are on hand */
+  /* the offices each waterway is under (25 Dec 2026: see Juris), once the areas and the lines are on hand */
   let JT = null;
-  const officeOf = w => { const r = JT && JT[jurisKey(w)]; return r && r.place ? r.place.office : null; };
-  const underDeo = w => !WF.deo || !JT || (WF.deo === '-' ? !officeOf(w) : (officeOf(w) || {}).id === WF.deo);
-  const deoTag = w => { const o = officeOf(w), r = JT && JT[jurisKey(w)]; return o ? '<span class="ww-deo" title="' + esc(jurisTip(r.place, w)) + '">' + ic('building') + esc(o.short || o.name) + '</span>' : ''; };
+  const placeOf = w => (JT && JT[jurisKey(w)]) || null;
+  const underDeo = w => { if (!WF.deo || !JT) return true; const pl = placeOf(w), l = pl ? pl.offices : []; return WF.deo === '-' ? !l.length : l.some(o => o.id === WF.deo); };
   const draw = () => {
     const q = norm(WF.q);
-    const items = d.waterways.filter(w => (!q || norm(w.name).includes(q) || norm(w.site).includes(q) || (JT && officeOf(w) && norm(officeOf(w).short || officeOf(w).name).includes(q))) &&
+    const items = d.waterways.filter(w => (!q || norm(w.name).includes(q) || norm(w.site).includes(q) || (placeOf(w) && norm(jurisNames(placeOf(w))).includes(q))) &&
       (!WF.type || w.type === WF.type) && (!WF.status || w.status === WF.status) && (!WF.site || w.site === WF.site) && underDeo(w))
       .sort((a, b) => (b.percent === null ? -1 : b.percent) - (a.percent === null ? -1 : a.percent) || a.name.localeCompare(b.name));
     shownNow = items;
@@ -11701,7 +11694,7 @@ ROUTES.waterways = async (el, args) => {
       ['No target', fmtNum(items.filter(w => w.status === 'NO TARGET').length, 0), items.some(w => w.status === 'NO TARGET') ? 'warn' : '']]);
     if (isSimple()) {
       box.className = '';
-      waterwayGrid(box, items, d.abbr === 'ALL', open, true);
+      waterwayGrid(box, items, d.abbr === 'ALL' || !!d.own, open, true, placeOf);
       WM.only(items);
       return;
     }
@@ -11709,8 +11702,8 @@ ROUTES.waterways = async (el, args) => {
     box.innerHTML = items.length ? items.slice(0, 300).map(w =>
       '<div class="ww" data-w="' + esc(w.name) + '" data-s="' + esc(w.site) + '" data-k="' + esc(norm(w.name) + '|' + norm(w.site)) + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '') +
       '<div style="min-width:0"><div class="t">' + esc(titleCase(w.name)) + '</div><div class="meta"><span>' + esc(w.site) + '</span>' +
-      (d.abbr === 'ALL' ? '<span class="pill navy">' + esc(w.abbr) + '</span>' : '') +
-      '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + pendingPill(w.name) + deoTag(w) +
+      (d.abbr === 'ALL' || w.shared ? '<span class="pill navy"' + (w.shared ? ' title="Registered under ' + esc(regionShort(w.abbr)) + '. Its line also lies in your region."' : '') + '>' + esc(w.abbr) + '</span>' : '') +
+      '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + pendingPill(w.name) + deoTag(placeOf(w), w) +
       (w.photos ? '<span>' + ic('camera') + ' ' + w.photos + '</span>' : '') + (w.lastUpdate ? '<span>Updated ' + esc(dateLabel(w.lastUpdate)) + '</span>' : '') + '</div>' +
       '<div class="bar thin ' + barClass(w.percent) + '"><i data-w="' + Math.min(100, w.percent || 0) + '"></i></div></div>' +
       '<div class="pct">' + fmtPct(w.percent) + '<small>' + (w.planned ? fmtNum(w.accomplished, 0) + ' / ' + fmtNum(w.planned, 0) + ' m³' : (w.accomplished ? fmtNum(w.accomplished, 0) + ' m³' : 'no target')) + '</small></div></div>').join('') +
@@ -11726,8 +11719,10 @@ ROUTES.waterways = async (el, args) => {
   $('#wfSite', el).onchange = e => { WF.site = e.target.value; draw(); };
   $$('#wfType .chip', el).forEach(c => { c.onclick = () => { WF.type = c.dataset.v; $$('#wfType .chip', el).forEach(x => x.classList.toggle('on', x === c)); draw(); }; });
   $$('#wfStatus .chip', el).forEach(c => { c.onclick = () => { WF.status = c.dataset.v; $$('#wfStatus .chip', el).forEach(x => x.classList.toggle('on', x === c)); draw(); }; });
-  $('#wfCsv', el).onclick = () => accCsv(d, shownNow);
-  $('#wfPdf', el).onclick = () => accPdf(d, shownNow, $('#wfPdf', el));
+  /* the ones on the border count in the report of the region they are registered under */
+  const mineOnly = () => { const l = shownNow.filter(w => !w.shared); if (l.length < shownNow.length && l.length) toast((shownNow.length - l.length) + ' on the border left out: ' + (shownNow.length - l.length === 1 ? 'it is' : 'they are') + ' in the report of ' + sharedFrom(d) + '.', 'info', 6000); return l.length ? l : shownNow; };
+  $('#wfCsv', el).onclick = () => accCsv(d, mineOnly());
+  $('#wfPdf', el).onclick = () => accPdf(d, mineOnly(), $('#wfPdf', el));
   $('#wfDeo', el).onchange = e => { WF.deo = e.target.value; draw(); };
   draw();
   /* The offices arrive a moment after the list (the areas and the lines are read behind it). The rows on screen
@@ -11736,8 +11731,8 @@ ROUTES.waterways = async (el, args) => {
     const sel = $('#wfDeo', el);
     if (!t || !sel || !document.body.contains(el)) return;
     JT = t;
-    const count = {}; let none = 0;
-    d.waterways.forEach(w => { const o = officeOf(w); if (o) (count[o.id] = count[o.id] || { o: o, n: 0 }).n++; else none++; });
+    const count = {}; let none = 0;                    // a waterway under two offices counts for both
+    d.waterways.forEach(w => { const pl = placeOf(w), l = pl ? pl.offices : []; l.forEach(o => { (count[o.id] = count[o.id] || { o: o, n: 0 }).n++; }); if (!l.length) none++; });
     const rows = Object.keys(count).map(k => count[k]).sort((a, b) => (a.o.type === 'RO' ? 1 : 0) - (b.o.type === 'RO' ? 1 : 0) || String(a.o.short || a.o.name).localeCompare(String(b.o.short || b.o.name), 'en', { numeric: true }));
     const mine = S.me && S.me.role === 'DEO' ? count[S.me.officeId] : null;
     if (WF.deo && WF.deo !== '-' && !count[WF.deo]) WF.deo = '';
@@ -11748,10 +11743,10 @@ ROUTES.waterways = async (el, args) => {
     sel.value = WF.deo;
     sel.hidden = false;
     if (WF.deo) { draw(); return; }
-    if (isSimple()) return;
+    if (isSimple()) { deoFill($('#wfList', el), placeOf, d.waterways); return; }
     $$('#wfList .ww[data-w]', el).forEach(r => {
       if ($('.ww-deo', r)) return;
-      const w = d.waterways.find(x => x.name === r.dataset.w && x.site === r.dataset.s), tag = w ? deoTag(w) : '';
+      const w = d.waterways.find(x => x.name === r.dataset.w && x.site === r.dataset.s), tag = w ? deoTag(placeOf(w), w) : '';
       if (!tag) return;
       const meta = $('.meta', r);
       if (!meta) return;
@@ -11826,7 +11821,7 @@ function waterwaysMap(el, d, open) {
     st.dots = L.featureGroup().addTo(st.map);
     st.groups = {};
     const tip = (layer, w) => layer.bindTooltip('<b>' + esc(titleCase(w.name)) + '</b><br>' + esc(w.site) + ' · ' + fmtPct(w.percent) + ' · ' + statusLabel(w.status), { sticky: true, className: 'okb-tip' });
-    (data.lines || []).forEach(line => {
+    mapLines(data).forEach(line => {
       const k = keyOf(line.n, line.s), w = wOf[k];
       if (!w) return;
       const g = st.groups[k] || (st.groups[k] = { w: w, lines: [], pts: [], best: [] });
@@ -12044,12 +12039,24 @@ function accPdfDraw(d, rows, logos) {
 }
 
 /* Waterways as a table that sorts (the Simple view's list). */
-function waterwayGrid(box, items, withRegion, onPick, full) {
+/* placeOf(waterway) → the offices it is under (see Juris): a column of its own, which sorts and is filled where it stands
+   when the offices arrive after the table (deoFill) */
+function deoCell(pl, w) { return '<span data-dk="' + esc(jurisKey(w)) + '"' + (pl && pl.offices.length ? ' title="' + esc(jurisTip(pl, w)) + '"' : '') + '>' + (pl ? esc(jurisNames(pl, 2)) : '') + '</span>'; }
+function deoFill(box, placeOf, list) {
+  const of = {}; list.forEach(w => { of[jurisKey(w)] = w; });
+  $$('[data-dk]', box).forEach(c => {
+    const w = of[c.dataset.dk], pl = w && placeOf(w);
+    if (!pl || !pl.offices.length || c.textContent) return;
+    c.textContent = jurisNames(pl, 2); c.title = jurisTip(pl, w); c.classList.add('in');
+  });
+}
+function waterwayGrid(box, items, withRegion, onPick, full, placeOf) {
   const cols = [
     { key: 'name', label: 'Name of waterway', cls: 'nm', html: w => esc(w.name) + pendingPill(w.name) },
     { key: 'site', label: 'Site' }
   ];
   if (withRegion) cols.push({ key: 'abbr', label: 'Region', cls: 'nw' });
+  if (placeOf) cols.push({ key: 'deo', label: 'DEO', cls: 'g-deo', html: w => deoCell(placeOf(w), w), sort: w => { const pl = placeOf(w); return pl && pl.offices.length ? jurisNames(pl) : ''; } });
   cols.push({ key: 'type', label: 'Type' });
   cols.push({ key: 'status', label: 'Status', cls: 'nw', html: w => '<span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' });
   if (full) {
@@ -12194,13 +12201,13 @@ ROUTES.waterway = async (el, args) => {
   const reload = () => { dropWaterwayCache(w.name); route(); };
   el.innerHTML =
     '<button class="back" onclick="history.back()">' + ic('back') + ' Back</button>' +
-    '<div class="page-head"><div class="grow"><div class="label">' + (w.site ? '<a class="label-link" href="#/sites/' + encodePath(w.abbr, w.site) + '" title="Open this site: its waterways and their photos">' + esc(w.site) + '</a>' : '') + ' · ' + regionLink(w.abbr, w.region) + '</div>' +
-    '<h1 class="h1">' + esc(w.name) + '</h1><p><span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span> ' +
-    '<span class="pill navy">' + esc(w.type) + '</span> <span class="w-deo" id="wDeo" hidden></span>' + '</p></div>' +
+    '<div class="page-head"><div class="grow"><div class="label">' + (w.site ? (regionOpens(w.abbr) || seesAll() ? '<a class="label-link" href="#/sites/' + encodePath(w.abbr, w.site) + '" title="Open this site: its waterways and their photos">' + esc(w.site) + '</a>' : esc(w.site)) : '') + ' · ' + regionLink(w.abbr, w.region) + '</div>' +
+    '<h1 class="h1">' + esc(w.name) + '</h1><p class="w-pills"><span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' +
+    '<span class="pill navy">' + esc(w.type) + '</span><span class="w-deo" id="wDeo" hidden></span></p></div>' +
     '<div class="row wrap">' + (admin ? '<button class="btn primary" id="wTarget">' + ic('target') + (w.target === null ? 'Enter target' : 'Change target') + '</button>' : '') +
-    (viewer ? '' : '<span class="w-acts' + (S.me.role === 'DEO' && !Juris.ready ? ' wait' : '') + '" id="wActs"><a class="btn accent" href="#/output/' + encodePath(w.name, w.site) + '">' + ic('brush') + 'Submit output</a>' +
+    (viewer ? '' : '<a class="btn accent" href="#/output/' + encodePath(w.name, w.site) + '">' + ic('brush') + 'Submit output</a>' +
     '<a class="btn ghost" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('camera') + 'Photos</a>' +
-    '<a class="btn ghost" href="#/register/extend/' + encodePath(w.name, w.site) + '">' + ic('route') + 'Extend</a></span>') + '</div></div>' +
+    '<a class="btn ghost" href="#/register/extend/' + encodePath(w.name, w.site) + '">' + ic('route') + 'Extend</a>') + '</div></div>' +
     pendingNote(w.name) +
     rhStrip(d.registration) +
     '<div class="stat-row stagger" style="margin-bottom:16px">' +
@@ -12218,7 +12225,7 @@ ROUTES.waterway = async (el, args) => {
       '<button class="btn ghost sm dp-dates-btn" id="dpDateBtn" type="button">' + ic('calendar') + '<span>Dates</span></button>' +
       '<button class="btn ghost sm" id="dpLayBtn" type="button" title="Collage: click for the next arrangement">' + ic('layout') + '<span>Collage</span></button>' +
       '<span class="sizer bar-sizer" title="Size of the pictures"><button type="button" id="dpSizeDown" aria-label="Smaller pictures">−</button><b id="dpSizeVal">' + dpSizeNow() + '%</b><button type="button" id="dpSizeUp" aria-label="Bigger pictures">+</button></span>' : '') +
-      (viewer ? '' : '<a class="btn ghost sm" id="wUp" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a>') + '</div></div>' +
+      (viewer ? '' : '<a class="btn ghost sm" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('upload') + 'Upload</a>') + '</div></div>' +
     '<div class="dp ww-dp" id="wPhotos"></div></div></div>' +
     '<aside class="ww-side"><div class="card ww-map-card"><div class="card-head">' + tile('layers', 'soft', 'sm') + '<div class="grow"><div class="h3">Cleaned <em>stretches</em></div>' +
     '<div class="small muted say-line" id="wMapSay">' + fmtNum(segPct, 1) + '% of ' + fmtNum(st.segmentsTotal, 0) + ' stretches cleaned · ' + fmtNum(st.pointsTotal, 0) + ' mapped points</div></div></div>' +
@@ -12231,23 +12238,17 @@ ROUTES.waterway = async (el, args) => {
   const wBox = $('#wPhotos', el), wList = d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p));
   /* the registration history: the strip under the head opens the window */
   $$('#wHist', el).forEach(b => { b.onclick = () => rhOpen(w, d.registration); });
-  /* Which DEO it is under, for every account (25 Dec 2026). And a DEO that may not change it: the three buttons
-     give way to "View only". The areas are read once; when they cannot be had the page stays as it is. */
+  /* The DEOs it is under, for every account (25 Dec 2026: see Juris): a river on a border has more than one. The
+     areas are read once; when they cannot be had, the SSOT's words are shown as they are. */
   (async () => {
-    const pts = jurisPts(d.points), acts = $('#wActs', el), chip = $('#wDeo', el);
+    const chip = $('#wDeo', el);
     await jurisWait(Juris.load(), 8000);
-    if (!document.body.contains(el)) return;
-    const pl = jurisPlace(w, pts);
-    if (chip && pl.office) { chip.innerHTML = deoChip(pl, jurisTip(pl, w)); chip.hidden = false; chip.classList.add('in'); }
-    else if (chip && w.office) { chip.innerHTML = '<span class="small muted">SSOT office: ' + esc(w.office) + '</span>'; chip.hidden = false; }
-    if (!acts) return;
-    const may = jurisMay(w, pts);
-    acts.classList.remove('wait');
-    if (may.ok) return;
-    const who = (may.owner && (may.owner.short || may.owner.name)) || 'another office';
-    acts.innerHTML = '<span class="view-only" title="' + esc((S.me.officeShort || 'Your office') + ' can see this waterway, but cannot send output, upload photos or extend it. Who can: ' + who + ', the Regional Office and the OKB Secretariat.') + '">' +
-      ic('eye') + '<span>View only · under ' + esc(who) + '</span></span>';
-    const up = $('#wUp', el); if (up) up.remove();
+    if (!chip || !document.body.contains(chip)) return;
+    const pl = jurisPlace(w, jurisPts(d.points));
+    if (pl.offices.length) chip.innerHTML = deoChips(pl, w);
+    else if (w.office) chip.innerHTML = '<span class="small muted">SSOT office: ' + esc(w.office) + '</span>';
+    else return;
+    chip.hidden = false; chip.classList.add('in');
   })();
   waterwayPhotos(wBox, wList, reload);
   if (d.photos.length) {
@@ -12524,7 +12525,6 @@ ROUTES.output = async (el, args) => {
      what it holds when the output is sent, so nothing is saved over newer work.) */
   let d;
   try { d = await getWaterway(name, site, false, { page: true, keep: true }); } finally { clearTimeout(ph); }
-  if (await jurisStop(el, d.waterway, d.points, 'send output for')) return;      // a DEO, and the waterway is under another office
   wwRecheck(name, site, d, 'This waterway has newer data · show it');
   const w = d.waterway;
   /* marks and volumes still waiting in the outbox are shown as already made */
@@ -12551,7 +12551,7 @@ ROUTES.output = async (el, args) => {
     '<div class="page-head"><div class="grow"><div class="label">Output &amp; Sketch · ' + esc(w.site) + '</div>' +
     '<h1 class="h1">' + esc(w.name) + '</h1></div>' +
     '<a class="btn ghost" href="#/photos/' + encodePath(w.name, w.site) + '">' + ic('camera') + 'Photos</a></div>' +
-    '<div id="skNote">' + (d._offline ? '<div class="callout warn">' + ic('clock') + '<div class="small"><b>No signal.</b> This is the waterway as last loaded on this device. ' +
+    '<div class="j-note" id="jNote"></div><div id="skNote">' + (d._offline ? '<div class="callout warn">' + ic('clock') + '<div class="small"><b>No signal.</b> This is the waterway as last loaded on this device. ' +
       'You can still mark and submit: it is sent when the signal is back.</div></div>' : '') + '</div>' +
     '<div class="sketch">' +
       '<div class="card pad-0" style="position:relative">' +
@@ -12592,6 +12592,7 @@ ROUTES.output = async (el, args) => {
       '</div>' +
     '</div>';
 
+  jurisNote($('#jNote', el), w, d.points);
   const strip = $('#skStrip', el);
   const refresh = () => {
     const total = W.segs.length;
@@ -13026,6 +13027,7 @@ function idfRuns(points) {
 /* The window. d: the region's figures · files: the photos chosen · send(w, files): opens the form of a waterway
    with photos on it */
 async function photoIdentify(d, files, send) {
+  d = withShared(d);                                       // a photo may be of a river on the region's border
   const photos = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
   if (!photos.length) { toast('Choose photos (pictures taken by a camera or a phone).', 'bad'); return; }
   if (photos.length > 60) { toast('Choose at most 60 photos at a time.', 'bad'); return; }
@@ -13074,7 +13076,7 @@ async function photoIdentify(d, files, send) {
     try { data = (await regionMapData()).data; } catch (e) { data = null; }
     if (stopped) return;
     const wOf = {}; d.waterways.forEach(w => { wOf[jurisKey(w)] = w; });
-    const lines = ((data && data.lines) || []).map(l => ({ k: norm(l.n) + '|' + norm(l.s), runs: (l.r || []).filter(r => r && r.length) })).filter(l => l.runs.length && wOf[l.k]);
+    const lines = mapLines(data).map(l => ({ k: norm(l.n) + '|' + norm(l.s), runs: (l.r || []).filter(r => r && r.length) })).filter(l => l.runs.length && wOf[l.k]);
     if (!lines.length) {
       return say('<p class="idf-say"><b>The traced lines of the waterways could not be read just now.</b></p><p class="idf-note">Check the signal and try again, or choose the waterway from the list.</p>',
         [['Choose from the list', 'primary', 'search', toList]]);
@@ -13092,15 +13094,13 @@ async function photoIdentify(d, files, send) {
       r.full = full;
     }
     const runsOf = k => (r.full && r.full[k]) || (lines.find(l => l.k === k) || {}).runs || [];
-    /* which office each is under, and whether this account may send for it (a DEO) */
+    /* the offices each is under */
     let JT = null;
     try { JT = await jurisWait(jurisTable(d), 6000); } catch (e) { JT = null; }
     if (stopped) return;
-    const may = w => (JT && JT[jurisKey(w)]) || jurisMay(w, [].concat.apply([], runsOf(jurisKey(w))));
-    const under = w => { const x = may(w); return x.place && x.place.office ? deoChip(x.place, jurisTip(x.place, w)) : ''; };
-    const lockNote = w => { const x = may(w); return x.ok ? '' : 'It is under ' + esc((x.owner && (x.owner.short || x.owner.name)) || 'another office') + ': ' + esc(S.me.officeShort || 'your office') + ' can view it, but cannot upload to it.'; };
+    const placeOf = w => (JT && JT[jurisKey(w)]) || jurisPlace(w, [].concat.apply([], runsOf(jurisKey(w))));
     const card = w => '<div class="idf-found">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '') +
-      '<div class="grow"><b class="nm">' + esc(w.name) + '</b><div class="meta"><span>' + esc(w.site) + '</span><span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + under(w) + '</div></div></div>';
+      '<div class="grow"><b class="nm">' + esc(w.name) + '</b><div class="meta"><span>' + esc(w.site) + '</span><span class="pill ' + statusClass(w.status) + '">' + statusLabel(w.status) + '</span>' + deoChips(placeOf(w), w) + '</div></div></div>';
     const drawMap = (w, pins) => {
       const box = $('#idfMap', body);
       if (!box) return;
@@ -13117,36 +13117,35 @@ async function photoIdentify(d, files, send) {
     const leftNote = (n0, far) => (n0 ? '<p class="idf-note">' + many(n0) + (n0 === 1 ? ' carries' : ' carry') + ' no location. ' + (n0 === 1 ? 'It goes' : 'They go') + ' along to the form, where you pin ' + (n0 === 1 ? 'it' : 'them') + ' on the map.' + esc(otherNote) + '</p>' : '') +
       (far ? '<p class="idf-note">' + many(far) + (far === 1 ? ' was' : ' were') + ' taken far from this waterway. ' + (far === 1 ? 'It goes' : 'They go') + ' along too: remove ' + (far === 1 ? 'it' : 'them') + ' on the form if ' + (far === 1 ? 'it belongs' : 'they belong') + ' elsewhere.</p>' : '');
     const found = (w, n, median, pins, all) => {
-      const lock = lockNote(w);
+      const whose = jurisSay(w, placeOf(w));
       say('<p class="idf-say" style="margin-top:0">Your ' + (photos.length === 1 ? 'photo was' : 'photos were') + ' taken at:</p>' + card(w) +
         '<p class="idf-say"><b>' + many(n) + '</b> with a location, ' + esc(idfDistance(median)) + (n > 1 ? ' (the middle one)' : '') + '.</p>' +
-        leftNote(none, all - n) + (lock ? '<p class="idf-note" style="color:var(--warn)"><b>' + lock + '</b></p>' : '') +
+        leftNote(none, all - n) + (whose ? '<p class="idf-note">' + whose + '</p>' : '') +
         '<div class="idf-map" id="idfMap"></div>',
-        lock ? [['Choose from the list', 'ghost', 'search', toList], ['Open the waterway', 'primary', 'waves', () => { m.close(); go('/waterway/' + encodePath(w.name, w.site)); }]]
-          : [['Not this one', 'ghost', 'search', toList], ['Upload to this waterway', 'accent', 'upload', () => { m.close(); send(w, photos); }]]);
+        [['Not this one', 'ghost', 'search', toList], ['Upload to this waterway', 'accent', 'upload', () => { m.close(); send(w, photos); }]]);
       drawMap(w, pins);
     };
     if (r.kind === 'one') return found(wOf[r.k], r.n, r.median, r.photos, geo.length);
     if (r.kind === 'pick') {
       body.innerHTML = '<p class="idf-say" style="margin-top:0"><b>Your ' + (photos.length === 1 ? 'photo is' : 'photos are') + ' near ' + (r.list.length === 1 ? 'a waterway' : r.list.length + ' waterways') +
-        ', but not close enough to be sure.</b> Which one is it?</p><div class="idf-list">' + r.list.map((c, i) => { const w = wOf[c.k], lock = lockNote(w);
-          return '<button type="button" class="idf-opt' + (lock ? ' lock' : '') + '" data-k="' + i + '" style="--i:' + i + '"' + (lock ? ' disabled title="' + lock + '"' : '') + '>' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '', 'sm') +
-            '<span class="grow"><b>' + esc(w.name) + '</b><small>' + esc(w.site) + ' · ' + esc(idfDistance(c.d)) + (lock ? ' · view only' : '') + '</small></span>' + (lock ? '' : '<span class="go">This one' + ic('chev') + '</span>') + '</button>'; }).join('') + '</div>' +
+        ', but not close enough to be sure.</b> Which one is it?</p><div class="idf-list">' + r.list.map((c, i) => { const w = wOf[c.k];
+          return '<button type="button" class="idf-opt" data-k="' + i + '" style="--i:' + i + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '', 'sm') +
+            '<span class="grow"><b>' + esc(w.name) + '</b><small>' + esc(w.site) + ' · ' + esc(idfDistance(c.d)) + '</small></span><span class="go">This one' + ic('chev') + '</span></button>'; }).join('') + '</div>' +
         leftNote(none, 0) + acts([['None of these', 'ghost', 'search', toList]]);
       bind([['None of these', 'ghost', 'search', toList]]);
-      $$('.idf-opt:not(.lock)', body).forEach(b => { b.onclick = () => { const c = r.list[+b.dataset.k]; found(wOf[c.k], r.n, c.d, r.photos, geo.length); }; });
+      $$('.idf-opt', body).forEach(b => { b.onclick = () => { const c = r.list[+b.dataset.k]; found(wOf[c.k], r.n, c.d, r.photos, geo.length); }; });
       return;
     }
     if (r.kind === 'split') {
       body.innerHTML = '<p class="idf-say" style="margin-top:0"><b>Your photos were taken at ' + r.groups.length + ' waterways.</b> Photos are sent one waterway at a time: start with one, then come back here for the next.</p>' +
-        '<div class="idf-list">' + r.groups.map((g, i) => { const w = wOf[g.k], lock = lockNote(w);
-          return '<button type="button" class="idf-opt' + (lock ? ' lock' : '') + '" data-k="' + i + '" style="--i:' + i + '"' + (lock ? ' disabled title="' + lock + '"' : '') + '>' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '', 'sm') +
-            '<span class="grow"><b>' + esc(w.name) + '</b><small>' + esc(w.site) + ' · ' + many(g.n) + ' · ' + esc(idfDistance(g.median)) + (lock ? ' · view only' : '') + '</small></span>' +
-            (lock ? '' : '<span class="go">Upload ' + (g.n === 1 ? 'this one' : 'these ' + g.n) + ic('chev') + '</span>') + '</button>'; }).join('') + '</div>' +
+        '<div class="idf-list">' + r.groups.map((g, i) => { const w = wOf[g.k];
+          return '<button type="button" class="idf-opt" data-k="' + i + '" style="--i:' + i + '">' + tile(w.type === 'Drainage' ? 'route' : 'waves', w.type === 'Drainage' ? 'orange' : '', 'sm') +
+            '<span class="grow"><b>' + esc(w.name) + '</b><small>' + esc(w.site) + ' · ' + many(g.n) + ' · ' + esc(idfDistance(g.median)) + '</small></span>' +
+            '<span class="go">Upload ' + (g.n === 1 ? 'this one' : 'these ' + g.n) + ic('chev') + '</span></button>'; }).join('') + '</div>' +
         (r.left || none ? '<p class="idf-note">' + many((r.left || 0) + none) + ' could not be placed (no location, or far from every line). Add ' + ((r.left || 0) + none === 1 ? 'it' : 'them') + ' on the form of the waterway ' + ((r.left || 0) + none === 1 ? 'it belongs' : 'they belong') + ' to.</p>' : '') +
         acts([['Choose from the list', 'ghost', 'search', toList]]);
       bind([['Choose from the list', 'ghost', 'search', toList]]);
-      $$('.idf-opt:not(.lock)', body).forEach(b => { b.onclick = () => { const g = r.groups[+b.dataset.k]; m.close(); send(wOf[g.k], g.photos.map(p => p.file)); }; });
+      $$('.idf-opt', body).forEach(b => { b.onclick = () => { const g = r.groups[+b.dataset.k]; m.close(); send(wOf[g.k], g.photos.map(p => p.file)); }; });
       return;
     }
     /* far from every line */
@@ -13176,7 +13175,6 @@ ROUTES.photos = async (el, args) => {
   el.innerHTML = '';
   let d;
   try { d = await getWaterway(name, site, false, { page: true }); } finally { clearTimeout(ph); }
-  if (await jurisStop(el, d.waterway, d.points, 'upload photos to')) return;      // a DEO, and the waterway is under another office
   const w = d.waterway;
   const line = pointsFromServer(d.points);
   const P = { items: [], seq: 0 };
@@ -13185,7 +13183,7 @@ ROUTES.photos = async (el, args) => {
     '<button class="back" onclick="history.back()">' + ic('back') + ' Back</button>' +
     '<div class="page-head"><div class="grow"><div class="label">Photo Uploading · ' + esc(w.site) + '</div><h1 class="h1">' + esc(w.name) + '</h1>' +
     '<p>Photos go to the OKB photo list and appear in the OKB Magazine.</p></div></div>' +
-    '<div id="phNote">' + pendingNote(w.name) + '</div>' +
+    '<div class="j-note" id="jNote"></div><div id="phNote">' + pendingNote(w.name) + '</div>' +
     '<div class="ww-split ph-split"><div class="ww-main stack">' +
       '<label class="drop" id="phDrop">' + tile('camera', 'orange', 'lg') + '<b>Add photos</b>' +
       '<div class="small muted">Take new ones or choose from the gallery · up to 60 at a time</div>' +
@@ -13199,6 +13197,7 @@ ROUTES.photos = async (el, args) => {
       '<div class="card ww-log-card"><div class="card-head">' + tile('image', 'soft', 'sm') + '<div class="grow"><div class="h3">Already <em>uploaded</em></div>' +
       '<div class="small muted">' + Math.min(12, d.photos.length) + ' latest of ' + fmtNum(d.photos.length, 0) + '</div></div></div>' + photoGrid(d.photos.slice(0, 12)) + '</div>' +
     '</aside></div>';
+  jurisNote($('#jNote', el), w, d.points);
   bindPhotoGrid(el, d.photos.map(p => Object.assign({ name: w.name, site: w.site, region: w.region, abbr: w.abbr }, p)), () => { dropWaterwayCache(w.name); route(); });
   { const g = $('.photos-grid', el); if (g) { dpImgsReady(g); photosEnter(g, 0, { first: true, cards: 'self' }); } }
   /* when a batch of this waterway finishes uploading, show the new photos */
@@ -13754,7 +13753,7 @@ ROUTES.register = async (el, args) => {
   }
   if (isMap && T.form.trSite && !regionSites.some(x => norm(x) === norm(T.form.trSite))) { T.form.trNewSite = T.form.trSite; T.form.trSite = '__new'; }
   else if (isMap) T.form.trSite = regionSites.find(x => norm(x) === norm(T.form.trSite)) || T.form.trSite;
-  const waterways = d.waterways.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const waterways = withShared(d).waterways.slice().sort((a, b) => a.name.localeCompare(b.name));      // the ones to extend: also those on the region's border
 
   el.innerHTML =
     '<div class="page-head"><div class="grow"><div class="label">Waterway Registration</div><h1 class="h1">Register a <em>waterway</em></h1>' +
@@ -13794,25 +13793,21 @@ ROUTES.register = async (el, args) => {
       form.innerHTML = '<div class="card-head">' + tile('spline', '', 'sm') + '<div class="grow"><div class="h3">Extend a <em>waterway</em></div>' +
         '<div class="small muted">What you trace is added to the waterway already in the SSOT, as new segments.</div></div></div>' +
         '<div class="field"><label for="trParent">Waterway to extend</label><select class="input" id="trParent"><option value="">Choose…</option>' +
-        waterways.map((w, i) => '<option value="' + i + '"' + (T.parent && T.parent.name === w.name && T.parent.site === w.site ? ' selected' : '') + '>' + esc(w.name) + ' · ' + esc(w.site) + '</option>').join('') + '</select></div>' +
+        waterways.map((w, i) => '<option value="' + i + '"' + (T.parent && T.parent.name === w.name && T.parent.site === w.site ? ' selected' : '') + '>' + esc(w.name) + ' · ' + esc(w.site) + (w.shared ? ' (' + esc(w.abbr) + ')' : '') + '</option>').join('') + '</select><div class="j-note mt-8" id="jNote"></div></div>' +
         '<div class="field"><label for="trRem">Remarks (optional)</label><textarea class="input" id="trRem" maxlength="500" placeholder="e.g. Upstream section added in Phase 2">' + esc(T.form.trRem || '') + '</textarea></div>';
       $('#trRem', el).oninput = keepDraft;
       $('#trParent', el).onchange = async e => {
         const w = waterways[+e.target.value];
         T.parent = w || null;
         T.parentPts = [];
+        { const h = $('#jNote', el); if (h) { h.className = 'j-note mt-8'; h.innerHTML = ''; } }
         drawMap();
         if (!w) return;
         keepDraft();
         try {
           const det = await getWaterway(w.name, w.site);
-          /* a DEO, and the waterway is under another office: it is not taken as the one to extend */
-          const may = await jurisCheck(w, jurisPts(det.points));
-          if (!may.ok) {
-            toast(w.name + ' is under ' + ((may.owner && (may.owner.short || may.owner.name)) || 'another office') + '. ' + (S.me.officeShort || 'Your office') + ' can view it, but cannot extend it.', 'bad', 9000);
-            T.parent = null; T.parentPts = []; e.target.value = ''; drawMap();
-            return;
-          }
+          if (T.parent !== w) return;                       // another one was chosen meanwhile
+          jurisNote($('#jNote', el), w, det.points);
           T.parentPts = pointsFromServer(det.points);
           T.parentGap = det.stats.gapThreshold;
           drawMap(!T.segs.some(seg => seg.length));
@@ -13900,7 +13895,7 @@ ROUTES.register = async (el, args) => {
       d.waterways.forEach(w => { abbrOf[norm(w.name) + '|' + norm(w.site)] = w.abbr; });
       const mine = l => d.abbr !== 'ALL' || !T.abbr || abbrOf[norm(l.n) + '|' + norm(l.s)] === T.abbr;
       const g = L.featureGroup(), here = [];
-      m.lines.filter(mine).forEach(l => l.r.forEach(r => {
+      mapLines(m).filter(mine).forEach(l => l.r.forEach(r => {
         if (r.length < 2) return;
         const pl = L.polyline(r, { color: '#ffffff', weight: 2, opacity: .55, interactive: false }).addTo(g);
         if (T.mapOf && norm(l.s) === norm(T.mapOf.site)) here.push(pl.getLatLngs());
