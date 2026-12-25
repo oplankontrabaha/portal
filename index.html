@@ -4131,7 +4131,7 @@ function mapFileOnce(file) {
 }
 const Juris = (() => {
   'use strict';
-  const FILE = 'ph-deo-map.json?v=20261225';            // the file of the sign-in map: read once, kept by the browser
+  const FILE = 'ph-deo-map.json?v=20261225p';            // the file of the sign-in map: read once, kept by the browser
   let areas = null, asked = null;
   /* The file is TopoJSON: each border once, as small whole-number steps; a shape lists the borders around it
      (a number below 0 is walked backwards). Here each DEO becomes its rings, east and north in degrees. */
@@ -7758,8 +7758,8 @@ async function submitRegistration() {
    · A region is picked: the other regions fade and the map glides to it.
    · An office is chosen: its own area takes colour, lifts off the map a
      little and the map glides in until that area is large. A Regional
-     Office lifts its whole region; a central office colours the whole
-     country in the portal's orange.
+     Office lifts its whole region and shows its provinces; a central
+     office colours the whole country in the portal's orange.
    · Pointing at a region button or at an office in the card shows it on the
      map, and a region or a DEO can be picked on the map itself.
    · What is pointed at shows in colour (25 Dec 2026): a region with each of
@@ -7773,12 +7773,17 @@ async function submitRegistration() {
      the cities and municipalities it covers are written on its area.
      The lines and names are those of the "DPWH DEO jurisdiction map"; the
      DEO areas are the same areas, made by merging them.
+   · The provinces (25 Dec 2026): a Regional Office that is chosen, or pointed
+     at in the list, shows its provinces and not its towns: each one whole
+     piece in one colour, with its name. Every DEO lies in one province, so a
+     province is drawn from its DEOs. Metro Manila has no provinces: NCR
+     shows its cities.
    Wide screens, modern view. If the file cannot be read the card simply
    stays in the middle of the page, as before.
    ===================================================================== */
 const GateMap = (() => {
   'use strict';
-  const FILE = 'ph-deo-map.json?v=20261225';
+  const FILE = 'ph-deo-map.json?v=20261225p';
   const K = Math.cos(12.9 * Math.PI / 180);            // east–west shrink at the country's middle latitude
   /* five greys; two regions that touch never share one */
   const GREYS = ['#8d9299', '#999ea5', '#a6aab0', '#b3b6bb', '#c0c3c7'];
@@ -7837,26 +7842,33 @@ const GateMap = (() => {
     const rings = g => (g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : []);
     const join = (a, b) => { if (b[0] < a[0]) a[0] = b[0]; if (b[1] < a[1]) a[1] = b[1]; if (b[2] > a[2]) a[2] = b[2]; if (b[3] > a[3]) a[3] = b[3]; };
     const list = [], regions = {}, byId = {}, byName = {}, world = [1e9, 1e9, -1e9, -1e9], shapes = [], land = new Path2D();
+    /* provs: [name, east, north, the room for its name in km, the number of its colour]; v of a DEO is the place of its province in that list */
+    const provs = (Array.isArray(topo.provs) ? topo.provs : []).map(t => ({ name: String(t[0]), x: t[1] * K, y: -t[2], room: (+t[3] || 0) / 110.57, rgb: hex(VIVID[((+t[4] || 0) % 6 + 6) % 6]), path: new Path2D(), box: [1e9, 1e9, -1e9, -1e9], in: false }));
     topo.objects.deo.geometries.forEach((g, n) => {
       const p = g.properties, abbr = p.a;
       let r = regions[abbr];
-      if (!r) { r = regions[abbr] = { abbr: abbr, shapes: [], path: new Path2D(), inner: new Path2D(), muni: new Path2D(), box: [1e9, 1e9, -1e9, -1e9], frame: [1e9, 1e9, -1e9, -1e9], grey: hex(GREYS[SHADE[abbr] === undefined ? list.length % 5 : SHADE[abbr]]) }; list.push(r); }
-      const s = { id: g.id, abbr: abbr, name: p.n, path: new Path2D(), muni: null, towns: null, rgb: hex(VIVID[(((p.c === undefined ? n : +p.c) % 6) + 6) % 6]), box: [1e9, 1e9, -1e9, -1e9], frame: [p.f[0] * K, -p.f[3], p.f[2] * K, -p.f[1]] };
-      rings(g).forEach(poly => poly.forEach(rg => ring([s.path, r.path, land], s.box, rg, n)));
+      if (!r) { r = regions[abbr] = { abbr: abbr, shapes: [], path: new Path2D(), inner: new Path2D(), muni: new Path2D(), rim: new Path2D(), pline: new Path2D(), provs: [], box: [1e9, 1e9, -1e9, -1e9], frame: [1e9, 1e9, -1e9, -1e9], grey: hex(GREYS[SHADE[abbr] === undefined ? list.length % 5 : SHADE[abbr]]) }; list.push(r); }
+      const pv = p.v === undefined ? null : provs[p.v] || null;
+      if (pv && !pv.in) { pv.in = true; r.provs.push(pv); }
+      const s = { id: g.id, abbr: abbr, name: p.n, path: new Path2D(), prov: pv, muni: null, towns: null, rgb: hex(VIVID[(((p.c === undefined ? n : +p.c) % 6) + 6) % 6]), box: [1e9, 1e9, -1e9, -1e9], frame: [p.f[0] * K, -p.f[3], p.f[2] * K, -p.f[1]] };
+      rings(g).forEach(poly => poly.forEach(rg => ring(pv ? [s.path, r.path, land, pv.path] : [s.path, r.path, land], s.box, rg, n)));
+      if (pv) join(pv.box, s.box);
       r.shapes.push(s); shapes.push(s); join(r.box, s.box); join(r.frame, s.frame); join(world, s.box);
       byId[s.id] = s; byName[abbr + '|' + norm(s.name)] = s;
     });
     const other = { path: new Path2D(), muni: new Path2D(), box: [1e9, 1e9, -1e9, -1e9] };
     ((topo.objects.other && topo.objects.other.geometries) || []).forEach(g => rings(g).forEach(poly => poly.forEach(rg => ring([other.path], other.box, rg, -1))));
     if (other.box[0] < 1e8) join(world, other.box);
-    /* the lines between two shapes: between two regions (drawn everywhere), or between two DEOs of one region */
+    /* the lines between two shapes: between two regions (drawn everywhere), or between two DEOs of one region.
+       pline: those between two provinces of a region. rim: the way round a region, coast and border, with nothing inside it */
     const between = new Path2D();
+    const run = (p, a) => { p.moveTo(a[0], a[1]); for (let k = 2; k < a.length; k += 2) p.lineTo(a[k], a[k + 1]); };
     used.forEach((who, j) => {
+      const sa = who[0] < 0 ? null : shapes[who[0]], sb = who.length < 2 || who[1] < 0 ? null : shapes[who[1]], ra = sa ? sa.abbr : '', rb = sb ? sb.abbr : '', a = arcs[j];
+      if (ra !== rb) { if (ra) run(regions[ra].rim, a); if (rb) run(regions[rb].rim, a); }
       if (who.length < 2) return;                        // one side only: the coast
-      const ra = who[0] < 0 ? '' : shapes[who[0]].abbr, rb = who[1] < 0 ? '' : shapes[who[1]].abbr;
-      const p = ra === rb && ra ? regions[ra].inner : between, a = arcs[j];
-      p.moveTo(a[0], a[1]);
-      for (let k = 2; k < a.length; k += 2) p.lineTo(a[k], a[k + 1]);
+      run(ra === rb && ra ? regions[ra].inner : between, a);
+      if (ra && ra === rb && sa.prov !== sb.prov) run(regions[ra].pline, a);
     });
     /* The cities and municipalities (24 Dec 2026). muni: for each DEO (and for BARMM, "OTHER") the lines between
        its cities and municipalities, each a chain of the file's lines. towns: [name, C(ity) or M(unicipality),
@@ -7886,6 +7898,13 @@ const GateMap = (() => {
       if (!s || typeof t[0] !== 'string' || !isFinite(t[3]) || !isFinite(t[4])) return;
       (s.towns || (s.towns = [])).push({ name: t[0], city: t[1] === 'C', x: t[3] * K, y: -t[4], room: (+t[5] || 0) / 110.57, part: !!t[6] });
       towns++;
+    });
+    /* what is written on a Regional Office's area: its provinces; for NCR its cities (one that two DEOs share is written once) */
+    list.forEach(r => {
+      if (r.provs.length || !provs.length) { r.names = r.provs; return; }
+      const by = {};
+      r.shapes.forEach(s => (s.towns || []).forEach(t => { if (!by[t.name] || by[t.name].room < t.room) by[t.name] = t; }));
+      r.names = Object.keys(by).map(k => by[k]);
     });
     return { list: list, regions: regions, byId: byId, byName: byName, other: other, between: between, world: world, land: land, muni: lines, towns: towns };
   }
@@ -7993,7 +8012,10 @@ const GateMap = (() => {
       /* pointed at (its button, the map, or its Regional Office in the list): every DEO of the region in its own bright colour */
       const lit = (pointed || hv.ro === r.abbr) && sel.mode !== 'central' && !(sel.mode === 'ro' && mine);
       x.a.to = lit ? 1 : wide ? (hv.abbr && sel.mode !== 'central' ? 0.5 : 1) : mine ? (sel.mode === 'deo' ? SIBS : 1) : FADE;
-      x.col.to = lit || (sel.mode === 'ro' && mine) ? 1 : 0;
+      /* its Regional Office chosen, or pointed at in the list: its provinces, in place of its DEOs */
+      const asProvs = r.provs.length > 0 && sel.mode !== 'central' && ((sel.mode === 'ro' && mine) || hv.ro === r.abbr);
+      x.prv.to = asProvs ? 1 : 0;
+      x.col.to = !asProvs && (lit || (sel.mode === 'ro' && mine)) ? 1 : 0;
       x.inn.to = mine ? 1 : lit ? 0.95 : wide ? INNER : 0.3;
       /* the lines between cities and municipalities: a hint over the whole country, clear in the region that is
          picked (or pointed at); the regions that have stepped back show none */
@@ -8025,7 +8047,7 @@ const GateMap = (() => {
 
   /* every strength at once where it is going (a view shown without a glide) */
   function settleNow() {
-    data.list.forEach(r => { const x = live.R[r.abbr]; x.a.v = x.a.to; x.col.v = x.col.to; x.inn.v = x.inn.to; x.mun.v = x.mun.to; x.hot.v = x.hot.to; });
+    data.list.forEach(r => { const x = live.R[r.abbr]; x.a.v = x.a.to; x.col.v = x.col.to; x.prv.v = x.prv.to; x.inn.v = x.inn.to; x.mun.v = x.mun.to; x.hot.v = x.hot.to; });
     live.oth.v = live.oth.to; live.om.v = live.om.to; live.vig.v = live.vig.to; live.spot.v = live.spot.to;
     live.S.forEach((x, s) => { x.hot.v = x.hot.to; x.tint.v = x.tint.to; if (!x.hot.v && !x.tint.v) live.S.delete(s); });
   }
@@ -8055,7 +8077,7 @@ const GateMap = (() => {
       else if (live.lag <= -45 && live.qFly < 1) { live.qFly = Math.min(1, live.qFly * 1.2); live.lag = 0; }
     }
     const jump = REDUCED || !live.seen, k = jump ? 1 : 1 - Math.exp(-dt / 150), ks = jump ? 1 : 1 - Math.exp(-dt / 210);
-    data.list.forEach(r => { const x = live.R[r.abbr]; busy = glide(x.a, k) || busy; busy = glide(x.col, k) || busy; busy = glide(x.inn, k) || busy; busy = glide(x.mun, ks) || busy; busy = glide(x.hot, ks) || busy; });
+    data.list.forEach(r => { const x = live.R[r.abbr]; busy = glide(x.a, k) || busy; busy = glide(x.col, k) || busy; busy = glide(x.prv, k) || busy; busy = glide(x.inn, k) || busy; busy = glide(x.mun, ks) || busy; busy = glide(x.hot, ks) || busy; });
     busy = glide(live.oth, k) || busy; busy = glide(live.om, ks) || busy; busy = glide(live.vig, k) || busy; busy = glide(live.spot, ks) || busy;
     live.S.forEach((x, s) => { const a = glide(x.hot, ks), b = glide(x.tint, k); if (a || b) busy = true; else if (!x.hot.v && !x.tint.v) live.S.delete(s); });
     /* blurred shadows cost the most to draw, so they are not drawn while the map moves: they fade out as it
@@ -8085,12 +8107,13 @@ const GateMap = (() => {
     if (!live.shOn) { live.sh.classList.add('on'); live.shOn = true; }
     if (!live.nmOn) { live.nm.classList.add('on'); live.nmOn = true; }
   }
-  /* An office is chosen and the map is at rest: the names of the cities and municipalities it covers are written
-     on its area (24 Dec 2026), on a layer of their own that fades in. The places with the most room are written
+  /* An office is chosen and the map is at rest: the names of the cities and municipalities it covers (a Regional
+     Office: of its provinces) are written on its area (24 Dec 2026), on a layer of their own that fades in. The places with the most room are written
      first. A name is written at the place kept for it in the file, or a little above or below it; one that would
      still run into a name already written, into the words at the top, or off the map, is left out. */
   function townName(t) { return /^City of /i.test(t.name) ? t.name.replace(/^City of /i, '') + ' City' : t.name; }
   const NAME_SIZES = [13, 12, 11, 10];                 // the size the names are written in: the largest at which every name finds a place
+  const PROV_SIZES = [18, 17, 16, 15, 14, 13, 12, 11];   // … the names of the provinces: fewer, on larger areas
   const NAME_INK = '#0a2a66', NAME_GLOW = 'rgba(244,247,252,';        // the portal's navy, on a soft light edge the colour of the page (as the words at the top)
   /* Where a name may stand, as parts of its own width and height from the place kept for it: there, just above or
      below, a little aside; and, when none of those is free, farther out with a fine line back to its place. */
@@ -8120,7 +8143,9 @@ const GateMap = (() => {
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.clearRect(0, 0, live.nmc.width, live.nmc.height);
     live.named = []; live.nameSize = 0; live.nameMissed = 0;
-    const towns = sel.mode === 'deo' && sel.shape ? sel.shape.towns : null;
+    const ofRO = sel.mode === 'ro' ? data.regions[sel.abbr] : null;            // a Regional Office: its provinces (NCR: its cities)
+    const towns = ofRO ? ofRO.names : sel.mode === 'deo' && sel.shape ? sel.shape.towns : null;
+    const sizes = ofRO && ofRO.provs.length ? PROV_SIZES : NAME_SIZES;
     if (!towns || !towns.length || !w || !h) return;
     /* the page's own lettering: if it is not on the device yet, it is asked for and the names are written again when it is */
     try {
@@ -8190,10 +8215,10 @@ const GateMap = (() => {
        crowded for that at any size, a name left out counts most, then smaller letters for every name, then a
        name set aside with a line. */
     let best = null;
-    sizes: for (const size of NAME_SIZES) for (const guard of [false, true]) {
-      const L = lay(size, guard), score = L.missed * 100 + L.far * 3 + (NAME_SIZES[0] - size) * 2;
+    tries: for (const size of sizes) for (const guard of [false, true]) {
+      const L = lay(size, guard), score = L.missed * 100 + L.far * 3 + (sizes[0] - size) * 2;
       if (!best || score < best.score) { best = L; best.score = score; }
-      if (!L.missed && !L.far) break sizes;
+      if (!L.missed && !L.far) break tries;
     }
     x.font = '600 ' + best.size + 'px ' + live.font;
     live.nameSize = best.size; live.nameMissed = best.missed;
@@ -8270,16 +8295,24 @@ const GateMap = (() => {
       ctx.globalAlpha = m * x.a.v;
       r.shapes.forEach(sh => { ctx.fillStyle = vgrad(sh); ctx.fill(sh.path); });
     });
+    /* a Regional Office pointed at in the list: its provinces, each in one colour */
+    seen.forEach(r => {
+      const x = live.R[r.abbr];
+      if (x.prv.v < 0.01) return;
+      ctx.globalAlpha = x.prv.v * x.a.v;
+      r.provs.forEach(q => { ctx.fillStyle = vgrad(q); ctx.fill(q.path); });
+    });
     /* the lines: between the cities and municipalities inside each DEO (the finest and faintest; 24 Dec 2026),
        between the DEOs of a region, then between the regions */
     ctx.strokeStyle = '#fff';
     if (data.muni) {
       ctx.lineWidth = MUN_W / z;
       if (live.om.v * live.oth.v > 0.02) { ctx.globalAlpha = live.om.v * live.oth.v; ctx.stroke(data.other.muni); }
-      seen.forEach(r => { const x = live.R[r.abbr], a = x.mun.v * (0.3 + 0.7 * x.a.v); if (a < 0.02) return; ctx.globalAlpha = a; ctx.stroke(r.muni); });
+      seen.forEach(r => { const x = live.R[r.abbr], a = x.mun.v * (0.3 + 0.7 * x.a.v) * (1 - x.prv.v); if (a < 0.02) return; ctx.globalAlpha = a; ctx.stroke(r.muni); });
     }
     /* (where the municipal lines are clear, the DEO lines are a little wider, so the two are told apart) */
-    seen.forEach(r => { const x = live.R[r.abbr], a = x.inn.v * (0.35 + 0.65 * x.a.v); if (a < 0.03) return; ctx.globalAlpha = a; ctx.lineWidth = (0.8 + (data.muni ? 0.45 * clamp((x.mun.v - MUN_FAR) / (MUN - MUN_FAR), 0, 1) : 0)) / z; ctx.stroke(r.inner); });
+    seen.forEach(r => { const x = live.R[r.abbr], a = x.inn.v * (0.35 + 0.65 * x.a.v) * (1 - x.prv.v); if (a < 0.03) return; ctx.globalAlpha = a; ctx.lineWidth = (0.8 + (data.muni ? 0.45 * clamp((x.mun.v - MUN_FAR) / (MUN - MUN_FAR), 0, 1) : 0)) / z; ctx.stroke(r.inner); });
+    seen.forEach(r => { const x = live.R[r.abbr]; if (x.prv.v < 0.03) return; ctx.globalAlpha = x.prv.v; ctx.lineWidth = 1.5 / z; ctx.stroke(r.pline); });
     ctx.globalAlpha = 1; ctx.lineWidth = 1.2 / z; ctx.stroke(data.between);
     /* a DEO pointed at: its own bright colour, with its cities and municipalities in white on it (the chosen one is drawn after the melt, below) */
     live.S.forEach((x, s) => {
@@ -8292,7 +8325,16 @@ const GateMap = (() => {
     meltOval(ctx, d);
     ctx.setTransform(z * d, 0, 0, z * d, (w / 2 - c.cx * z) * d, (h / 2 - c.cy * z) * d);
     ctx.strokeStyle = '#fff';
-    if (live.sel.mode !== 'central') seen.forEach(r => { const x = live.R[r.abbr]; if (x.hot.v > 0.01) raise(ctx, d, z, r.path, r.shapes, r, x.hot.v); });
+    if (live.sel.mode !== 'central') seen.forEach(r => { const x = live.R[r.abbr]; if (x.hot.v > 0.01) raise(ctx, d, z, r.path, r.provs.length ? r.provs : r.shapes, r, x.hot.v); });
+    /* a DEO of that region pointed at on the map: it is lighter, with its outline, on the lifted area */
+    if (live.sel.mode === 'ro') live.S.forEach((x, s) => {
+      const R = live.R[s.abbr], m = x.tint.v * R.hot.v;
+      if (s.abbr !== live.sel.abbr || !s.prov || m < 0.01) return;
+      ctx.save(); ctx.translate(0, -RISE * R.hot.v / z);
+      ctx.globalAlpha = m * 0.3; ctx.fillStyle = '#fff'; ctx.fill(s.path);
+      ctx.globalAlpha = m; ctx.lineWidth = 1.5 / z; ctx.stroke(s.path);
+      ctx.restore();
+    });
     live.S.forEach((x, s) => { if (x.hot.v > 0.01) raise(ctx, d, z, s.path, [s], null, x.hot.v); });
     meltEdges(ctx, d);
     /* The first frames after the map is put on the page: every kind of drawing it will need later (a coloured
@@ -8336,8 +8378,9 @@ const GateMap = (() => {
     ctx.strokeStyle = '#fff';
     parts.forEach(sh => { if (sh.muni) { ctx.globalAlpha = m * (r ? 0.62 : 0.86); ctx.lineWidth = (r ? 0.7 : 0.9) / z; ctx.stroke(sh.muni); } });
     ctx.globalAlpha = m;
-    if (r) { ctx.lineWidth = 1.25 / z; ctx.stroke(r.inner); }
-    ctx.lineWidth = 1.5 / z; ctx.stroke(path);
+    const pv = r && r.provs.length;                       // (a region's own path has the lines of its DEOs in it; its rim has not)
+    if (r) { ctx.lineWidth = (pv ? 1.7 : 1.25) / z; ctx.stroke(pv ? r.pline : r.inner); }
+    ctx.lineWidth = 1.5 / z; ctx.stroke(pv ? r.rim : path);
     ctx.restore();
   }
   /* The map melts away toward the edges of its space, so a zoomed view never ends on a hard line; zoomed in,
@@ -8507,7 +8550,7 @@ const GateMap = (() => {
         cap: el.querySelector('.gm-cap'), capK: el.querySelector('.gm-k'), capB: el.querySelector('.gm-t'), tip: el.querySelector('.gm-tip'), pin: el.querySelector('.gm-pin'),
         w: 0, h: 0, dpr: 0, cam: { cx: 0, cy: 0, z: 1 }, fly: null, raf: 0, last: 0, seen: false, key: '', capKey: '', sel: { mode: 'all', abbr: '', shape: null, office: null }, hov: null,
         R: {}, S: new Map(), oth: val(1), vgrads: new Map(), greyCss: {}, pick: held.pick };
-      data.list.forEach(r => { live.R[r.abbr] = { a: val(1), col: val(0), inn: val(INNER), mun: val(MUN_FAR), hot: val(0) }; live.greyCss[r.abbr] = blend(r.grey, r.grey, 0); });
+      data.list.forEach(r => { live.R[r.abbr] = { a: val(1), col: val(0), prv: val(0), inn: val(INNER), mun: val(MUN_FAR), hot: val(0) }; live.greyCss[r.abbr] = blend(r.grey, r.grey, 0); });
       /* the names are written with the page's own lettering: if it arrives after they were written, they are written again */
       try { const me = live, again = () => { if (live === me) { live.shKey = ''; kick(); } }; document.fonts.load('600 12px ' + live.font.split(',')[0]).then(again, () => {}); document.fonts.ready.then(again); } catch (e) { /* written with the lettering at hand */ }
       bindPointer();
@@ -8614,7 +8657,7 @@ const GateMap = (() => {
     /* for the checks: what the map is showing now */
     get state() { return live ? { key: live.key, mode: live.sel.mode, abbr: live.sel.abbr, shape: live.sel.shape ? live.sel.shape.id : '', cam: [live.cam.cx, live.cam.cy, live.cam.z], w: live.w, h: live.h, busy: !!live.raf, hov: live.hov ? (live.hov.abbr || live.hov.ro || (live.hov.shape && live.hov.shape.id) || '') : '',
       alpha: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].a.v.toFixed(3); return m; }, {}),
-      mun: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].mun.v.toFixed(3); return m; }, {}), om: +live.om.v.toFixed(3), col: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].col.v.toFixed(3); return m; }, {}), tint: [...live.S].filter(x => x[1].tint.v > 0.5 && x[1].hot.v < 0.5).map(x => x[0].id), colours: VIVID.slice(), muni: data.muni, towns: data.towns, names: live.named.slice(), namesOn: live.nmOn, nameSize: live.nameSize || 0, nameMissed: live.nameMissed || 0, hot: [...live.S].filter(x => x[1].hot.v > 0.5).map(x => x[0].id), cap: [live.capK.textContent, live.capB.textContent] } : null; },
+      mun: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].mun.v.toFixed(3); return m; }, {}), om: +live.om.v.toFixed(3), prv: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].prv.v.toFixed(3); return m; }, {}), col: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].col.v.toFixed(3); return m; }, {}), tint: [...live.S].filter(x => x[1].tint.v > 0.5 && x[1].hot.v < 0.5).map(x => x[0].id), colours: VIVID.slice(), muni: data.muni, towns: data.towns, names: live.named.slice(), namesOn: live.nmOn, nameSize: live.nameSize || 0, nameMissed: live.nameMissed || 0, hot: [...live.S].filter(x => x[1].hot.v > 0.5).map(x => x[0].id), cap: [live.capK.textContent, live.capB.textContent] } : null; },
     spot(id) { const s = data && data.byId[id]; if (!s || !live) return null; const c = live.cam, b = live.canvas.getBoundingClientRect(); return { box: [(s.frame[0] - c.cx) * c.z + live.w / 2 + b.left, (s.frame[1] - c.cy) * c.z + live.h / 2 + b.top, (s.frame[2] - c.cx) * c.z + live.w / 2 + b.left, (s.frame[3] - c.cy) * c.z + live.h / 2 + b.top] }; } };
 })();
 

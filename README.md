@@ -13,6 +13,21 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 25 December 2026 (3 PM): a Regional Office shows its provinces
+
+`index.html` and `ph-deo-map.json` changed. The server is not changed.
+
+Asked for on 25 Dec, 3:00 PM, with a picture of Regional Office XII chosen: "when regional office is selected. show the provinces. instead of towns".
+
+- **A Regional Office that is chosen shows its provinces:** each one whole piece in one colour, with white lines between them and its name on it. The lines between towns and between DEOs are not drawn there. Pointing at the Regional Office in the list shows the same, so nothing changes colour at the click.
+- **Colours:** the same six bright colours. Every province of a region has a colour of its own, the one of its biggest DEO where that is possible. Region III has seven provinces: Aurora and Bataan, which do not touch, share one.
+- **Metro Manila has no provinces.** NCR keeps its cities in the colours of its DEOs, now with their names (a city under two DEOs is named once). In Region IX, Isabela City stands beside the three provinces: it is in the region, its province (Basilan) is not.
+- **A DEO can still be picked on the map** while its Regional Office is chosen: pointed at, its part gets lighter with its outline and its name; a click chooses it, with its towns.
+- Nothing else on the map changed: a region opened, a DEO pointed at or chosen, and a central office look as before.
+- **The map file** has two additions: `provs` (name, place and room of the name, colour number) and, for each DEO, `v` (the place of its province in that list). Every DEO lies in one province, so no line was added (587,556 bytes; it was 583,279). It is asked for as `ph-deo-map.json?v=20261225p`. With an older file the map works as before.
+
+---
+
 ## What is new on 25 December 2026 (afternoon): whole e-mails, a denser LOADING, the chosen DEO in its own colour
 
 `index.html` and the server changed (server 1.9.1, deployed 25 Dec 2026, 1:41 PM).
@@ -27,7 +42,7 @@ Asked for on 25 Dec, 1:36 to 1:42 PM:
 
 **The word LOADING.** Every dot of the page now goes into the word, so nothing is left behind it. The word is as large as before, with its dots 1.6 to 2.4 px apart (they were 3.4 to 4.4), just touching. On a screen with fewer dots than that takes (a phone, a laptop), a dot parts into two or more on its way to the word and they become one again on the way back.
 
-**The chosen DEO on the sign-in map** keeps the colour it has when it is pointed at. It stands 6 px above the map on an edge of its own darker colour and casts a soft shadow; the names of its cities and municipalities stand on it. A Regional Office is shown the same way: its whole region in its DEO colours, lifted as one piece. A central office still colours the whole country in the portal's orange.
+**The chosen DEO on the sign-in map** keeps the colour it has when it is pointed at. It stands 6 px above the map on an edge of its own darker colour and casts a soft shadow; the names of its cities and municipalities stand on it. A Regional Office is shown the same way: its whole region, lifted as one piece (in its DEO colours at first; since 3 PM in the colours of its provinces). A central office still colours the whole country in the portal's orange.
 
 ---
 
@@ -396,7 +411,7 @@ Unchanged: `Auth.gs`, `Manage.gs`, `Users.gs`, `OfficePw.gs`, `Passwords.gs`. De
 |---|---|
 | **A map beside the card** | On a computer the sign-in card sits on the left and a greyscale map of the Philippines on its right. The two are centred together under the header. |
 | **A region is picked** | The other regions fade to a fifth of their strength, the map glides to the picked region, and its name shows at the top left of the map. |
-| **An office is chosen** | Its own area takes its own bright colour, lifts off the map with a shadow, and the map glides in until that area is large. The other DEOs of its region step back a little. A Regional Office lifts its whole region, each DEO in its own colour; a central office colours the whole country and marks the Central Office in Manila. |
+| **An office is chosen** | Its own area takes its own bright colour, lifts off the map with a shadow, and the map glides in until that area is large. The other DEOs of its region step back a little. A Regional Office lifts its whole region and shows its provinces; a central office colours the whole country and marks the Central Office in Manila. |
 | **Pointing** | Pointing at a region button or at an office in the card shows it on the map before it is picked. |
 | **Picking on the map** | A click on a region of the map opens that region in the card; a click on a DEO of the open region chooses that office. The name of what is pointed at shows beside the pointer. |
 | **A chosen office is carried, not swapped** | Choosing an office: the list fades away where it stood while the chosen row glides up and becomes the chosen-office card; the PIN boxes and the Sign in button come in softly. **Change** glides that card back down into its row while the list comes back in piece by piece. A long list stays where it was scrolled to. |
