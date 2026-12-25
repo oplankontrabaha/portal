@@ -13,6 +13,24 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 25 December 2026 (afternoon): whole e-mails, a denser LOADING, the chosen DEO in its own colour
+
+`index.html` and the server changed (server 1.9.1, deployed 25 Dec 2026, 1:41 PM).
+
+Asked for on 25 Dec, 1:36 to 1:42 PM:
+
+- "show the whole email. push it" (a waterway's Registration history)
+- "when the dots are forming the loading... there should be no dots in the back ground. also make the LOADING... more dense."
+- "i noticed that selected DEOs are always orange. use their mouseover color. make them appear a little "lifted" with shadow. when selected"
+
+**Whole e-mails.** The applicant's e-mail in the Registration history, and the sender's in the Volume entries of the same page (entries with no office on record), are shown whole to every signed-in account that may open the waterway. Before, only administrators saw them whole. Phone numbers stay with administrators, and the lists that can be read without a sign-in still carry shortened addresses only.
+
+**The word LOADING.** Every dot of the page now goes into the word, so nothing is left behind it. The word is as large as before, with its dots 1.6 to 2.4 px apart (they were 3.4 to 4.4), just touching. On a screen with fewer dots than that takes (a phone, a laptop), a dot parts into two or more on its way to the word and they become one again on the way back.
+
+**The chosen DEO on the sign-in map** keeps the colour it has when it is pointed at. It stands 6 px above the map on an edge of its own darker colour and casts a soft shadow; the names of its cities and municipalities stand on it. A Regional Office is shown the same way: its whole region in its DEO colours, lifted as one piece. A central office still colours the whole country in the portal's orange.
+
+---
+
 ## What is new on 25 December 2026 (afternoon): the top is filled and nothing is stretched on an unfolded iPhone Duo
 
 Only `index.html` changed. The server is not changed.
@@ -37,8 +55,6 @@ Asked for on 25 Dec, with a picture of the sign-in page on an unfolded iPhone Du
 - Signed in on a wide screen, the side menu and the page are as high as what shows (`100dvh`), not as high as the screen with the strip.
 
 **Checked** on a practice copy given the phone's numbers, in Chrome's engine and in Safari's (WebKitGTK): the squeeze seen before and gone after; the size changing during loading with no message; the strip's colours through the whole opening, with Skip, in the Simple view, on an iPad; the phone unfolded with the page open. The settled sign-in page is the same picture point for point on computers, ordinary phones and the closed Duo, and so is the opening on computers. **Not checked on a real iPhone Duo.** How iOS colours the strip is taken from the source of WebKit and from tests others made on iPhones.
-
----
 
 ## What is new on 25 December 2026 (noon): every DEO a waterway touches, and other regions are refused
 
@@ -106,11 +122,11 @@ Asked for on 25 Dec:
 
 **The word LOADING after a sign-in**
 
-- After a sign-in the dots gather and burst as before. If the portal's first page is not there 0.85 beat (about 1.6 s) after the sign-in was answered, half of the dots come back and form the word **LOADING** in the middle of the page, in the titles' lettering and navy, with three orange dots after it that come one after another and leave together, round after round. Before, the pulse was played again and again.
+- After a sign-in the dots gather and burst as before. If the portal's first page is not there 0.85 beat (about 1.6 s) after the sign-in was answered, the dots come back and form the word **LOADING** in the middle of the page, in the titles' lettering and navy, with three orange dots after it that come one after another and leave together, round after round. Before, the pulse was played again and again.
 - When the first page is there, the word lets go: its dots burst outward to their own places all over the page and the portal comes in, about 0.9 s after the page arrived (it was up to a whole pulse, 2.7 s).
 - A first page that is there in time shows no word: one pulse and the portal, exactly as before.
 - Once started the word is always finished and stays a moment, so half a word is never flashed.
-- The dots of the word are every other dot of the page, so an even pattern stays behind it. Its size follows the number of dots at hand: about 500 px wide on a computer, about 290 px on a phone.
+- The word's size follows the size of the window: up to about 620 px wide on a computer, about 290 px on a phone. (Since the afternoon of 25 Dec every dot of the page is in it: see the section above.)
 - The longest wait is still 20 seconds, and the safety net for a tab that was put away is unchanged. The Simple view and "reduce motion" show no dots, as before.
 
 **Checked on the practice copy:** Let the System Identify 65 checks in Chrome and 6 in WebKit (the engine of Safari); the word 66 checks, 6 more in WebKit, and a frame-by-frame measurement that no dot jumps or jolts (60 steps a second, at 1440 x 900 and 390 x 844); the older checks all pass.
@@ -164,7 +180,7 @@ Asked for on 24 Dec:
 
 - A region pointed at (its button, the map itself, or its Regional Office in the list) lights up with **each of its DEOs in its own bright colour**. The colours are the six of the "DPWH DEO jurisdiction map" (its Shaded Relief design): `#2f9bff`, `#ff7a2a`, `#ffd21f`, `#19c79a`, `#ff5a9e`, `#9d6bff`. Each DEO has the colour it has on that map, so two DEOs that touch never share one (360 pairs of neighbours, none alike).
 - A DEO pointed at in an open region shows in its own colour, with its cities and municipalities in white on it.
-- Everything else stays grey. With nothing pointed at, the map is drawn exactly as before (compared pixel for pixel). The chosen office keeps the portal's orange.
+- Everything else stays grey. With nothing pointed at, the map is drawn exactly as before (compared pixel for pixel). (The chosen office kept the portal's orange until the afternoon of 25 Dec: see the section above.)
 - The number of each DEO's colour is in `ph-deo-map.json` (property `c`, 0 to 5), taken from the artifact's own data. Nothing else in the file changed. It is asked for as `ph-deo-map.json?v=20261225`.
 
 **The icon of an office is the shape of its area**
@@ -351,7 +367,7 @@ Asked for an iPhone: "when typing pin. don't zoom (safari issue). fix in screen"
 - **Where it comes from.** (1) The Registration Portal's own sheet, "Waterway Registration" ▸ `RegisteredWaterways`: one row per request, and the note on its Approval cell, which says how and when it was decided. (2) This portal's "Waterway Requests" tab, for requests sent from Register Waterway. (3) This portal's "Activity" tab, which names the account behind a decision made here. (4) "First Registered", "Last Extended" and "Extensions" of the SSOT's `SitevsWaterway` tab. `History.gs` only reads them; it writes to no sheet.
 - **As of 23 December 2026** the Registration Portal's sheet holds 275 requests: 256 approved, 14 rejected, 5 approved but not added because the name was already registered. 270 of them carry the date of the decision. The first three requests (August 6 and 7) have no note at all, and two of August 24 have a note without the approval, so for those five the window says the date and the way are not on record.
 - **How many waterways have a history.** Of the 518 waterways in the SSOT list on 23 December 2026 (read at 7:00 AM), 206 have at least one request on record (202 of them the registration itself, 4 only extensions). 13 more have no request but a "First Registered" date in the SSOT list, which is then shown. The other 299 have nothing on record (the three possible reasons are in the table above; the record does not say which one applies). 44 requests on record (33 approved, 11 rejected) carry a name that is not in the SSOT list now, so they show under no waterway.
-- **Who sees what.** Administrators see the applicant's e-mail and phone and the approving account. Offices (their own region only) and view-only accounts see the e-mail masked (`na•••@dpwh.gov.ph`), no phone, and the approving office without its account.
+- **Who sees what.** Administrators see the applicant's e-mail and phone and the approving account. Offices (their own region only) and view-only accounts see the whole e-mail too (since 25 Dec 2026), no phone, and the approving office without its account.
 - **Matching.** A request belongs to a waterway when the name and the site are the same. A waterway of the same name at another site is another waterway. When the record has the name under one other site only and the SSOT has the name once, the site was renamed since, and the record is taken as this waterway's.
 - **How fresh.** The record is read at most once every 10 minutes, and again right after a decision or a new request made in this portal. So a decision made on the approval page itself, or by e-mail link, shows here within 10 minutes.
 - **No loading.** The history comes inside the waterway's own reply, so it is read ahead with everything else. The reply has no clock in it: a waterway asked for again is still answered "same" while its history has not changed.
@@ -380,7 +396,7 @@ Unchanged: `Auth.gs`, `Manage.gs`, `Users.gs`, `OfficePw.gs`, `Passwords.gs`. De
 |---|---|
 | **A map beside the card** | On a computer the sign-in card sits on the left and a greyscale map of the Philippines on its right. The two are centred together under the header. |
 | **A region is picked** | The other regions fade to a fifth of their strength, the map glides to the picked region, and its name shows at the top left of the map. |
-| **An office is chosen** | Its own area takes the portal's orange and the map glides in until that area is large. The other DEOs of its region step back a little. A Regional Office colours its whole region; a central office colours the whole country and marks the Central Office in Manila. |
+| **An office is chosen** | Its own area takes its own bright colour, lifts off the map with a shadow, and the map glides in until that area is large. The other DEOs of its region step back a little. A Regional Office lifts its whole region, each DEO in its own colour; a central office colours the whole country and marks the Central Office in Manila. |
 | **Pointing** | Pointing at a region button or at an office in the card shows it on the map before it is picked. |
 | **Picking on the map** | A click on a region of the map opens that region in the card; a click on a DEO of the open region chooses that office. The name of what is pointed at shows beside the pointer. |
 | **A chosen office is carried, not swapped** | Choosing an office: the list fades away where it stood while the chosen row glides up and becomes the chosen-office card; the PIN boxes and the Sign in button come in softly. **Change** glides that card back down into its row while the list comes back in piece by piece. A long list stays where it was scrolled to. |

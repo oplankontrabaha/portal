@@ -519,7 +519,7 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .tl.entry .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .entries{max-height:440px;overflow:auto;margin:0 -6px;padding:0 6px}
 .tl b{font-size:14px}
-.tl .d{font-size:12.5px;color:var(--muted)}
+.tl .d{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
 .table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 .table th{text-align:left;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
 .table td{padding:10px;border-bottom:1px solid var(--line-2);vertical-align:middle}
@@ -6469,7 +6469,7 @@ function leaveGate() {
   const from = ROUTE_SEQ, t0 = Date.now(), there = () => firstPageIn(from);
   enterApp(true, true);
   /* The dots gather and burst (the pulse) and the portal comes in when they have spread. While the portal's first
-     page is still loading, half of the dots form the word LOADING in the middle of the page, so the portal does
+     page is still loading, the dots form the word LOADING in the middle of the page, so the portal does
      not come in showing grey placeholders: it comes in when the word lets go, as soon as its first page is there,
      FIRST_PAGE_WAIT seconds after the sign-in at the latest (25 Dec 2026; before that the pulse was played again
      and again). */
@@ -7756,15 +7756,16 @@ async function submitRegistration() {
      ph-deo-map.json beside this page. BARMM and Sulu, which have no office
      in the portal's list, are the lightest grey.
    · A region is picked: the other regions fade and the map glides to it.
-   · An office is chosen: its own area takes colour and the map glides in
-     until that area is large. A Regional Office colours its whole region,
-     a central office the whole country.
+   · An office is chosen: its own area takes colour, lifts off the map a
+     little and the map glides in until that area is large. A Regional
+     Office lifts its whole region; a central office colours the whole
+     country in the portal's orange.
    · Pointing at a region button or at an office in the card shows it on the
      map, and a region or a DEO can be picked on the map itself.
    · What is pointed at shows in colour (25 Dec 2026): a region with each of
      its DEOs in the bright colour it has on the "DPWH DEO jurisdiction map"
-     (two DEOs that touch never share one), a DEO in its own colour. All the
-     rest stays grey; the chosen office keeps the portal's orange.
+     (two DEOs that touch never share one), a DEO in its own colour. What is
+     chosen keeps that same colour. All the rest stays grey.
    · The cities and municipalities (24 Dec 2026): the lines between them are
      drawn inside every DEO, the finest lines on the map, in the same white
      on grey. With the whole country showing they are only a hint; in the
@@ -7786,7 +7787,9 @@ const GateMap = (() => {
      Each DEO has the number of its colour in the file (c), as on that map: neighbours always differ. */
   const VIVID = ['#2f9bff', '#ff7a2a', '#ffd21f', '#19c79a', '#ff5a9e', '#9d6bff'];
   const OTHER = '#d5d9df';                             // BARMM and Sulu
-  const HOT = ['#fb8d4f', '#f26522', '#e2571a'];       // the chosen office: the portal's orange, lit from the top left
+  const HOT = ['#fb8d4f', '#f26522', '#e2571a'];       // a central office (the whole country): the portal's orange, lit from the top left
+  const RISE = 6;                                      // how far the chosen area stands above the map, in screen px
+  const DEEP = [8, 24, 60];                            // its edge is its own colour turned towards this; its shadow falls in it
   const WHITE = [255, 255, 255];
   const FADE = 0.2;                                    // what is left of a region that is not the picked one
   const SIBS = 0.58;                                   // what is left of the other DEOs of a region once one of its offices is chosen
@@ -7990,7 +7993,7 @@ const GateMap = (() => {
       /* pointed at (its button, the map, or its Regional Office in the list): every DEO of the region in its own bright colour */
       const lit = (pointed || hv.ro === r.abbr) && sel.mode !== 'central' && !(sel.mode === 'ro' && mine);
       x.a.to = lit ? 1 : wide ? (hv.abbr && sel.mode !== 'central' ? 0.5 : 1) : mine ? (sel.mode === 'deo' ? SIBS : 1) : FADE;
-      x.col.to = lit ? 1 : 0;
+      x.col.to = lit || (sel.mode === 'ro' && mine) ? 1 : 0;
       x.inn.to = mine ? 1 : lit ? 0.95 : wide ? INNER : 0.3;
       /* the lines between cities and municipalities: a hint over the whole country, clear in the region that is
          picked (or pointed at); the regions that have stepped back show none */
@@ -8061,7 +8064,7 @@ const GateMap = (() => {
     if (flying && live.shOn) { live.sh.classList.remove('on'); live.shOn = false; }
     if (flying && live.nmOn) { live.nm.classList.remove('on'); live.nmOn = false; }          // the names too: they are written again where the map comes to rest
     live.lift.to = flying ? 0 : 1;
-    busy = glide(live.lift, flying ? 1 : k) || busy;
+    busy = glide(live.lift, flying && !jump ? 1 - Math.exp(-dt / 45) : k) || busy;
     if (live.warm > 0) busy = true;
     draw();
     if (busy) { live.raf = requestAnimationFrame(tick); return; }
@@ -8149,7 +8152,7 @@ const GateMap = (() => {
       const lh = size * 1.02, taken = fixed.slice(), out = [], leads = [], pts = [];
       let missed = 0;
       sorted.forEach(t => {
-        const sx = (t.x - c.cx) * z + w / 2, sy = (t.y - c.cy) * z + h / 2;
+        const sx = (t.x - c.cx) * z + w / 2, sy = (t.y - c.cy) * z + h / 2 - RISE;          // (the chosen area stands that much above the map)
         if (sx < mx || sx > w - mx || sy < mt || sy > h - mb) return;          // a place beyond the edge of the map (a far island): it has no name here
         const rows = split(townName(t).toUpperCase(), Math.max(58, t.room * z * 1.9));
         pts.push({ t: t, sx: sx, sy: sy, rows: rows, tw: Math.max.apply(null, rows.map(r => x.measureText(r).width)), th: rows.length * lh, done: false, far: false });
@@ -8253,16 +8256,16 @@ const GateMap = (() => {
       g.addColorStop(0, blend(base, WHITE, 0.24)); g.addColorStop(0.5, blend(base, WHITE, 0.07)); g.addColorStop(1, blend(base, WHITE, 0));
       ctx.globalAlpha = x.a.v; ctx.fillStyle = g; ctx.fill(r.path);
     });
-    /* a Regional Office (its whole region) or a central office (the whole country) in colour */
-    seen.forEach(r => {
+    /* a central office: the whole country in colour */
+    if (live.sel.mode === 'central') seen.forEach(r => {
       const x = live.R[r.abbr], m = x.hot.v;
       if (m < 0.01) return;
-      ctx.globalAlpha = m * x.a.v; ctx.fillStyle = live.sel.mode === 'central' ? live.gWorld : grad(r); ctx.fill(r.path);
+      ctx.globalAlpha = m * x.a.v; ctx.fillStyle = live.gWorld; ctx.fill(r.path);
     });
     /* a region that is pointed at (25 Dec 2026): each of its DEOs in its own bright colour, over the grey; the white
        lines between them are drawn next, so the colours meet on a line */
     seen.forEach(r => {
-      const x = live.R[r.abbr], m = x.col.v * (1 - x.hot.v);
+      const x = live.R[r.abbr], m = live.sel.mode === 'central' ? x.col.v * (1 - x.hot.v) : x.col.v;
       if (m < 0.01) return;
       ctx.globalAlpha = m * x.a.v;
       r.shapes.forEach(sh => { ctx.fillStyle = vgrad(sh); ctx.fill(sh.path); });
@@ -8278,8 +8281,7 @@ const GateMap = (() => {
     /* (where the municipal lines are clear, the DEO lines are a little wider, so the two are told apart) */
     seen.forEach(r => { const x = live.R[r.abbr], a = x.inn.v * (0.35 + 0.65 * x.a.v); if (a < 0.03) return; ctx.globalAlpha = a; ctx.lineWidth = (0.8 + (data.muni ? 0.45 * clamp((x.mun.v - MUN_FAR) / (MUN - MUN_FAR), 0, 1) : 0)) / z; ctx.stroke(r.inner); });
     ctx.globalAlpha = 1; ctx.lineWidth = 1.2 / z; ctx.stroke(data.between);
-    /* a DEO pointed at (its own bright colour, with its cities and municipalities in white on it), the chosen DEO
-       (the portal's orange, lifted off the map by its shadow) */
+    /* a DEO pointed at: its own bright colour, with its cities and municipalities in white on it (the chosen one is drawn after the melt, below) */
     live.S.forEach((x, s) => {
       const m = x.tint.v * (1 - x.hot.v);
       if (m < 0.01) return;
@@ -8290,16 +8292,8 @@ const GateMap = (() => {
     meltOval(ctx, d);
     ctx.setTransform(z * d, 0, 0, z * d, (w / 2 - c.cx * z) * d, (h / 2 - c.cy * z) * d);
     ctx.strokeStyle = '#fff';
-    live.S.forEach((x, s) => {
-      if (x.hot.v < 0.01) return;
-      ctx.globalAlpha = x.hot.v;
-      const lift = live.lift.v * x.hot.v;                  // at rest the chosen office lifts off the map: a warm shadow under it
-      if (lift > 0.02) { ctx.shadowColor = 'rgba(176,62,8,' + (0.5 * lift).toFixed(3) + ')'; ctx.shadowBlur = 22 * d * lift; ctx.shadowOffsetY = 8 * d * lift; }
-      ctx.fillStyle = grad(s); ctx.fill(s.path);
-      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-      ctx.lineWidth = 1.5 / z; ctx.stroke(s.path);
-      if (s.muni) { ctx.globalAlpha = x.hot.v * 0.86; ctx.lineWidth = 0.9 / z; ctx.stroke(s.muni); }       // its cities and municipalities, white on its colour
-    });
+    if (live.sel.mode !== 'central') seen.forEach(r => { const x = live.R[r.abbr]; if (x.hot.v > 0.01) raise(ctx, d, z, r.path, r.shapes, r, x.hot.v); });
+    live.S.forEach((x, s) => { if (x.hot.v > 0.01) raise(ctx, d, z, s.path, [s], null, x.hot.v); });
     meltEdges(ctx, d);
     /* The first frames after the map is put on the page: every kind of drawing it will need later (a coloured
        area with its warm shadow, the two melts) is used once here, too faintly to be seen, so the browser has
@@ -8308,8 +8302,8 @@ const GateMap = (() => {
       live.warm--;
       const s0 = data.list[0].shapes[0], v0 = live.vig.v, p0 = live.spot.v;
       ctx.setTransform(z * d, 0, 0, z * d, (w / 2 - c.cx * z) * d, (h / 2 - c.cy * z) * d);
-      ctx.globalAlpha = 0.004; ctx.shadowColor = 'rgba(176,62,8,.5)'; ctx.shadowBlur = 22 * d; ctx.shadowOffsetY = 8 * d;
-      ctx.fillStyle = grad(s0); ctx.fill(s0.path);
+      ctx.globalAlpha = 0.004; ctx.shadowColor = 'rgba(' + DEEP.join() + ',.42)'; ctx.shadowBlur = 30 * d; ctx.shadowOffsetY = 17 * d;
+      ctx.fillStyle = vgrad(s0); ctx.fill(s0.path);
       ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.globalAlpha = 1;
       live.vig.v = Math.max(v0, 0.025); live.spot.v = Math.max(p0, 0.025);
       meltOval(ctx, d); meltEdges(ctx, d);
@@ -8318,6 +8312,33 @@ const GateMap = (() => {
     /* the Central Office's mark follows the map */
     if (live.pin.classList.contains('on')) live.pin.style.transform = 'translate(' + ((HQ[0] - c.cx) * z + w / 2).toFixed(1) + 'px,' + ((HQ[1] - c.cy) * z + h / 2).toFixed(1) + 'px)';
     live.seen = true;
+  }
+  /* What is chosen, lifted off the map: one DEO, or a whole region (r) as one piece. m = how far it is chosen (0 to 1).
+     It rises RISE px on an edge of its own colour made darker. Its two shadows (a close one, and a wide soft one farther
+     down) are drawn at rest only: blurs cost the most while the map moves (see frame). */
+  function raise(ctx, d, z, path, parts, r, m) {
+    const up = RISE * m / z, lift = live.lift.v * m;
+    ctx.save();
+    ctx.globalAlpha = m;
+    if (lift > 0.02) {
+      ctx.fillStyle = 'rgb(' + DEEP.join() + ')';
+      ctx.shadowColor = 'rgba(' + DEEP.join() + ',' + (0.42 * lift).toFixed(3) + ')'; ctx.shadowBlur = 30 * d * lift; ctx.shadowOffsetY = 17 * d * lift; ctx.fill(path);
+      ctx.shadowColor = 'rgba(' + DEEP.join() + ',' + (0.34 * lift).toFixed(3) + ')'; ctx.shadowBlur = 8 * d * lift; ctx.shadowOffsetY = 5 * d * lift; ctx.fill(path);
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    }
+    const steps = Math.max(1, Math.ceil(RISE * m / 1.5));
+    parts.forEach(sh => { sh.edge = sh.edge || blend(sh.rgb, DEEP, 0.46); });
+    for (let i = 0; i < steps; i++) {
+      parts.forEach(sh => { ctx.fillStyle = sh.edge; ctx.fill(sh.path); });
+      ctx.translate(0, -up / steps);
+    }
+    parts.forEach(sh => { ctx.fillStyle = vgrad(sh); ctx.fill(sh.path); });
+    ctx.strokeStyle = '#fff';
+    parts.forEach(sh => { if (sh.muni) { ctx.globalAlpha = m * (r ? 0.62 : 0.86); ctx.lineWidth = (r ? 0.7 : 0.9) / z; ctx.stroke(sh.muni); } });
+    ctx.globalAlpha = m;
+    if (r) { ctx.lineWidth = 1.25 / z; ctx.stroke(r.inner); }
+    ctx.lineWidth = 1.5 / z; ctx.stroke(path);
+    ctx.restore();
   }
   /* The map melts away toward the edges of its space, so a zoomed view never ends on a hard line; zoomed in,
      it melts sooner (and more at the top, where the words are). The melt is kept as a small picture and laid
@@ -8371,17 +8392,6 @@ const GateMap = (() => {
     }
     return g;
   }
-  function grad(o) {                                       // the orange of a shape, lit from its top left
-    let g = live.grads.get(o);
-    if (!g) {
-      const b = o.frame || o.box;
-      g = live.ctx.createLinearGradient(b[0], b[1], b[2], b[3]);
-      g.addColorStop(0, HOT[0]); g.addColorStop(0.55, HOT[1]); g.addColorStop(1, HOT[2]);
-      live.grads.set(o, g);
-    }
-    return g;
-  }
-
   /* ---------------- the pointer on the map ---------------- */
   function under(e) {
     const b = live.canvas.getBoundingClientRect(), c = live.cam;
@@ -8461,7 +8471,7 @@ const GateMap = (() => {
       live.shKey = '';
       live.gWorld = live.ctx.createLinearGradient(data.world[0], data.world[1], data.world[2], data.world[3]);
       live.gWorld.addColorStop(0, HOT[0]); live.gWorld.addColorStop(0.55, HOT[1]); live.gWorld.addColorStop(1, HOT[2]);
-      live.grads = new Map(); live.vgrads = new Map();
+      live.vgrads = new Map();
       live.key = '';
       show(held.st, true);                                // the same view, fitted to the new size
     }
@@ -8496,7 +8506,7 @@ const GateMap = (() => {
         warm: 3, melt: document.createElement('canvas'), meltV: -1, vig: val(0), oval: document.createElement('canvas'), ovalV: -1, spot: val(0), lift: val(0), q: 1, qFly: 1, px: 1, lag: 0,
         cap: el.querySelector('.gm-cap'), capK: el.querySelector('.gm-k'), capB: el.querySelector('.gm-t'), tip: el.querySelector('.gm-tip'), pin: el.querySelector('.gm-pin'),
         w: 0, h: 0, dpr: 0, cam: { cx: 0, cy: 0, z: 1 }, fly: null, raf: 0, last: 0, seen: false, key: '', capKey: '', sel: { mode: 'all', abbr: '', shape: null, office: null }, hov: null,
-        R: {}, S: new Map(), oth: val(1), grads: new Map(), vgrads: new Map(), greyCss: {}, pick: held.pick };
+        R: {}, S: new Map(), oth: val(1), vgrads: new Map(), greyCss: {}, pick: held.pick };
       data.list.forEach(r => { live.R[r.abbr] = { a: val(1), col: val(0), inn: val(INNER), mun: val(MUN_FAR), hot: val(0) }; live.greyCss[r.abbr] = blend(r.grey, r.grey, 0); });
       /* the names are written with the page's own lettering: if it arrives after they were written, they are written again */
       try { const me = live, again = () => { if (live === me) { live.shKey = ''; kick(); } }; document.fonts.load('600 12px ' + live.font.split(',')[0]).then(again, () => {}); document.fonts.ready.then(again); } catch (e) { /* written with the lettering at hand */ }
@@ -8770,7 +8780,7 @@ void main(){
      they are spread (right away when nothing is running).
      ok (signed in): they spread as the opening animation ends; otherwise they fly straight back.
      ready (signed in only): asked whether the portal's first page is there. While it says no, the dots do not
-     end: half of them form the word LOADING (see planWord), for most seconds at the longest. */
+     end: they form the word LOADING (see planWord), for most seconds at the longest. */
   function end(ok, landed, ready, most) {
     if (!st) { if (landed) landed(); return; }
     if (landed) st.landed = landed;
@@ -8811,12 +8821,13 @@ void main(){
     document.body.classList.add('sfx', 'sfx-opening');
   }
 
-  /* The portal's first page is still loading when the dots have burst outward: half of them come back and form
-     the word LOADING in the middle of the page, with three dots after it that come and go one after another,
-     until the page is there (25 Dec 2026; before that the pulse was played again and again).
-     The dots of the word are every other dot of the page (a chessboard), so the page keeps an even pattern
-     behind it, and when the word lets go they burst outward to their own places all over the page, the nearest
-     places first, as in the pulse.
+  /* The portal's first page is still loading when the dots have burst outward: they come back and form the word
+     LOADING in the middle of the page, with three dots after it that come and go one after another, until the
+     page is there (25 Dec 2026; before that the pulse was played again and again).
+     Every dot of the page goes into the word: none stays behind it. The word is set close, its dots
+     just touching. Where the page has fewer dots than that takes, a dot parts into two or more on its way there, and they
+     are one again on the way back; where it has more, two of them share a place. When the word lets go they burst
+     outward to their own places all over the page, the nearest places first, as in the pulse.
      It is decided WORD_AT beats after the sign-in was answered, the moment the pulse used to be played again: a
      first page that is there by then never shows the word. Once started the word is always finished and stays a
      moment (WORD_HOLD), so half a word is never flashed. All times are in beats of the opening's last part. */
@@ -8830,12 +8841,14 @@ void main(){
   const WORD_GO = 0.35;              // the page's own dots return this long after the word lets go
   const WORD_IN = 0.15;              // … and the portal comes in this long after that
   const WORD_DOTS = 1.1;             // one round of the three dots: one, two, three, none
-  const WORD_GRID = 4.4;             // px between the dots of the word, when there are dots enough for its size
-  const INK = [10 / 255, 42 / 255, 102 / 255, 0.94], INK_S = 3.1;     // the word: the navy of the titles
+  const WORD_GRID = 4.4;             // sets the word's size: as large as half of the page's dots would draw it this many px apart
+  const WORD_FINE = px => clamp(1.8 + (px - 60) * 0.0066, 1.8, 2.4);      // px between the dots of the word, by the size of its letters (a phone's are smaller, and finer)
+  const WORD_BOLD = 1.36;            // how large a dot of the word is, in those distances: they just touch
+  const INK = [10 / 255, 42 / 255, 102 / 255, 0.94];                  // the word: the navy of the titles
   const DOTS = [242 / 255, 101 / 255, 34 / 255, 0.96];                  // its three dots: their orange
 
   /* The word as places for dots: its letters in the titles' lettering, sampled on a fine honeycomb grid, and three
-     round dots after it. count = how many dots there are for it; (cx, cy) = where its middle goes.
+     round dots after it. count = half of the page's dots (its size goes by that); (cx, cy) = where its middle goes.
      → { n, x, y (Float32Array), g (Uint8Array: 0 = a letter, 1…3 = which of the three dots), dx, dy (the middles
          of the three dots), left, total } or null when it cannot be drawn */
   function wordShape(count, cx, cy, W, H) {
@@ -8855,7 +8868,7 @@ void main(){
       const r = Math.max(4.2, px * 0.082);
       return { px, w, cap, d, cw: cv.width, ch: cv.height, area, r, gap: px * 0.26, pitch: px * 0.3 };
     };
-    /* its size: as large as the dots at hand can draw WORD_GRID apart, within the window */
+    /* its size: see WORD_GRID, and within the window */
     let L = draw(100);
     if (!L.area) return null;
     const inkAt = px => (L.area + 3 * Math.PI * L.r * L.r) * (px / L.px) * (px / L.px);
@@ -8864,33 +8877,32 @@ void main(){
     px = Math.max(34, Math.min(px, Math.min(W * 0.86, 620) / span, H * 0.2));
     L = draw(Math.round(px));
     const total = L.w + L.gap + 2 * L.pitch + 2 * L.r, left = cx - total / 2, top = cy - L.cap / 2;
-    /* the letters: a honeycomb of places, as fine as the dots allow (never finer than 3.4 px) */
-    const each = Math.max(7, Math.min(37, Math.round(Math.PI * L.r * L.r / (0.866 * WORD_GRID * WORD_GRID))));      // dots in each of the three
-    const forLetters = Math.max(20, Math.floor(count * 0.97) - 3 * each);
-    let g = Math.max(3.4, Math.sqrt(L.area / (forLetters * 0.866)) * 1.015), pts = [];
-    for (let tries = 0; tries < 6; tries++) {
-      pts = [];
+    /* the letters: a honeycomb of places (WORD_FINE); when the page has more dots than that takes, a little closer,
+       until each of them has a place of its own (so the word is evenly filled) */
+    let g = WORD_FINE(L.px), pts = [], each = 0;                                 // each: dots in each of the three
+    for (let tries = 0; tries < 8; tries++) {
+      pts = []; each = Math.max(12, Math.round(Math.PI * L.r * L.r / (0.866 * g * g)));
       for (let j = 0, y = 2 + g * 0.3; y < L.ch - 1; j++, y += g * 0.866) {
         for (let x = 2 + g * 0.3 + (j & 1 ? g / 2 : 0); x < L.cw - 1; x += g) {
           if (L.d[4 * (Math.round(y) * L.cw + Math.round(x)) + 3] >= 120) pts.push(left + x - 2, top + y - 2, 0);
         }
       }
-      if (pts.length / 3 <= forLetters) break;
-      g *= Math.sqrt(pts.length / 3 / forLetters) * 1.01;                       // a few too many: a little coarser
+      const have = pts.length / 3 + 3 * each;
+      if (have >= 2 * count || g <= 1.6) break;
+      g = Math.max(1.6, g * Math.min(0.995, Math.sqrt(have / (2 * count)) * 0.998));
     }
-    /* the three dots: each a small round cluster: one dot with six around it when they are few, otherwise a
-       sunflower's pattern (it fills a disc evenly with any number) */
+    /* the three dots: each a small round cluster, laid out as a sunflower's pattern (it fills a disc evenly with any number) */
     const dx = [], dy = [];
     for (let k = 0; k < 3; k++) {
       const mx = left + L.w + L.gap + L.r + k * L.pitch, my = top + L.cap - L.r;
       dx.push(mx); dy.push(my);
       for (let j = 0; j < each; j++) {
-        const few = each <= 7, rr = few ? (j ? L.r * 0.66 : 0) : L.r * 0.93 * Math.sqrt((j + 0.5) / each), a = few ? (j - 1) * Math.PI / 3 + Math.PI / 6 : j * 2.39996323 + k;
+        const rr = L.r * 0.93 * Math.sqrt((j + 0.5) / each), a = j * 2.39996323 + k;
         pts.push(mx + Math.cos(a) * rr, my + Math.sin(a) * rr, k + 1);
       }
     }
     const n = pts.length / 3;
-    if (n < 40 || n > count) return null;
+    if (n < 40) return null;
     const x = new Float32Array(n), y = new Float32Array(n), grp = new Uint8Array(n);
     for (let i = 0; i < n; i++) { x[i] = pts[3 * i]; y[i] = pts[3 * i + 1]; grp[i] = pts[3 * i + 2]; }
     return { n, x, y, g: grp, dx, dy, left, total, px: L.px, grid: g };
@@ -8899,34 +8911,37 @@ void main(){
   function planWord() {
     const s = st, A = s.like, U = A.unit, n = s.n, tb = now() - s.tb;
     s.word = false;                                 // (stays so if the word cannot be drawn: the dots then simply rest on the page)
-    /* every other dot of the page */
-    let ids = [];
-    for (let i = 0; i < n; i++) {
-      const a = Math.round((s.home[2 * i] - GRID / 2) / GRID), b = Math.round((s.home[2 * i + 1] - GRID / 2) / GRID);
-      if (((a + b) & 1) === 0) ids.push(i);
-    }
-    const sh = wordShape(ids.length, s.mid[0], s.mid[1], s.W, s.H);
+    const sh = wordShape(n / 2, s.mid[0], s.mid[1], s.W, s.H);
     if (!sh) return;
-    /* when there are more of them than the word needs, an even share of them goes (by each dot's own chance) */
-    if (ids.length > sh.n) { ids.sort((p, q) => s.rnd[4 * p + 1] - s.rnd[4 * q + 1]); ids = ids.slice(0, sh.n); }
     /* the dots from the left of the page take the left of the word, and so on across: on the way back the word
-       opens outward, each part towards its own side */
+       opens outward, each part towards its own side. M = how many are drawn: dot number j of that line takes the
+       items from j·M/n on, one at least */
+    const M = Math.max(n, sh.n), ids = [], order = [];
+    for (let i = 0; i < n; i++) ids.push(i);
+    for (let k = 0; k < sh.n; k++) order.push(k);
     ids.sort((p, q) => s.home[2 * p] - s.home[2 * q] || s.home[2 * p + 1] - s.home[2 * q + 1]);
-    const order = []; for (let k = 0; k < sh.n; k++) order.push(k);
     order.sort((p, q) => sh.x[p] - sh.x[q] || sh.y[p] - sh.y[q]);
-    const of = new Int32Array(n).fill(-1), x = new Float32Array(sh.n), y = new Float32Array(sh.n), g = new Uint8Array(sh.n),
-      tw = new Float32Array(sh.n), rw = new Float32Array(sh.n);
+    const first = new Int32Array(n), many = new Int32Array(n), slot = new Int32Array(M), x = new Float32Array(M), y = new Float32Array(M), g = new Uint8Array(M),
+      tw = new Float32Array(M), rw = new Float32Array(M), own = new Float32Array(3 * M).map(Math.random);
     const cx = s.mid[0], cy = s.mid[1], far = Math.hypot(Math.max(cx, s.W - cx), Math.max(cy, s.H - cy)) || 1;
-    let lastW = 0;
-    for (let k = 0; k < sh.n; k++) {
-      const i = ids[k], t = order[k], r = s.rnd[4 * i + 2];
-      of[i] = k; x[k] = sh.x[t]; y[k] = sh.y[t]; g[k] = sh.g[t];
-      tw[k] = WORD_SWEEP * U * (0.85 * clamp((sh.x[t] - sh.left) / sh.total) + 0.15 * r);
-      rw[k] = (0.02 + WORD_OUT_WAIT * Math.hypot(s.home[2 * i] - cx, s.home[2 * i + 1] - cy) / far + 0.03 * r) * U;
-      if (tw[k] > lastW) lastW = tw[k];
+    let lastW = 0, extra = n;
+    for (let j = 0; j < n; j++) {
+      const i = ids[j], k0 = Math.floor(j * M / n), k1 = Math.floor((j + 1) * M / n), d = Math.hypot(s.home[2 * i] - cx, s.home[2 * i + 1] - cy) / far;
+      first[i] = k0; many[i] = k1 - k0;
+      for (let k = k0; k < k1; k++) {
+        const t = order[Math.floor(k * sh.n / M)], r = own[3 * k];
+        slot[k] = k === k0 ? i : extra++;
+        x[k] = sh.x[t]; y[k] = sh.y[t]; g[k] = sh.g[t];
+        tw[k] = WORD_SWEEP * U * (0.85 * clamp((sh.x[t] - sh.left) / sh.total) + 0.15 * r);
+        rw[k] = (0.02 + WORD_OUT_WAIT * d + 0.03 * s.rnd[4 * i + 2]) * U;
+        if (tw[k] > lastW) lastW = tw[k];
+      }
     }
-    s.word = { n: sh.n, of, x, y, g, tw, rw, dx: sh.dx, dy: sh.dy, t0: tb, fly: WORD_FLY * U, formed: tb + lastW + WORD_FLY * U,
-      tR: 0, out: WORD_OUT * U, px: sh.px, grid: sh.grid };
+    /* room for the ones that part from a dot (clear until they do) */
+    const longer = (a, len) => { const b = new Float32Array(len); b.set(a.subarray(0, Math.min(a.length, len))); return b; };
+    s.pos = longer(s.pos, 3 * M); s.col = longer(s.col, 4 * M); s.size = longer(s.size, M); s._c = null; s.drawn = M;
+    s.word = { n: M, places: sh.n, first, many, slot, own, x, y, g, tw, rw, dx: sh.dx, dy: sh.dy, t0: tb, fly: WORD_FLY * U, formed: tb + lastW + WORD_FLY * U,
+      tR: 0, out: WORD_OUT * U, px: sh.px, grid: sh.grid, bold: WORD_BOLD * Math.max(sh.grid, 1.8) };
   }
   /* Is the portal's first page there? Asked a few times a second. It counts once it has been there twice running,
      so a page that is just handing over to another one (Registration with nothing waiting, on to Daily photos)
@@ -8943,8 +8958,8 @@ void main(){
 
   function toPhase(phase) {
     const s = st;
-    s.phase = phase; s.t0 = now(); s.like = null;
-    s.fromP.set(s.pos); s.fromC.set(s.col); s.fromS.set(s.size);
+    s.phase = phase; s.t0 = now(); s.like = null; s.word = null; s.drawn = 0;
+    s.fromP.set(s.pos.subarray(0, 3 * s.n)); s.fromC.set(s.col.subarray(0, 4 * s.n)); s.fromS.set(s.size.subarray(0, s.n));
     s.faded = false;
     document.body.classList.add('sfx');
     document.body.classList.remove('sfx-opening');
@@ -9025,26 +9040,33 @@ void main(){
         }
       } else if (s.phase === 'out') c3 += 0.14 * arc;                // a small glint in flight
       if (wd) {
-        const k = wd.of[i];
-        if (k >= 0) {
-          /* a dot of the word: from wherever the pulse has it, to its place in the word (f), and from there back to
-             its own place on the page (b) when the word lets go. Both are eased at both ends and it is their
-             product that moves the dot, so it never jumps or stops short, whenever the word is told to go. */
-          const f = inOut((tb - wd.t0 - wd.tw[k]) / wd.fly), b = wd.tR ? inOut((tb - wd.tR - wd.rw[k]) / wd.out) : 0, m = f * (1 - b);
+        /* a dot of the word: from wherever the pulse has it, to its place in the word (f), and from there back to its own
+           place on the page (b) when the word lets go. Both are eased at both ends and it is their product that moves the
+           dot, so it never jumps or stops short, whenever the word is told to go. The ones that part from it (the later
+           items) start and end on it, clear there; the first item is the dot itself, so it is worked out last. */
+        const k0 = wd.first[i], X = x, Y = y, Z = z, C0 = c0, C1 = c1, C2 = c2, C3 = c3, SZ = sz;
+        for (let k = k0 + wd.many[i] - 1; k >= k0; k--) {
+          const f = inOut((tb - wd.t0 - wd.tw[k]) / wd.fly), b = wd.tR ? inOut((tb - wd.tR - wd.rw[k]) / wd.out) : 0, m = f * (1 - b), child = k > k0;
+          x = X; y = Y; z = Z; c0 = C0; c1 = C1; c2 = C2; c3 = C3; sz = SZ;
           if (m > 0) {
-            const gk = wd.g[k];
-            let wx = wd.x[k], wy = wd.y[k], wa = 1, ws = INK_S;
+            const gk = wd.g[k], q0 = wd.own[3 * k], q1 = wd.own[3 * k + 1] * 2 - 1, q2 = wd.own[3 * k + 2] * 2 - 1;
+            let wx = wd.x[k], wy = wd.y[k], wa = 1, ws = wd.bold;
             if (gk) {
               /* one of the three dots: when it is "off" its cluster has drifted apart and is nearly clear */
               const on = on3[gk - 1], mx = wd.dx[gk - 1], my = wd.dy[gk - 1], open = 1 + 1.5 * (1 - on);
-              wx = mx + (wx - mx) * open; wy = my + (wy - my) * open - 5 * (1 - on); wa = 0.06 + 0.94 * on; ws = INK_S * (0.7 + 0.45 * on);
+              wx = mx + (wx - mx) * open; wy = my + (wy - my) * open - 5 * (1 - on); wa = 0.06 + 0.94 * on; ws = wd.bold * (0.75 + 0.3 * on);
             }
-            wx += Math.sin(clock * 1.3 + r0 * 40) * 0.45; wy += Math.cos(clock * 1.1 + r3 * 40) * 0.45;      // it hovers a little: never quite still
+            wx += Math.sin(clock * 1.3 + q0 * 40) * 0.35; wy += Math.cos(clock * 1.1 + q1 * 40) * 0.35;      // it hovers a little: never quite still
             const af = Math.sin(Math.PI * f) * (1 - b), ab = Math.sin(Math.PI * b) * f, wc = gk ? DOTS : INK;
-            x += (wx - x) * m + (af * 0.7 + ab) * s.sw[i2] * 26; y += (wy - y) * m + (af * 0.7 + ab) * s.sw[i2 + 1] * 26;
+            x += (wx - x) * m + (af * 0.7 + ab) * q1 * 26; y += (wy - y) * m + (af * 0.7 + ab) * q2 * 26;
             z += (0 - z) * m + (af * 0.5 + ab) * 80;
             c0 += (wc[0] - c0) * m; c1 += (wc[1] - c1) * m; c2 += (wc[2] - c2) * m; c3 += (wc[3] * wa - c3) * m;
             sz += (ws - sz) * m;
+          }
+          if (child) {
+            const j = wd.slot[k], seen = smooth(f / 0.3) * (1 - smooth(b / 0.85));
+            s.pos[3 * j] = x; s.pos[3 * j + 1] = y; s.pos[3 * j + 2] = z;
+            s.col[4 * j] = c0; s.col[4 * j + 1] = c1; s.col[4 * j + 2] = c2; s.col[4 * j + 3] = c3 * seen; s.size[j] = sz;
           }
         }
       }
@@ -9098,7 +9120,7 @@ void main(){
     gl.enableVertexAttribArray(loc.c); gl.vertexAttribPointer(loc.c, 4, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.bufferData(gl.ARRAY_BUFFER, s.size, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(loc.s); gl.vertexAttribPointer(loc.s, 1, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.POINTS, 0, s.n);
+    gl.drawArrays(gl.POINTS, 0, s.drawn || s.n);          // (with the word: also the ones that part from a dot)
   }
 
   function stop() {
