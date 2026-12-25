@@ -2770,21 +2770,19 @@ body:not(.classic) .gate,body.classic .gate{grid-template-rows:auto minmax(0,1fr
    registration form) it stands in the upper part of the screen, so the boxes are above the
    on-screen keyboard and the browser has nothing to push up when the keyboard opens: the screen
    stays as it is. With nothing to type (choosing the region and the office to sign in) the card
-   is in the middle, as before. The whole Register office tab counts as typing: it leads to a
+   is in the middle, as before. The whole Account verification form counts as typing: it leads to a
    form, and the card then moves one way only when the tab is opened. The free room above and below the card belongs to two spacers; equal shares
    put the card in the middle, and it glides up as the upper one shrinks. */
 @media (max-width:720px) and (pointer:coarse){
   #gate .gate-panel{flex-direction:column}
   #gate .gate-panel::before,#gate .gate-panel::after{content:'';flex:1 1 0;min-height:0}
   #gate .gate-panel::before{transition:flex-grow .55s cubic-bezier(.4,0,.2,1)}
-  /* (the search box of the sign-in list is not shown, so it does not count as a box to type in) */
-  #gate .gate-panel:has(.pin-box,.auth .input:not(#siPick .pk-find .input),.auth-tabs button[data-tab="register"].on)::before{flex-grow:.1}
+  /* (the search box counts once it is being typed in: .typing) */
+  #gate .gate-panel:has(.pin-box,.auth .input:not(.pk-q),.auth.verify,.auth.typing)::before{flex-grow:.1}
   #gate .auth{flex:0 1 auto;min-height:0}
 }
 @media (max-width:720px) and (pointer:coarse) and (prefers-reduced-motion:reduce){ #gate .gate-panel::before{transition:none} }
 #gate .gate-top{justify-content:flex-start}
-/* signing in is picking a region, then an office: no search box */
-#siPick .pk-find{display:none}
 /* the gear and its menu */
 .gate-set{position:relative;margin-left:auto;flex:0 0 auto;padding-left:12px}
 .gate-gear{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#4a4a4a;display:grid;place-items:center;cursor:pointer;
@@ -2834,9 +2832,107 @@ body.classic .gate-ver{font:11px Tahoma,Arial,sans-serif;color:#444}
 @media(max-width:480px){ .gate-ver{font-size:11px} }
 /* the version is shown at the top right of the header: the card has no footer */
 #gate .auth-foot{display:none}
-/* office sign-in: no title, no "Choose your region" — the regions are the first thing on the card */
+/* =====================================================================
+   SIGN-IN, third design (25 Dec 2026): one card for signing in. Its title,
+   the search box (the cursor is in it when the page opens), the region
+   buttons, and at the foot the "Account verification" notice, which took
+   the place of the Register office tab.
+   ===================================================================== */
 .si-head{display:none}
-#siPick .pk-label{display:none}
+.auth-bar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:18px 20px 0;min-height:40px}
+.auth-bar .tile{flex:0 0 auto}
+.auth-bar .h2{font-size:27px;line-height:1.05}
+.auth-bar .ab-back{flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy-900);display:grid;place-items:center;cursor:pointer;box-shadow:var(--sh-1);
+  transition:transform .3s var(--ease),border-color .3s var(--ease),box-shadow .3s var(--ease)}
+.auth-bar .ab-back:hover{transform:translateX(-2px);border-color:#C9D6EE;box-shadow:0 8px 18px rgba(10,42,102,.14)}
+.auth-bar .ab-back:focus-visible{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(13,71,161,.14)}
+.auth-bar .ab-back .ico{width:18px;height:18px}
+/* the search box */
+.pk-find{position:relative;z-index:6}
+.pk-fill .pk-find{margin-bottom:14px}
+.pk-fill .pk-find .pk-q{height:54px;border-radius:17px;padding-left:50px;padding-right:50px;font-size:17px;font-weight:600;color:var(--navy-900);border-color:#C9D6EE;box-shadow:0 8px 22px -10px rgba(10,42,102,.22);
+  transition:border-color .25s var(--ease),box-shadow .25s var(--ease)}
+.pk-fill .pk-find .pk-q::placeholder{color:#8593AC;font-weight:500}
+.pk-fill .pk-find .pk-q:focus{border-color:var(--navy);box-shadow:0 0 0 4px rgba(13,71,161,.13),0 10px 26px -10px rgba(10,42,102,.28)}
+.pk-find .input-wrap>.ico{left:18px;width:20px;height:20px;color:var(--navy)}
+.pk-x{position:absolute;right:9px;top:50%;width:36px;height:36px;margin-top:-18px;border:0;border-radius:11px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;
+  opacity:0;transform:scale(.7);pointer-events:none;transition:opacity .2s var(--ease),transform .3s var(--ease),background .2s}
+.pk-x.on{opacity:1;transform:none;pointer-events:auto}
+.pk-x:hover{background:#EEF3FB;color:var(--navy-900)}
+.pk-x .ico{position:static;transform:none;width:17px;height:17px;color:inherit}
+/* what matches, under the box */
+.sg{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:20;background:#fff;border:1px solid #D5DFF0;border-radius:18px;overflow:hidden;
+  box-shadow:0 30px 60px -18px rgba(7,27,69,.42),0 6px 18px rgba(7,27,69,.10);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px) scale(.985);transform-origin:50% 0;transition:opacity .22s var(--ease),transform .34s var(--ease),visibility 0s linear .24s}
+.sg.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .22s var(--ease),transform .34s var(--ease),visibility 0s}
+.sg-list{position:relative;max-height:var(--sg-max,420px);overflow-y:auto;overscroll-behavior:contain;padding:6px}
+.office.sg-row{border-color:transparent;box-shadow:none;background:#fff;transition:background .18s var(--ease),border-color .18s var(--ease)}
+.office.sg-row:hover{transform:none;border-color:transparent;box-shadow:none;background:#F3F7FE}
+.office.sg-row.act{background:#EAF1FE;border-color:#BFD2F5}
+.sg-row mark{background:none;color:#C2410C}
+.sg-row .tile{position:relative}
+.sg-dot{position:absolute;right:-5px;bottom:-5px;width:15px;height:15px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(7,27,69,.35)}
+.sg-key{flex:0 0 auto;display:inline-flex;align-items:center;height:24px;max-width:0;margin-left:-10px;padding:0;overflow:hidden;border-radius:8px;border:0 solid #C9D6EE;background:#fff;color:var(--navy);font:700 11.5px/1 var(--font);opacity:0;
+  transition:opacity .2s var(--ease),max-width .28s var(--ease),margin .28s var(--ease),padding .28s var(--ease)}
+.sg-row.go .sg-key{max-width:70px;margin-left:0;padding:0 9px;border-width:1px;opacity:1}
+@media(pointer:coarse){.sg-key{display:none}}
+.sg-none{padding:16px 16px 17px;font-size:14px;line-height:1.45;color:var(--muted)}
+.sg-none b{color:var(--navy-900)}
+.sg-more{padding:9px 12px 8px;font-size:12.5px;font-weight:600;color:var(--muted)}
+/* while the list is open it may reach past the foot of the card */
+.auth.sg-open,.auth.sg-open .auth-body{overflow:visible}
+.auth.sg-open #authBody.si-morph{overflow:visible}
+.auth.sg-open .auth-body{position:relative;z-index:2}
+/* his sentence over the region buttons; where there is no map beside the card it does not speak of one */
+.pk-label{font-size:14px}
+.pk-label .pl-map{display:none}
+.gate-panel.has-map .pk-label .pl-map{display:inline}
+.gate-panel.has-map .pk-label .pl-nomap{display:none}
+/* the notice at the foot of the card */
+.vf{flex:0 0 auto;display:flex;align-items:center;gap:13px;margin:0 14px 14px;padding:12px 13px;border-radius:17px;background:#FFF3EB;border:1px solid #FFD2B8;box-shadow:0 10px 24px -12px rgba(225,86,26,.45)}
+.vf[hidden]{display:none}
+.vf .tile{position:relative;flex:0 0 auto}
+.vf .grow{min-width:0}
+.vf b{display:block;font-size:14.5px;line-height:1.25;color:var(--navy-900)}
+.vf small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:#5A4336}
+.vf .btn{flex:0 0 auto}
+.vf-dot{position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:#E11D48;border:2px solid #fff}
+.vf-dot::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:2px solid #E11D48;opacity:0;animation:vfPing 2.6s cubic-bezier(.22,.8,.24,1) 1.2s 3}          /* three times, then it rests: nothing keeps moving on a page that waits */
+@keyframes vfPing{0%{opacity:.55;transform:scale(1)}45%,100%{opacity:0;transform:scale(2.3)}}
+.vf.sent{background:#EFF4FE;border-color:#CBDAF6;box-shadow:0 10px 24px -14px rgba(13,42,102,.4)}
+.vf.sent small{color:#475a7d}
+.vf.sent .vf-dot{display:none}
+.auth{position:relative}
+.vf{position:relative}
+.vf-in{display:flex;align-items:center;gap:13px;flex:1;min-width:0}
+.vf-old{position:absolute;left:13px;right:13px;top:12px;pointer-events:none}
+.vf{transition:opacity .22s var(--ease),transform .3s var(--ease),background .4s var(--ease),border-color .4s var(--ease)}
+.vf.off{opacity:0;transform:translateY(8px)}
+@media (prefers-reduced-motion:reduce){.vf-dot::after{animation:none}}
+@media(max-width:960px){ .auth-bar{padding:14px 14px 0} .auth-bar .h2{font-size:24px} .vf{margin:0 10px 10px;padding:11px 12px;gap:11px} }
+@media(max-width:480px){ .vf-more{display:none} .vf b{font-size:14px} .vf small{font-size:12px} .pk-label{font-size:13.5px} .pk-fill .pk-find .pk-q{font-size:16px} }
+@media(max-height:720px){ .auth-bar{padding-top:12px} .auth-bar .h2{font-size:23px} .auth-bar .tile.sm{width:30px;height:30px} .pk-fill .pk-find .pk-q{height:46px} .pk-fill .pk-find{margin-bottom:10px} .vf{margin-bottom:10px;padding:9px 12px} }
+/* the same in the Simple view */
+body.classic .auth-bar{padding:8px 12px 0;gap:8px;min-height:0}
+body.classic .auth-bar .tile{display:none}
+body.classic .auth-bar .h2{font:bold 15px Tahoma,Arial,sans-serif;text-transform:none;letter-spacing:0;color:#000}
+body.classic .auth-bar .h2 em{color:#000}
+body.classic .auth-bar .ab-back{width:26px;height:24px;border-radius:0;border-color:#A0A0A0;box-shadow:none;background:linear-gradient(#FDFDFD,#E3E3E3)}
+body.classic .pk-fill .pk-find .pk-q{height:28px;border-radius:0;border-color:#7A7A7A;box-shadow:none;font:13px Tahoma,Arial,sans-serif;padding-left:28px;padding-right:32px;color:#000}
+body.classic .pk-find .input-wrap>.ico{left:7px;width:14px;height:14px;color:#555}
+body.classic .pk-x{width:24px;height:24px;margin-top:-12px;right:3px;border-radius:0;transition:none}
+body.classic .sg{border-radius:0;border-color:#707070;box-shadow:3px 3px 8px rgba(0,0,0,.28);transition:none;transform:none;top:calc(100% + 2px)}
+body.classic .sg-list{padding:0}
+body.classic .office.sg-row{border:0;border-bottom:1px solid #E6E6E6}
+body.classic .office.sg-row.act{background:#CCE8FF}
+body.classic .sg-row mark{color:#000;text-decoration:underline}
+body.classic .sg-dot,body.classic .sg-key{display:none}
+body.classic .pk-label{font:bold 12px Tahoma,Arial,sans-serif;color:#000}
+body.classic .vf{border-radius:0;box-shadow:none;margin:0 12px 12px;padding:7px 9px;background:#FFFBE6;border-color:#E0C97A;transition:none}
+body.classic .vf .tile{display:none}
+body.classic .vf b{font:bold 12px Tahoma,Arial,sans-serif;color:#000}
+body.classic .vf small{font:11px Tahoma,Arial,sans-serif;color:#333}
+@media(pointer:coarse){ body.classic .pk-fill .pk-find .pk-q{height:38px;font-size:16px} }
 /* sign-in: the 17 regions and CO in 6 columns, 3 rows, on every screen */
 #siPick .rg-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 #siPick .rg-btn{min-width:0}
@@ -3180,7 +3276,7 @@ var m=document.querySelector('meta[name="viewport"]');if(m&&!/m(ax|in)imum-scale
   </div>
 </div>
 
-<!-- signed out: sign in or register an office -->
+<!-- signed out: sign in, or submit the account verification of an office -->
 <div id="gate" class="gate" hidden></div>
 
 <!-- signed in -->
@@ -4784,7 +4880,7 @@ const ViewFx = (() => {
       /* the sign-in page: the card, then the header, the tabs and the links, then the rows inside the card */
       const card = $('#gate .auth');
       tag(card, 'vt-card', 0.45, 1.0);
-      [$('#gate .gate-top'), $('#gate .hero-title'), $('#gate .auth-tabs'), $('#gate .auth-foot'), $('#gate .gate-foot')]
+      [$('#gate .gate-top'), $('#gate .hero-title'), $('#gate .auth-bar'), $('#gate .vf'), $('#gate .auth-foot'), $('#gate .gate-foot')]
         .filter(x => shown(x, 1.2)).forEach((el, i) => tag(el, 'vt-g' + i, 0.6 + i * 0.07));
       $$('#gate .feat').filter(x => shown(x, 1.2)).forEach((el, i) => tag(el, 'vt-f' + i, 0.8 + i * 0.06));
       if (card) {
@@ -6334,8 +6430,6 @@ function refreshBoot(force) {
     if (ver) ver.textContent = gateVersion(b);
     const verTop = document.getElementById('gateVerTop');
     if (verTop) verTop.textContent = gateVersion(b);
-    /* the office lists on the sign-in page draw themselves again */
-    ['siSearch', 'rgSearch'].forEach(id => { const x = document.getElementById(id); if (x && typeof x.oninput === 'function') x.oninput(); });
     /* the way of signing in changed (e-mailed codes turned off or on): the card is drawn again */
     if (codesOff() !== was && !S.token && !$('#gate').hidden && $('#authBody')) {
       SI.step = 'pick';
@@ -6344,6 +6438,7 @@ function refreshBoot(force) {
     } else if (codesOff() && !S.token && typeof SI.redraw === 'function') {
       try { SI.redraw(); } catch (e) { /* the card is not on the page */ }
     }
+    if (!S.token) { try { paintVerify(); } catch (e) { /* the card is not on the page */ } }
   }).catch(() => {}).then(() => { S.bootBusy = false; });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.token && !$('#gate').hidden) refreshBoot(); });
@@ -6395,8 +6490,9 @@ function showGate(tab, preset) {
       '</div>' +
     '</section>' +
     '<section class="gate-panel"><div class="auth">' +
-      '<div class="auth-tabs"><button data-tab="signin">' + ic('key') + 'Sign in</button><button data-tab="register">' + ic('building') + 'Register office</button></div>' +
+      '<div class="auth-bar" id="authBar"></div>' +
       '<div class="auth-body" id="authBody"></div>' +
+      '<div class="vf" id="gateVerify" role="status" hidden></div>' +
       '<div class="auth-foot"><span></span>' +
       '<span id="gateVer">' + esc(gateVersion(b)) + '</span></div></div></section>' +
     /* a few links under the card */
@@ -6406,7 +6502,6 @@ function showGate(tab, preset) {
     '</div>';
   glideAuth($('.auth', g));
   GateMap.mount(g);                      // the map on the right (wide screens; see GateMap)
-  $$('.auth-tabs button', g).forEach(btn => { btn.onclick = () => setGateTab(btn.dataset.tab); });
   bindGateMenu(g);
   paintViewLabels();
   setGateTab(tab || 'signin', preset);
@@ -6601,12 +6696,100 @@ function flowSvg() {
     '<path class="f2" d="M-40 820 C 200 760, 380 900, 620 820 S 820 790, 900 860"/></svg>';
 }
 
+/* The card shows one thing: signing in, or (from the notice at its foot) the Account verification form, which has a
+   way back beside its title. ('register' is the form's name in the code: it was the Register office tab.) */
 function setGateTab(tab, preset) {
+  const card = $('#gate .auth'), body = $('#authBody'), was = card ? card.dataset.tab : '';
   SI.tab = tab;
-  $$('.auth-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   clearInterval(SI.timer);
+  if (card) {
+    card.dataset.tab = tab;
+    card.classList.toggle('verify', tab === 'register');
+    card.classList.remove('sg-open', 'typing');
+    const bar = $('#authBar');
+    if (bar && was !== tab) {
+      bar.innerHTML = tab === 'register'
+        ? '<button type="button" class="ab-back" id="vfBack" aria-label="Back to sign in" title="Back to sign in">' + ic('back') + '</button><div class="h2">Account <em>verification</em></div>'
+        : tile('key', '', 'sm') + '<div class="h2">Sign <em>in</em></div>';
+      if ($('#vfBack')) $('#vfBack').onclick = () => setGateTab('signin');
+    }
+    if (body && was && was !== tab) { body.scrollTop = 0; gateSwap([bar, body]); }
+  }
   if (tab === 'register') renderRegister(preset);
   else renderSignIn();
+  paintVerify();
+}
+/* what is in the card changes: the new comes in with a short fade (the card's height glides by itself, see glideAuth) */
+function gateSwap(els) {
+  if (REDUCED || isSimple()) return;
+  els.forEach((el, i) => {
+    if (!el || !el.animate) return;
+    try { el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 60, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' }); } catch (e) { /* it simply shows */ }
+  });
+}
+
+/* ---------------- the "Account verification" notice (25 Dec 2026) ----------------
+   Every office sends its signed letter once: who may use the portal for it, with which official e-mail. That is not
+   part of signing in (an office signs in with its PIN either way), so it is a notice at the foot of the card.
+   No office chosen: what it is, for anyone. An office chosen: about that office, and only while something is still to
+   be sent (Submit) or being checked. A verified office sees no notice. */
+function verifyState() {
+  if (SI.tab === 'register' || SI.mode === 'secretariat' || SI.step === 'code') return null;
+  const o = officeById(SI.officeId);
+  if (!o) return { key: 'any', title: 'Account verification', text: 'Every office submits its signed letter once.', go: true };
+  if (o.status === 'ACTIVE') return null;
+  const name = o.type === 'RO' ? 'Regional Office ' + o.abbr : o.short;
+  if (o.status === 'PENDING') return { key: 'sent:' + o.id, sent: true, title: 'Account verification submitted', text: 'The Secretariat is checking the letter of ' + name + '.' };
+  return { key: 'need:' + o.id, title: 'Account verification needed', text: name + ' has not submitted its signed letter yet.', more: pinsOn() ? ' You can still sign in.' : '', go: true, office: o.id };
+}
+function paintVerify() {
+  const el = $('#gateVerify');
+  if (!el) return;
+  const v = verifyState(), key = v ? v.key : '', plain = REDUCED || isSimple();
+  if (el.dataset.key === key && !(v && el.hidden)) return;
+  const first = el.dataset.key === undefined;
+  el.dataset.key = key;
+  clearTimeout(el._t);
+  const put = () => {
+    el.classList.toggle('sent', !!v.sent);
+    el.innerHTML = '<div class="vf-in"><span class="tile sm' + (v.sent ? '' : ' orange') + '">' + ic(v.sent ? 'clock' : 'shield') + (v.sent ? '' : '<i class="vf-dot"></i>') + '</span>' +
+      '<div class="grow"><b>' + esc(v.title) + '</b><small>' + esc(v.text) + (v.more ? '<span class="vf-more">' + esc(v.more) + '</span>' : '') + '</small></div>' +
+      (v.go ? '<button type="button" class="btn accent sm" id="vfGo">' + ic('send') + '<span>Submit</span></button>' : '') + '</div>';
+    /* (what was already filled in for the same office, or for one not chosen yet, is still there) */
+    if ($('#vfGo')) $('#vfGo').onclick = () => setGateTab('register', v.office && v.office !== RG.officeId ? { officeId: v.office } : undefined);
+  };
+  /* Whatever happens here happens in the same moment as the rest of the card (an office chosen, or Change), so the card's
+     height glides once, to where it ends. What goes away is taken out of the card's flow and fades where it stood. */
+  const back = () => { el.classList.remove('off'); el.style.cssText = ''; };
+  if (!v) {
+    if (plain || el.hidden || SI.tab === 'register') { back(); el.hidden = true; return; }
+    const card = el.parentNode;
+    el.style.cssText = 'position:absolute;margin:0;left:' + el.offsetLeft + 'px;width:' + el.offsetWidth + 'px;bottom:' + (card.clientHeight - el.offsetTop - el.offsetHeight) + 'px;pointer-events:none';
+    void el.offsetWidth;
+    el.classList.add('off');
+    el._t = setTimeout(() => { el.hidden = true; back(); }, 230);
+    return;
+  }
+  const was = el.hidden || el.style.position === 'absolute' ? null : el.querySelector('.vf-in');
+  if (!was) {
+    back(); put();
+    if (plain || first) { el.hidden = false; return; }
+    el.classList.add('off'); el.hidden = false;
+    void el.offsetWidth;
+    el._t = setTimeout(() => el.classList.remove('off'), 120);
+    return;
+  }
+  $$('.vf-old', el).forEach(x => x.remove());
+  const old = was.cloneNode(true);
+  put();
+  if (plain || !el.animate) return;                       // about another office: the old words fade out, the new ones in
+  old.classList.add('vf-old'); old.setAttribute('aria-hidden', 'true'); $$('[id]', old).forEach(x => x.removeAttribute('id'));
+  el.appendChild(old);
+  try {
+    old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, fill: 'both' }).onfinish = () => old.remove();
+    el.firstChild.animate([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 110, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' });
+  } catch (e) { /* the new words simply show */ }
+  setTimeout(() => old.remove(), 300);
 }
 
 /* ---------------- shared bits ---------------- */
@@ -6713,9 +6896,9 @@ function regionOptions(selected, withAll, withCentral) {
 function officeGroup(o) { return o.type === CENTRAL ? CENTRAL : o.abbr; }
 function officeStatusPill(o) {
   if (o.type === CENTRAL && o.status === 'ACTIVE') return '<span class="pill ok"><span class="dot"></span>' + (o.accounts || 1) + ' account' + (o.accounts === 1 ? '' : 's') + '</span>';
-  if (o.status === 'ACTIVE') return '<span class="pill ok"><span class="dot"></span>Registered</span>';
-  if (o.status === 'PENDING') return '<span class="pill wait"><span class="dot"></span>Pending</span>';
-  return '<span class="pill no">Not registered</span>';
+  if (o.status === 'ACTIVE') return '<span class="pill ok"><span class="dot"></span>Verified</span>';
+  if (o.status === 'PENDING') return '<span class="pill wait"><span class="dot"></span>Being checked</span>';
+  return '<span class="pill no">Not verified</span>';
 }
 /* The small outline of every DEO and of every region (25 Dec 2026), for the icon beside an office in a list. Each is
    fitted into a square of 64 by 64, a few dozen points, two letters per point (A = 0 ... _ = 63, across then down),
@@ -6746,22 +6929,84 @@ function officeTile(o) {
   if (!code) return tile(o.type === CENTRAL ? 'shield' : o.type === 'RO' ? 'building' : 'users', o.type === 'DEO' ? '' : 'orange', 'sm');
   return '<span class="tile sm shape' + (o.type === 'RO' ? ' orange' : '') + '"><svg viewBox="-3 -3 70 70" aria-hidden="true"><path d="' + shapePath(code) + '"/></svg></span>';
 }
-function officeList(abbr, q, selected) {
-  const offices = ((S.boot && S.boot.offices) || []).filter(o => (!abbr || officeGroup(o) === abbr) &&
-    (!q || norm(o.name + ' ' + o.short).includes(norm(q))));
-  if (!offices.length) return '<div class="empty small">' + (abbr || q ? 'No office matches.' : 'Choose your region first.') + '</div>';
+function officeTitle(o) { return o.type === 'RO' ? 'Regional Office · ' + o.abbr : o.short; }
+function officeList(abbr, selected) {
+  const offices = ((S.boot && S.boot.offices) || []).filter(o => !abbr || officeGroup(o) === abbr);
+  if (!offices.length) return '<div class="empty small">' + (abbr ? 'No office here yet.' : 'Choose your region first.') + '</div>';
   return offices.map(o =>
     '<button type="button" class="office' + (o.id === selected ? ' on' : '') + '" data-id="' + esc(o.id) + '">' +
     officeTile(o) +
-    '<span class="o-main"><b>' + esc(o.type === 'RO' ? 'Regional Office · ' + o.abbr : o.short) + '</b><small>' +
+    '<span class="o-main"><b>' + esc(officeTitle(o)) + '</b><small>' +
     esc(o.type === CENTRAL ? (o.name === o.short ? 'Central office · administrator access' : o.name + ' · administrator access') : o.name) + '</small></span>' +
     officeStatusPill(o) + '</button>').join('');
 }
+/* ---- typing an office (25 Dec 2026) ----
+   An office is found by the words of its own name, in any order, from the first letter: "oriental", "davao or",
+   "iligan". A part inside a word counts from 3 letters. Accents do not matter (n finds ñ).
+   A region is found by its number or short name ("X", "10", "region 10", "4a", "NCR") or by a word of its name that is in
+   no office's own name ("bicol", "caraga"): its Regional Office comes first, then its DEOs.
+   A central office also by its initials ("BOE"). */
+const fold = v => String(v === null || v === undefined ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII'];
+function regionTyped(q) {                                  // "region 10", "ro x", "4a", "ncr" -> the region's short name, or ''
+  const m = /^(?:dpwh )?(?:(regional office|region|reg|ro) ?)?(.*)$/.exec(q), t = m[2].replace(/ /g, '').toUpperCase();
+  if (!t) return '';
+  const a = t.replace(/^(\d{1,2})(?=[AB]?$)/, d => ROMAN[+d] || d), want = a === 'IVA' ? 'IV-A' : a === 'IVB' ? 'MIMAROPA' : a;
+  const r = ((S.boot && S.boot.regions) || []).find(x => String(x.abbr).toUpperCase() === want);
+  return r ? r.abbr : '';
+}
+function officeWords(o) {                                  // what an office is found by: [its own name, its region's name (a Regional Office only)]
+  if (officeWords.of !== S.boot) { officeWords.of = S.boot; officeWords.map = {}; }
+  const hit = officeWords.map[o.id];
+  if (hit) return hit;
+  let own = '', reg = '';
+  if (o.type === CENTRAL) {
+    const nm = fold(o.name + ' ' + o.short), caps = String(o.name).split(/[^A-Za-z]+/).filter(Boolean).map(w => w[0]).join('');
+    own = nm + ' ' + fold(caps) + ' central office co';
+  } else if (o.type === 'RO') { own = 'regional office ro ' + fold(o.name) + ' ' + fold(o.abbr); reg = fold(regionInfo(o.abbr).name); }
+  else own = fold(o.short + ' ' + o.name);
+  return (officeWords.map[o.id] = [own, reg]);
+}
+function wordsHit(hay, toks) {                             // 0 = no; 1 = part of a word; 2 = every word typed starts a word
+  let best = 2;
+  const pad = ' ' + hay;
+  for (const t of toks) { if (pad.indexOf(' ' + t) >= 0) continue; if (t.length >= 3 && hay.indexOf(t) >= 0) best = 1; else return 0; }
+  return best;
+}
+function findOffices(text) {
+  const all = (S.boot && S.boot.offices) || [], q = fold(text), toks = q.split(' ').filter(Boolean);
+  if (!toks.length) return [];
+  const out = [], seen = {}, add = (o, k) => { if (!seen[o.id]) { seen[o.id] = 1; out.push([k, out.length, o]); } };
+  const ofRegion = (a, k) => { all.forEach(o => { if (o.type === 'RO' && o.abbr === a) add(o, k); }); all.forEach(o => { if (o.type === 'DEO' && o.abbr === a) add(o, k + 0.5); }); };
+  const typed = regionTyped(q);
+  if (typed) ofRegion(typed, 0);
+  if (typed && /^(dpwh |regional office |region |reg |ro )/.test(q)) return out.map(x => x[2]);
+  let deos = 0;
+  all.forEach(o => {
+    const w = officeWords(o), h = wordsHit(w[0], toks);
+    if (!h) return;
+    if (o.type === 'DEO') deos++;
+    add(o, w[0].indexOf(q) === 0 || (o.type === CENTRAL && (' ' + w[0]).indexOf(' ' + q + ' ') >= 0) ? 2 : h === 2 ? 3 : 4);
+  });
+  all.forEach(o => { if (o.type === 'RO' && officeWords(o)[1] && wordsHit(officeWords(o)[1], toks) === 2) { if (deos) add(o, 1); else ofRegion(o.abbr, 1); } });
+  return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+}
+/* the letters that were typed, marked in a name */
+function markTyped(name, text) {
+  const toks = fold(text).split(' ').filter(Boolean), src = String(name), at = [];
+  let flat = '';
+  for (let i = 0; i < src.length; i++) { const f = src[i].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); for (const ch of f) { flat += /[a-z0-9]/.test(ch) ? ch : ' '; at.push(i); } }
+  const on = new Uint8Array(src.length);
+  toks.forEach(t => { let k = (' ' + flat).indexOf(' ' + t); if (k < 0 && t.length >= 3) k = flat.indexOf(t); if (k >= 0) for (let j = k; j < k + t.length; j++) on[at[j]] = 1; });
+  let out = '', open = false;
+  for (let i = 0; i < src.length; i++) { if (!!on[i] !== open) { out += open ? '</mark>' : '<mark>'; open = !open; } out += esc(src[i]); }
+  return out + (open ? '</mark>' : '');
+}
 function officeById(id) { return ((S.boot && S.boot.offices) || []).find(o => o.id === id) || null; }
 
-/* The office picker of the sign-in and register pages: every region as a
-   button first; a region opens its Regional Office and DEOs. Typing in the
-   search finds any office in any region. st holds { abbr, officeId }. */
+/* The office picker of the sign-in card and of the Account verification form: a search box
+   (typing lists the offices that match under it, and colours them on the map), and every region
+   as a button; a region opens its Regional Office and DEOs. st holds { abbr, officeId }. */
 const MEMO_TEMPLATE = 'templates/OKB-Portal-Designation-Letter-Template.docx';
 function regionInfo(abbr) {
   if (abbr === CENTRAL) return { abbr: CENTRAL, name: 'Central offices', sub: 'Administrators' };
@@ -6786,15 +7031,20 @@ function regionGrid() {
       '<b' + (label.length > 4 ? ' class="long"' : '') + '>' + esc(label) + '</b><span>' + esc(name) + '</span></button>';
   }).join('') + '</div>';
 }
+const SG_MOST = 40;                                         // how many matches are listed; the map colours all of them
 function mountPicker(el, st, onChange) {
   el.innerHTML = '<div class="field pk-find"><div class="input-wrap">' + ic('search') +
-    '<input class="input pk-q" placeholder="Search any office" autocomplete="off"></div></div><div class="pk-body"></div>';
-  const q = $('.pk-q', el), body = $('.pk-body', el);
-  /* Which view is showing: the region buttons, one region's offices, or search results.
+    '<input class="input pk-q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Type your office" placeholder="Type your office" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">' +
+    '<button type="button" class="pk-x" aria-label="Clear" tabindex="-1">' + ic('x') + '</button></div>' +
+    '<div class="sg" role="listbox" aria-label="Offices that match"><div class="sg-list"></div></div></div><div class="pk-body"></div>';
+  const q = $('.pk-q', el), body = $('.pk-body', el), sg = $('.sg', el), box = $('.sg-list', el), wipe = $('.pk-x', el);
+  const still = () => REDUCED || isSimple();
+  const cardOf = () => el.closest('.auth');
+  /* Which view is under the search box: the region buttons, or one region's offices.
      Going from one view to another glides: the old one slides away, the new one
      comes in item by item, and the box grows or shrinks to its new height. */
   let shown = '';
-  const keyOf = () => (q.value.trim() ? 'search' : st.abbr ? 'r:' + st.abbr : 'grid');
+  const keyOf = () => (st.abbr ? 'r:' + st.abbr : 'grid');
   const stagger = () => {
     const els = $$('.rg-btn, .pk-region, .office, .pk-label, .pk-none', body);
     els.forEach((x, i) => { x.classList.add('pk-a'); x.style.setProperty('--i', Math.min(i, 16)); });
@@ -6814,7 +7064,7 @@ function mountPicker(el, st, onChange) {
   const go = (dir, after) => {
     const k = keyOf();
     GateMap.sync(st);                    // the map starts moving with the click
-    if (REDUCED || isSimple() || !shown || k === shown || !body.isConnected) { draw(); if (after) after(); return; }
+    if (still() || !shown || k === shown || !body.isConnected) { draw(); if (after) after(); return; }
     /* the picker fills a stretched card (its height never changes); on a phone the
        card fits its content, so the box glides to its new height */
     const panel = body.closest('.gate-panel');
@@ -6840,59 +7090,214 @@ function mountPicker(el, st, onChange) {
   /* pointing at a region button or an office shows it on the sign-in map */
   const point = (b, what) => { b.onmouseenter = b.onfocus = () => GateMap.hover(what); b.onmouseleave = b.onblur = () => GateMap.hover(null); };
   const draw = () => {
-    const text = q.value.trim();
     const old = shown === keyOf() ? $('.office-list', body) : null, keep = old ? old.scrollTop : 0;      // the same view drawn again: a long list stays where it was scrolled to
     shown = keyOf();
-    GateMap.hover(null);
-    GateMap.sync(st);
-    if (!st.abbr && !text) {
-      body.innerHTML = '<div class="flabel pk-label">Choose your region</div>' + regionGrid();
-      $$('.rg-btn', body).forEach(b => { b.onclick = () => { st.abbr = b.dataset.abbr; st.officeId = ''; go(1, onChange); }; point(b, { abbr: b.dataset.abbr }); });
+    if (open) { seek(); } else { GateMap.hover(null); GateMap.sync(st); }
+    if (!st.abbr) {
+      body.innerHTML = '<div class="flabel pk-label"><span class="pl-map">Select your Area in the Map or Click Below</span><span class="pl-nomap">Or Select your Area Below</span></div>' + regionGrid();
+      $$('.rg-btn', body).forEach(b => { b.onclick = () => { shut(true); st.abbr = b.dataset.abbr; st.officeId = ''; go(1, onChange); }; point(b, { abbr: b.dataset.abbr }); });
       return;
     }
-    const r = st.abbr ? regionInfo(st.abbr) : null, c = st.abbr ? regionCounts(st.abbr) : null;
-    body.innerHTML = (r && !text
-      ? '<div class="pk-region">' + '<span class="pk-abbr">' + esc(regionShortLabel(r.abbr)) + '</span>' +
+    const r = regionInfo(st.abbr), c = regionCounts(st.abbr);
+    body.innerHTML = '<div class="pk-region">' + '<span class="pk-abbr">' + esc(regionShortLabel(r.abbr)) + '</span>' +
         '<div class="grow"><b>' + esc(r.abbr === CENTRAL ? 'Central offices' : r.name) + '</b><small>' + (r.abbr === CENTRAL ? 'Administrators · ' : '') +
-        c.all + (c.all === 1 ? ' office' : ' offices') + ' · ' + c.on + ' registered</small></div>' +
-        '<button type="button" class="btn ghost sm pk-back">' + ic('back') + '<span>All regions</span></button></div>'
-      : text ? '<div class="flabel pk-label">Offices matching “' + esc(text) + '”</div>' : '') +
-      '<div class="office-list pk-list">' + officeList(text ? '' : st.abbr, text, st.officeId) + '</div>';
+        c.all + (c.all === 1 ? ' office' : ' offices') + (r.abbr === CENTRAL ? '' : ' · ' + c.on + ' verified') + '</small></div>' +
+        '<button type="button" class="btn ghost sm pk-back">' + ic('back') + '<span>All regions</span></button></div>' +
+      '<div class="office-list pk-list">' + officeList(st.abbr, st.officeId) + '</div>';
     $$('.office', body).forEach(b => {
-      b.onclick = () => {
-        const fromSearch = !!q.value;
-        st.officeId = b.dataset.id; st.abbr = officeGroup(officeById(st.officeId)); if (q.value) q.value = '';
-        if (fromSearch) go(1, onChange); else { draw(); onChange(); }
-      };
+      b.onclick = () => { shut(true); st.typed = false; st.officeId = b.dataset.id; st.abbr = officeGroup(officeById(st.officeId)); draw(); onChange(); };
       point(b, { officeId: b.dataset.id });
     });
     if (keep) { const list = $('.office-list', body); if (list) list.scrollTop = keep; }
     const back = $('.pk-back', body);
-    if (back) back.onclick = () => { st.abbr = ''; st.officeId = ''; go(-1, onChange); };
+    if (back) back.onclick = () => { shut(true); st.abbr = ''; st.officeId = ''; go(-1, onChange); };
   };
-  q.oninput = draw;
+
+  /* ---- typing: the matches under the box, and on the map ---- */
+  let open = false, found = [], act = -1, shutT = 0;
+  const rowsNow = () => $$('.sg-row:not(.out)', box);
+  const room = () => {                                    // the list may reach down to the edge of what shows (above a phone's keyboard)
+    const vv = window.visualViewport, bottom = vv ? vv.height + vv.offsetTop : innerHeight, r = q.getBoundingClientRect();
+    sg.style.setProperty('--sg-max', Math.round(Math.max(150, Math.min(430, bottom - r.bottom - 24))) + 'px');
+  };
+  const rowOf = o => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'office sg-row'; b.dataset.id = o.id; b.tabIndex = -1; b.setAttribute('role', 'option');
+    b.onclick = () => choose(o.id);
+    b.onmouseenter = () => light(found.findIndex(x => x.id === o.id), true);
+    b.onmouseleave = () => light(-1);
+    b.onpointerdown = e => { if (e.pointerType === 'mouse') e.preventDefault(); };        // (the cursor stays in the box)
+    return b;
+  };
+  const fillRow = (b, o, text) => {
+    const dot = o.type === 'DEO' ? GateMap.colourOf(o) : '';
+    const html = officeTile(o).replace(/<\/span>$/, (dot ? '<i class="sg-dot" style="background:' + dot + '"></i>' : '') + '</span>') +
+      '<span class="o-main"><b>' + markTyped(officeTitle(o), text) + '</b><small>' + esc(o.type === CENTRAL ? 'Central office' : regionInfo(o.abbr).name) + '</small></span>' +
+      (o.type === CENTRAL || o.status === 'NONE' ? '' : officeStatusPill(o)) + '<span class="sg-key">Enter</span>';
+    if (b._html !== html) { b._html = html; b.innerHTML = html; }
+  };
+  /* the row that Enter would pick is told by a small "Enter"; the one pointed at, or walked to with the arrows, is lit and stands out on the map */
+  const light = (i, byMouse) => {
+    act = i;
+    const rows = rowsNow();
+    rows.forEach((r, k) => { const on = k === act; r.classList.toggle('act', on); r.classList.toggle('go', k === Math.max(0, act)); r.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    if (act >= 0 && rows[act] && !byMouse) {
+      const r = rows[act], top = r.offsetTop - 6, end = r.offsetTop + r.offsetHeight + 6;
+      if (top < box.scrollTop) box.scrollTop = top; else if (end > box.scrollTop + box.clientHeight) box.scrollTop = end - box.clientHeight;
+    }
+    GateMap.hover(act >= 0 && found[act] ? { officeId: found[act].id } : null);
+  };
+  /* Between one letter and the next the rows that stay glide to their new places, new ones fade in, the others fade away,
+     and the list takes its new height in the same movement. */
+  const paint = text => {
+    const smooth = open && !still() && typeof box.animate === 'function';
+    const list = found.slice(0, SG_MOST), ids = new Set(list.map(o => o.id)), kept = new Map(), y0 = new Map(), h0 = sg.offsetHeight, top0 = box.scrollTop;
+    rowsNow().forEach(r => { y0.set(r.dataset.id, r.offsetTop); kept.set(r.dataset.id, r); });
+    $$('.sg-row.out', box).forEach(r => r.remove());
+    kept.forEach((r, id) => {
+      if (ids.has(id)) return;
+      kept.delete(id);
+      if (!smooth) { r.remove(); return; }
+      r.classList.add('out');
+      r.style.cssText = 'position:absolute;left:6px;right:6px;width:auto;top:' + y0.get(id) + 'px;pointer-events:none';
+      const a = r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'both' });
+      a.onfinish = a.oncancel = () => r.remove();
+      setTimeout(() => r.remove(), 260);
+    });
+    $$('.sg-none, .sg-more', box).forEach(x => x.remove());
+    const fresh = [];
+    list.forEach(o => { let r = kept.get(o.id); if (!r) { r = rowOf(o); fresh.push(r); } fillRow(r, o, text); box.appendChild(r); });
+    if (!list.length) box.insertAdjacentHTML('beforeend', '<div class="sg-none">No office matches <b>' + esc(text) + '</b>. Check the spelling, or click your region instead.</div>');
+    else if (found.length > list.length) box.insertAdjacentHTML('beforeend', '<div class="sg-more">' + (found.length - list.length) + ' more. Keep typing to narrow it down.</div>');
+    box.scrollTop = open ? Math.min(top0, 0) : 0;
+    act = -1;
+    rowsNow().forEach((r, k) => { r.classList.remove('act'); r.classList.toggle('go', k === 0); r.setAttribute('aria-selected', 'false'); });
+    const ease = 'cubic-bezier(.22,.8,.24,1)';
+    if (smooth) {
+      kept.forEach((r, id) => { const d = y0.get(id) - top0 - r.offsetTop; if (Math.abs(d) > 1) r.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 300, easing: ease }); });
+      const h1 = sg.offsetHeight;
+      if (Math.abs(h1 - h0) > 1) sg.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 300, easing: ease });
+    }
+    if (!still() && box.animate) fresh.forEach((r, i) => r.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: Math.min(i, 9) * 24, easing: ease, fill: 'backwards' }));
+  };
+  const seek = () => {
+    const text = q.value.trim(), card = cardOf(), ab = $('#authBody');
+    wipe.classList.toggle('on', !!q.value);
+    if (!fold(text)) { shut(); return; }
+    found = findOffices(text);
+    clearTimeout(shutT);
+    /* the list may hang past the foot of the card, unless what is in the card is being scrolled (a very short window) */
+    if (!open && card && ab && ab.scrollHeight <= ab.clientHeight + 1) card.classList.add('sg-open');
+    room();
+    paint(text);
+    open = true;
+    sg.classList.add('open'); q.setAttribute('aria-expanded', 'true');
+    GateMap.find(found);
+  };
+  /* the list goes; quiet: the map is told by whoever closed it where it goes next */
+  const shut = quiet => {
+    if (quiet && q.value) q.value = '';
+    wipe.classList.toggle('on', !!q.value);
+    if (!open) return;
+    open = false; found = []; act = -1;
+    sg.classList.remove('open'); q.setAttribute('aria-expanded', 'false');
+    GateMap.find(null, !!quiet);
+    clearTimeout(shutT);
+    const card = cardOf();
+    shutT = setTimeout(() => { if (open) return; box.innerHTML = ''; if (card) card.classList.remove('sg-open'); }, still() ? 0 : 280);
+  };
+  /* An office is chosen from what was typed, or on the map while the matches are coloured there. On the sign-in card its row
+     glides up and becomes the chosen office (see renderSignInPw); in the form the list of its region opens with it marked. */
+  const choose = id => {
+    const o = officeById(id);
+    if (!o) return;
+    const row = $$('.sg-row:not(.out)', box).find(r => r.dataset.id === id), was = open;
+    st.officeId = id; st.abbr = officeGroup(o); st.typed = was;
+    if (row) row.classList.add('sg-picked');
+    GateMap.find(null, true);
+    GateMap.hover(null);
+    onChange();
+    if (el.hidden || el._leave) {                         // the picker is stepping aside: it is made ready for "Change" once it is out of sight
+      GateMap.sync(st);
+      open = false; found = []; act = -1;
+      const card = cardOf();
+      clearTimeout(shutT);
+      shutT = setTimeout(() => { sg.classList.remove('open'); box.innerHTML = ''; q.value = ''; wipe.classList.remove('on'); if (card) card.classList.remove('sg-open'); if (el.hidden) draw(); }, still() ? 0 : 270);
+      return;
+    }
+    if (was) { open = true; shut(true); }
+    go(1, onChange);
+  };
+  q.oninput = () => {
+    if (typeof OKBIntro !== 'undefined' && OKBIntro.running) OKBIntro.skip();        // typing already: the opening animation steps aside
+    seek();
+  };
+  q.onkeydown = e => {
+    if (e.key === 'Escape') { if (q.value) { e.preventDefault(); e.stopPropagation(); q.value = ''; shut(); } return; }
+    if (e.key === 'Enter') { e.preventDefault(); if (open && found.length) choose(found[Math.max(0, act)].id); return; }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open && found.length) {
+      e.preventDefault();
+      const n = Math.min(found.length, SG_MOST);
+      light(e.key === 'ArrowDown' ? (act + 1) % n : act <= 0 ? n - 1 : act - 1);
+    }
+  };
+  /* on a phone the card goes to the upper part of the screen while the box is in use (.typing) */
+  q.onfocus = () => { clearTimeout(q._t); const c = cardOf(); if (c) c.classList.add('typing'); };
+  q.onblur = () => { q._t = setTimeout(() => { const c = cardOf(); if (c && document.activeElement !== q && !q.value) c.classList.remove('typing'); }, 220); };
+  wipe.onclick = () => { q.value = ''; shut(); focusStill(q); };
+  if (window.visualViewport) {
+    const fit = () => { if (!q.isConnected) { window.visualViewport.removeEventListener('resize', fit); return; } if (open) room(); };
+    window.visualViewport.addEventListener('resize', fit);
+  }
+
   /* the sign-in map follows this picker, and a region or a DEO picked on the map is picked here */
   const pick = { redraw: draw,
     region: abbr => {
-      if (!abbr || (st.abbr === abbr && !st.officeId && !q.value)) return;
+      if (!abbr || (st.abbr === abbr && !st.officeId && !open)) return;
       const back = !!st.officeId && st.abbr === abbr;        // from an office back to the list of its region
-      st.abbr = abbr; st.officeId = ''; if (q.value) q.value = '';
-      if (back) { draw(); onChange(); } else go(1, onChange);
+      const same = st.abbr === abbr;
+      shut(true);
+      st.abbr = abbr; st.officeId = '';
+      if (back || same) { draw(); onChange(); } else go(1, onChange);
     },
     office: id => {
       const o = officeById(id);
       if (!o || st.officeId === id) return;
-      st.officeId = id; st.abbr = officeGroup(o); if (q.value) q.value = '';
+      if (open) { choose(id); return; }
+      st.officeId = id; st.abbr = officeGroup(o); st.typed = false;
       draw(); onChange();
     },
     /* the list comes (back) in piece by piece, as when it is first shown */
-    arrive: () => { if (!REDUCED && !isSimple()) settle(enter(false)); } };
+    arrive: () => {
+      if (still()) return;
+      settle(enter(false));
+      try { q.parentNode.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)' }); } catch (e) { /* it simply shows */ }
+    },
+    /* the cursor into the search box. Not on a phone or tablet: its keyboard would cover the regions */
+    focus: () => { if (!softKeyboard() && !el.hidden && el.isConnected) focusStill(q); },
+    get typing() { return !!q.value; } };
   GateMap.use(pick, st);
   draw();
   /* first shown: the pieces arrive one after another (later redraws, as when the list of offices is read again, change nothing on the screen) */
-  if (!REDUCED && !isSimple()) settle(enter(false));
+  if (!still()) settle(enter(false));
   return pick;
 }
+/* The sign-in page is open and nothing is being typed in: the cursor goes to the PIN of a chosen office, or to the search
+   box. Called when the page comes up and when the opening animation ends. */
+function gateFocus() {
+  const g = $('#gate'), a = document.activeElement;
+  if (!g || g.hidden || softKeyboard() || document.querySelector('.modal')) return;
+  if (a && a !== document.body && g.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  const pin = $('.pin-box', g) || $('#siOfPw', g), q = $$('.pk-q', g).find(x => x.offsetParent);
+  if (pin && pin.offsetParent) focusStill(pin); else if (q) focusStill(q);
+}
+/* Typing with the cursor nowhere (after a click on the map, say) goes into that box as well: the key itself lands there. */
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1 || !/[\p{L}\p{N}]/u.test(e.key)) return;
+  const g = $('#gate'), a = document.activeElement;
+  if (!g || g.hidden || S.token || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('.modal')) return;
+  gateFocus();
+});
 
 /* 6 boxes that behave as one code field. Returns a getter. */
 function mountCode(el, onComplete) {
@@ -6940,6 +7345,7 @@ function startResendTimer(btn, seconds) {
 function renderSignIn() {
   const body = $('#authBody');
   GateMap.use(null, SI.mode === 'secretariat' ? null : SI);      // the map shows what is picked here (the office picker, when it is drawn, takes over)
+  if (SI.step === 'code' || SI.mode === 'secretariat') paintVerify();
   if (SI.step === 'code') return renderSignInCode(body);
   if (SI.mode === 'secretariat') {
     /* a password door for two kinds of account:
@@ -6993,17 +7399,17 @@ function renderSignIn() {
     if (!o) note.innerHTML = '';
     else if (o.status === 'NONE') {
       note.innerHTML = '<div class="callout warn">' + ic('info') + '<div><b>' + esc(o.short) + '</b> has no OKB Portal account yet.' +
-        '<div class="mt-8"><button class="btn accent sm" id="siReg">' + ic('building') + (central ? 'Register my account' : 'Register this office') + '</button></div></div></div>';
+        '<div class="mt-8"><button class="btn accent sm" id="siReg">' + ic('building') + 'Submit account verification' + '</button></div></div></div>';
       $('#siReg').onclick = () => setGateTab('register', { officeId: o.id });
     } else if (o.status === 'PENDING') {
-      note.innerHTML = '<div class="callout">' + ic('clock') + '<div>The registration of <b>' + esc(o.short) + '</b> is waiting for approval. You will get an e-mail once it is approved.' +
+      note.innerHTML = '<div class="callout">' + ic('clock') + '<div>The account verification of <b>' + esc(o.short) + '</b> is being checked. You will get an e-mail once it is approved.' +
         '<div class="mt-8"><button class="btn ghost sm" id="siCheck">' + ic('refresh') + 'Check again</button></div></div></div>';
       $('#siCheck').onclick = e => { e.currentTarget.disabled = true; refreshBoot(true).then(() => { if ($('#siCheck')) { $('#siCheck').disabled = false; toast('Still waiting for approval.', ''); } }); };
     } else if (central) {
       /* a central office has several people: each signs in with their own e-mail */
       note.innerHTML = '<div class="field"><label for="siCoEmail">Your official e-mail</label><div class="input-wrap">' + ic('mail') +
         '<input class="input" id="siCoEmail" type="email" autocomplete="email" placeholder="you@' + esc((S.boot && S.boot.app && S.boot.app.domain) || 'dpwh.gov.ph') + '" value="' + esc(SI.email || '') + '"></div>' +
-        '<div class="hint">' + esc(o.short) + ' signs in as an administrator. No account yet? <button class="link" id="siReg" style="padding:0;font-size:inherit">Register yours</button></div></div>';
+        '<div class="hint">' + esc(o.short) + ' signs in as an administrator. No account yet? <button class="link" id="siReg" style="padding:0;font-size:inherit">Submit your account verification</button></div></div>';
       $('#siCoEmail').oninput = e => { SI.email = e.target.value; paintSend(); };
       $('#siCoEmail').onkeydown = e => { if (e.key === 'Enter' && !send.disabled) send.click(); };
       $('#siReg').onclick = () => setGateTab('register', { officeId: o.id });
@@ -7130,7 +7536,7 @@ function renderSignInPw(body) {
     const pickEl = $('#siPick');
     let lift = null;                                    // chosen in the list just now: its row, which will glide up into the chosen-office card
     if (fromPick === true && ready && !pickEl.hidden && !pickEl._leave && canFly()) {
-      const row = $('.office[data-id="' + o.id + '"]', pickEl), card = pickEl.closest('.auth');
+      const row = $('.sg-picked', pickEl) || (pickEl.querySelector('.sg.open') ? null : $('.office[data-id="' + o.id + '"]', pickEl)), card = pickEl.closest('.auth');
       if (row && card && row.getClientRects().length) lift = { row: row, card: card, from: standOf(row, card) };
     }
     if (lift) leaveList(pickEl, lift.row); else endLeave(pickEl, ready);
@@ -7141,15 +7547,16 @@ function renderSignInPw(body) {
       : (pinsOn() ? 'Choose your office, then type its PIN.' : 'Choose your office, then type its password.');
     /* drawn again for the same office in the same state (the list of offices was read again): what is typed stays */
     const key = o ? o.id + ':' + o.status + ':' + (pinMode ? 'pin' : 'pw') : '';
+    paintVerify();
     if (key && key === shownKey && note.firstChild) { if (lift) endLeave(pickEl, ready); paintGo(); return; }
     shownKey = key;
     if (!o) note.innerHTML = '';
     else if (!ready && o.status === 'NONE') {
       note.innerHTML = '<div class="callout warn">' + ic('info') + '<div><b>' + esc(o.short) + '</b> has no OKB Portal account yet.' +
-        '<div class="mt-8"><button type="button" class="btn accent sm" id="siReg">' + ic('building') + (central ? 'Register my account' : 'Register this office') + '</button></div></div></div>';
+        '<div class="mt-8"><button type="button" class="btn accent sm" id="siReg">' + ic('building') + 'Submit account verification' + '</button></div></div></div>';
       $('#siReg').onclick = () => setGateTab('register', { officeId: o.id });
     } else if (!ready && o.status === 'PENDING') {
-      note.innerHTML = '<div class="callout">' + ic('clock') + '<div>The registration of <b>' + esc(o.short) + '</b> is waiting for approval. You will get an e-mail once it is approved.' +
+      note.innerHTML = '<div class="callout">' + ic('clock') + '<div>The account verification of <b>' + esc(o.short) + '</b> is being checked. You will get an e-mail once it is approved.' +
         '<div class="mt-8"><button type="button" class="btn ghost sm" id="siCheck">' + ic('refresh') + 'Check again</button></div></div></div>';
       $('#siCheck').onclick = e => {
         e.currentTarget.disabled = true;
@@ -7175,13 +7582,16 @@ function renderSignInPw(body) {
           : pwBox('siOfPw', central && !pinsOn() ? 'Your password' : 'Password of ' + esc(o.type === 'RO' ? 'the Regional Office' : o.short), 'current-password', central && !pinsOn() ? 'Your password' : 'The office password')) +
         '<div class="hint si-forgot">Forgot it? Ask the OKB Secretariat.' +
         (pinsOn() ? ' <button type="button" class="link" id="siPwMode" style="padding:0;font-size:inherit">' + (pinMode ? 'Use a password instead' : 'Use the PIN instead') + '</button>' : '') +
-        (central && !pinsOn() ? ' No account yet? <button type="button" class="link" id="siReg" style="padding:0;font-size:inherit">Register yours</button>' : '') + '</div>';
+        (central && !pinsOn() ? ' No account yet? <button type="button" class="link" id="siReg" style="padding:0;font-size:inherit">Submit your account verification</button>' : '') + '</div>';
       bindEyes(note);
       $('#siOther').onclick = () => {
         /* Change: the chosen-office card glides back down into its row of the list */
         const chip = $('.si-office', note), card = chip && chip.closest('.auth'), id = SI.officeId;
         const from = chip && card && canFly() ? standOf(chip, card) : null;
+        /* chosen by typing: back to the search box and the regions. Chosen in the list of its region: back to that list */
+        if (SI.typed) { SI.abbr = ''; SI.typed = false; }
         SI.officeId = ''; if (pk) pk.redraw(); draw();
+        if (pk && pk.focus) setTimeout(pk.focus, 60);        // the cursor is back in the search box
         if (!from || !pk || !pk.arrive || $('#siPick').hidden) return;
         pk.arrive();
         const row = $('#siPick .office[data-id="' + id + '"]'), list = row && row.closest('.office-list');
@@ -7210,12 +7620,13 @@ function renderSignInPw(body) {
   SI.redraw = () => {
     if (!$('#siOfForm') || !body.contains($('#siOfForm'))) return;
     const pb = $('#siPick .pk-body');
-    if (pb && !pb.classList.contains('pk-moving') && !$('#siPick').hidden && !$('#siPick .pk-q').value) pk.redraw();
+    if (pb && !pb.classList.contains('pk-moving') && !$('#siPick').hidden && !$('#siPick')._leave) pk.redraw();
     draw();
   };
   if ($('#siAdmin')) $('#siAdmin').onclick = () => { SI.mode = 'secretariat'; renderSignIn(); };
   $('#siOfForm').onsubmit = e => { e.preventDefault(); signInOffice(); return false; };
   draw();
+  if (!SI.officeId) setTimeout(() => { if (pk && !SI.officeId) pk.focus(); }, 60);        // the cursor is in the search box: type right away
 }
 
 /* After signing in with the office PIN: "Set your own password?"
@@ -7420,10 +7831,12 @@ function resetRegistration(preset) {
 function renderRegister(preset) {
   if (preset || !RG.step || RG.done) resetRegistration(preset);
   const body = $('#authBody');
+  /* a server from 25 Dec 2026 (1.9.2) takes the letter without a password: the office keeps its PIN */
+  const askPw = codesOff() && !(pinsOn() && ((S.boot.app.caps || []).indexOf('verify') >= 0));
   GateMap.use(null, RG);
   if (RG.done) return;
   const pwMode = codesOff();                 // e-mailed codes off: the e-mail is written down, and a password is chosen
-  const steps = ['Office', pwMode ? 'Account' : 'E-mail', 'Focal person', 'Memorandum'];
+  const steps = ['Office', askPw ? 'Account' : 'E-mail', 'Focal person', 'Memorandum'];
   const stepper = '<div class="stepper">' + steps.map((s, i) =>
     '<div class="st ' + (RG.step > i + 1 ? 'done' : RG.step === i + 1 ? 'on' : '') + '"><i></i><span>' + s + '</span></div>').join('') + '</div>';
   const memo = (S.boot && S.boot.memo) || {};
@@ -7433,8 +7846,8 @@ function renderRegister(preset) {
   /* step 0: before anything is typed, the office must have its signed designation letter */
   if (RG.step === 0) {
     body.innerHTML =
-      '<div class="auth-head">' + tile('file', 'orange', 'lg') + '<div><div class="h2">Before you <em>register</em></div>' +
-      '<p>An official letter is required. Have it signed first; you will upload it at the end.</p></div></div>' +
+      '<div class="auth-head">' + tile('file', 'orange', 'lg') + '<div><div class="h2">Submit your <em>letter</em></div>' +
+      '<p>' + (o ? 'For <b>' + esc(o.short) + '</b>. ' : '') + 'Have it signed first; you will upload it at the end.</p></div></div>' +
       '<div class="memo-notice">' +
         '<p>Using this portal requires that your office submit an <b>official letter designating the person assigned to use this platform</b>. ' +
         'This provides a level of responsibility and accountability for the submitted contents, similar to signing a document.</p>' +
@@ -7450,7 +7863,7 @@ function renderRegister(preset) {
       '<label class="mn-have"><input type="checkbox" id="rgHave"' + (RG.haveLetter ? ' checked' : '') + '><span>My office has the <b>signed letter</b> (or will have it before I finish)</span></label>' +
       '<button class="btn primary block" id="rgGo"' + (RG.haveLetter ? '' : ' disabled') + '>Continue ' + ic('chev') + '</button>';
     $('#rgHave').onchange = e => { RG.haveLetter = e.target.checked; $('#rgGo').disabled = !RG.haveLetter; };
-    $('#rgGo').onclick = () => { RG.step = 1; renderRegister(); };
+    $('#rgGo').onclick = () => { RG.step = RG.officeId ? 2 : 1; renderRegister(); gateSwap([body]); };        // (an office chosen already is not asked again)
     $('#rgSampleMemo').onclick = () => showMemoSample(() => openMemoMaker());
     $('#rgTemplate').onclick = () => openMemoMaker();
     return;
@@ -7458,7 +7871,7 @@ function renderRegister(preset) {
 
   if (RG.step === 1) {
     body.innerHTML = stepper +
-      '<div class="auth-head">' + tile('building', 'orange', 'lg') + '<div><div class="h2">Register your <em>office</em></div>' +
+      '<div class="auth-head">' + tile('building', 'orange', 'lg') + '<div><div class="h2">Your <em>office</em></div>' +
       '<p>One official DPWH e-mail per Regional Office or DEO, named in a memorandum to ' + esc(memo.addressee || 'the Task Force') + '.</p></div></div>' +
       '<div id="rgPick" class="pk-fill"></div><div id="rgNote"></div>' +
       '<div class="row mt-16"><button class="btn ghost" id="rgBack0">' + ic('back') + 'Back</button>' +
@@ -7468,14 +7881,15 @@ function renderRegister(preset) {
       $('#rgNext').disabled = !sel;
       $('#rgNote').innerHTML = !sel ? '' : sel.type === CENTRAL
         ? '<div class="callout">' + ic('shield') + '<div><b>' + esc(sel.short) + '</b> accounts are administrators: every region, targets, corrections and approvals. ' +
-          'Each person registers their own DPWH e-mail' + (sel.status === 'ACTIVE' ? '; nobody already approved is replaced.' : '.') + '</div></div>'
+          'Each person submits their own DPWH e-mail' + (sel.status === 'ACTIVE' ? '; nobody already approved is replaced.' : '.') + '</div></div>'
         : sel.status === 'ACTIVE'
         ? '<div class="callout">' + ic('info') + '<div>' + esc(sel.short) + ' already has an approved account (' + esc(sel.email) + '). A new memorandum replaces it once it is approved.</div></div>'
         : sel.status === 'PENDING'
-          ? '<div class="callout warn">' + ic('clock') + '<div>A registration for ' + esc(sel.short) + ' is already waiting' +
-            (pwMode ? ' for approval. Send another one only if something in it was wrong.' : '. Sending a new one replaces it.') + '</div></div>' : '';
+          ? '<div class="callout warn">' + ic('clock') + '<div>The letter of ' + esc(sel.short) + ' is already being checked' +
+            (pwMode ? '. Send another one only if something in it was wrong.' : '. Sending a new one replaces it.') + '</div></div>' : '';
     };
-    mountPicker($('#rgPick'), RG, draw);
+    const rgPk = mountPicker($('#rgPick'), RG, draw);
+    if (!RG.officeId) setTimeout(rgPk.focus, 60);
     $('#rgBack0').onclick = () => { RG.step = 0; renderRegister(); };
     $('#rgNext').onclick = () => { RG.step = 2; renderRegister(); };
     draw();
@@ -7485,20 +7899,23 @@ function renderRegister(preset) {
   if (RG.step === 2 && pwMode) {
     const domain = (S.boot && S.boot.app && S.boot.app.domain) || 'dpwh.gov.ph';
     body.innerHTML = stepper +
-      '<div class="auth-head">' + tile('mail', '', 'lg') + '<div><div class="h2">E-mail and <em>password</em></div>' +
-      '<p>' + (co ? 'Your own DPWH e-mail, and a password of your own. You will sign in with them as an administrator of the ' + esc(o.short) + '.'
+      '<div class="auth-head">' + tile('mail', '', 'lg') + '<div><div class="h2">' + (askPw ? 'E-mail and <em>password</em>' : 'Official <em>e-mail</em>') + '</div>' +
+      '<p>' + (!askPw ? 'The official DPWH e-mail of <b>' + esc(o ? o.short : 'your office') + '</b>, as written in the letter.'
+        : co ? 'Your own DPWH e-mail, and a password of your own. You will sign in with them as an administrator of the ' + esc(o.short) + '.'
         : 'The official DPWH e-mail of ' + esc(o ? o.short : 'your office') + ', and the password it will sign in with.') + '</p></div></div>' +
       '<form id="rgPwForm" autocomplete="on" onsubmit="return false">' +
       '<div class="field"><label for="rgEmail">Official DPWH e-mail</label><div class="input-wrap">' + ic('mail') +
       '<input class="input" id="rgEmail" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' + (co ? 'you' : 'office') + '@' + esc(domain) + '" value="' + esc(RG.email) + '"></div>' +
       '<div class="hint">Must end with @' + esc(domain) + '. A personal Gmail cannot be used. Notices about this account are sent here.</div></div>' +
-      '<div class="g2 grid" style="gap:12px">' + pwBox('rgPw', 'Create a password', 'new-password', pwHolder()) + pwBox('rgPw2', 'Type it again', 'new-password', '') + '</div>' +
-      '<div class="hint rg-pwhint">' + pwHint() + ' Keep it safe: once the registration is approved, ' +
-      (co ? 'you sign in with your e-mail and this password.' : esc(o ? o.short : 'your office') + ' signs in with it.') + '</div>' +
+      (!askPw ? '<div class="callout">' + ic('lock') + '<div>Your PIN stays the same. Keep signing in with it.</div></div>'
+        : '<div class="g2 grid" style="gap:12px">' + pwBox('rgPw', 'Create a password', 'new-password', pwHolder()) + pwBox('rgPw2', 'Type it again', 'new-password', '') + '</div>' +
+      '<div class="hint rg-pwhint">' + pwHint() + ' Keep it safe: once this is approved, ' +
+      (co ? 'you sign in with your e-mail and this password.' : esc(o ? o.short : 'your office') + ' signs in with it.') + '</div>') +
       '<div class="row mt-16"><button type="button" class="btn ghost" id="rgBack">' + ic('back') + 'Back</button>' +
       '<button type="submit" class="btn primary right" id="rgNext">Next ' + ic('chev') + '</button></div></form>';
     bindEyes(body);
-    $('#rgPw').value = RG.password || ''; $('#rgPw2').value = RG.password || '';
+    if (askPw) { $('#rgPw').value = RG.password || ''; $('#rgPw2').value = RG.password || ''; }
+    if (!softKeyboard()) setTimeout(() => focusStill($('#rgEmail')), 60);
     const keep = () => { RG.email = $('#rgEmail').value.trim().toLowerCase(); };
     $('#rgBack').onclick = () => { keep(); RG.step = 1; renderRegister(); };
     $('#rgPwForm').onsubmit = e => {
@@ -7506,10 +7923,13 @@ function renderRegister(preset) {
       keep();
       const bad = (msg, id) => { toast(msg, 'bad'); $('#' + id).focus(); return false; };
       if (!new RegExp('@' + domain.replace(/\./g, '\\.') + '$').test(RG.email) || !EMAIL_RE.test(RG.email)) return bad('Use an official e-mail that ends with @' + domain + '.', 'rgEmail');
-      const pw = $('#rgPw').value, why = pwProblem(pw, RG.email);
-      if (why) return bad(why, 'rgPw');
-      if (pw !== $('#rgPw2').value) return bad('The two passwords do not match.', 'rgPw2');
-      RG.password = pw; RG.proof = '';
+      if (askPw) {
+        const pw = $('#rgPw').value, why = pwProblem(pw, RG.email);
+        if (why) return bad(why, 'rgPw');
+        if (pw !== $('#rgPw2').value) return bad('The two passwords do not match.', 'rgPw2');
+        RG.password = pw;
+      } else RG.password = '';
+      RG.proof = '';
       RG.step = 3; renderRegister();
       return false;
     };
@@ -7631,13 +8051,13 @@ function renderRegister(preset) {
 
   if (RG.step === 5) {
     body.innerHTML = stepper.replace(/st on/g, 'st done') +
-      '<div class="auth-head">' + tile('check', 'orange', 'lg') + '<div><div class="h2">Review and <em>submit</em></div><p>An OKB administrator checks the memorandum before the account works.</p></div></div>' +
+      '<div class="auth-head">' + tile('check', 'orange', 'lg') + '<div><div class="h2">Review and <em>submit</em></div><p>An OKB administrator checks the letter, then the account is verified.</p></div></div>' +
       '<div class="review">' +
       rv('Office', o ? o.name : '') + rv(co ? 'Access' : 'Region', co ? 'Administrator · all regions' : (o ? o.region : '')) + rv('Official e-mail', RG.email) +
-      (pwMode ? rv('Password', 'Set · hidden (' + String(RG.password || '').length + ' characters)') : '') +
+      (askPw ? rv('Password', 'Set · hidden (' + String(RG.password || '').length + ' characters)') : '') +
       rv(co ? 'Account holder' : 'Focal person', RG.focal + ' · ' + RG.designation) + rv('Mobile', RG.mobile) +
       rv('Memorandum', (RG.memoRef ? RG.memoRef + ' · ' : '') + dateLabel(RG.memoDate) + ' · ' + (RG.file ? RG.file.name : '')) + '</div>' +
-      '<div class="row"><button class="btn ghost" id="rgBack">' + ic('back') + 'Back</button><button class="btn accent right" id="rgSubmit">' + ic('send') + 'Submit registration</button></div>';
+      '<div class="row"><button class="btn ghost" id="rgBack">' + ic('back') + 'Back</button><button class="btn accent right" id="rgSubmit">' + ic('send') + 'Submit</button></div>';
     $('#rgBack').onclick = () => { RG.step = 4; renderRegister(); };
     $('#rgSubmit').onclick = submitRegistration;
   }
@@ -7719,10 +8139,10 @@ function showSampleMemo() {
 }
 
 async function submitRegistration() {
-  const b = busy('Sending your registration…', 'Uploading the scanned memorandum');
+  const b = busy('Sending your account verification…', 'Uploading the scanned memorandum');
   try {
     const res = await api('submitRegistration', {
-      officeId: RG.officeId, email: RG.email, proof: RG.proof, password: codesOff() ? RG.password : undefined, focalPerson: RG.focal, designation: RG.designation,
+      officeId: RG.officeId, email: RG.email, proof: RG.proof, password: codesOff() && RG.password ? RG.password : undefined, focalPerson: RG.focal, designation: RG.designation,
       mobile: RG.mobile, memoRef: RG.memoRef, memoDate: RG.memoDate,
       memo: { name: RG.file.name, base64: RG.file.base64 }, confirm: RG.confirm
     });
@@ -7730,13 +8150,13 @@ async function submitRegistration() {
     const o = officeById(RG.officeId);
     if (o && o.status !== 'ACTIVE') o.status = 'PENDING';
     RG.done = true;
-    const pwMode = codesOff();
+    const pwMode = codesOff(), withPw = !!RG.password;
     RG.password = '';
     $('#authBody').innerHTML =
       '<div class="success"><div class="burst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>' +
-      '<div class="h2">Registration <em>sent</em></div>' +
+      '<div class="h2">Letter <em>submitted</em></div>' +
       '<p class="muted">An OKB administrator will check the memorandum of <b>' + esc(res.office) + '</b>. You will get an e-mail at <b>' + esc(res.email) +
-      '</b> once it is approved; then ' + (pwMode ? 'sign in with your ' + (o && o.type === CENTRAL ? 'e-mail' : 'office') + ' and the password you just set.' : 'you can sign in.') +
+      '</b> once the account is verified' + (pwMode && !withPw ? '. Your PIN stays the same.' : '; then ' + (pwMode ? 'sign in with your ' + (o && o.type === CENTRAL ? 'e-mail' : 'office') + ' and the password you just set.' : 'you can sign in.')) +
       '</p><p class="tiny soft">Reference no. ' + esc(res.accountId) + '</p>' +
       '<button class="btn primary" id="rgDone">' + ic('key') + 'Back to sign in</button></div>';
     $('#rgDone').onclick = () => setGateTab('signin');
@@ -7762,6 +8182,8 @@ async function submitRegistration() {
      office colours the whole country in the portal's orange.
    · Pointing at a region button or at an office in the card shows it on the
      map, and a region or a DEO can be picked on the map itself.
+   · What is typed in the search box shows at once (25 Dec 2026): every DEO that
+     matches in its own bright colour, and a click on one of them picks it.
    · What is pointed at shows in colour (25 Dec 2026): a region with each of
      its DEOs in the bright colour it has on the "DPWH DEO jurisdiction map"
      (two DEOs that touch never share one), a DEO in its own colour. What is
@@ -7921,20 +8343,26 @@ const GateMap = (() => {
 
   /* ---------------- the camera ---------------- */
   /* where the camera must be for a box of the map to sit inside the canvas, leaving `pad` free on each side */
-  function frameOf(box, pad) {
+  function frameOf(box, pad, most) {
     const w = live.w, h = live.h;
     const bw = Math.max(box[2] - box[0], 0.002), bh = Math.max(box[3] - box[1], 0.002);
-    const z = Math.min((w - pad.l - pad.r) / bw, (h - pad.t - pad.b) / bh, ZMAX);
+    const z = Math.min((w - pad.l - pad.r) / bw, (h - pad.t - pad.b) / bh, most || ZMAX);
     return { cx: (box[0] + box[2]) / 2 - (pad.l - pad.r) / (2 * z), cy: (box[1] + box[3]) / 2 - (pad.t - pad.b) / (2 * z), z: z };
   }
   function aimOf(sel) {
     const w = live.w, h = live.h, cap = 46;               // the words at the top left need a little room
+    if (live.find && live.find.box) {
+      const all = aimOfAll(w, h), a = frameOf(live.find.box, { l: w * 0.18, r: w * 0.18, t: h * 0.17, b: h * 0.17 }, h / 1.1);        // (at least 1.1 degrees from top to bottom: the surroundings stay to be seen)
+      live.find.near = a.z > all.z * 1.5;
+      return live.find.near ? a : all;
+    }
     if (sel.mode === 'deo') return frameOf(sel.shape.frame, { l: w * 0.2, r: w * 0.2, t: h * 0.19 + cap, b: h * 0.19 });
     if (sel.mode === 'ro') return frameOf(data.regions[sel.abbr].frame, { l: w * 0.11, r: w * 0.11, t: h * 0.1 + cap, b: h * 0.1 });
     if (sel.mode === 'region') return frameOf(data.regions[sel.abbr].frame, { l: w * 0.17, r: w * 0.17, t: h * 0.16 + cap, b: h * 0.16 });
     if (sel.mode === 'central') return frameOf(data.world, { l: w * 0.035, r: w * 0.035, t: h * 0.03, b: h * 0.03 });
-    return frameOf(data.world, { l: w * 0.075, r: w * 0.075, t: h * 0.055, b: h * 0.055 });
+    return aimOfAll(w, h);
   }
+  function aimOfAll(w, h) { return frameOf(data.world, { l: w * 0.075, r: w * 0.075, t: h * 0.055, b: h * 0.055 }); }
   /* The glide from one view to another: it zooms and moves at once along the path that looks smoothest to the
      eye, pulling back a little first when the two views are far apart (van Wijk and Nuij, "Smooth and
      efficient zooming and panning", 2003). A view is [centre x, centre y, width shown]. */
@@ -8006,12 +8434,13 @@ const GateMap = (() => {
   /* every strength the drawing uses, for what is picked (sel) and what is pointed at (hov) */
   function retarget() {
     const sel = live.sel, hv = live.hov || {}, wide = sel.mode === 'all' || sel.mode === 'co' || sel.mode === 'central';
+    const F = live.find, some = !!F && F.S.size > 0;      // offices that match what is typed
     data.list.forEach(r => {
       const x = live.R[r.abbr], mine = !wide && r.abbr === sel.abbr, pointed = hv.abbr === r.abbr;
       /* an office is chosen: the rest of its region steps back a little too, so the chosen area stands out */
       /* pointed at (its button, the map, or its Regional Office in the list): every DEO of the region in its own bright colour */
       const lit = (pointed || hv.ro === r.abbr) && sel.mode !== 'central' && !(sel.mode === 'ro' && mine);
-      x.a.to = lit ? 1 : wide ? (hv.abbr && sel.mode !== 'central' ? 0.5 : 1) : mine ? (sel.mode === 'deo' ? SIBS : 1) : FADE;
+      x.a.to = lit ? 1 : wide ? ((hv.abbr && sel.mode !== 'central') || some ? (some && F.near && !F.regs.has(r.abbr) ? FADE : 0.5) : 1) : mine ? (sel.mode === 'deo' ? SIBS : 1) : FADE;
       /* its Regional Office chosen, or pointed at in the list: its provinces, in place of its DEOs */
       const asProvs = r.provs.length > 0 && sel.mode !== 'central' && ((sel.mode === 'ro' && mine) || hv.ro === r.abbr);
       x.prv.to = asProvs ? 1 : 0;
@@ -8022,27 +8451,58 @@ const GateMap = (() => {
       x.mun.to = mine ? MUN : lit ? MUN_POINT : wide ? MUN_FAR : 0;
       x.hot.to = (sel.mode === 'ro' && mine) || sel.mode === 'central' ? 1 : 0;
     });
-    live.oth.to = wide ? 1 : 0.42;
+    live.oth.to = wide && !(F && F.near) ? 1 : 0.42;
     live.om.to = wide ? MUN_FAR : 0;
-    live.vig.to = wide ? 0 : 1;                           // zoomed in: the map melts away sooner toward the edges
-    live.spot.to = sel.mode === 'deo' ? 1 : 0;            // an office chosen: what is around it melts away in an oval, like a spotlight on it
+    live.vig.to = wide && !(F && F.near) ? 0 : 1;                           // zoomed in: the map melts away sooner toward the edges
+    live.spot.to = sel.mode === 'deo' || (F && F.near) ? 1 : 0;            // an office chosen: what is around it melts away in an oval, like a spotlight on it
     live.S.forEach(x => { x.hot.to = 0; x.tint.to = 0; });
     const of = s => live.S.get(s) || live.S.set(s, { hot: val(0), tint: val(0) }).get(s);
     if (sel.mode === 'deo') of(sel.shape).hot.to = 1;
+    if (F) F.S.forEach(s => { of(s).tint.to = hv.shape || hv.ro || hv.abbr ? 0.34 : 1; });        // one of them pointed at in the list: the others step back
     if (hv.shape && hv.shape !== sel.shape) of(hv.shape).tint.to = 1;
-    live.pin.classList.toggle('on', sel.mode === 'central');
+    live.pin.classList.toggle('on', sel.mode === 'central' || (!!F && F.cent));
     kick();
+  }
+  /* ---- several at once (25 Dec 2026): the offices that match what is typed ----
+     Each DEO that matches shows in its own bright colour and the rest of the country steps back. The camera shows the whole
+     country, or goes nearer when all of them are close together; it waits a moment first, so it does not move at every
+     letter. A match that is only a few pixels wide on the screen gets a dot in its colour. */
+  function shapeOf(o) { return !o || !data ? null : data.byId[o.id] || data.byName[o.abbr + '|' + norm(o.short)] || null; }
+  function found() {                                        // held.find (the offices) -> what the map shows
+    const list = held.find;
+    if (!list) return null;
+    const S = [], regs = new Set(), box = [1e9, 1e9, -1e9, -1e9]; let cent = false;
+    list.forEach(o => {
+      if (o.type === CENTRAL) { cent = true; return; }
+      const s = o.type === 'DEO' ? shapeOf(o) : null;
+      if (!s) return;
+      S.push(s); regs.add(s.abbr);
+      const f = s.frame; if (f[0] < box[0]) box[0] = f[0]; if (f[1] < box[1]) box[1] = f[1]; if (f[2] > box[2]) box[2] = f[2]; if (f[3] > box[3]) box[3] = f[3];
+    });
+    return { S: new Set(S), regs: regs, cent: cent && !S.length, box: S.length ? box : null, near: false, key: 'find:' + S.map(s => s.id).join() + (cent && !S.length ? '|co' : '') };
+  }
+  function find(list, quiet) {
+    held.find = list || null;
+    if (!live || !live.w || !data) return;
+    if (!list && !live.find) return;
+    if (quiet && !list) { live.find = null; clearTimeout(live.findT); live.key = ''; return; }        // (show, right after this, says where the map goes)
+    show(held.st);
   }
   function show(st, jump) {
     if (!live || !live.w) return;                          // (no room for the map now: it is brought up to date when it gets its place)
-    const sel = read(st), key = sel.mode + ':' + sel.abbr + ':' + (sel.shape ? sel.shape.id : '') + ':' + (sel.office ? sel.office.id : '');
+    const now = found();
+    if (!(now && live.find && now.key === live.find.key)) live.find = now;        // (the same matches: the camera's wait goes on)
+    const F = live.find, sel = F ? { mode: 'all', abbr: '', shape: null, office: null } : read(st), key = F ? F.key : sel.mode + ':' + sel.abbr + ':' + (sel.shape ? sel.shape.id : '') + ':' + (sel.office ? sel.office.id : '');
     if (key === live.key && !jump) return;
     live.key = key; live.sel = sel;
     if (live.nmOn) { live.nm.classList.remove('on'); live.nmOn = false; }          // the names of the office that was chosen go; those of the new one come when the map is at rest
     caption(sel, jump);
+    clearTimeout(live.findT);
+    const aim = aimOf(sel);                                 // (says too whether the matches are close together: F.near)
     retarget();
     if (jump) settleNow();
-    flyTo(aimOf(sel), jump);
+    if (F && !jump) live.findT = setTimeout(() => { if (live && live.find === F) flyTo(aim); }, 260);
+    else flyTo(aim, jump);
   }
 
   /* every strength at once where it is going (a view shown without a glide) */
@@ -8249,7 +8709,7 @@ const GateMap = (() => {
     x.setTransform(z * d, 0, 0, z * d, (w / 2 - c.cx * z) * d, (h / 2 - c.cy * z) * d);
     /* what casts a shadow: the regions at (nearly) full strength. All of them (the whole country) are one
        shape, so the blur is worked out once and not seventeen times. */
-    const strong = data.list.filter(r => live.R[r.abbr].a.to > 0.55), solid = strong.length === data.list.length ? [data.land] : strong.map(r => r.path);
+    const strong = data.list.filter(r => live.find ? !live.find.near || live.find.regs.has(r.abbr) : live.R[r.abbr].a.to > 0.55), solid = strong.length === data.list.length ? [data.land] : strong.map(r => r.path);
     x.fillStyle = '#000'; x.shadowBlur = 16 * d; x.shadowOffsetY = 11 * d;
     solid.forEach(q => { x.shadowColor = 'rgba(22,36,68,.21)'; x.fill(q); });
     if (live.oth.to > 0.9) { x.shadowColor = 'rgba(22,36,68,.1)'; x.fill(data.other.path); }
@@ -8314,17 +8774,31 @@ const GateMap = (() => {
     seen.forEach(r => { const x = live.R[r.abbr], a = x.inn.v * (0.35 + 0.65 * x.a.v) * (1 - x.prv.v); if (a < 0.03) return; ctx.globalAlpha = a; ctx.lineWidth = (0.8 + (data.muni ? 0.45 * clamp((x.mun.v - MUN_FAR) / (MUN - MUN_FAR), 0, 1) : 0)) / z; ctx.stroke(r.inner); });
     seen.forEach(r => { const x = live.R[r.abbr]; if (x.prv.v < 0.03) return; ctx.globalAlpha = x.prv.v; ctx.lineWidth = 1.5 / z; ctx.stroke(r.pline); });
     ctx.globalAlpha = 1; ctx.lineWidth = 1.2 / z; ctx.stroke(data.between);
+    const near = !!live.find && live.find.near;
+    const tints = () => {
     /* a DEO pointed at: its own bright colour, with its cities and municipalities in white on it (the chosen one is drawn after the melt, below) */
     live.S.forEach((x, s) => {
       const m = x.tint.v * (1 - x.hot.v);
       if (m < 0.01) return;
       ctx.globalAlpha = m; ctx.fillStyle = vgrad(s); ctx.fill(s.path);
-      if (s.muni) { ctx.globalAlpha = m * 0.8; ctx.lineWidth = 0.8 / z; ctx.stroke(s.muni); }
+      /* (among the matches of what is typed, a small area keeps its colour full: its town lines are only a hint until it is large) */
+      const towns = live.find ? 0.8 * clamp((Math.max(s.frame[2] - s.frame[0], s.frame[3] - s.frame[1]) * z - 50) / 130, 0.12, 1) : 0.8;
+      if (s.muni) { ctx.globalAlpha = m * towns; ctx.lineWidth = 0.8 / z; ctx.stroke(s.muni); }
       ctx.globalAlpha = m; ctx.lineWidth = 1.3 / z; ctx.stroke(s.path);
+      if (live.find) {                                      // a match that is very small at this distance: a dot in its colour
+        const f = s.frame, px = Math.max(f[2] - f[0], f[3] - f[1]) * z, k = clamp((17 - px) / 7, 0, 1);
+        if (k > 0.01) {
+          ctx.globalAlpha = m * k; ctx.beginPath(); ctx.arc((f[0] + f[2]) / 2, (f[1] + f[3]) / 2, 5.4 / z, 0, 6.2832);
+          ctx.lineWidth = 3.4 / z; ctx.stroke(); ctx.fillStyle = blend(s.rgb, s.rgb, 0); ctx.fill();
+        }
+      }
     });
+    };
+    if (!near) tints();
     meltOval(ctx, d);
     ctx.setTransform(z * d, 0, 0, z * d, (w / 2 - c.cx * z) * d, (h / 2 - c.cy * z) * d);
     ctx.strokeStyle = '#fff';
+    if (near) tints();                                      // (matches close together: they stay whole while the land around them melts away)
     if (live.sel.mode !== 'central') seen.forEach(r => { const x = live.R[r.abbr]; if (x.hot.v > 0.01) raise(ctx, d, z, r.path, r.provs.length ? r.provs : r.shapes, r, x.hot.v); });
     /* a DEO of that region pointed at on the map: it is lighter, with its outline, on the lifted area */
     if (live.sel.mode === 'ro') live.S.forEach((x, s) => {
@@ -8447,6 +8921,7 @@ const GateMap = (() => {
   }
   function target(s) {                                     // what a click on shape s would pick: a region, or a DEO of the region already open
     if (!s || !live.pick) return null;
+    if (live.find && live.find.S.has(s)) return officeById(s.id) ? { shape: s } : null;        // one of the matches: that office itself
     const sel = live.sel, wide = sel.mode === 'all' || sel.mode === 'co' || sel.mode === 'central';
     if (wide || s.abbr !== sel.abbr) return { abbr: s.abbr };
     return officeById(s.id) ? { shape: s } : null;
@@ -8571,7 +9046,7 @@ const GateMap = (() => {
   }
   function unmount() {
     if (!live) return;
-    cancelAnimationFrame(live.raf); cancelAnimationFrame(live.mv); clearTimeout(live.capT);
+    cancelAnimationFrame(live.raf); cancelAnimationFrame(live.mv); clearTimeout(live.capT); clearTimeout(live.findT);
     if (live.ro) live.ro.disconnect();
     window.removeEventListener('resize', live.onView);
     if (live.el.isConnected) live.el.remove();
@@ -8581,7 +9056,7 @@ const GateMap = (() => {
   /* The picker in use says so here: the map then follows its { abbr, officeId } and picks through it.
      With no picker on the page (the first Register step, the username sign-in) the map only shows. */
   function use(pick, st) {
-    held = { pick: pick || null, st: st || null };
+    held = { pick: pick || null, st: st || null, find: null };
     if (live) { live.pick = held.pick; point(null); show(held.st); }
   }
   function sync(st) { if (st && st === held.st && live) show(st); }
@@ -8648,7 +9123,7 @@ const GateMap = (() => {
     return { pts: pts, key: viewKey(), step: step / px };
   }
   const safe = fn => function () { try { return fn.apply(null, arguments); } catch (e) { try { unmount(); } catch (x) { live = null; } } };
-  return { load: load, mount: safe(mount), unmount: safe(unmount), use: safe(use), sync: safe(sync), hover: safe(hover), refit: safe(() => place(false)), paint: () => { if (live) draw(); },
+  return { load: load, mount: safe(mount), unmount: safe(unmount), use: safe(use), sync: safe(sync), hover: safe(hover), find: safe(find), colourOf: o => { try { const s = live && live.w ? shapeOf(o) : null; return s ? blend(s.rgb, s.rgb, 0) : ''; } catch (e) { return ''; } }, refit: safe(() => place(false)), paint: () => { if (live) draw(); },
     roomy: roomy, viewKey: () => { try { return viewKey(); } catch (e) { return ''; } }, dots: n => { try { return dots(n); } catch (e) { return null; } },
     get ready() { return !!data; }, get on() { return !!(live && live.w); },
     /* for the checks: go straight to a view (no glide); every office's id that has a shape */
@@ -8657,7 +9132,7 @@ const GateMap = (() => {
     /* for the checks: what the map is showing now */
     get state() { return live ? { key: live.key, mode: live.sel.mode, abbr: live.sel.abbr, shape: live.sel.shape ? live.sel.shape.id : '', cam: [live.cam.cx, live.cam.cy, live.cam.z], w: live.w, h: live.h, busy: !!live.raf, hov: live.hov ? (live.hov.abbr || live.hov.ro || (live.hov.shape && live.hov.shape.id) || '') : '',
       alpha: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].a.v.toFixed(3); return m; }, {}),
-      mun: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].mun.v.toFixed(3); return m; }, {}), om: +live.om.v.toFixed(3), prv: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].prv.v.toFixed(3); return m; }, {}), col: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].col.v.toFixed(3); return m; }, {}), tint: [...live.S].filter(x => x[1].tint.v > 0.5 && x[1].hot.v < 0.5).map(x => x[0].id), colours: VIVID.slice(), muni: data.muni, towns: data.towns, names: live.named.slice(), namesOn: live.nmOn, nameSize: live.nameSize || 0, nameMissed: live.nameMissed || 0, hot: [...live.S].filter(x => x[1].hot.v > 0.5).map(x => x[0].id), cap: [live.capK.textContent, live.capB.textContent] } : null; },
+      mun: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].mun.v.toFixed(3); return m; }, {}), om: +live.om.v.toFixed(3), prv: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].prv.v.toFixed(3); return m; }, {}), col: Object.keys(live.R).reduce((m, k) => { m[k] = +live.R[k].col.v.toFixed(3); return m; }, {}), find: live.find ? { ids: [...live.find.S].map(s => s.id), near: live.find.near, cent: live.find.cent } : null, tint: [...live.S].filter(x => x[1].tint.v > 0.5 && x[1].hot.v < 0.5).map(x => x[0].id), colours: VIVID.slice(), muni: data.muni, towns: data.towns, names: live.named.slice(), namesOn: live.nmOn, nameSize: live.nameSize || 0, nameMissed: live.nameMissed || 0, hot: [...live.S].filter(x => x[1].hot.v > 0.5).map(x => x[0].id), cap: [live.capK.textContent, live.capB.textContent] } : null; },
     spot(id) { const s = data && data.byId[id]; if (!s || !live) return null; const c = live.cam, b = live.canvas.getBoundingClientRect(); return { box: [(s.frame[0] - c.cx) * c.z + live.w / 2 + b.left, (s.frame[1] - c.cy) * c.z + live.h / 2 + b.top, (s.frame[2] - c.cx) * c.z + live.w / 2 + b.left, (s.frame[3] - c.cy) * c.z + live.h / 2 + b.top] }; } };
 })();
 
@@ -9213,7 +9688,7 @@ const OKBIntro = (() => {
   /* something went wrong (e.g. the server cannot be reached): end at once */
   function abort() { if (st.stop) st.stop(true); }
   /* times: the beat of the last part (part 3) and the moment it starts, for the sign-in dots, which copy that part */
-  return { start, gateReady, abort, get running() { return st.running; }, get times() { const T = timeline(); return { unit: T.d, p3: T.p3, mapIn: T.mapIn, topIn: T.topIn, end: T.end }; },
+  return { start, gateReady, abort, skip() { if (st.stop) st.stop(); }, get running() { return st.running; }, get times() { const T = timeline(); return { unit: T.d, p3: T.p3, mapIn: T.mapIn, topIn: T.topIn, end: T.end }; },
     /* for the checks: how many dots there are, how many form the map, and where those are now */
     get probe() { return st.probe ? st.probe() : null; } };
 
@@ -9282,8 +9757,9 @@ function tagPage() {
   const mark = (sel, kind, col) => g.querySelectorAll(sel).forEach(el => { el.dataset.p = kind; if (col) el.dataset.pc = col; });
   g.querySelectorAll('[data-p]').forEach(el => { delete el.dataset.p; });
   mark('.auth', 'box', 'rgba(11,42,102,.38)');
-  mark('.auth-tabs', 'box', 'rgba(11,42,102,.22)');
-  mark('.auth-tabs button.on', 'fill', 'rgba(255,255,255,.0)');
+  mark('.auth-bar .h2', 'text');
+  mark('.vf:not([hidden])', 'box', 'rgba(242,101,34,.5)');
+  mark('.vf:not([hidden]) b', 'text');
   mark('.auth-head .h2', 'text');
   mark('.pk-find .input, .auth-body .input', 'box', 'rgba(11,42,102,.30)');
   mark('.pk-label', 'text');
@@ -10119,6 +10595,7 @@ function finish(failed) {
     try { const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* ignore */ }
     try { if (SND.ac) setTimeout(() => SND.ac.close(), 2500); } catch (e) { /* ignore */ }
   }, 480);
+  if (failed !== true) setTimeout(gateFocus, 30);          // the page is ready: the cursor is in the search box (or in the PIN)
   // the server could not be reached: the old splash shows its message and "Try again"
   if (failed === true) { const b = document.getElementById('boot'); if (b) { b.hidden = false; b.classList.remove('fade'); } }
 }
@@ -10270,7 +10747,7 @@ playing = true; last = performance.now(); raf = requestAnimationFrame(loop);
 
 /* =====================================================================
    DESIGNATION MEMORANDUM · sample and template maker
-   On the "Register office" notice:
+   On the "Account verification" form (sign-in page):
      • "See sample memorandum" pops up a picture of the memo, with the parts
        that change from office to office marked [Office], [HEAD OF OFFICE]…
      • "Download a template" asks for the office (region, then the office),
@@ -10982,7 +11459,7 @@ function memoStep(box, m, dir) {
   }
 
   /* step 4: preview and download */
-  body.innerHTML = '<div class="mt-h">' + tile('download', 'orange', 'sm') + '<div><b>Check the memorandum, then download it</b><small>Print it, have it signed, then attach the scan when you register.</small></div></div>' +
+  body.innerHTML = '<div class="mt-h">' + tile('download', 'orange', 'sm') + '<div><b>Check the memorandum, then download it</b><small>Print it, have it signed, then attach the scan to your account verification.</small></div></div>' +
     '<div class="mt-final"><div class="mt-paper"><canvas id="mtCanvas"></canvas></div>' +
     '<div class="mt-opts"><div class="flabel">File type</div><div class="seg" id="mtFmt"><button type="button" data-v="pdf" class="' + (MT.fmt === 'pdf' ? 'on' : '') + '">' + ic('file') + 'PDF</button>' +
     '<button type="button" data-v="docx" class="' + (MT.fmt === 'docx' ? 'on' : '') + '">' + ic('edit') + 'Word</button></div>' +
@@ -11405,7 +11882,7 @@ ROUTES.home = async el => {
       : isAdmin()
       ? qa('target', 'orange', 'Targets', 'Enter or change target volumes', '#/targets') +
         qa('image', '', 'Daily photos', 'What was uploaded each day', '#/daily') +
-        qa('shield', '', 'Admin console', 'Office registrations and accounts', '#/admin') +
+        qa('shield', '', 'Admin console', 'Account verification and accounts', '#/admin') +
         qa('waves', 'orange', 'All waterways', 'Open one to correct its entries', '#/waterways')
       : qa('brush', 'orange', 'Submit output', 'Volume and cleaned stretches', '#/output') +
         qa('camera', '', 'Upload photos', 'With date and location', '#/photos') +
@@ -12640,7 +13117,7 @@ ROUTES.account = async el => {
   if ($('#accSync', el)) $('#accSync', el).textContent = n0 ? n0 + ' waiting to be sent right now.' : 'Nothing is waiting right now.';
   const n = $('#accNew', el);
   if (n) n.onclick = async () => {
-    const yes = await confirmBox({ title: 'Register a new e-mail?', sub: 'You will be signed out and taken to the registration form for ' + esc(me.officeShort) + '.', icon: 'file', ok: 'Continue' });
+    const yes = await confirmBox({ title: 'Submit a new e-mail?', sub: 'You will be signed out and taken to the account verification form for ' + esc(me.officeShort) + '.', icon: 'file', ok: 'Continue' });
     if (!yes) return;
     const officeId = me.officeId;
     clearSession();
@@ -14643,7 +15120,7 @@ ROUTES.admin = async (el, args) => {
     '<p>Approve office accounts' + (isSecretariat() ? ', and make accounts for other offices' : '') + '.</p></div>' +
     '<div class="row wrap"><a class="btn ghost" href="#/' + WR_PAGE + '">' + ic('approve') + 'Registration</a><a class="btn ghost" href="#/targets">' + ic('target') + 'Targets</a><a class="btn ghost" href="#/daily">' + ic('image') + 'Daily photos</a></div></div>' +
     '<div class="seg" style="margin-bottom:16px;flex-wrap:wrap" id="adTabs">' +
-    [['overview', 'Overview', 'chart'], ['registrations', 'Registrations', 'building']]
+    [['overview', 'Overview', 'chart'], ['registrations', 'Account verification', 'shield']]
       .concat(isSecretariat() ? [['accounts', 'Accounts', 'users']] : []).map(t =>
       '<button data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + ic(t[2]) + ' ' + t[1] + '</button>').join('') + '</div>' +
     '<div id="adBody"></div>';
@@ -14664,7 +15141,7 @@ async function adminOverview(body) {
   const central = ov.central || [];
   body.innerHTML =
     '<div class="kpis stagger" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
-      '<a class="card kpi orange" href="#/admin/registrations"><div class="top">' + tile('building', '', 'sm') + '<div class="label">Registrations to check</div></div>' +
+      '<a class="card kpi orange" href="#/admin/registrations"><div class="top">' + tile('building', '', 'sm') + '<div class="label">Accounts to verify</div></div>' +
       '<div class="num"><span data-count="' + ov.pending.registrations + '">0</span></div><div class="sub">Memoranda waiting</div></a>' +
       '<a class="card kpi navy" href="#/' + WR_PAGE + '"><div class="top">' + tile('approve', 'orange', 'sm') + '<div class="label">Waterway requests</div></div>' +
       '<div class="num"><span id="ovReq" data-count="' + (ov.pending.requests + (rpKnownCount() || 0)) + '">0</span></div><div class="sub" id="ovReqSub">' + reqSub(ov) + '</div></a>' +
@@ -14694,7 +15171,7 @@ async function adminOverview(body) {
   animateBars(body);
   const status = () => {
     const req = ov.pending.requests + (rpKnownCount() || 0);
-    setStatus('Admin console.', [['Registrations waiting', String(ov.pending.registrations), ov.pending.registrations ? 'warn' : ''],
+    setStatus('Admin console.', [['Accounts to verify', String(ov.pending.registrations), ov.pending.registrations ? 'warn' : ''],
       ['Requests waiting', String(req), req ? 'warn' : ''], ['E-mails left', String(ov.mailQuota), ov.mailQuota < 20 ? 'warn' : '']]);
   };
   status();
@@ -14730,7 +15207,7 @@ async function adminRegistrations(body, status) {
     const q = norm($('#arQ', body).value);
     const items = list.filter(a => !q || norm(a.office + ' ' + a.email + ' ' + a.focal + ' ' + a.abbr).includes(q));
     $('#arList', body).innerHTML = items.length ? items.map(regCard).join('')
-      : '<div class="card"><div class="empty">' + tile('building', 'soft', 'lg') + (status === 'PENDING' ? 'No registrations are waiting.' : 'Nothing here.') + '</div></div>';
+      : '<div class="card"><div class="empty">' + tile('building', 'soft', 'lg') + (status === 'PENDING' ? 'No account verification is waiting.' : 'Nothing here.') + '</div></div>';
     $$('[data-act]', body).forEach(b => {
       const a = list.find(x => x.id === b.dataset.id);
       b.onclick = () => regAction(b.dataset.act, a);
@@ -14798,7 +15275,7 @@ async function regAction(act, a) {
     const isReject = act === 'reject';
     openModal({
       title: (isReject ? 'Reject' : 'Revoke') + ' <em>' + esc(a.office) + '</em>?', icon: 'x',
-      sub: isReject ? 'The office is told why and can register again.' : 'This e-mail can no longer sign in for the office.',
+      sub: isReject ? 'The office is told why and can submit again.' : 'This e-mail can no longer sign in for the office.',
       body: '<div class="field"><label for="rjRem">' + (isReject ? 'Reason (sent to the office)' : 'Reason (kept in the registry)') + '</label>' +
         '<textarea class="input" id="rjRem" maxlength="500" placeholder="' + (isReject ? 'e.g. The memorandum is not signed by the head of office.' : 'e.g. Focal person was reassigned.') + '"></textarea></div>',
       actions: [{ label: isReject ? 'Reject' : 'Revoke', kind: 'accent', icon: 'x', onClick: async (mm, b) => {
@@ -14808,7 +15285,7 @@ async function regAction(act, a) {
         try {
           if (isReject) await api('adminDecideRegistration', { accountId: a.id, decision: 'REJECT', remarks });
           else await api('adminSetAccountStatus', { accountId: a.id, status: 'REVOKED', remarks });
-          toast(isReject ? 'Registration rejected.' : 'Access revoked.', 'ok');
+          toast(isReject ? 'Account verification rejected.' : 'Access revoked.', 'ok');
           refreshAdminBadge(true); route();
         } catch (err) { b.disabled = false; toast(err.message, 'bad'); return false; }
       } }]

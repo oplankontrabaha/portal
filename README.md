@@ -13,6 +13,36 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 25 December 2026 (4 PM): the sign-in page, redesigned
+
+`index.html` and the server changed (server 1.9.2, Apps Script version 21, deployed 25 Dec 2026, 4:09 PM).
+
+Asked for on 25 Dec, 3:45 PM: "redesign the sign in. i dont want registration there. make it a special notification in the log in screen. it will be "account verification" meaning they will need to submit. so only sign in tab in log in screen now. Select your Area in the Map or Click Below. add also a search bar ... after loading in the screen the cursor should already be in this textbox so user immediately types. then if there are multiple results, multiple highlights in map too. For example. when someone types oriental. all those with oriental should be suggested below text box and those with oriental gets colored in map too."
+
+**The card** has one title, **Sign in**. Under it: the search box, his sentence over the region buttons, and at the foot the notice. The tabs are gone. Without a map beside the card (a phone, a narrow window) the sentence is "Or Select your Area Below".
+
+**Typing an office**
+
+- The cursor is in the box when the page opens and when the opening animation ends. Typing during the animation ends it and nothing typed is lost. Typing with the cursor nowhere goes into the box as well. On a phone or tablet the box waits for a tap: its keyboard would cover the regions.
+- What matches is listed under the box, over the card, so the box and the card never move while typing. Rows that stay glide to their new places, new ones fade in, the others fade away. Up to 40 are listed; the rest are counted.
+- **On the map** every DEO that matches shows in its own bright colour and the rest of the country steps back. When all of them are close together ("manila") the map goes nearer. A match only a few pixels wide gets a dot. A click on a match picks it; the dot on each row's icon has the colour of its area.
+- Arrow keys walk the list and the row stands out on the map, Enter picks (the first when none was walked to), Esc empties the box.
+- **What is found** (`findOffices`): an office by the words of its own name, in any order, from the first letter (a part inside a word from 3 letters); accents do not matter. A region by its number or short name ("x", "10", "region 10", "4a", "ncr") or by a word of its name that is in no office's name ("bicol"): its Regional Office first, then its DEOs. A central office also by its initials ("boe").
+- **Change** goes back to where the office was chosen: the empty search box when it was typed, the list of its region when it was clicked there.
+
+**Account verification** took the place of the Register office tab (`verifyState`, `paintVerify`).
+
+| Shown | When |
+|---|---|
+| "Account verification. Every office submits its signed letter once." with Submit | No office is chosen |
+| "Account verification needed", with the name of the office, and Submit | The chosen office has not submitted its letter. It can still sign in with its PIN |
+| "Account verification submitted" | Its letter is being checked |
+| Nothing | The office is verified, or it is a central office |
+
+Submit opens the form in the same card, with a way back beside its title. An office chosen already is not asked again, and what was filled in stays when one goes back and forth. **The form no longer asks for a password:** every office has a PIN and keeps it. The server says it takes the letter that way (`caps: verify`); with an older server the page still asks. In the lists "Registered" is now **Verified**, and in the Admin console "Registrations" is **Account verification** (same place, same buttons). The e-mails say the same. The wording of the sample letter is unchanged.
+
+---
+
 ## What is new on 25 December 2026 (3 PM): a Regional Office shows its provinces
 
 `index.html` and `ph-deo-map.json` changed. The server is not changed.
