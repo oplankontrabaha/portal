@@ -2865,9 +2865,9 @@ body.classic .gate-ver{font:11px Tahoma,Arial,sans-serif;color:#444}
   box-shadow:0 30px 60px -18px rgba(7,27,69,.42),0 6px 18px rgba(7,27,69,.10);
   opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px) scale(.985);transform-origin:50% 0;transition:opacity .22s var(--ease),transform .34s var(--ease),visibility 0s linear .24s}
 .sg.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .22s var(--ease),transform .34s var(--ease),visibility 0s}
-.sg-list{position:relative;max-height:var(--sg-max,420px);overflow-y:auto;overscroll-behavior:contain;padding:6px}
+.sg-list{position:relative;max-height:var(--sg-max,420px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#C3CFE4 transparent;overscroll-behavior:contain;padding:6px}
 .office.sg-row{border-color:transparent;box-shadow:none;background:#fff;transition:background .18s var(--ease),border-color .18s var(--ease)}
-.office.sg-row:hover{transform:none;border-color:transparent;box-shadow:none;background:#F3F7FE}
+.office.sg-row:not(.act):hover{transform:none;border-color:transparent;box-shadow:none;background:#fff}
 .office.sg-row.act{background:#EAF1FE;border-color:#BFD2F5}
 .sg-row mark{background:none;color:#C2410C}
 .sg-row .tile{position:relative}
@@ -7031,6 +7031,8 @@ function regionGrid() {
       '<b' + (label.length > 4 ? ' class="long"' : '') + '>' + esc(label) + '</b><span>' + esc(name) + '</span></button>';
   }).join('') + '</div>';
 }
+const mouseAt = [-1, -1];                                  // where the mouse was last seen
+document.addEventListener('mousemove', e => { mouseAt[0] = e.clientX; mouseAt[1] = e.clientY; }, { capture: true, passive: true });
 const SG_MOST = 40;                                         // how many matches are listed; the map colours all of them
 function mountPicker(el, st, onChange) {
   el.innerHTML = '<div class="field pk-find"><div class="input-wrap">' + ic('search') +
@@ -7114,18 +7116,24 @@ function mountPicker(el, st, onChange) {
   };
 
   /* ---- typing: the matches under the box, and on the map ---- */
-  let open = false, found = [], act = -1, shutT = 0;
+  let open = false, found = [], act = -1, shutT = 0, parked = null;
   const rowsNow = () => $$('.sg-row:not(.out)', box);
   const room = () => {                                    // the list may reach down to the edge of what shows (above a phone's keyboard)
     const vv = window.visualViewport, bottom = vv ? vv.height + vv.offsetTop : innerHeight, r = q.getBoundingClientRect();
-    sg.style.setProperty('--sg-max', Math.round(Math.max(150, Math.min(430, bottom - r.bottom - 24))) + 'px');
+    sg.style.setProperty('--sg-max', Math.round(Math.max(150, Math.min(484, bottom - r.bottom - 24))) + 'px');
   };
   const rowOf = o => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'office sg-row'; b.dataset.id = o.id; b.tabIndex = -1; b.setAttribute('role', 'option');
     b.onclick = () => choose(o.id);
-    b.onmouseenter = () => light(found.findIndex(x => x.id === o.id), true);
-    b.onmouseleave = () => light(-1);
+    /* A mouse that only rests where the list opens, or under rows that glide by, points at nothing: it counts once it moves. */
+    b.onmousemove = e => {
+      if (parked && Math.abs(e.clientX - parked[0]) < 3 && Math.abs(e.clientY - parked[1]) < 3) return;
+      parked = null;
+      const i = found.findIndex(x => x.id === o.id);
+      if (i !== act) light(i, true);
+    };
+    b.onmouseleave = () => { if (!parked) light(-1); };
     b.onpointerdown = e => { if (e.pointerType === 'mouse') e.preventDefault(); };        // (the cursor stays in the box)
     return b;
   };
@@ -7186,6 +7194,7 @@ function mountPicker(el, st, onChange) {
     if (!fold(text)) { shut(); return; }
     found = findOffices(text);
     clearTimeout(shutT);
+    parked = mouseAt.slice();
     /* the list may hang past the foot of the card, unless what is in the card is being scrolled (a very short window) */
     if (!open && card && ab && ab.scrollHeight <= ab.clientHeight + 1) card.classList.add('sg-open');
     room();
@@ -7436,7 +7445,7 @@ function renderSignInPw(body) {
   if (!SI.lastTried) {
     SI.lastTried = true;
     const last = lastOffice(), lo = last && officeById(last.id);
-    if (!SI.officeId && !SI.abbr && lo && lo.status === 'ACTIVE') { SI.officeId = lo.id; SI.abbr = officeGroup(lo); if (last.email && !SI.coEmail) SI.coEmail = last.email; }
+    if (!SI.officeId && !SI.abbr && lo && lo.status === 'ACTIVE') { SI.officeId = lo.id; SI.abbr = officeGroup(lo); SI.typed = true; if (last.email && !SI.coEmail) SI.coEmail = last.email; }
   }
   const domain = (S.boot && S.boot.app && S.boot.app.domain) || 'dpwh.gov.ph';
   body.innerHTML =

@@ -28,7 +28,8 @@ Asked for on 25 Dec, 3:45 PM: "redesign the sign in. i dont want registration th
 - **On the map** every DEO that matches shows in its own bright colour and the rest of the country steps back. When all of them are close together ("manila") the map goes nearer. A match only a few pixels wide gets a dot. A click on a match picks it; the dot on each row's icon has the colour of its area.
 - Arrow keys walk the list and the row stands out on the map, Enter picks (the first when none was walked to), Esc empties the box.
 - **What is found** (`findOffices`): an office by the words of its own name, in any order, from the first letter (a part inside a word from 3 letters); accents do not matter. A region by its number or short name ("x", "10", "region 10", "4a", "ncr") or by a word of its name that is in no office's name ("bicol"): its Regional Office first, then its DEOs. A central office also by its initials ("boe").
-- **Change** goes back to where the office was chosen: the empty search box when it was typed, the list of its region when it was clicked there.
+- **Change** goes back to where the office was chosen: the empty search box and the regions when it was typed or remembered by the device, the list of its region when it was clicked there.
+- A mouse that only rests where the list opens points at nothing; it counts once it moves.
 
 **Account verification** took the place of the Register office tab (`verifyState`, `paintVerify`).
 
