@@ -54,6 +54,20 @@ body{font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   background-image:radial-gradient(rgba(13,71,161,.11) 1px,transparent 1.4px);background-size:20px 20px}
 [hidden]{display:none!important}
+/* The strip behind the clock of an iPhone or iPad (25 Dec 2026; see TopStrip). An app opened from the Home Screen starts
+   below it, and iOS paints it in the colour of the bar it finds at the top edge of the page. This element is that bar: it
+   says a colour and paints nothing itself (its background is cut to its letters, and it has none). */
+#topStrip{position:fixed;left:0;right:0;top:0;height:12px;z-index:60;pointer-events:none;-webkit-background-clip:text;background-clip:text}
+/* in the opening the top edge of the night runs evenly into the strip */
+#topStrip::after{content:'';position:absolute;left:0;right:0;top:0;height:96px;opacity:var(--night,0);background:linear-gradient(#03060E,rgba(3,6,14,0))}
+/* Should iOS find no such bar, it takes the ground of the page. On a wide screen that is white there, as the header is,
+   and the page's own ground is laid over it (html.home-app: opened from the Home Screen; set before anything is drawn). */
+@media screen and (min-width:600px){
+  html.home-app body{background:#fff}
+  html.home-app::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg)}
+  html.home-app:has(body.classic)::before{background:#F0F0F0}
+}
+@media print{#topStrip{display:none}}
 img{max-width:100%}
 button{font-family:inherit}
 a{color:var(--navy);text-decoration:none}
@@ -364,8 +378,8 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .review b{font-weight:600;min-width:0;word-break:break-word}
 
 /* ---------- app shell ---------- */
-.app{--hdr-h0:76px;--hdr-h:calc(var(--hdr-h0) + var(--safe-t));position:relative;z-index:1;display:grid;grid-template-columns:calc(272px + var(--safe-l)) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
-.side{position:sticky;top:var(--hdr-h);height:calc(100vh - var(--hdr-h));overflow:auto;padding:14px 14px calc(18px + var(--safe-b)) calc(14px + var(--safe-l));color:#fff;display:flex;flex-direction:column;gap:4px;
+.app{--hdr-h0:76px;--hdr-h:calc(var(--hdr-h0) + var(--safe-t));position:relative;z-index:1;display:grid;grid-template-columns:calc(272px + var(--safe-l)) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh;min-height:100dvh}
+.side{position:sticky;top:var(--hdr-h);height:calc(100vh - var(--hdr-h));height:calc(100dvh - var(--hdr-h));overflow:auto;padding:14px 14px calc(18px + var(--safe-b)) calc(14px + var(--safe-l));color:#fff;display:flex;flex-direction:column;gap:4px;
   background:radial-gradient(500px 300px at 0% 0%,#1A5FC7 0%,transparent 70%),linear-gradient(180deg,#0B2E70,#071B45)}
 .side .brand{display:flex;align-items:center;gap:8px;padding:2px 8px 10px}
 .side .brand .logo-tile.sm{width:38px;height:38px;border-radius:12px}
@@ -3124,6 +3138,8 @@ body.okb-intro .gate .gate-map.show,body.okb-intro .gate .gate-map.gm-in.show{op
 <body>
 <!-- Simple view (plain grey look) is remembered per device; set before anything is drawn -->
 <script>try{if(localStorage.getItem('okb-portal-view')==='simple')document.body.classList.add('classic');}catch(e){}
+/* opened from the Home Screen of an iPhone or iPad: the ground behind the strip with the clock is white, as the header is (see #topStrip) */
+try{if(navigator.standalone===true)document.documentElement.classList.add('home-app');}catch(e){}
 /* iPhone and iPad: when a typing box takes the keyboard, Safari sets the zoom of the whole page by itself
    (to 16 px divided by the letter size of that box, kept between the page's smallest and biggest scale),
    and does not set it back. With both ends at 1 the page stays as it is. Zooming with two fingers still
@@ -6175,7 +6191,7 @@ const Edges = (() => {
         probe = document.createElement('i');
         probe.id = 'edgeProbe';
         probe.setAttribute('aria-hidden', 'true');
-        probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l)';
+        probe.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:0;box-sizing:border-box;visibility:hidden;pointer-events:none;padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l)';
         (document.body || document.documentElement).appendChild(probe);
       }
       const c = getComputedStyle(probe), n = v => Math.max(0, parseFloat(v) || 0);
@@ -6196,8 +6212,55 @@ const Edges = (() => {
   window.addEventListener('resize', apply);
   window.addEventListener('orientationchange', () => setTimeout(apply, 300));
   apply();
+  /* An iPhone Duo that is opened or closed can say so before the page has its new size (25 Dec 2026): the width that is
+     clear is therefore watched itself. The probe is as wide as the page, so its own inside is that width. */
+  if (window.ResizeObserver && probe) new ResizeObserver(apply).observe(probe);
   return { read: read, apply: apply, get clear() { const e = read(); return width() - e.l - e.r; } };
 })();
+
+/* =====================================================================
+   THE STRIP BEHIND THE CLOCK (25 Dec 2026)
+   "It seems like the top bar is not occupied because of the time. I think
+   it's better if the top will be filled." Opened from the Home Screen of an
+   iPhone or iPad, the page starts below the strip with the clock (82 points
+   high on an unfolded iPhone Duo). The strip belongs to the phone: nothing of
+   the page can be put there. But iOS paints it in the colour of the bar at the
+   top edge of the page, and the sign-in page's header is not a bar to it (it
+   does not stick to the edge), so the strip kept the grey of the ground and
+   looked like an empty bar above the header. TopStrip gives iOS that bar:
+   white, so the header reaches the top of the screen; and in the opening the
+   night, then the ground of the page, until the header comes in.
+   Only where the browser knows navigator.standalone: on an iPhone or iPad.
+   ===================================================================== */
+const TopStrip = (() => {
+  const COLOUR = { header: '#FFFFFF', ground: '#F4F7FC', night: '#03060E' };
+  const ios = typeof navigator.standalone === 'boolean';
+  /* The night only on an iPhone, where iOS lets the colour change at any time. An iPad keeps the colour it has at the
+     first touch, and a dark strip over the white header would stay. */
+  const phone = ios && (/iP(hone|od)/.test(navigator.userAgent || '') || Math.min(screen.width, screen.height) < 700);
+  let el = null, at = '', dk = '';
+  /* dark: how much of the night there still is at the top edge (1 … 0) */
+  function show(what, dark) {
+    if (!ios) return;
+    if (what === 'night' && !phone) what = 'ground';
+    try {
+      if (!el) { el = document.createElement('i'); el.id = 'topStrip'; el.setAttribute('aria-hidden', 'true'); }
+      const d = phone && what !== 'header' && dark > 0 ? Math.min(1, dark).toFixed(2) : '0';
+      if (d !== dk) { dk = d; el.style.setProperty('--night', d); }
+      if (what === at && el.isConnected) return;
+      at = what;
+      el.style.backgroundColor = COLOUR[what];
+      document.body.appendChild(el);                 // put in anew, so that iOS looks at the top edge again
+    } catch (e) { /* the strip keeps the colour it has */ }
+  }
+  return { show: show, get at() { return at; } };
+})();
+
+/* How big a drawing that covers the whole page is: as big as its own place on the page, not as innerWidth and
+   innerHeight say. On an unfolded iPhone Duo, in an app opened from the Home Screen, innerHeight still counts the strip
+   behind the clock, which the page does not have: a drawing of that size is squeezed to fit, and everything in it looks
+   stretched sideways (25 Dec 2026). */
+function pageBox(canvas) { return { W: canvas.clientWidth || innerWidth, H: canvas.clientHeight || innerHeight }; }
 
 /* Account, "How the portal looks": one line when this device keeps a strip at a side or at the top of the screen
    (an iPhone Duo that is closed: on the right), so the empty strip beside the page is not a puzzle. The home
@@ -6288,6 +6351,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !S
 function gateVersion(b) { return b.app && b.app.version ? 'v ' + b.app.version : ''; }
 
 function hideBoot() {
+  if (typeof OKBIntro === 'undefined' || !OKBIntro.running) TopStrip.show('header');
   const b = $('#boot');
   if (b.hidden) return;
   b.classList.add('fade');
@@ -8445,8 +8509,11 @@ const GateMap = (() => {
     if (data) make(false);
     else if (roomy()) load().then(() => make(true));
     else {                                                // a small window that is made wide later (a tablet turned on its side)
-      const grown = () => { if (!panel.isConnected) { window.removeEventListener('resize', grown); return; } if (roomy()) { window.removeEventListener('resize', grown); load().then(() => make(true)); } };
+      let ro = null;                                      // (an iPhone Duo that is opened can say so before the page has its new size: the panel is watched as well)
+      const stop = () => { window.removeEventListener('resize', grown); if (ro) ro.disconnect(); };
+      const grown = () => { if (!panel.isConnected) { stop(); return; } if (roomy()) { stop(); load().then(() => make(true)); } };
       window.addEventListener('resize', grown);
+      if (window.ResizeObserver) { ro = new ResizeObserver(grown); ro.observe(panel); }
     }
   }
   function unmount() {
@@ -8664,8 +8731,9 @@ void main(){
     canvas.id = 'okbSignFx'; canvas.setAttribute('aria-hidden', 'true');
     const R = makeGL(canvas);
     if (!R) return;
+    document.body.appendChild(canvas);
 
-    const W = innerWidth, H = innerHeight;
+    const { W, H } = pageBox(canvas);
     /* the page's dots on this screen; on a very large screen a share of them (the page's own dots fill the rest back in) */
     let homes = [];
     for (let y = GRID / 2; y < H; y += GRID) for (let x = GRID / 2; x < W; x += GRID) homes.push(x, y);
@@ -8693,7 +8761,6 @@ void main(){
       st.col.set(DOT, 4 * i); st.size[i] = DOT_S;
     }
     size();
-    document.body.appendChild(canvas);
     toPhase('in');
     document.body.classList.add('sfx');          // the page's own dots fade as the drawn ones lift off
     st.raf = requestAnimationFrame(frame);
@@ -8891,8 +8958,8 @@ void main(){
   }
 
   function size() {
-    const s = st, { gl, loc } = s.R;
-    s.W = innerWidth; s.H = innerHeight;
+    const s = st, { gl, loc } = s.R, b = pageBox(s.canvas);
+    s.W = b.W; s.H = b.H;
     s.canvas.width = Math.round(s.W * s.DPR); s.canvas.height = Math.round(s.H * s.DPR);
     gl.viewport(0, 0, s.canvas.width, s.canvas.height);
     gl.uniform2f(loc.v, s.W, s.H); gl.uniform1f(loc.dpr, s.DPR);
@@ -8902,7 +8969,7 @@ void main(){
   function frame() {
     const s = st;
     if (!s) return;
-    if (innerWidth !== s.W || innerHeight !== s.H) size();
+    { const b = pageBox(s.canvas); if (b.W !== s.W || b.H !== s.H) size(); }
     const tn = now(), clock = tn - s.start;
     if (s.phase === 'in') {
       const g = document.getElementById('gate');
@@ -9275,8 +9342,8 @@ gl.bindBuffer(gl.ARRAY_BUFFER, bT); gl.bufferData(gl.ARRAY_BUFFER, new Float32Ar
 gl.bindBuffer(gl.ARRAY_BUFFER, bL); gl.bufferData(gl.ARRAY_BUFFER, LQ, gl.DYNAMIC_DRAW);
 let haveTex = false;
 
-const SMALL = Math.min(innerWidth, innerHeight) < 600;
-const N = Math.round(clamp(innerWidth * innerHeight / 140, 5600, 14000));   // particles (more on a bigger screen)
+const BOX = pageBox(canvas);
+const N = Math.round(clamp(BOX.W * BOX.H / 140, 5600, 14000));   // particles (more on a bigger screen)
 /* Where the sign-in map has its place (a wide window), about this many of them form the map in the last part
    (25 Dec 2026). No dot is added for it: they are the spare ones that drew the card a second time (see assign). */
 const NMAP = (() => { try { return typeof GateMap !== 'undefined' && GateMap.roomy && GateMap.roomy() ? Math.round(clamp(N * 0.22, 1200, 3200)) : 0; } catch (e) { return 0; } })();
@@ -9289,9 +9356,10 @@ const point = (buf, l, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVer
 gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 gl.useProgram(prog); gl.uniform1f(loc.d, 1400);
 
-let W = 0, H = 0, DPR = 1, R = 200;
+let W = 0, H = 0, DPR = 1, R = 200, SMALL = false;
 function fit() {
-  W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+  ({ W, H } = pageBox(canvas)); DPR = Math.min(devicePixelRatio || 1, 2);
+  SMALL = Math.min(W, H) < 600;
   canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.useProgram(prog); gl.uniform2f(loc.v, W, H); gl.uniform1f(loc.dpr, DPR);
@@ -9927,6 +9995,9 @@ function draw(t) {
   skipBtn.classList.toggle('light', nightAt(Math.hypot(W / 2 - 80, H / 2 - 30)) < 0.5);
   sndBtn.classList.toggle('light', nightAt(Math.hypot(W / 2 - 200, H / 2 - 30)) < 0.5);
   pageAt(t);
+  /* the strip behind the clock goes along (iPhone): the night, the ground once daylight is at the top edge, the header's white as the header comes in */
+  const nTop = nightAt(Math.hypot(W / 4, H / 2 + cys));
+  TopStrip.show(t >= T.hdr ? 'header' : nTop > 0.5 ? 'night' : 'ground', nTop);
 }
 
 
@@ -9951,7 +10022,8 @@ function finish(failed) {
   if (ended) return; ended = true;
   playing = false; cancelAnimationFrame(raf);
   try { if (typeof newBus === 'function') newBus(); } catch (e) { /* no sound */ }
-  removeEventListener('resize', onResize);
+  removeEventListener('resize', onResize); if (sizes) sizes.disconnect();
+  TopStrip.show('header');
   st.onGate = null; st.stop = null; st.probe = null; st.running = false;
   if (top) { top.classList.add('in', 'line'); hPieces.forEach(el => el.classList.add('in')); }
   [card, brand, foot].forEach(el => { if (el) el.classList.add('show'); });
@@ -9986,6 +10058,7 @@ function finish(failed) {
   if (failed === true) { const b = document.getElementById('boot'); if (b) { b.hidden = false; b.classList.remove('fade'); } }
 }
 function S_GATE_SHOWN() { const g = document.getElementById('gate'); return !!(g && !g.hidden); }
+var sizes = null;                    // (var, as SND below: the end can come before the line that sets it)
 st.stop = finish;
 skipBtn.addEventListener('click', () => { if (!haveUI && !S_GATE_SHOWN()) return; finish(); });
 /* ======================= sound (made on the spot with the browser's own synthesizer, no files) ======================= */
@@ -10110,6 +10183,13 @@ let rt = 0;
 function onResize() { clearTimeout(rt); rt = setTimeout(() => { if (ended) return; haveUI = false; layout(); show(clock); }, 150); }
 addEventListener('resize', onResize);
 layout();
+/* The place of the drawing can change with no word from the window (an iPhone gives none while the page is loading, and
+   none when only the strip behind the clock comes or goes): it is watched itself. The picture is made to the new size at
+   once, so it is never shown squeezed or stretched; then the page is traced again, as after any other change of size. */
+if (window.ResizeObserver) {
+  sizes = new ResizeObserver(() => { const b = pageBox(canvas); if (ended || (b.W === W && b.H === H)) return; fit(); draw(clock); onResize(); });
+  sizes.observe(canvas);
+}
 
 /* for checking single moments: open the page with #intro=3.4 to hold that instant */
 const hold = /#intro=([\d.]+)/.exec(location.hash);

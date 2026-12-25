@@ -13,6 +13,33 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 25 December 2026 (afternoon): the top is filled and nothing is stretched on an unfolded iPhone Duo
+
+Only `index.html` changed. The server is not changed.
+
+Asked for on 25 Dec, with a picture of the sign-in page on an unfolded iPhone Duo (the portal opened from the Home Screen): "It seems like the top bar is not occupied because of the time. I think it's better if the top will be filled. Also, the screen looks stretched width-wise. Fix that. It's noticeable in the beginning animation."
+
+**The stretched opening**
+
+- **The cause:** on the unfolded phone the page starts below the strip with the clock, but the phone's own figure for the height of the window (`innerHeight`) still counts that strip: 787 px, while the page is 691 px high. The opening was drawn 787 px high and squeezed into 691, so everything in it looked 14% too wide. The sign-in page itself was not stretched (its dots measured the same both ways in the picture).
+- **Now** a drawing that covers the page is as big as its own place on the page (`pageBox`), and that place is watched: when it changes, the picture is made to the new size at once, also when the window sends no message about it. The same holds for the dots that circle the card while a sign-in is checked.
+
+**The top of the screen**
+
+- The strip behind the clock belongs to the phone: a page opened from the Home Screen can put nothing in it. iOS paints it in the colour of the bar it finds at the top edge of the page, and the sign-in page's header is not a bar to it, so the strip kept the grey of the ground and looked like an empty bar.
+- `TopStrip` gives iOS that bar. The strip is now **white, one piece with the header**. During the opening it goes along with the picture: dark in the night part, then the page's ground, then white as the header comes in (at once with Skip).
+- On an iPad it is never dark (iOS keeps there the colour of the first touch). On computers and Android nothing is added.
+- **Not used:** the older setting that lets a page run under the clock (`apple-mobile-web-app-status-bar-style: black-translucent`). Apple calls it deprecated, the phone reads it only when the icon is added to the Home Screen anew, and developers report a white clock with it, which cannot be read on a white header.
+
+**For the same reason, on the same phone**
+
+- Unfolding the phone while the sign-in page shows: the page could keep the rules for a narrow phone and leave out the map, because the phone can announce the change before the page has its new size. The width that is clear is now watched itself.
+- Signed in on a wide screen, the side menu and the page are as high as what shows (`100dvh`), not as high as the screen with the strip.
+
+**Checked** on a practice copy given the phone's numbers, in Chrome's engine and in Safari's (WebKitGTK): the squeeze seen before and gone after; the size changing during loading with no message; the strip's colours through the whole opening, with Skip, in the Simple view, on an iPad; the phone unfolded with the page open. The settled sign-in page is the same picture point for point on computers, ordinary phones and the closed Duo, and so is the opening on computers. **Not checked on a real iPhone Duo.** How iOS colours the strip is taken from the source of WebKit and from tests others made on iPhones.
+
+---
+
 ## What is new on 25 December 2026 (noon): every DEO a waterway touches, and other regions are refused
 
 `index.html` and the server changed (server 1.9.0, deployed 25 Dec 2026, 11:43 AM).
