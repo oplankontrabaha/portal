@@ -179,6 +179,8 @@ body.classic .wp-sec i{background:none;color:#444;padding:0}
 .btn.ghost:hover{border-color:#C9D6EC}
 .btn.danger{background:#fff;border-color:#F3C2C2;color:var(--bad)}
 .btn.ok{background:linear-gradient(145deg,#22C55E,#15803D);color:#fff;box-shadow:0 8px 20px rgba(22,163,74,.28)}
+/* Reject, beside a green Approve (28 Dec 2026): the same kind of button in red. What only deletes or revokes keeps .danger. */
+.btn.no{background:linear-gradient(145deg,#F05252,#B42318);color:#fff;box-shadow:0 8px 20px rgba(200,40,30,.28)}
 .btn.sm{height:36px;padding:0 12px;border-radius:11px;font-size:13.5px}
 .btn.xs{height:30px;padding:0 10px;border-radius:9px;font-size:12.5px}
 .btn.block{width:100%}
@@ -1004,8 +1006,8 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
 .aq-btns .btn{border-radius:0;height:32px}
 .aq-btns .btn:first-child{border-radius:10px 0 0 10px}
 .aq-btns .aq-dd{width:30px;padding:0;border-left:1px solid rgba(255,255,255,.35);border-radius:0 10px 10px 0}
-.aq-btns .btn.danger{margin-left:6px;border-radius:10px;gap:4px}
-.aq-btns .btn.danger .ico{width:15px;height:15px}
+.aq-btns .btn.no{margin-left:6px;border-radius:10px;gap:4px}
+.aq-btns .btn.no .ico{width:15px;height:15px}
 .aq-dd .ico{width:15px;height:15px}
 .aq-wait{font-weight:700}
 .aq-wait.wait{color:#B45309}
@@ -1022,8 +1024,8 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
 @media(max-width:1800px){
   .aq-t th:nth-child(8),.aq-t td:nth-child(8),.aq-t th:nth-child(13),.aq-t td:nth-child(13){display:none}
   .aq-t td:nth-child(9),.aq-t td:nth-child(12){white-space:normal;min-width:104px}
-  .aq-t .aq-btns .btn.danger span{display:none}
-  .aq-t .aq-btns .btn.danger{width:34px;padding:0;justify-content:center}
+  .aq-t .aq-btns .btn.no span{display:none}
+  .aq-t .aq-btns .btn.no{width:34px;padding:0;justify-content:center}
 }
 @media(max-width:1600px){
   .aq-t th:nth-child(3),.aq-t td:nth-child(3),.aq-t th:nth-child(11),.aq-t td:nth-child(11){display:none}
@@ -1081,6 +1083,12 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
 .aq-menu button:hover:not([disabled]){background:#EEF3FB}
 .aq-menu button[disabled]{opacity:.45;cursor:not-allowed}
 .aq-menu small{display:block;padding:0 10px 4px;color:var(--muted);font-size:12px}
+.aq-menu.why{width:340px;max-width:calc(100vw - 16px)}
+.aq-menu.why button{align-items:flex-start}
+.aq-menu.why button .ico{flex:0 0 auto;width:18px;height:18px;margin-top:1px;color:#C8362B}
+.aq-menu.why button span{min-width:0}
+.aq-menu.why button small{padding:3px 0 0;font-weight:500;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+.aq-menu.why button+button{border-top:1px solid var(--line);border-radius:0 0 10px 10px}
 .aq-stack{position:fixed;left:calc(16px + var(--safe-l));bottom:calc(16px + var(--safe-b));z-index:1100;display:flex;flex-direction:column;gap:8px;width:min(400px,calc(100vw - 32px - var(--safe-l) - var(--safe-r)));pointer-events:none}
 .aq-u{position:relative;display:flex;align-items:center;gap:10px;padding:12px 12px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(10,42,102,.22);
   pointer-events:auto;overflow:hidden;animation:aqIn .35s var(--ease) both;transition:opacity .4s,transform .4s}
@@ -1513,6 +1521,8 @@ body.classic .btn .ico{width:13px;height:13px}
 body.classic .btn.primary,body.classic .btn.accent{border-color:#3C7FB1;font-weight:bold}
 body.classic .btn.ok{background:#2E7D32;border-color:#1B5E20;color:#fff;font-weight:bold}
 body.classic .btn.ok:hover{background:#388E3C;border-color:#1B5E20;color:#fff}
+body.classic .btn.no{background:#B3261E;border-color:#7F1D1D;color:#fff;font-weight:bold}
+body.classic .btn.no:hover{background:#C9352C;border-color:#7F1D1D;color:#fff}
 body.classic .btn.danger{border-color:#B00000;color:#B00000}
 body.classic .btn.danger:hover{background:linear-gradient(#FFF1F1,#FFDCDC);border-color:#B00000;color:#B00000}
 body.classic .btn.sm,body.classic .btn.xs{height:auto;min-height:21px;padding:2px 8px;border-radius:3px;font-size:12px}
@@ -15350,7 +15360,7 @@ function regCard(a) {
   const acts = [];
   if (a.hasMemo) acts.push('<button class="btn ghost sm" data-act="memo" data-id="' + a.id + '">' + ic('file') + 'Memorandum</button>');
   if (a.status === 'PENDING') {
-    acts.push('<button class="btn danger sm" data-act="reject" data-id="' + a.id + '">' + ic('x') + 'Reject</button>');
+    acts.push('<button class="btn no sm" data-act="reject" data-id="' + a.id + '">' + ic('x') + 'Reject</button>');
     acts.push('<button class="btn ok sm" data-act="approve" data-id="' + a.id + '">' + ic('check') + 'Approve</button>');
   }
   if (a.status === 'ACTIVE') acts.push('<button class="btn danger sm" data-act="revoke" data-id="' + a.id + '">' + ic('x') + 'Revoke</button>');
@@ -16538,7 +16548,7 @@ function aqTable() {
   };
   const btns = it => '<div class="aq-btns"><button class="btn ok sm" type="button" data-a="approve" data-k="' + esc(it.key) + '">Approve</button>' +
     '<button class="btn ok sm aq-dd" type="button" data-a="menu" data-k="' + esc(it.key) + '" aria-label="More ways to approve">' + ic('chevd') + '</button>' +
-    '<button class="btn danger sm" type="button" data-a="reject" data-k="' + esc(it.key) + '" title="Reject">' + ic('x') + '<span>Reject</span></button></div>';
+    '<button class="btn no sm" type="button" data-a="reject" data-k="' + esc(it.key) + '" title="Reject" aria-haspopup="menu">' + ic('x') + '<span>Reject</span></button></div>';
   tw.innerHTML =
     '<div class="aq-tbl"><table class="aq-t"><thead><tr><th class="c-n"></th><th class="c-s"><input type="checkbox" id="aqAll" aria-label="Tick all"' + (all ? ' checked' : '') + '></th>' +
       '<th>Ref</th><th class="c-name">Name of waterway</th><th>Region</th><th>Site</th><th>Type</th><th>Submission</th><th>Date &amp; time applied</th><th class="r">Waiting</th>' +
@@ -16566,7 +16576,7 @@ function aqTable() {
       const k = b.dataset.k;
       if (AQ.sel !== k) aqSelect(k, { fly: true });
       if (b.dataset.a === 'approve') aqDecide('approve');
-      else if (b.dataset.a === 'reject') aqDecide('reject');
+      else if (b.dataset.a === 'reject') aqReject(b);
       else aqMenu(b);
     };
   });
@@ -16637,16 +16647,16 @@ function aqDetail() {
     (it.src === 'rp' ? rpCheckPanel(it) : '<div class="callout">' + ic('info') + '<div class="small">Sent through the OKB Portal. The automated duplicate check runs only on Registration Portal requests; look at the map before deciding.' +
       (it.newSite ? ' <b>New site:</b> approving adds ' + esc(it.site) + ' to SiteVsRegion.' : '') + '</div></div>') +
     '<div class="aq-decide"><div class="h4">Decide on this request</div><div class="tiny muted">Held for 5 seconds before it is saved, so you can still undo. ' +
-      (it.src === 'rp' ? 'The Registration Portal sends the receipts, the same as its approval e-mail.' : 'The office sees the decision in its Requests tab.') + '</div>' +
+      (it.src === 'rp' ? 'The Registration Portal sends the receipts. Reject asks for the reason first.' : 'The office sees the decision in its Requests tab.') + '</div>' +
       '<label class="lbl" for="aqRem">Remarks ' + (it.src === 'own' ? '(needed to reject)' : '(optional)') + '</label>' +
-      '<input class="input" id="aqRem" maxlength="500" placeholder="' + (it.src === 'rp' ? 'Saved in the sheet beside the decision' : 'Shown to the office') + '">' +
+      '<input class="input" id="aqRem" maxlength="500" placeholder="' + (it.src === 'rp' ? 'Your own reason for a rejection, or a note for the sheet' : 'Shown to the office') + '">' +
       '<div class="aq-rename" id="aqRename"><label class="lbl" for="aqNewName">New name of the waterway</label>' +
         '<div class="row"><input class="input grow" id="aqNewName" value="' + esc(it.name) + '" maxlength="160" style="text-transform:uppercase">' +
         '<button class="btn ok" type="button" id="aqRenameGo">' + ic('check') + 'Approve with this name</button><button class="btn ghost" type="button" id="aqRenameX">Cancel</button></div>' +
         '<div class="hint" id="aqNameHint"></div></div>' +
       '<div class="aq-bigbtns"><div class="aq-split-btn"><button class="btn ok" type="button" id="aqApprove">' + ic('check') + 'Approve</button>' +
         '<button class="btn ok aq-dd" type="button" id="aqApproveMenu" aria-label="More ways to approve">' + ic('chevd') + '</button></div>' +
-        '<button class="btn danger" type="button" id="aqReject">' + ic('x') + 'Reject</button></div>' +
+        '<button class="btn no" type="button" id="aqReject" aria-haspopup="menu">' + ic('x') + 'Reject</button></div>' +
       '<div class="row wrap aq-tools"><button class="btn ghost sm" type="button" id="aqZoom">' + ic('locate') + 'Zoom to the line</button>' +
         (it.centroid || it.start ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + (it.centroid || it.start).join(',') + '">' + ic('ext') + 'Open in Google Maps</a>' : '') +
         (it.check && it.check.existing && it.check.existing.segments && it.check.existing.segments.length ? '<button class="btn ghost sm" type="button" id="aqBoth">' + ic('layers') + 'Show both lines</button>' : '') +
@@ -16669,7 +16679,7 @@ function aqDetail() {
     '</tbody></table>';
   $$('[data-copy]', dec).forEach(b => { b.onclick = () => { const w = b.dataset.copy; aqCopy(w === 'ref' ? it.ref : w === 'email' ? it.email : it.phone, w === 'ref' ? 'Reference' : w === 'email' ? 'E-mail' : 'Phone number', b); }; });
   $('#aqApprove', dec).onclick = () => aqDecide('approve');
-  $('#aqReject', dec).onclick = () => aqDecide('reject');
+  $('#aqReject', dec).onclick = e => aqReject(e.currentTarget);
   $('#aqApproveMenu', dec).onclick = e => aqMenu(e.currentTarget);
   $('#aqZoom', dec).onclick = () => aqMapDraw(true);
   const both = $('#aqBoth', dec); if (both) both.onclick = () => aqMapDraw(true, true);
@@ -16691,6 +16701,57 @@ function aqCheckName() {
   hint.innerHTML = bad ? esc(bad) : 'Will be registered as <b>' + esc(name) + '</b>. The line, site, type and region stay as sent.';
   go.disabled = !!bad;
   return bad ? '' : name;
+}
+/* The warning of the duplicate check as the reason of a rejection, in words for the applicant ('' when there is no such warning).
+   Only what speaks against the request; the server keeps 500 letters. */
+function aqWhy(it) {
+  const c = it.check || {}, out = [];
+  if (it.src !== 'rp' || c.level !== 'warn') return '';
+  if (c.registryDuplicate) out.push('The same site and name, ' + c.registryDuplicate.name + ' (' + c.registryDuplicate.site + '), is already registered with a line in the OKB main file.');
+  if (c.overlap) {
+    const o = c.overlap;
+    out.push(o.percent + '% of the submitted line runs within ' + c.distanceMetres + ' m of ' + o.name + (o.sites && o.sites.length ? ' in ' + o.sites.join(', ') : '') + (o.regions && o.regions.length ? ' (' + o.regions.join(', ') + ')' : '') + ', which is already registered in the OKB main file.');
+    if (o.otherRegion) out.push('That line is registered under ' + o.otherRegion + ', not under ' + it.region + '.');
+  }
+  if (!out.length && c.extension && c.extension.far) out.push('The submitted line is about ' + fmtNum(c.extension.gapMetres, 0) + ' m from ' + c.extension.name + ', the waterway it should extend; it must be within ' + c.connectMetres + ' m.');
+  if (!out.length) return '';
+  const lead = c.registryDuplicate || c.overlap ? 'Possible duplicate or overlap. ' : '';
+  while (out.length > 1 && (lead + out.join(' ')).length > 500) out.pop();
+  const t = lead + out.join(' ');
+  return t.length > 500 ? t.slice(0, 499) + '…' : t;
+}
+/* Reject: with the warning as the reason, with what was typed in Remarks, or without a note. A request sent through this portal
+   always needs a reason, so it goes the way it did. */
+function aqReject(anchor) {
+  const it = aqCur();
+  if (!it || AQ.Q.has(it.key)) return;
+  if (it.src !== 'rp') { aqDecide('reject'); return; }
+  const box = $('#aqRem', AQ.body), typed = box ? box.value.trim().replace(/\s+/g, ' ') : '', why = aqWhy(it), c = it.check || {}, acts = [];
+  if (typed) acts.push([typed, 'edit', 'Reject with my remarks', '“' + typed + '”', 'With your remarks']);
+  if (why) { const over = c.registryDuplicate || c.overlap; acts.push([why, 'layers', over ? 'Reject with the overlap reason' : 'Reject with the warning as the reason', '“' + why + '”', over ? 'With the overlap reason' : 'With the warning as the reason']); }
+  acts.push(['', 'x', 'Reject without a note', typed || why ? 'The applicant is only told that it was rejected.' : 'The applicant is only told that it was rejected. To give a reason, type it in Remarks first.', 'Without a note']);
+  let m = $('#aqWhy');
+  if (!m) { m = document.createElement('div'); m.id = 'aqWhy'; m.className = 'aq-menu why'; m.setAttribute('role', 'menu'); document.body.appendChild(m); }
+  if (m.classList.contains('open') && m.dataset.for === it.key) { m.classList.remove('open'); return; }
+  m.innerHTML = acts.map((a, i) => '<button type="button" role="menuitem" data-w="' + i + '">' + ic(a[1]) + '<span>' + esc(a[2]) + '<small>' + esc(a[3]) + '</small></span></button>').join('');
+  m.dataset.for = it.key;
+  const r = anchor.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight, ed = Edges.read();
+  m.style.left = Math.max(8 + ed.l, Math.min(innerWidth - ed.r - w - 8, r.right - w)) + 'px';
+  m.style.top = Math.max(8 + ed.t, r.bottom + 6 + h > innerHeight - 8 ? r.top - h - 6 : r.bottom + 6) + 'px';
+  m.classList.add('open');
+  const shut = back => { m.classList.remove('open'); document.removeEventListener('click', off, true); document.removeEventListener('keydown', key, true); if (back && anchor.isConnected) anchor.focus({ preventScroll: true }); };
+  const off = e => { if (!e.target.closest('#aqWhy') && !anchor.contains(e.target)) shut(); };
+  const key = e => {
+    if (!m.classList.contains('open')) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault(); e.stopPropagation();                     // (the list has these keys too: it would go to another request)
+    const bs = $$('[data-w]', m), at = bs.indexOf(document.activeElement);
+    bs[(at + (e.key === 'ArrowDown' ? 1 : bs.length - 1) + (at < 0 && e.key === 'ArrowUp' ? 1 : 0)) % bs.length].focus();
+  };
+  $$('[data-w]', m).forEach(b => { b.onclick = () => { const a = acts[+b.dataset.w]; shut(); const now = aqCur(); if (now && now.key === it.key) aqDecide('reject', '', { remarks: a[0], how: a[4] }); }; });
+  document.removeEventListener('keydown', key, true);
+  setTimeout(() => { document.addEventListener('click', off, true); document.addEventListener('keydown', key, true); }, 0);
 }
 /* Approve ▾ */
 function aqMenu(anchor) {
@@ -16781,17 +16842,17 @@ function aqStack() {
   if (!s) { s = document.createElement('div'); s.id = 'aqStack'; s.className = 'aq-stack'; document.body.appendChild(s); }
   return s;
 }
-function aqDecide(action, newName) {
+function aqDecide(action, newName, why) {
   const it = aqCur();
   if (!it || AQ.Q.has(it.key)) return;
   const remBox = $('#aqRem', AQ.body);
-  const remarks = remBox ? remBox.value.trim() : '';
+  const remarks = why ? why.remarks : remBox ? remBox.value.trim() : '';
   if (action === 'reject' && it.src === 'own' && remarks.length < 5) {
     toast('Write the reason for the office in Remarks first (needed to reject).', 'bad');
     if (remBox) remBox.focus();
     return;
   }
-  const job = { id: ++AQ.seq, key: it.key, item: it, action: action, newName: newName || '', remarks: remarks, state: 'waiting', due: Date.now() + AQ_UNDO_MS };
+  const job = { id: ++AQ.seq, key: it.key, item: it, action: action, newName: newName || '', remarks: remarks, how: why ? why.how : '', state: 'waiting', due: Date.now() + AQ_UNDO_MS };
   AQ.Q.set(it.key, job);
   AQ.mine++;
   const row = $('#aqTw [data-k="' + CSS.escape(it.key) + '"]', AQ.body);
@@ -16806,7 +16867,7 @@ function aqUndoCard(job) {
   const el = document.createElement('div');
   el.className = 'aq-u';
   el.innerHTML = tile(approve ? (job.newName ? 'edit' : 'check') : 'x', approve ? 'ok' : 'bad', 'sm') +
-    '<div class="grow"><b>' + (approve ? (job.newName ? 'Approved · new name' : 'Approved') : 'Rejected') + '</b><span>' + esc(job.newName ? job.item.name + ' → ' + job.newName : job.item.name) + '</span>' +
+    '<div class="grow"><b>' + (approve ? (job.newName ? 'Approved · new name' : 'Approved') : 'Rejected') + '</b>' + (job.how ? '<small>' + esc(job.how) + '</small>' : '') + '<span>' + esc(job.newName ? job.item.name + ' → ' + job.newName : job.item.name) + '</span>' +
     '<small data-s>Saving in 5 s</small></div><button class="btn ghost sm" type="button" data-undo>' + ic('undo') + 'Undo</button><i class="aq-u-line"></i>';
   $('[data-undo]', el).onclick = () => aqUndo(job);
   aqStack().appendChild(el);
@@ -16904,8 +16965,9 @@ async function aqSend(job) {
   if (r && r.ok) {
     job.state = 'done';
     AQ.dirty = true;
-    aqCard(job, 'done', r.renamed ? 'Saved as ' + (r.newName || job.newName) + (it.src === 'rp' ? ' · receipts sent' : '') : it.src === 'rp' ? 'Saved · receipts sent' : 'Saved');
-    aqDrop(job, 2600);
+    aqCard(job, 'done', r.renamed ? 'Saved as ' + (r.newName || job.newName) + (it.src === 'rp' ? ' · receipts sent' : '') : it.src !== 'rp' ? 'Saved' :
+      approve || !job.remarks ? 'Saved · receipts sent' : /reason was sent/i.test(r.message || '') ? 'Saved · the reason was e-mailed to the applicant' : 'Saved · the reason is in the sheet, but not in the e-mail');
+    aqDrop(job, !approve && job.remarks ? 4200 : 2600);
     if (job.batch) aqBatchStep(job.batch);
     return;
   }

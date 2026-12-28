@@ -13,6 +13,21 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 28 December 2026 (night): Reject asks for the reason
+
+`index.html` changed here. The e-mail itself is made by the **Registration Portal's** own Apps Script project, where two files changed: `WaterwayApprovalBackend.gs` and `ApprovalQueue.gs`. This portal's server stays at 1.9.2.
+
+Asked for on 28 Dec, 10:14 PM: "Change the configuration such that I can set the reason or the note of the rejection. [...] the warning for possible duplicate or overlap can just be used as the reason so that I don't need to type. I will just click reject. Then there will be options reject without any note or reject using the overlap reason." And at 10:17 PM: "change the color of the reject button to apply the same shade of red [...] red with transition Just like the green approve button".
+
+- **Reject** (in the Decision card and in the list) opens its choices; nothing is decided by the first click. **Reject with my remarks** (only when something is typed in Remarks), **Reject with the overlap reason** (only when the duplicate check warns), **Reject without a note**. Each shows the words that will be used. Then the usual 5 seconds with Undo.
+- The overlap reason is made from the duplicate check (`aqWhy`), without the lines that speak for the request, and at most 500 letters, which is what the server keeps.
+- The card says how it was rejected and, once saved, whether the reason was e-mailed. It goes by the server's answer ("The reason was sent to the applicant."), so with an older Registration Portal it says that the reason is only in the sheet.
+- A request sent through this portal (not through the Registration Portal) works as before: a reason in Remarks is needed, and the office gets it.
+- The button: `.btn.no`, red built like the green `.btn.ok`. Also on Account verification. Delete and Revoke keep `.btn.danger`.
+- In the Registration Portal's project: `handleWaterwayApprovalRequest_(e, reason)`. Only `okbQueueDecide()` passes a reason, after the passcode; an approve/reject link in an e-mail cannot carry one. **These two files need a new version deployed from okbshadows.**
+
+**Checked**: `rw_test.py` (new, 30), `wr_done_test.py` (86) and the older queue checks.
+
 ## What is new on 28 December 2026: the unfolded iPhone Duo, held sideways
 
 Only `index.html` changed. The server stays at 1.9.2.
