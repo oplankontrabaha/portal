@@ -13,6 +13,34 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 28 December 2026: the unfolded iPhone Duo, held sideways
+
+Only `index.html` changed. The server stays at 1.9.2.
+
+Asked for on 28 Dec, 7:32 PM, with three pictures of the portal opened from the Home Screen: "the left blue bar it was cut when I scrolled down. must not be like that. always blue shade. scrollable contents. 2. the top bar. can you move the el3ments a little left so that iPhone duo time and signal will not cover the buttons. 3. after scrolling down and returning up. the top bar can no longer moved to top most like when I started. it's keeping the margin when it shouldn't. fix"
+
+**What the pictures show** (2576 x 1812 px = 951 x 669 points; the page is drawn at 85%, so it is 1119 x 787 px)
+
+- 7:30 PM: the page has the whole screen, the clock floats over its top right corner, and the phone scrolled the page without telling the page: the header and the side menu, which stick by the scrolling, left with it, and pictures that come in when scrolled to stayed empty.
+- 7:32 PM: the phone has put its strip for the clock (82 points, 96 px of the page) across the top. That strip belongs to the phone; the page can put nothing in it. Others report the same: an app on the Home Screen of an iPhone Duo loses 82 points of height after it is turned.
+
+**What changed, on an iPhone Duo only**
+
+- Opened from the Home Screen the page itself no longer scrolls (`html.shell`). The header and the side menu stand still, the side menu is as high as the screen and scrolls by itself, and only `.main` scrolls, inside its own place. The phone has no page scrolling left to get wrong. (That its strip came back with that scrolling is read from the pictures, not proven.)
+- **The corner with the clock** (`html.clock`, `--clock-w`, `--clock-h`, worked out by `Edges`): 84 points wide and 106 high, from the pictures. The header's buttons end before it. What rests at the right edge (the maps that stay in view, the row of region buttons, the headings that stick) stays below or beside it. The rest of the page keeps its full width. When the phone keeps its strip across the top, the corner reaches only into the header. In the Simple view, whose header is low, the page ends before the clock all the way down.
+- An opened photo's close button, dialogs, notices and the sign-in page's button keep clear of the corner too.
+- After typing, a push that the keyboard left behind is undone (`shellStill`).
+- In Safari (not from the Home Screen) the unfolded phone reports a strip at the top once its bar gets small, although the page starts below that bar. That strip is now ignored (`html.duo:not(.home-app)`).
+- **Account**, "How the portal looks", has one line on this phone: how big the page is and whether the phone keeps a strip above it.
+
+**For whoever changes the page**
+
+- Never use `window.scrollY`, `window.scrollTo` or a scroll listener on `window` for the portal's pages. Use `Scroll.y`, `Scroll.to()`, `Scroll.listen()`, `Scroll.left`, and `Scroll.root(el)` for an IntersectionObserver.
+- A part that sticks to the top uses `var(--stick)`, not `var(--hdr-h)`; one at the right edge adds `var(--drop,0px)`. A height taken from the screen uses `var(--page-h)`, not `100vh`.
+- An iPhone Duo is known by the shape of its screens (`html.duo`).
+
+**Checked**: `duoland_test.py` (every page of an administrator, both states of the phone, the header folded small), `duoland_more.py` (what goes by the scrolling, folding and turning the phone, six other devices box for box as before), `duoland_gate.py` (sign-in), `wk_duoland.py` (Safari's engine family, both looks), and the older checks. **Not checked on a real iPhone Duo.** If the phone puts its strip across the top by itself, the header starts right below it; others report that closing the app and opening it again takes the strip away.
+
 ## What is new on 25 December 2026 (4 PM): the sign-in page, redesigned
 
 `index.html` and the server changed (server 1.9.2, Apps Script version 21, deployed 25 Dec 2026, 4:09 PM).

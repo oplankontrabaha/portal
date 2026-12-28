@@ -378,7 +378,8 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:p
 .review b{font-weight:600;min-width:0;word-break:break-word}
 
 /* ---------- app shell ---------- */
-.app{--hdr-h0:76px;--hdr-h:calc(var(--hdr-h0) + var(--safe-t));position:relative;z-index:1;display:grid;grid-template-columns:calc(272px + var(--safe-l)) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh;min-height:100dvh}
+.app{--hdr-h0:76px;--hdr-h:calc(var(--hdr-h0) + var(--safe-t));position:relative;z-index:1;display:grid;grid-template-columns:calc(272px + var(--safe-l)) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh;min-height:100dvh;
+  --stick:var(--hdr-h);--page-h:100vh}      /* --stick: how far from the top of the part that scrolls a sticky part comes to rest */
 .side{position:sticky;top:var(--hdr-h);height:calc(100vh - var(--hdr-h));height:calc(100dvh - var(--hdr-h));overflow:auto;padding:14px 14px calc(18px + var(--safe-b)) calc(14px + var(--safe-l));color:#fff;display:flex;flex-direction:column;gap:4px;
   background:radial-gradient(500px 300px at 0% 0%,#1A5FC7 0%,transparent 70%),linear-gradient(180deg,#0B2E70,#071B45)}
 .side .brand{display:flex;align-items:center;gap:8px;padding:2px 8px 10px}
@@ -818,20 +819,20 @@ body.classic .dp-auto-bar .tile{display:none}
 /* the line between the pictures and the map: drag it to give the map more room (or the pictures) */
 .dp-grip{align-self:stretch;position:relative;min-height:120px;cursor:col-resize;touch-action:none;outline:0;-webkit-tap-highlight-color:transparent}
 .dp-grip::before{content:"";position:absolute;top:10px;bottom:2px;left:50%;width:2px;margin-left:-1px;border-radius:2px;background:transparent;transition:background .3s var(--ease)}
-.dp-grip i{position:sticky;top:calc(50vh + var(--hdr-h,76px)/2 - 30px);display:block;width:6px;height:60px;margin:0 auto;border-radius:6px;background:#C5D2E8;
+.dp-grip i{position:sticky;top:calc(var(--page-h,100vh)/2 + var(--stick,76px) - var(--hdr-h,76px)/2 - 30px);display:block;width:6px;height:60px;margin:0 auto;border-radius:6px;background:#C5D2E8;
   box-shadow:0 1px 3px rgba(10,42,102,.2);transition:background .3s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease)}
 .dp-grip:hover::before,.dp-grip:focus-visible::before,.dp.grip-drag .dp-grip::before{background:rgba(242,101,34,.38)}
 .dp-grip:hover i,.dp-grip:focus-visible i,.dp.grip-drag .dp-grip i{background:var(--orange);transform:scaleX(1.34);box-shadow:0 4px 12px rgba(242,101,34,.42)}
 .dp.grip-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
 .dp.grip-drag #dpBody,.dp.grip-drag .dp-map{pointer-events:none}
 .dp.grip-drag .pg-cols,.dp.grip-drag .mos{transition:none}
-.dp-map{position:sticky;top:calc(var(--hdr-h,76px) + 12px);padding-top:8px;min-width:0}
+.dp-map{position:sticky;top:calc(var(--stick,76px) + var(--drop,0px) + 12px);padding-top:8px;min-width:0}
 .dp-map-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px;
   box-shadow:0 2px 6px rgba(10,42,102,.05),0 16px 34px rgba(10,42,102,.10)}
 .dp-map-head{display:flex;align-items:center;gap:10px;margin:2px 4px 10px}
 .dp-map-head b{display:block;font:700 20px/1 var(--head);letter-spacing:.3px;text-transform:uppercase;color:var(--navy-900)}
 .dp-map-head small{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)}
-#dpMap{height:calc(100vh - var(--hdr-h,76px) - 112px);min-height:340px;border-radius:14px;overflow:hidden;background:#E8EEF7}
+#dpMap{height:calc(var(--page-h,100vh) - var(--hdr-h,76px) - var(--drop,0px) - 112px);min-height:340px;border-radius:14px;overflow:hidden;background:#E8EEF7}
 .dp-pin{width:26px;height:26px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 11px/1 var(--body);
   background:linear-gradient(150deg,#1559C1,#0A2A66 75%);border:3px solid #fff;box-shadow:0 3px 9px rgba(0,0,0,.35);
   transform:scale(.8);transition:transform .3s var(--ease),background .3s var(--ease);cursor:pointer}
@@ -1046,7 +1047,7 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
 .aq-attn-n{padding-top:8px;display:flex;gap:6px;align-items:center}
 .aq-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
 .aq-left{display:flex;flex-direction:column;gap:14px;min-width:0}
-.aq-mapc{position:sticky;top:calc(var(--hdr-h,76px) + 12px)}
+.aq-mapc{position:sticky;top:calc(var(--stick,76px) + var(--drop,0px) + 12px)}
 .aq-map{height:min(72vh,720px)!important;border-radius:14px}
 .aq-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
 .aq-legend i{display:inline-block;width:18px;height:4px;border-radius:2px;background:#F26522;margin-right:5px;vertical-align:middle}
@@ -1987,7 +1988,7 @@ body.classic #dpMap{border-radius:0}
   .dp-tools .seg button{padding:0 6px}
 }
 /* a waterway taller than the screen keeps its heading at the top while its pictures scroll by */
-.dp .pgroup.tall .pg-head{position:sticky;top:var(--hdr-h,76px);z-index:6;background:#fff;
+.dp .pgroup.tall .pg-head{position:sticky;top:var(--stick,76px);z-index:6;background:#fff;
   margin:-20px -22px 16px;padding:16px 22px 12px;border-radius:22px 22px 0 0;transition:box-shadow .3s var(--ease),border-radius .3s var(--ease)}
 .dp .pgroup.tall .pg-head.stuck{border-radius:0 0 16px 16px;box-shadow:0 10px 22px rgba(10,42,102,.13)}
 .dp-pin.sec{background:linear-gradient(150deg,#FF8A3D,#E0520F 75%);transform:scale(1.15)}
@@ -2624,7 +2625,7 @@ body.app-in .bottom-nav.ent{--iy:28px}
 .sp-jump .chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 6px 0 13px;max-width:100%}
 .sp-jump .chip b{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:#EEF3FB;color:var(--navy-900);font:800 12px/1 var(--font);transition:background .3s var(--ease),color .3s var(--ease)}
 .sp-jump .chip.on b{background:rgba(255,255,255,.2);color:#fff}
-.sp .pgroup{scroll-margin-top:calc(var(--hdr-h,76px) + 10px)}
+.sp .pgroup{scroll-margin-top:calc(var(--stick,76px) + 10px)}
 .sp .pg-meta span b{font-weight:700;color:var(--navy-900)}
 .sp-days{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:20px 16px;align-items:start}
 .sp-day{min-width:0}
@@ -3016,8 +3017,8 @@ body.classic .top-fold{width:20px;height:20px;border-radius:2px;border-color:#A0
 .st-split .sc-bar{gap:8px}
 .st-split .sc-bar b{min-width:40px;font-size:13.5px}
 .st-split .sc-vol{font-size:11px;margin-top:-3px;line-height:1.3}
-.st-map{position:sticky;top:calc(var(--hdr-h,76px) + 12px);min-width:0}
-#stMap{height:calc(100vh - var(--hdr-h,76px) - 140px);min-height:360px;border-radius:14px;overflow:hidden;background:#E8EEF7}
+.st-map{position:sticky;top:calc(var(--stick,76px) + var(--drop,0px) + 12px);min-width:0}
+#stMap{height:calc(var(--page-h,100vh) - var(--hdr-h,76px) - var(--drop,0px) - 140px);min-height:360px;border-radius:14px;overflow:hidden;background:#E8EEF7}
 .st-map .legend{margin:10px 4px 2px}
 .st-split.grip-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
 .st-split.grip-drag .st-left,.st-split.grip-drag .st-map{pointer-events:none}
@@ -3045,7 +3046,7 @@ body.classic .top-fold{width:20px;height:20px;border-radius:2px;border-color:#A0
    waterway's page and by Photo Uploading. Below 1100 px the two come one under the other. */
 .ww-split{display:grid;grid-template-columns:minmax(0,1fr) max(300px,30%);gap:16px;align-items:start}
 .ww-main{min-width:0}
-.ww-side{position:sticky;top:calc(var(--hdr-h,76px) + 12px);min-width:0;display:flex;flex-direction:column;gap:16px;height:calc(100vh - var(--hdr-h,76px) - 60px);min-height:420px}
+.ww-side{position:sticky;top:calc(var(--stick,76px) + var(--drop,0px) + 12px);min-width:0;display:flex;flex-direction:column;gap:16px;height:calc(var(--page-h,100vh) - var(--hdr-h,76px) - var(--drop,0px) - 60px);min-height:420px}
 .ww-side>.card{min-height:0}
 .ww-map-card{flex:1 1 auto;display:flex;flex-direction:column}
 .ww-map-card>.map{flex:1 1 auto;height:auto;min-height:200px}
@@ -3073,7 +3074,7 @@ body.classic .ww-split,body.classic .ww-side{gap:8px}
 }
 /* Waterways: the list on the left half, the map of the region on the right half */
 .wl-split{grid-template-columns:minmax(0,1fr) 18px var(--wl-mapw,calc(50% - 9px))}
-#wlMap{height:calc(100vh - var(--hdr-h,76px) - 140px);min-height:360px;border-radius:14px;overflow:hidden;background:#E8EEF7}
+#wlMap{height:calc(var(--page-h,100vh) - var(--hdr-h,76px) - var(--drop,0px) - 140px);min-height:360px;border-radius:14px;overflow:hidden;background:#E8EEF7}
 .ww.wl-hot{border-color:var(--orange);box-shadow:0 0 0 3px rgba(242,101,34,.22),var(--sh-2)}
 #wfList tr.wl-hot td{background:#FFF1E8}
 .wl-ring-wrap{background:none;border:0;pointer-events:none}
@@ -3085,7 +3086,7 @@ body.classic .ww-split,body.classic .ww-side{gap:8px}
 }
 /* Output & Sketch: the map, with the search box on it */
 .op-card{position:relative;overflow:visible}
-.op-card .map.tall{height:calc(100vh - var(--hdr-h,76px) - 200px);min-height:420px;border:0}
+.op-card .map.tall{height:calc(var(--page-h,100vh) - var(--hdr-h,76px) - 200px);min-height:420px;border:0}
 .op-find{position:absolute;top:14px;left:58px;width:min(460px,calc(100% - 128px));z-index:900}
 .op-find .input-wrap .input{height:46px;border-radius:14px;box-shadow:0 10px 28px rgba(7,27,69,.28);border-color:transparent;font-size:15px}
 .op-sug{margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(7,27,69,.28);padding:6px;max-height:min(420px,60vh);overflow:auto;
@@ -3229,6 +3230,56 @@ body:not(.classic) #gate .gate-panel.has-map .auth{flex:0 0 auto;width:540px}
 body.okb-intro .gate .gate-map,body.okb-intro .gate .gate-map.gm-in{opacity:0;filter:blur(6px);animation:none;transition:opacity .9s var(--ease),filter .9s var(--ease)}
 body.okb-intro .gate .gate-map.show,body.okb-intro .gate .gate-map.gm-in.show{opacity:1;filter:none}
 @media (prefers-reduced-motion:reduce){ .gate-map.gm-in{animation:none} .gm-pin.on i::after{animation:none} }
+
+/* =====================================================================
+   iPHONE DUO (28 Dec 2026)
+   "the left blue bar it was cut when I scrolled down … always blue shade.
+   scrollable contents": opened from the Home Screen, the phone sometimes
+   scrolls the page without telling the page. Whatever is meant to stay in
+   place (the header, the side menu) then leaves with it, and afterwards
+   the phone puts its strip for the clock back over the page. So there the
+   page itself does not scroll (html.shell): the header and the side menu
+   stand still, and only .main scrolls, inside its own place.
+   ===================================================================== */
+@media screen{
+  html.shell,html.shell body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+  html.shell .app{height:100vh;height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr);--stick:0px;--page-h:100dvh}
+  html.shell .side{position:relative;top:auto;height:auto;min-height:0;overscroll-behavior:contain}
+  html.shell .main{min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  html.shell .modal{max-height:92dvh}
+  /* What sticks inside a part that scrolls comes to rest at the inner edge of that part's own padding. So the room above and below the
+     page (the paddings of .main, the same numbers) is carried by what scrolls, not by the part that holds it. */
+  html.shell .main{padding-top:0;padding-bottom:0}
+  html.shell #view{border:0 solid transparent;border-top-width:16px;border-bottom-width:48px}
+  html.shell body.classic #view{border-top-width:0;border-bottom-width:calc(34px + var(--safe-b))}
+}
+@media screen and (max-width:960px){
+  html.shell #view{border-top-width:10px;border-bottom-width:calc(100px + var(--safe-b))}
+  html.shell body.classic #view{border-bottom-width:calc(58px + var(--safe-b))}
+}
+/* In Safari the unfolded phone reports a strip at the top once its bar gets small, although the page starts below that bar */
+html.duo:not(.home-app){--safe-t:0px}
+/* THE CORNER WITH THE CLOCK. Unfolded and held sideways, the time, battery and signal float over the top right corner of the page.
+   Edges says how wide and how high that corner is (--clock-w, --clock-h, from the top of the page). The header's buttons, and what is at
+   the right edge of the page, keep clear of it; the rest of the page keeps its full width. */
+html.clock .topbar,html.clock .gate-top,html.clock .pv,html.clock body>.busy,html.clock .toasts{--safe-r:var(--clock-w)}
+html.clock .topbar{padding-right:calc(var(--clock-w) + 4px)}
+html.clock .main,html.clock .modal-back{--safe-r:0px}
+html.clock .modal{max-width:calc(100vw - 2*var(--clock-w) - 8px)}
+html.clock .app{--drop:max(0px,calc(var(--clock-h) - var(--hdr-h)))}      /* how far the corner reaches below the header */
+/* the rows at the top of a page end before it, and so does a heading that sticks across the whole page (--nook: 0 when the corner ends in the header) */
+html.clock .main{--nook:min(calc(var(--clock-w) - 26px),calc(var(--drop) * 9));--nook2:min(calc(var(--clock-w) - 26px),calc(max(0px,calc(var(--drop) - 50px)) * 9))}
+html.clock .main .home-top,html.clock .main .region-pills,html.clock .main .dp-stats{margin-right:var(--nook)}
+html.clock .main .home-top .region-pills{margin-right:0}
+html.clock .main .dp-tools,html.clock .main .view>.page-head:first-child,html.clock .main .view>:first-child>.page-head:first-child{margin-right:var(--nook2)}      /* (these are low enough unless the header is folded small) */
+html.clock .main .dp .pgroup.tall .pg-head{padding-right:calc(22px + var(--nook))}
+/* Simple view: its header is so low that the corner reaches three rows into the page. There the page ends before the clock all the way down. */
+html.clock body.classic .main{--safe-r:min(var(--clock-w),calc(var(--drop) * 9));--nook:0px;--nook2:0px}
+/* (the same with the clock at the left, where a phone turned the other way may have it: the logos and the side menu move) */
+html.clock-l .topbar,html.clock-l .gate-top,html.clock-l .pv{--safe-r:0px;--safe-l:var(--clock-w)}
+html.clock-l .topbar{padding-right:26px}
+html.clock-l .side{--safe-l:0px;padding-top:calc(14px + max(0px,calc(var(--clock-h) - var(--hdr-h))))}
+html.clock-l .app{--drop:0px;--safe-l:0px}
 </style>
 </head>
 <body>
@@ -3236,6 +3287,11 @@ body.okb-intro .gate .gate-map.show,body.okb-intro .gate .gate-map.gm-in.show{op
 <script>try{if(localStorage.getItem('okb-portal-view')==='simple')document.body.classList.add('classic');}catch(e){}
 /* opened from the Home Screen of an iPhone or iPad: the ground behind the strip with the clock is white, as the header is (see #topStrip) */
 try{if(navigator.standalone===true)document.documentElement.classList.add('home-app');}catch(e){}
+/* an iPhone Duo, by the shape of its screens (467 x 678 closed, 951 x 669 open: both 1 to 1.4; other iPhones are 1 to 1.8 and longer,
+   iPads are bigger). "shell": opened from its Home Screen, where only the part beside the side menu scrolls (see THE PART THAT SCROLLS) */
+try{(function(){var n=navigator,a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),r=a/b,h=document.documentElement.classList;
+if(typeof n.standalone!=='boolean'||!(r>.66&&r<.72)||!(/iP(hone|od)/.test(n.userAgent||'')||a<700||Math.abs(a-787)<5))return;
+h.add('duo');if(n.standalone===true)h.add('shell');})();}catch(e){}
 /* iPhone and iPad: when a typing box takes the keyboard, Safari sets the zoom of the whole page by itself
    (to 16 px divided by the letter size of that box, kept between the page's smallest and biggest scale),
    and does not set it back. With both ends at 1 the page stays as it is. Zooming with two fingers still
@@ -3740,13 +3796,13 @@ function route(quiet) {
   setActiveNav(ROUTES[r.name] ? r.name : 'home');
   hideFreshNote();
   const view = $('#view');
-  const y = quiet ? window.scrollY : 0;
+  const y = quiet ? Scroll.y : 0;
   view.innerHTML = '';
   const holder = document.createElement('div');
   holder.className = 'view' + (quiet ? ' quiet' : '');
   view.appendChild(holder);
   if (!quiet) S.viewTouched = false;
-  try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+  Scroll.to(y);
   const seq = ++ROUTE_SEQ;
   S.statusSet = false;
   setStatus('Loading…');
@@ -3855,7 +3911,7 @@ function mountGrid(el, cols, o) {
       const top = el.getBoundingClientRect().top, bar = $('.grid-more', el);
       const toH = cut.getBoundingClientRect().top - top + (bar ? bar.offsetHeight : 0);
       const hdr = ($('#topbar') || { getBoundingClientRect: () => ({ bottom: 64 }) }).getBoundingClientRect().bottom;
-      if (top < hdr) { try { window.scrollTo({ top: window.scrollY + top - hdr - 12, behavior: 'smooth' }); } catch (e) { /* ignore */ } }
+      if (top < hdr) Scroll.to({ top: Scroll.y + top - hdr - 12, behavior: 'smooth' });
       growShut(el, toH, () => { st.limit = o.limit; draw(); });
     };
     if (o.after) o.after(el, shown);
@@ -5818,7 +5874,7 @@ function hideFreshNote() {
 ['pointerdown', 'keydown', 'input'].forEach(ev => document.addEventListener(ev, e => {
   if (e.target && e.target.closest && e.target.closest('#view')) S.viewTouched = true;
 }, true));
-window.addEventListener('scroll', () => { if (window.scrollY > 80) S.viewTouched = true; }, { passive: true });
+setTimeout(() => Scroll.listen(() => { if (Scroll.y > 80) S.viewTouched = true; }), 0);
 
 /* =====================================================================
    OUTBOX
@@ -6271,6 +6327,28 @@ function openOutbox() {
 }
 
 /* =====================================================================
+   THE PART THAT SCROLLS (28 Dec 2026)
+   Everywhere the page itself scrolls. On an iPhone Duo, opened from its Home
+   Screen (html.shell), only .main does; the header and the side menu stand
+   still. Everything that asks how far the page is scrolled, or moves it, or
+   listens for it, goes through here and works the same in both.
+   ===================================================================== */
+const Scroll = (() => {
+  const box = document.documentElement.classList.contains('shell') ? document.querySelector('.main') : null, on = box || window;
+  return {
+    box: box,
+    get y() { return box ? box.scrollTop : window.scrollY; },
+    to(a) { try { if (typeof a === 'number') { if (box) box.scrollTop = a; else window.scrollTo(0, a); } else on.scrollTo(a); } catch (e) { /* ignore */ } },
+    /* how much is left below what shows */
+    get left() { return box ? box.scrollHeight - box.clientHeight - box.scrollTop : document.documentElement.scrollHeight - innerHeight - window.scrollY; },
+    listen(fn) { on.addEventListener('scroll', fn, { passive: true }); },
+    unlisten(fn) { on.removeEventListener('scroll', fn); },
+    /* for IntersectionObserver: the part that scrolls when el is in it, else the screen */
+    root(el) { return box && el && box.contains(el) ? box : null; }
+  };
+})();
+
+/* =====================================================================
    THE EDGES OF THE SCREEN (24 Dec 2026)
    A phone keeps strips of the screen for itself: the home indicator at the
    bottom, and on an iPhone Duo that is closed a strip down the right side
@@ -6288,7 +6366,8 @@ const Edges = (() => {
         probe.id = 'edgeProbe';
         probe.setAttribute('aria-hidden', 'true');
         probe.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:0;box-sizing:border-box;visibility:hidden;pointer-events:none;padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l)';
-        (document.body || document.documentElement).appendChild(probe);
+        /* (beside the body, not in it: it must read what the phone says, whatever a part of the page adds to that) */
+        document.documentElement.appendChild(probe);
       }
       const c = getComputedStyle(probe), n = v => Math.max(0, parseFloat(v) || 0);
       return { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) };
@@ -6297,20 +6376,44 @@ const Edges = (() => {
   /* the width of the page as the styles see it (a pinch to zoom in does not change it) */
   const width = () => document.documentElement.clientWidth || innerWidth;
   function apply() {
-    const e = read(), W = width(), side = e.l + e.r, key = [e.t, e.r, e.b, e.l, W].join();
+    const e = read(), W = width(), side = e.l + e.r, H = document.documentElement.clientHeight, key = [e.t, e.r, e.b, e.l, W, H].join();
     if (key === last) return e;
     last = key;
     const h = document.documentElement;
     /* with no strip at a side the styles' own rules for narrow phones do the work, exactly as before */
     [430, 420, 400, 370].forEach(w => h.classList.toggle('uw-' + w, side > 0 && W - side <= w));
+    corner(e, W, H);
     return e;
+  }
+  /* An iPhone Duo, unfolded, held sideways, opened from its Home Screen: the clock, the battery and the signal float over the
+     top right corner of the page, and the phone does not say so (28 Dec 2026, measured in the pictures: up to 76 points from the
+     right edge and 105 from the top, of a screen of 951 x 669). The page may be drawn smaller than the screen's points (at 85%
+     in those pictures), so both are taken as a share of its width. When the phone keeps a strip across the top as well,
+     the page starts lower and the corner reaches less far into it. When the page does not reach that corner (the phone
+     keeps the whole side for itself), nothing is needed. */
+  let was = '';
+  function corner(e, W, H) {
+    const h = document.documentElement;
+    if (!h.classList.contains('shell')) return;
+    const long = Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height), full = W / long;
+    const on = W >= 800 && W > H && W / Math.max(H, Math.min(innerHeight, full)) >= long * .96;
+    const strip = Math.max(0, full - H - e.t), say = on ? [Math.ceil(W * 84 / 951), Math.max(0, Math.ceil(W * 106 / 951 - (strip > 4 ? strip : 0))), e.l > e.r ? 'l' : 'r'] : [];
+    if (say.join() === was) return;
+    was = say.join();
+    h.classList.toggle('clock', on); h.classList.toggle('clock-l', on && say[2] === 'l');
+    if (on) { h.style.setProperty('--clock-w', say[0] + 'px'); h.style.setProperty('--clock-h', say[1] + 'px'); }
+    else { h.style.removeProperty('--clock-w'); h.style.removeProperty('--clock-h'); }
   }
   window.addEventListener('resize', apply);
   window.addEventListener('orientationchange', () => setTimeout(apply, 300));
   apply();
   /* An iPhone Duo that is opened or closed can say so before the page has its new size (25 Dec 2026): the width that is
      clear is therefore watched itself. The probe is as wide as the page, so its own inside is that width. */
-  if (window.ResizeObserver && probe) new ResizeObserver(apply).observe(probe);
+  if (window.ResizeObserver && probe) {
+    const ro = new ResizeObserver(apply);
+    ro.observe(probe);
+    if (Scroll.box) ro.observe(document.documentElement);          // (there the page is as high as what shows: the strip for the clock comes and goes with it)
+  }
   return { read: read, apply: apply, get clear() { const e = read(); return width() - e.l - e.r; } };
 })();
 
@@ -6362,13 +6465,19 @@ function pageBox(canvas) { return { W: canvas.clientWidth || innerWidth, H: canv
    (an iPhone Duo that is closed: on the right), so the empty strip beside the page is not a puzzle. The home
    indicator at the bottom, which most phones have, is not worth a line. */
 function edgesNote() {
-  const e = Edges.read(), parts = [];
+  const e = Edges.read(), parts = [], h = document.documentElement;
+  let duo = '';
+  if (h.classList.contains('shell')) {
+    const long = Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height), top = h.clientWidth > h.clientHeight ? Math.round(h.clientWidth / long - h.clientHeight) : 0;
+    duo = '<p class="small muted mt-12" id="accDuo">iPhone Duo: this page is ' + h.clientWidth + ' × ' + h.clientHeight + ' px. ' +
+      (h.classList.contains('clock') ? (top > 4 ? 'The phone keeps ' + top + ' px above it for the clock.' : 'It has the whole screen; the corner with the clock is kept free.') : 'The clock is not over it.') + '</p>';
+  }
   if (e.r >= 1) parts.push(Math.round(e.r) + ' px on the right');
   if (e.l >= 1) parts.push(Math.round(e.l) + ' px on the left');
   if (e.t >= 1) parts.push(Math.round(e.t) + ' px at the top');
-  if (!parts.length) return '';
+  if (!parts.length) return duo;
   const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
-  return '<p class="small muted mt-12" id="accEdges">This device keeps ' + list + ' of the screen for itself (its clock, battery or camera). The portal stays clear of ' + (parts.length > 1 ? 'them' : 'it') + '; only backgrounds run under.</p>';
+  return duo + '<p class="small muted mt-12" id="accEdges">This device keeps ' + list + ' of the screen for itself (its clock, battery or camera). The portal stays clear of ' + (parts.length > 1 ? 'them' : 'it') + '; only backgrounds run under.</p>';
 }
 
 /* =====================================================================
@@ -6548,9 +6657,18 @@ function gateStill() {
   }
   try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
 }
+/* The same for the portal itself on an iPhone Duo (html.shell), where the page never scrolls: once no field is in use, a push
+   that was left behind is undone, so the header and the side menu are back in their place. */
+function shellStill() {
+  if (!Scroll.box || (!window.scrollY && !window.scrollX)) return;
+  const a = document.activeElement;
+  if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+  try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+}
+if (Scroll.box) document.addEventListener('focusout', () => setTimeout(shellStill, 350));
 if (window.visualViewport) {
   let stillT = 0;
-  const later = () => { clearTimeout(stillT); stillT = setTimeout(gateStill, 90); };
+  const later = () => { clearTimeout(stillT); stillT = setTimeout(() => { gateStill(); shellStill(); }, 90); };
   window.visualViewport.addEventListener('resize', later);
   window.visualViewport.addEventListener('scroll', later);
 }
@@ -18614,7 +18732,7 @@ ROUTES.daily = async (el, args) => {
     if (kept.page._remap) kept.page._remap();
     if (kept.page._arm) kept.page._arm();
     if (kept.page._rescroll) kept.page._rescroll();
-    try { window.scrollTo(0, kept.y || 0); } catch (e) { /* ignore */ }
+    Scroll.to(kept.y || 0);
     dpHold(el, key, kept.d, kept.page);
     kept.status();
     dpCheck(el, key, asked, kept.d);
@@ -18671,10 +18789,10 @@ function dpCheck(el, key, asked, shown) {
        the reader is at work on the page */
     if (key === 'today' && !asked && pg && pg._swapTo && pg._key === 'today' && !pg._want && dpOpensOn(d) && !S.viewTouched && !MODALS.length && !$('.modal-back')) { pg._swapTo(''); return; }
     if (pg && pg._apply) { if (pg._key === key) pg._apply(d, key, 'quiet'); return; }
-    const y = window.scrollY;
+    const y = Scroll.y;
     el.innerHTML = '';
     dpDraw(el, key, d);
-    try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+    Scroll.to(y);
   }).catch(() => { /* weak signal: the kept page stays */ });
 }
 /* When the page is left, lift it out whole so it can be put back. */
@@ -18683,7 +18801,7 @@ function dpHold(el, key, d, page) {
     if (page.parentNode !== el) return;
     /* the day may have been changed in place since: keep it under the day it shows now */
     if (page._key) { key = page._key; d = page._d; }
-    const y = window.scrollY;
+    const y = Scroll.y;
     el.removeChild(page);
     /* after "Refresh", a deleted photo or any change that cleared the copies, the page is not kept */
     if (S.cache['daily:' + key] !== d) return;
@@ -19085,21 +19203,21 @@ function dpDraw(el, key, d, auto) {
         cur = groups.findIndex(g => g.getBoundingClientRect().bottom > line + 60);
         if (cur < 0) cur = groups.length - 1;
         /* at the very bottom the last waterway can not climb to the top: it is the one in view */
-        const end = document.documentElement.scrollHeight - innerHeight - window.scrollY < 6;
+        const end = Scroll.left < 6;
         if (end && groups[groups.length - 1].getBoundingClientRect().top < innerHeight) cur = groups.length - 1;
       }
       groups.forEach((g, k) => { const h = g.querySelector('.pg-head'); if (h) h.classList.toggle('stuck', k === cur && g.classList.contains('tall') && h.getBoundingClientRect().top <= line + 1 && g.getBoundingClientRect().top < line - 1); });
       focusSection(cur);
     });
   };
-  window.addEventListener('scroll', onScroll, { passive: true });
+  Scroll.listen(onScroll);
   window.addEventListener('resize', markTall);
   /* a different width can mean a different number of columns: lay the pictures out again */
   let colsTimer = 0;
   const reCols = () => { clearTimeout(colsTimer); colsTimer = setTimeout(() => { if (page._ncol && dpCols() !== page._ncol && page._draw) dpRedraw(); else dpButtons(); }, 150); };
   window.addEventListener('resize', reCols);
-  onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', markTall); window.removeEventListener('resize', reCols); });
-  page._rescroll = () => { window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', markTall); onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', markTall); }); page._focus = null; onScroll(); };
+  onCleanup(() => { Scroll.unlisten(onScroll); window.removeEventListener('resize', markTall); window.removeEventListener('resize', reCols); });
+  page._rescroll = () => { Scroll.listen(onScroll); window.addEventListener('resize', markTall); onCleanup(() => { Scroll.unlisten(onScroll); window.removeEventListener('resize', markTall); }); page._focus = null; onScroll(); };
   page._draw = enter => { draw(enter); paintMap(); };
   mapClasses();
   page._draw('first');
@@ -19187,9 +19305,9 @@ function dpDraw(el, key, d, auto) {
     $('#dpPrev', page).disabled = !d.prevDay; $('#dpNext', page).disabled = !d.nextDay;
     paintStrip(d, d.date, mode === 'swap');
     if (mode === 'quiet') {
-      const y = window.scrollY;
+      const y = Scroll.y;
       draw(); paintMap();
-      try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+      Scroll.to(y);
     } else {
       page._fly = true;
       draw(dir || 1); paintMap();
@@ -19236,8 +19354,8 @@ function dpDraw(el, key, d, auto) {
     if (asked2 && !auto2) { const note = $('#dpAuto', page); if (note) note.classList.remove('on'); }
     body.style.setProperty('--dx', (dir * 18) + 'px');
     clearTimeout(body._enterT); body.classList.remove('ph-enter', 'soft'); body.classList.add('dp-leave');
-    const top = page.getBoundingClientRect().top + window.scrollY - 70;
-    if (window.scrollY > top + 260) { try { window.scrollTo({ top: Math.max(0, top), behavior: REDUCED ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, top)); } }
+    const top = page.getBoundingClientRect().top + Scroll.y - 70;
+    if (Scroll.y > top + 260) Scroll.to({ top: Math.max(0, top), behavior: REDUCED ? 'auto' : 'smooth' });
     const leaveDone = sleep(REDUCED ? 0 : 260);
     let nd = S.cache['daily:' + key2];
     if (!nd) {
@@ -19384,7 +19502,7 @@ function photosEnter(box, dir, o) {
             : [{ opacity: 0, transform: 'translateY(14px) scale(.96)', filter: 'blur(5px)' }, { opacity: 1, transform: 'none', filter: 'none' }];
           x.t.animate(frames, { duration: card ? 700 : 750, delay: card ? 0 : (cardIn ? 140 : 0) + Math.min(k++, 12) * 55, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
         });
-      }, { rootMargin: '0px 0px -6% 0px' });
+      }, { root: Scroll.root(box), rootMargin: '0px 0px -6% 0px' });
       later.forEach(x => io.observe(x));
     }
   }
@@ -19413,7 +19531,7 @@ function dpSizeStyle() {
 function dpRedraw(soft) {
   const pg = $('.dp');
   if (pg && pg._draw) {
-    const y = window.scrollY; pg._draw(); try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+    const y = Scroll.y; pg._draw(); Scroll.to(y);
     if (soft) photosEnter($('#dpBody', pg) || pg, 0, { soft: true, cards: '.pgroup, .sp-day' });
   }
   dpButtons();
@@ -19594,7 +19712,7 @@ function sitesAhead(list, box) {
       if (!x) return;
       if (e.isIntersecting) { inView.add(x.key); siteWarm(x, true); }
       else inView.delete(x.key);
-    }), { rootMargin: '120px' });
+    }), { root: Scroll.root(box), rootMargin: '120px' });
     $$('.site-card', box).forEach(c => box._io.observe(c));
   }
   /* the pointer resting on a card (or a finger on it): that site first, pictures included */
@@ -20007,10 +20125,10 @@ function waterwayPhotos(box, photos, reload) {
   /* "Show earlier days": one click opens every day that is left */
   const openAll = grow => {
     if (n >= days.length) return;
-    const y = window.scrollY, fromH = box.offsetHeight, had = $$('.sp-day', box).length;
+    const y = Scroll.y, fromH = box.offsetHeight, had = $$('.sp-day', box).length;
     n = days.length; draw();
     if (!grow) return;
-    try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+    Scroll.to(y);
     growOpen(box, fromH, $$('.sp-day', box).slice(had));
   };
   /* brings a photo into view and marks it for a moment (a click on its dot on the map) */
@@ -20118,12 +20236,12 @@ async function sitePage(el, abbrIn, siteIn) {
     $$('[data-dzip]', body).forEach(b => { b.onclick = () => { const k = b.dataset.dzip.split(':'), x = withPhotos[+k[0]].days[+k[1]]; zipWaterway(x.photos, x.date || 'no-date'); }; });
     $$('[data-more]', body).forEach(b => {
       b.onclick = () => {
-        const gi = +b.dataset.more, g = withPhotos[gi], y = window.scrollY;
+        const gi = +b.dataset.more, g = withPhotos[gi], y = Scroll.y;
         const secOf = () => { const z = $('[data-dzip^="' + gi + ':"]', body); return z && z.closest('section, .pgroup'); };
         const sec0 = secOf(), fromH = sec0 ? sec0.offsetHeight : 0, had = sec0 ? $$('.sp-day', sec0).length : 0;
         open[g.key] = g.days.length;                                          // one click opens every day that is left
         draw();
-        try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+        Scroll.to(y);
         const sec = secOf();
         if (sec) growOpen(sec, fromH, $$('.sp-day', sec).slice(had));
       };
@@ -20156,9 +20274,9 @@ async function sitePage(el, abbrIn, siteIn) {
   };
   let colsTimer = 0;
   const reCols = () => { clearTimeout(colsTimer); colsTimer = setTimeout(() => { if (page._ncol && dpCols() !== page._ncol) dpRedraw(); else { markTall(); dpButtons(); } }, 150); };
-  window.addEventListener('scroll', onScroll, { passive: true });
+  Scroll.listen(onScroll);
   window.addEventListener('resize', reCols);
-  onCleanup(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', reCols); });
+  onCleanup(() => { Scroll.unlisten(onScroll); window.removeEventListener('resize', reCols); });
 
   page._draw = draw;
   draw();
