@@ -1020,24 +1020,6 @@ html.dp-nodates .stamp{opacity:0;transform:translateY(4px);pointer-events:none}
 .aq-chk.none{color:var(--muted)}
 .aq-t td small{color:var(--muted)}
 .aq-cards{display:none}
-/* a laptop: the columns that can wait step aside so the Decision buttons stay in view */
-@media(max-width:1800px){
-  .aq-t th:nth-child(8),.aq-t td:nth-child(8),.aq-t th:nth-child(13),.aq-t td:nth-child(13){display:none}
-  .aq-t td:nth-child(9),.aq-t td:nth-child(12){white-space:normal;min-width:104px}
-  .aq-t .aq-btns .btn.no span{display:none}
-  .aq-t .aq-btns .btn.no{width:34px;padding:0;justify-content:center}
-}
-@media(max-width:1600px){
-  .aq-t th:nth-child(3),.aq-t td:nth-child(3),.aq-t th:nth-child(11),.aq-t td:nth-child(11){display:none}
-  .aq-t .c-name{min-width:160px}
-  .aq-t td,.aq-t th{padding-left:7px;padding-right:7px}
-}
-@media(max-width:1400px){
-  .aq-t th:nth-child(7),.aq-t td:nth-child(7){display:none}
-  .aq-t .c-name{min-width:140px}
-  .aq-t td:nth-child(9),.aq-t td:nth-child(12){min-width:90px}
-}
-
 .aq-attn{padding:0;overflow:hidden}
 .aq-attn-h{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .aq-attn-h>.ico{transition:transform .3s var(--ease)}
@@ -3479,6 +3461,338 @@ body.classic .fu-tabs button{flex:0 0 auto;height:24px;border-radius:0;font:12px
 body.classic .fu-tabs button.on{background:#fff;color:#000;font-weight:bold} body.classic .fu-ink{display:none}
 body.classic .fu-weeks button{border-radius:0;box-shadow:none;padding:3px 8px;border-color:#A0A0A0} body.classic .fu-weeks button.on{background:#CDE3FF;color:#000} body.classic .fu-weeks button.on small{color:#333}
 body.classic .fu-c{border-radius:0} body.classic .fu-tip{border-radius:0;box-shadow:none;border-color:#707070}
+/* =====================================================================
+   REGISTRATION ON ONE SCREEN (31 Dec 2026)
+   "i prefer the view in …/registrationapprovals/ … more fit and clean":
+   the page is laid out like that one. One row with the title, the tabs
+   and the tools; the list with its filters in one row; a bar that can be
+   dragged; the decision with the details at the left and the map at the
+   right. On a screen wide enough nothing of the page scrolls: each part
+   scrolls by itself.
+   ===================================================================== */
+.wr-head{align-items:center;gap:8px 14px;margin-bottom:12px}
+.wr-fit{container:wrfit / inline-size}
+.wr-head .h1{font-size:28px;margin:0;white-space:nowrap}
+.wr-tabs{gap:6px}
+.wr-tabs .chip{height:32px;padding:0 12px}
+.wr-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
+.wr-links{display:none}
+.aq-asof{font-size:12px;line-height:1.35;color:var(--muted);text-align:right}
+.aq-asof b{color:var(--navy-900);font-weight:700}
+.aq-asof em{display:block;font-style:normal}
+.aq-lp{display:flex;flex-direction:column;gap:8px;min-width:0;container:aqlp / inline-size}
+.aq-cap{display:flex;align-items:baseline;gap:10px}
+.aq-cap .h3{margin:0}
+.aq-count{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:600}
+#aqArr:empty,#aqLink:empty,#aqAttn:empty,#aqDet:empty{display:none}
+.aq-hs{display:none}
+.aq-bar .btn{height:36px;flex:0 0 auto}
+.aq-bar #aqClear[hidden]{display:none}
+/* the table */
+.aq-t th{position:relative}
+.aq .aq-t thead th{white-space:nowrap;padding-top:9px;padding-bottom:9px}
+.aq-t .c-dec{text-align:left}
+/* whatever else has to be scrolled to, the Decision buttons stay at the right edge */
+.aq-t td.c-dec{position:sticky;right:0;z-index:1;background:#fff;transition:background .2s}
+.aq-t tbody tr:hover td.c-dec{background:#F7F9FD} .aq-t tbody tr.on td.c-dec{background:#E6F0FF}
+.aq .aq-t thead th.c-dec{position:sticky;right:0;z-index:4}
+.aq-t thead .c-dec{text-align:center}
+.aq-t .aq-btns .btn.no .ico{display:none}
+.aq-t .aq-btns .btn.no{padding:0 12px}
+.aq-t td.ext{background:#FFF4C2;color:#6B4E00;font-weight:700}
+.aq-t tbody tr.on td.ext{background:#F6DE7A}
+.aq-t .aq-chk{white-space:normal;line-height:1.3}
+.aq-t .aq-chk.warn{border-radius:10px}
+.aq-t .c-chk{white-space:normal;min-width:118px;max-width:250px}
+.aq{--rowh:44px}
+.aq-compact{--rowh:34px} .aq-roomy{--rowh:56px} .aq-xtall{--rowh:70px}
+.aq .aq-t td{height:var(--rowh);padding-top:0;padding-bottom:0}
+.aq .aq-t .aq-btns .btn{height:clamp(26px,calc(var(--rowh) - 12px),44px)}
+/* the edge of a heading: drag it to make the column wider or narrower */
+.aq-rz{position:absolute;top:0;right:0;width:8px;height:100%;cursor:col-resize;touch-action:none;z-index:3}
+.aq-rz:hover,.aq-rz.drag{background:linear-gradient(to right,transparent 4px,var(--navy) 4px,var(--navy) 6px,transparent 6px)}
+.aq-t.sized{table-layout:fixed}
+.aq-t.sized th,.aq-t.sized td{overflow:hidden;text-overflow:ellipsis;min-width:0!important;max-width:none!important}
+body.aq-colrz,body.aq-colrz *{cursor:col-resize!important;user-select:none!important}
+/* a narrower list: the columns that can wait step aside, so the Decision buttons stay in view */
+@container aqlp (max-width:1390px){ body:not(.classic) .aq-t .c-via{display:none} }
+@container aqlp (max-width:1290px){ body:not(.classic) .aq-t .c-ref{display:none} body:not(.classic) .aq-t td,body:not(.classic) .aq-t th{padding-left:8px;padding-right:8px} }
+@container aqlp (max-width:1200px){ body:not(.classic) .aq-t .c-type{display:none} }
+@container aqlp (max-width:1130px){ body:not(.classic) .aq-t .c-len{display:none} body:not(.classic) .aq-t .c-name{min-width:170px} }
+@container aqlp (max-width:1040px){ body:not(.classic) .aq-t .c-sub{display:none} }
+@container aqlp (max-width:960px){ body:not(.classic) .aq-t .c-when{white-space:normal;min-width:92px} body:not(.classic) .aq-t .c-name{min-width:150px} }
+@container aqlp (max-width:1265px){ body.classic .aq-t .c-via{display:none} }
+@container aqlp (max-width:1175px){ body.classic .aq-t .c-ref{display:none} }
+@container aqlp (max-width:1105px){ body.classic .aq-t .c-type{display:none} }
+@container aqlp (max-width:1040px){ body.classic .aq-t .c-len{display:none} }
+@container aqlp (max-width:980px){ body.classic .aq-t .c-sub{display:none} }
+@container aqlp (max-width:905px){ body.classic .aq-t .c-when{white-space:normal;min-width:86px} body.classic .aq-t .c-name{min-width:140px} }
+/* the filters stay in one row: the search box and the lists give way */
+@container aqlp (max-width:1110px){ body:not(.classic) .aq-bar .btn .ico{display:none} }
+@container aqlp (min-width:1015px){
+  .aq-bar{flex-wrap:nowrap}
+  .aq-bar .aq-q{flex:1 1 120px;min-width:110px}
+  .aq-bar select.input{flex:0 1 auto;min-width:0}
+  .aq-bar #aqRegion{flex:0 1 128px}
+  .aq-bar .aq-q .input{padding-right:8px;font-size:13px}
+  .aq-bar select.input{height:36px;padding-left:10px;padding-right:24px;font-size:13px;background-position:right 8px center}
+  .aq-bar{gap:6px}
+  .aq-bar .btn{padding:0 10px;font-size:13px}
+  .aq-bar .aq-q .input{height:36px}
+  body.classic .aq-bar{gap:4px}
+  body.classic .aq-bar .btn{padding:2px 10px;font-size:12px}
+  body.classic .aq-bar #aqRegion{flex:0 1 160px}
+  body.classic .aq-bar .aq-q{flex:1 1 150px;max-width:320px;min-width:110px}
+  body.classic .aq-bar .aq-q .input{height:24px;font-size:12px}
+  body.classic .aq-bar select.input{height:24px;padding:2px 18px 2px 4px;font-size:12px;background-position:right 5px center}
+}
+@container aqlp (max-width:1330px){ body:not(.classic) .aq-bar #aqRowh{display:none} }
+/* the tools at the top: where room is short, their pictures are enough */
+@container wrfit (max-width:1290px) and (min-width:640px){
+  body:not(.classic) .wr-tools #aqFs span,body:not(.classic) .wr-tools #aqRefresh span{display:none}
+  body:not(.classic) .wr-tools #aqFs,body:not(.classic) .wr-tools #aqRefresh{width:36px;padding:0;justify-content:center}
+}
+@container wrfit (max-width:1190px) and (min-width:640px){
+  body.classic .aq-asof em,body.classic .wr-tools #aqFs span,body.classic .wr-tools #aqRefresh span{display:none!important}
+}
+@container wrfit (max-width:1090px) and (min-width:640px){
+  body:not(.classic) .aq-asof em{display:none}
+  body:not(.classic) .wr-head{gap:8px 10px}
+  body:not(.classic) .wr-head .h1{font-size:24px}
+  body:not(.classic) .wr-tabs .chip{padding:0 10px;font-size:12.5px}
+  body:not(.classic) .wr-tools{gap:6px}
+}
+@container wrfit (max-width:1000px) and (min-width:800px){ body:not(.classic) .aq-asof{display:none} }
+.aq-ids .sep{display:none}
+.aq-props{table-layout:fixed}
+.aq-props td{overflow-wrap:anywhere}
+.aq-props .btn.xs{margin:1px 0 1px 6px;vertical-align:middle}
+.aq-dec .aq-t1{margin:0 0 10px}
+
+@media(min-width:1001px) and (min-height:600px){
+  .wr-fit.fit{display:flex;flex-direction:column;min-height:0;height:calc(var(--page-h,100vh) - var(--hdr-h,76px) - 32px - var(--safe-b,0px));margin-bottom:-32px}
+  .wr-fit.fit>.wr-head{flex:0 0 auto;margin-bottom:10px}
+  .fit .aq{flex:1 1 auto;min-height:0;gap:0}
+  .fit .aq-lp{flex:0 0 var(--aq-top,46%);min-height:150px}
+  .fit .aq-lp>*{flex:0 0 auto}
+  .fit .aq-tw{flex:1 1 auto;min-height:56px;display:flex;flex-direction:column}
+  .fit .aq-tw>.card{overflow:auto;min-height:0}
+  .fit .aq-tbl{flex:0 1 auto;min-height:0;max-height:none}
+  .fit #aqAttn{max-height:46%;overflow:auto;border-radius:16px}
+  .fit .aq-attn-h{padding:6px 14px}
+  .fit .aq-attn-h>.grow{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+  .fit .aq-attn-h .tile{width:26px;height:26px;border-radius:8px}
+  .fit .aq-attn-h .tile .ico{width:15px;height:15px}
+  .fit .aq-ids{margin-bottom:8px}
+  .fit .aq-dec .card-head{margin-bottom:8px}
+  .fit .aq-dec .callout{padding:9px 12px;margin-bottom:10px}
+  .fit .aq-title{font-size:18px!important}
+  .fit .aq-bigbtns{margin-top:10px}
+  .fit .aq-bigbtns .btn{height:40px}
+  .fit .aq-hs{display:block;flex:0 0 18px;position:relative;cursor:row-resize;touch-action:none;outline:0}
+  .fit .aq-hs::after{content:'';position:absolute;left:50%;top:7px;width:56px;height:5px;margin-left:-28px;border-radius:5px;background:#C5D2E8;transition:background .3s var(--ease),width .3s var(--ease),margin .3s var(--ease)}
+  .fit .aq-hs:hover::after,.fit .aq-hs:focus-visible::after,.fit .aq-hs.drag::after{background:var(--navy);width:84px;margin-left:-42px}
+  body.aq-rs,body.aq-rs *{cursor:row-resize!important;user-select:none!important}
+  .fit .aq-split{flex:1 1 auto;min-height:150px;grid-template-rows:minmax(0,1fr);align-items:stretch;gap:14px}
+  .fit .aq-left{overflow:auto;min-height:0;gap:12px;border-radius:18px;overscroll-behavior:contain}
+  .fit .aq-left>.card{flex:0 0 auto;padding:14px 16px}
+  .fit .aq-mapc{position:relative;top:auto;order:0;display:flex;flex-direction:column;min-height:0;padding:12px 14px 14px}
+  .fit .aq-mapc>.card-head{flex:0 0 auto;margin-bottom:8px}
+  .fit .aq-map{flex:1 1 auto;height:auto!important;min-height:90px}
+}
+@media(max-width:1000px){ .aq-hs{display:none} }
+@media(max-width:960px){
+  .wr-links{display:flex;gap:8px;flex:1 1 100%}
+  .wr-links .btn{flex:1 1 auto;justify-content:center}
+  .wr-tools{margin-left:0;flex:1 1 100%}
+  .wr-tools .btn{flex:1 1 auto;justify-content:center}
+  .aq-asof{text-align:left;flex:1 1 100%}
+  .aq-asof em{display:inline;margin-left:5px}
+  .aq-bar .btn{flex:1 1 45%;justify-content:center}
+}
+
+/* ---------- Simple view: the look of the approvals page ---------- */
+body.classic .wr-head{margin-bottom:0;gap:5px 14px}
+body.classic .wr-head .h1{font:bold 15px Tahoma,Arial,sans-serif}
+body.classic .wr-tabs{gap:3px}
+body.classic .wr-tabs .chip{height:auto;padding:3px 10px;font:12px Tahoma,Arial,sans-serif}
+body.classic .wr-tabs .chip.on{font-weight:bold}
+body.classic .wr-tools{gap:6px}
+body.classic .wr-tools .btn{min-height:24px;padding:3px 10px}
+body.classic .wr-tools #aqPdf{border-color:#3C7FB1;font-weight:bold}
+body.classic .aq-asof{font:11px Tahoma,Arial,sans-serif;color:#333;margin-right:6px}
+body.classic .aq-asof b{font:bold 11px Tahoma,Arial,sans-serif;color:#000}
+body.classic .aq-asof em{display:inline;margin-left:6px;color:#555}
+body.classic .aq-lp{gap:0}
+body.classic .aq-cap{margin:0 0 4px}
+body.classic .aq-count{font:11px Tahoma,Arial,sans-serif;color:#333}
+body.classic .aq-bar{gap:4px;padding:4px;margin:0 0 6px;border:1px solid #A0A0A0;background:#F0F0F0}
+body.classic .aq-bar .input{height:24px;min-height:24px;font-size:12px}
+body.classic .aq-bar select.input{min-width:0;max-width:190px;padding:2px 20px 2px 4px}
+body.classic .aq-bar .btn{height:24px;min-height:24px;padding:2px 10px}
+body.classic .aq-q{flex:0 1 300px;min-width:150px}
+body.classic .aq-n{min-width:18px;height:16px;padding:0 4px;margin-left:5px;border-radius:2px;background:#fff;color:#1B5E20;font:bold 11px Tahoma,Arial,sans-serif}
+body.classic .btn.ghost .aq-n{border:1px solid #A0A0A0;color:#000;background:#fff}
+body.classic .aq{--rowh:42px}
+body.classic .aq-compact{--rowh:30px} body.classic .aq-roomy{--rowh:54px} body.classic .aq-xtall{--rowh:68px}
+body.classic .aq-tbl{border:1px solid #828790;border-radius:0;box-shadow:none;background:#fff}
+body.classic .aq-t{border-collapse:separate;border-spacing:0;font:12px Tahoma,"Segoe UI",Arial,sans-serif;color:#000}
+body.classic .aq .aq-t thead th{position:sticky;top:0;background:linear-gradient(#FFFFFF,#E9E9E9);border:0;border-right:1px solid #A0A0A0;border-bottom:1px solid #A0A0A0;padding:4px 6px;
+  font:12px Tahoma,Arial,sans-serif;letter-spacing:0;text-transform:none;text-align:center;color:#000;white-space:nowrap}
+body.classic .aq-t td{padding:0 6px;border:0;border-right:1px solid #D0D0D0;border-bottom:1px solid #D0D0D0;background:#fff;color:#000}
+body.classic .aq-t .c-n{width:28px;min-width:28px;background:#F0F0F0;border-right-color:#A0A0A0;color:#000;font-weight:normal}
+body.classic .aq-t .c-s{width:38px}
+body.classic .aq-t input[type=checkbox]{width:13px;height:13px;accent-color:#0A64C8;vertical-align:middle}
+body.classic .aq-t .c-name{min-width:190px;max-width:none}
+body.classic .aq-t .c-name b{font-weight:bold}
+body.classic .aq-t .mono{font:bold 11.5px Consolas,"Courier New",monospace;letter-spacing:.05em;color:#0B1F3A}
+body.classic .aq-t tbody tr:hover td{background:#E5F3FB}
+body.classic .aq-t tbody tr.on td{background:#CCE8FF}
+body.classic .aq-t tbody tr.on td:first-child{box-shadow:none}
+body.classic .aq-t tbody tr:hover td.c-n{background:#E5F3FB}
+body.classic .aq-t tbody tr.on td.c-n{background:#3399FF;color:#fff}
+body.classic .aq-t tbody tr td.ext{background:#FFF4C2;color:#6B4E00;font-weight:bold}
+body.classic .aq-t tbody tr:hover td.ext{background:#FCEB9E}
+body.classic .aq-t tbody tr.on td.ext{background:#F6DE7A}
+body.classic .aq-t tbody tr.flag td.c-chk{background:#FFF3DC}
+body.classic .aq-t tbody tr.flag.on td.c-chk{background:#F9E2A8}
+body.classic .aq-wait{font-weight:normal}
+body.classic .aq-wait.wait{color:#8A4A00;font-weight:bold} body.classic .aq-wait.bad{color:#B00000;font-weight:bold}
+body.classic .aq-chk{font:11.5px/1.3 Tahoma,Arial,sans-serif;color:#000;gap:4px}
+body.classic .aq-chk.ok{color:#000} body.classic .aq-chk.info{color:#1D4F7C} body.classic .aq-chk.none{color:#555}
+body.classic .aq-chk.warn{padding:0;background:none;color:#8A4B00;font-weight:bold}
+body.classic .aq-t .aq-chk .ico{flex:0 0 auto}
+body.classic .aq-t td.c-dec{padding:0 4px;border-left:1px solid #D0D0D0}
+body.classic .aq-t thead th.c-dec{border-left:1px solid #A0A0A0}
+body.classic .aq-t .c-via{border-right:0} body.classic .aq-t .c-chk{border-right:0}
+body.classic .aq-t .c-via{border-left:1px solid #D0D0D0} body.classic .aq-t thead .c-via{border-left-color:#A0A0A0}
+body.classic .aq-t .aq-btns .btn{height:calc(var(--rowh) - 6px);min-height:0;padding:0 9px;font-size:11.5px;border-radius:0}
+body.classic .aq-t .aq-btns .btn:first-child{border-radius:3px 0 0 3px}
+body.classic .aq-t .aq-btns .aq-dd{width:20px;padding:0;border-left-color:#1B5E20;border-radius:0 3px 3px 0}
+body.classic .aq-t .aq-btns .aq-dd .ico{width:12px;height:12px}
+body.classic .aq-t .aq-btns .btn.no{margin-left:4px;border-radius:3px}
+body.classic .aq-rz:hover,body.classic .aq-rz.drag{background:linear-gradient(to right,transparent 4px,#3399FF 4px,#3399FF 6px,transparent 6px)}
+body.classic .aq-attn{margin-top:6px;padding:0;border:1px solid #A0A0A0}
+body.classic .aq-attn-h{padding:4px 8px;gap:10px;justify-content:flex-start;background:linear-gradient(#FFFFFF,#E9E9E9)}
+body.classic .aq-attn-h>.grow{flex:0 1 auto}
+body.classic .aq-attn-h b{font:bold 12px Tahoma,Arial,sans-serif}
+body.classic .aq-attn-h .small{font-size:11px;color:#333}
+body.classic .aq-attn-b{padding:0 8px 6px;border-top:1px solid #A0A0A0}
+body.classic .aq-attn-r{padding:4px 0;border-top:1px solid #E0E0E0;font-size:12px}
+body.classic .aq-attn-r:first-child{border-top:0}
+body.classic .aq-split{gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+body.classic .aq-left{gap:8px}
+body.classic .aq-left>.card,body.classic .aq-mapc{padding:8px}
+body.classic .aq-left>.card>.card-head,body.classic .aq-mapc>.card-head{margin:-8px -8px 8px;padding:3px 8px}
+body.classic .aq-title{font:bold 14px/1.35 Tahoma,Arial,sans-serif!important;letter-spacing:0;text-transform:none;color:#000}
+body.classic .aq-dec .aq-t1{margin:0 0 5px}
+body.classic .aq-dec .aq-t1 .small{font-size:11px;color:#333}
+body.classic .aq-ids{gap:4px 8px;margin:0 0 8px;font:11.5px Tahoma,Arial,sans-serif;color:#333}
+body.classic .aq-ids .mono{font:bold 12px Consolas,"Courier New",monospace;color:#000;letter-spacing:.06em;margin-left:4px}
+body.classic .aq-ids .aq-mail{color:#333;font-weight:normal}
+body.classic .aq-ids a:not(.btn){color:#000}
+body.classic .aq-ids .sep{display:inline;color:#C8C8C8}
+body.classic .aq-ids .btn.xs,body.classic .aq-props .btn.xs{min-height:19px;padding:1px 7px;font-size:11px}
+body.classic .aq .btn.mail{border-color:#3C7FB1;font-weight:bold}
+body.classic .aq-dec .callout{margin:0 0 8px;padding:6px 8px;background:#EEF6FF;border-color:#8AB7E8;font-size:11.5px}
+body.classic .aq-dec .callout>.ico{display:none}
+body.classic .aq-dec .callout b{font-size:12px}
+body.classic .aq-dec .callout.ok{background:#F7F7F7;border-color:#C0C0C0}
+body.classic .aq-dec .callout.warn{background:#FFF4DF;border-color:#E5A72D}
+body.classic .aq-dec .callout .small,body.classic .aq-dec .callout p{font-size:11.5px;line-height:1.4;margin-top:3px}
+body.classic .aq-decide{margin:0}
+body.classic .aq-decide .h4{font:bold 12px Tahoma,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#000}
+body.classic .aq-decide .tiny{font-size:11px;color:#333}
+body.classic .aq-decide .lbl{margin:6px 0 3px;font:11px Tahoma,Arial,sans-serif;color:#000}
+body.classic .aq-bigbtns{gap:6px;margin-top:8px}
+body.classic .aq-bigbtns .btn{height:auto;min-height:26px;padding:4px 10px}
+body.classic .aq-split-btn .btn:first-child{border-radius:3px 0 0 3px}
+body.classic .aq-split-btn .aq-dd{width:30px;border-radius:0 3px 3px 0;border-left-color:#1B5E20}
+body.classic .aq-tools{margin-top:8px;gap:4px}
+body.classic .aq-rename{margin-top:8px;padding:6px 8px;border-radius:0;border-color:#A0A0A0;background:#F7F7F7}
+body.classic .aq-props{border-collapse:collapse;font:12px Tahoma,"Segoe UI",Arial,sans-serif;color:#000}
+body.classic .aq-props th{width:36%;padding:3px 6px;border:1px solid #D0D0D0;background:#F0F0F0;font-weight:normal;color:#000}
+body.classic .aq-props td{padding:3px 6px;border:1px solid #D0D0D0;color:#000}
+body.classic .aq-mapc{position:relative;padding:0}
+body.classic .aq-mapc>.card-head{margin:0}
+body.classic .aq-map{border:0!important}
+body.classic .aq-legend{position:absolute;left:8px;top:30px;z-index:600;gap:6px;pointer-events:none}
+body.classic .aq-legend span{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border:1px solid #A0A0A0;background:#fff;font:11px Tahoma,Arial,sans-serif;color:#000}
+body.classic .aq-legend span[hidden]{display:none}
+body.classic .aq-legend i{margin:0}
+@media(min-width:1001px) and (min-height:600px){
+  body.classic .wr-fit.fit{height:calc(var(--page-h,100vh) - var(--hdr-h,32px) - 38px - var(--safe-b,0px));margin-bottom:-12px}
+  body.classic .wr-fit.fit>.wr-head{margin:0 -10px 6px;padding:0 10px 6px;border-bottom:1px solid #A0A0A0}
+  body.classic .fit .aq-lp{min-height:140px}
+  body.classic .fit .aq-tbl{flex:1 1 auto}
+  body.classic .fit #aqAttn{border-radius:0}
+  body.classic .fit .aq-attn-h{padding:3px 8px}
+  body.classic .fit .aq-attn-h>.grow{display:block}
+  body.classic .fit .aq-title{font-size:14px!important}
+  body.classic .fit .aq-bigbtns .btn{height:auto}
+  body.classic .fit .aq-dec .callout{padding:6px 8px;margin-bottom:8px}
+  body.classic .fit .aq-dec .card-head{margin-bottom:8px}
+  body.classic .fit .aq-hs{flex:0 0 9px;margin:5px 0;border:1px solid #A0A0A0;background:linear-gradient(#F7F7F7,#DCDCDC)}
+  body.classic .fit .aq-hs::after{top:50%;width:46px;height:1px;margin:-2px 0 0 -23px;border-radius:0;background:none;border-top:1px solid #7E7E7E;border-bottom:1px solid #7E7E7E}
+  body.classic .fit .aq-hs:hover,body.classic .fit .aq-hs:focus-visible,body.classic .fit .aq-hs.drag{background:#CCE8FF;border-color:#3C7FB1}
+  body.classic .fit .aq-split{gap:8px}
+  body.classic .fit .aq-left{gap:8px;border-radius:0}
+  body.classic .fit .aq-left>.card{padding:8px}
+  body.classic .fit .aq-mapc{padding:0}
+  body.classic .fit .aq-mapc>.card-head{margin:0}
+}
+body.classic .aq-card{border-radius:0;box-shadow:none;border:1px solid #A0A0A0;padding:8px}
+body.classic .aq-card.on{border-color:#3C7FB1;box-shadow:none;background:#E5F3FB}
+@media(max-width:820px){ .aq-bar #aqRowh{display:none} }
+@media(max-width:960px){
+  body.classic .aq-cap{margin-top:8px}
+  body.classic .aq-bar .input,body.classic .aq-bar .btn{height:auto;min-height:34px}
+  body.classic .aq-bar select.input{max-width:none}
+  body.classic .aq-q{flex:1 1 100%}
+}
+/* =====================================================================
+   A FILE, FROM THE RIGHT (31 Dec 2026)
+   "When opening the links of the reference files, I want the file to pop
+   up from the right side so they don't open in a new tab."
+   ===================================================================== */
+.fd{position:fixed;top:0;right:0;bottom:0;z-index:900;width:min(var(--fd-w,max(48vw,620px)),100vw);display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--line);
+  border-radius:22px 0 0 22px;box-shadow:-24px 0 60px rgba(7,27,69,.22),-4px 0 14px rgba(7,27,69,.08);transform:translateX(calc(100% + 70px));visibility:hidden;
+  transition:transform .6s cubic-bezier(.22,1,.36,1),visibility 0s linear .6s}
+.fd.open{transform:none;visibility:visible;transition:transform .6s cubic-bezier(.22,1,.36,1),visibility 0s}
+.fd-head{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(12px + var(--safe-t)) calc(14px + var(--safe-r)) 12px 20px;border-bottom:1px solid var(--line)}
+.fd-head .grow{min-width:0}
+.fd-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:14.5px;line-height:1.3;font-weight:700;color:var(--navy-900)}
+.fd-head .small{margin-top:2px}
+.fd-body{flex:1 1 auto;position:relative;min-height:0;background:#E9EEF6;overflow:hidden;border-radius:0 0 0 22px}
+.fd-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s var(--ease)}
+.fd-body iframe.in{opacity:1}
+.fd-wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:var(--muted);font-size:14px;transition:opacity .4s var(--ease)}
+.fd-wait.out{opacity:0;pointer-events:none}
+.fd-wait .slow{opacity:0;transition:opacity .5s var(--ease)} .fd-wait .slow.in{opacity:1}
+.fd-grip{position:absolute;left:-5px;top:0;bottom:0;width:12px;z-index:2;cursor:col-resize;touch-action:none}
+.fd-grip::after{content:'';position:absolute;left:8px;top:50%;width:5px;height:54px;margin-top:-27px;border-radius:5px;background:#C5D2E8;transition:background .3s var(--ease),height .3s var(--ease),margin .3s var(--ease)}
+.fd-grip:hover::after,.fd-grip:focus-visible::after,.fd.sizing .fd-grip::after{background:var(--navy);height:84px;margin-top:-42px}
+.fd-grip:focus-visible{outline:0}
+.fd.sizing{transition:none} .fd.sizing iframe{pointer-events:none}
+body.fd-sizing,body.fd-sizing *{cursor:col-resize!important;user-select:none!important}
+a[data-fd].now{font-weight:700}
+html.clock .fd-head{--safe-r:var(--clock-w)}
+@media(max-width:820px){
+  .fd{width:100vw;border-radius:0;border-left:0}
+  .fd-body{border-radius:0}
+  .fd-grip{display:none}
+  .fd-head{padding-left:14px;gap:10px}
+  .fd-head .tile{display:none}
+  .fd-head .btn .lbl{display:none}
+}
+@media print{ .fd{display:none!important} }
+@media (prefers-reduced-motion:reduce){ .fd,.fd.open{transition:none} }
+body.classic .fd{border-radius:0;border-left:1px solid #707070;box-shadow:-4px 0 14px rgba(0,0,0,.25)}
+body.classic .fd-head{padding:calc(5px + var(--safe-t)) calc(8px + var(--safe-r)) 5px 14px;gap:8px;background:linear-gradient(#FFFFFF,#E3E3E3);border-bottom:1px solid #A0A0A0}
+body.classic .fd-name{font:bold 12px/1.35 Tahoma,Arial,sans-serif;color:#000}
+body.classic .fd-head .small{font-size:11px;color:#333;margin:0}
+body.classic .fd-body{border-radius:0;background:#E6E6E6}
+body.classic .fd-grip::after{border-radius:0;background:#A0A0A0}
 </style>
 </head>
 <body>
@@ -3647,6 +3961,8 @@ const IC = {
   brush: '<path d="M14.5 4.5l5 5L10 19l-6 1 1-6z"/><path d="M12.5 6.5l5 5"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
   route: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h5a3.5 3.5 0 0 0 0-7h-3a3.5 3.5 0 0 1 0-7h5"/>',
+  expand: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  shrink: '<path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/>',
   peso: '<circle cx="12" cy="12" r="9.2"/><path d="M9.6 17.2V6.8h3a3 3 0 0 1 0 6h-3"/><path d="M7.4 8.8h8.8M7.4 10.9h8.8" stroke-width="1.5"/>',
   cart: '<circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M3 4h2.6l2.2 11.2h10L20 7.5H6.4"/>',
   gavel: '<path d="M13.2 4.2l6.6 6.6-2.9 2.9-6.6-6.6z"/><path d="M12.6 9.4L4.9 17a1.7 1.7 0 0 0 2.4 2.4l7.6-7.7"/><path d="M12.5 21H21"/>',
@@ -3879,8 +4195,119 @@ function openModal(o) {
   requestAnimationFrame(() => requestAnimationFrame(() => back.classList.add('open')));
   return m;
 }
-function closeAllModals() { MODALS.slice().forEach(m => m.close()); }
+function closeAllModals() { MODALS.slice().forEach(m => m.close()); FileDrawer.close(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && MODALS.length) MODALS[MODALS.length - 1].close(); });
+
+/* ---------------- a file of Google Drive, opened from the right ---------------- */
+/* The link itself stays a normal link (fileLink): a click opens the file here, in a panel that glides in from the right;
+   Ctrl/⌘-click or the middle button still opens a new tab. The panel does not cover the whole page, so another file can
+   be clicked beside it and takes its place. Google's own preview draws the file; the files are shared by link, so no
+   sign-in to Google is needed. */
+const FileDrawer = (() => {
+  let el = null, from = null, slow = 0, seq = 0;
+  /* where Google shows a file without its menus: null when the address is not a file of Drive */
+  function preview(url, name) {
+    const u = String(url || '');
+    if (!/^https:\/\/(drive|docs)\.google\.com\//.test(u)) return null;
+    const m = u.match(/\/d\/([\w-]{15,})/) || u.match(/[?&]id=([\w-]{15,})/);
+    if (!m) return null;
+    const own = u.match(/docs\.google\.com\/(spreadsheets|document|presentation)\//);
+    const upload = /[?&]rtpof=true/.test(u) || /\.(xlsx?|xlsm|docx?|pptx?|csv|pdf)\s*$/i.test(String(name || ''));       // an Excel or Word file kept in Drive
+    return own && !upload ? 'https://docs.google.com/' + own[1] + '/d/' + m[1] + '/preview' : 'https://drive.google.com/file/d/' + m[1] + '/preview';
+  }
+  const isOpen = () => !!el && el.classList.contains('open');
+  function build() {
+    el = document.createElement('aside');
+    el.className = 'fd'; el.id = 'fileDrawer';
+    el.setAttribute('role', 'dialog');
+    el.innerHTML = '<div class="fd-grip" role="separator" aria-orientation="vertical" aria-label="Drag to make the panel wider or narrower" tabindex="0" title="Drag to make it wider or narrower. Double-click to reset."></div>' +
+      '<div class="fd-head">' + tile('file', 'orange', 'sm') + '<div class="grow"><div class="fd-name"></div><div class="small muted"></div></div>' +
+      '<a class="btn ghost sm" data-out target="_blank" rel="noopener" title="Open it in Google Drive, in a new tab">' + ic('ext') + '<span class="lbl">New tab</span></a>' +
+      '<button class="btn ghost sm icon" type="button" data-x aria-label="Close" title="Close (Esc)">' + ic('x') + '</button></div><div class="fd-body"></div>';
+    document.body.appendChild(el);
+    $('[data-x]', el).onclick = close;
+    grip($('.fd-grip', el));
+  }
+  function width(px, keep) {
+    const w = Math.round(Math.max(420, Math.min(innerWidth - 120, px)));
+    el.style.setProperty('--fd-w', w + 'px');
+    if (keep) { try { localStorage.setItem('okb-fd-w', (w / innerWidth).toFixed(4)); } catch (e) { /* private mode */ } }
+  }
+  function kept() {
+    let f = 0;
+    try { f = Number(localStorage.getItem('okb-fd-w')) || 0; } catch (e) { /* private mode */ }
+    if (f > 0.15 && f < 0.98) width(f * innerWidth); else el.style.removeProperty('--fd-w');
+  }
+  function grip(g) {
+    let on = false;
+    g.onpointerdown = e => { if (e.button) return; on = true; g.setPointerCapture(e.pointerId); el.classList.add('sizing'); document.body.classList.add('fd-sizing'); e.preventDefault(); };
+    g.onpointermove = e => { if (on) width(innerWidth - e.clientX); };
+    g.onpointerup = g.onpointercancel = () => { if (!on) return; on = false; el.classList.remove('sizing'); document.body.classList.remove('fd-sizing'); width(el.offsetWidth, true); };
+    g.ondblclick = () => { try { localStorage.removeItem('okb-fd-w'); } catch (e) { /* ignore */ } kept(); };
+    g.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); width(el.offsetWidth + (e.key === 'ArrowLeft' ? 40 : -40), true); } };
+  }
+  function open(a) {
+    const src = preview(a.href, a.dataset.fd);
+    if (!src) return false;
+    if (!el) build();
+    const me = ++seq, was = isOpen();
+    $$('a[data-fd].now').forEach(x => x.classList.remove('now'));
+    a.classList.add('now');
+    if (!was) from = a;
+    kept();
+    el.setAttribute('aria-label', a.dataset.fd || 'File');
+    $('.fd-name', el).textContent = a.dataset.fd || 'File';
+    $('.fd-head .small', el).textContent = a.dataset.fdSub || '';
+    $('[data-out]', el).href = a.href;
+    const body = $('.fd-body', el);
+    body.innerHTML = '<div class="fd-wait"><span class="spinner"></span><div>Opening the file…</div><div class="slow small">Google Drive is taking long. <a target="_blank" rel="noopener" href="' + esc(a.href) + '">Open it in a new tab</a></div></div>';
+    clearTimeout(slow);
+    slow = setTimeout(() => { const s = $('.slow', body); if (me === seq && s) s.classList.add('in'); }, 9000);
+    const show = () => {
+      if (me !== seq) return;
+      const f = document.createElement('iframe');
+      f.title = a.dataset.fd || 'File'; f.allow = 'fullscreen'; f.referrerPolicy = 'no-referrer';
+      f.onload = () => { if (me !== seq) return; clearTimeout(slow); f.classList.add('in'); const w = $('.fd-wait', body); if (w) w.classList.add('out'); };
+      f.src = src;
+      body.appendChild(f);
+    };
+    if (was) show();
+    else {
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
+      setTimeout(show, REDUCED || isSimple() ? 0 : 320);             // the panel glides first, then the file is asked for: the glide stays smooth
+      setTimeout(() => { if (me === seq && isOpen()) $('[data-x]', el).focus({ preventScroll: true }); }, 60);
+    }
+    return true;
+  }
+  function close() {
+    if (!isOpen()) return;
+    const me = ++seq;
+    clearTimeout(slow);
+    el.classList.remove('open');
+    $$('a[data-fd].now').forEach(x => x.classList.remove('now'));
+    if (from && document.body.contains(from)) from.focus({ preventScroll: true });
+    from = null;
+    setTimeout(() => { if (me === seq) $('.fd-body', el).innerHTML = ''; }, 620);
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[data-fd]');
+    if (a) {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (open(a)) e.preventDefault();
+      return;
+    }
+    /* a click on an empty part of the page beside it puts it away; the cards there can be read, copied from and used with the file open */
+    if (isOpen() && document.body.contains(e.target) && !e.target.closest('#fileDrawer, .toasts, .modal-back, a, button, input, select, textarea, label, .card, .side')) close();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !MODALS.length && isOpen()) { e.preventDefault(); close(); } });
+  addEventListener('hashchange', close);
+  addEventListener('resize', () => { if (isOpen()) kept(); });
+  return { open: open, close: close, preview: preview, get isOpen() { return isOpen(); } };
+})();
+/* A link to a file: words = what is shown, name = the file's name in the panel, sub = the line under it */
+function fileLink(url, words, name, sub) {
+  return '<a target="_blank" rel="noopener" href="' + esc(url) + '" data-fd="' + esc(name || words) + '"' + (sub ? ' data-fd-sub="' + esc(sub) + '"' : '') + '>' + esc(words) + '</a>';
+}
 
 function confirmBox(o) {
   return new Promise(resolve => {
@@ -13547,7 +13974,7 @@ async function fuHistory(box, l) {
       '<div class="amt"><span>Obligated <b>' + peso(e.ob) + '</b>' + (b ? ch(e.ob, b.ob) : '') + '</span><span>Paid <b>' + peso(e.db) + '</b>' + (b ? ch(e.db, b.db) : '') + '</span>' +
       (b && Math.abs(e.a - b.a) > 0.005 ? '<span>Released <b>' + peso(e.a) + '</b>' + ch(e.a, b.a) + '</span>' : '') + '</div>' +
       (e.st ? '<div class="st" title="Click to read all of it">' + esc(e.st) + '</div>' : '') +
-      '<div class="src muted">' + (e.doc ? (e.doc.url ? '<a target="_blank" rel="noopener" href="' + esc(e.doc.url) + '">' + esc(e.doc.name) + '</a>' : esc(e.doc.name)) + ' · ' : '') + 'recorded ' + esc(dateLabel(e.at)) + '</div></div></div>';
+      '<div class="src muted">' + (e.doc ? (e.doc.url ? fileLink(e.doc.url, e.doc.name, '', h.office + ' · figures as of ' + fuDay(e.asOf)) : esc(e.doc.name)) + ' · ' : '') + 'recorded ' + esc(dateLabel(e.at)) + '</div></div></div>';
   });
   const some = 4;
   const draw = all => {
@@ -13851,7 +14278,7 @@ function fuTabNotes(el, c) {
     const w = r.reports[c.pick] || r.reports[Object.keys(r.reports)[0]];
     if (!w) { el.innerHTML = fuNone('No report of this region is on record yet.'); return; }
     el.innerHTML = '<div class="card">' + fuHead('file', 'orange', 'The latest <em>report</em>', 'As of ' + esc(dateLabel(w.asOf)) + ' · recorded ' + esc(dateLabel(w.at))) +
-      (w.src ? '<p style="margin:0 0 10px">' + esc(w.src) + '</p>' : '') + (w.doc ? '<div class="small">' + (w.doc.url ? '<a target="_blank" rel="noopener" href="' + esc(w.doc.url) + '">' + esc(w.doc.name) + '</a>' : esc(w.doc.name)) + '</div>' : '') + '</div>' +
+      (w.src ? '<p style="margin:0 0 10px">' + esc(w.src) + '</p>' : '') + (w.doc ? '<div class="small">' + (w.doc.url ? fileLink(w.doc.url, w.doc.name, '', 'The latest report, as of ' + dateLabel(w.asOf)) : esc(w.doc.name)) + '</div>' : '') + '</div>' +
       (w.notes.length ? '<div class="stack mt-16">' + w.notes.map(x => '<div class="card"><div class="row" style="align-items:flex-start;gap:14px">' + tile('info', '', 'sm') + '<div class="grow"><b>' + esc(x.h || 'Note') + '</b><div style="margin-top:4px;color:#33435C">' + esc(x.t) + '</div></div></div></div>').join('') + '</div>'
         : '<div class="card mt-16"><div class="empty small">The Secretariat left no note on this report.</div></div>');
   });
@@ -13867,8 +14294,8 @@ function fuSentCard(d, want, named) {
     return '<div class="fu-h">' + tile('peso', u.status === 'NOT RECORDED' ? 'soft' : 'orange', 'sm') + '<div><div class="hd"><b>' + (named ? '<a class="link" href="javascript:void(0)" data-fu-go="' + esc(u.line) + '">' + esc(u.office) + '</a>' : 'As of ' + esc(fuDay(u.asOf))) + '</b>' + pill(u.status) + '</div>' +
       '<div class="amt"><span>Obligated <b>' + peso(u.ob) + '</b>' + ch(u.ob, u.ob0) + '</span><span>Paid <b>' + peso(u.db) + '</b>' + ch(u.db, u.db0) + '</span></div>' +
       (u.status === 'NOT RECORDED' ? '<div class="small" style="color:var(--bad);margin-top:4px">The database refused it, so the figures did not change. The OKB Secretariat was told.</div>' : '') +
-      '<div class="src muted">' + (named ? 'As of ' + esc(fuDay(u.asOf)) + ' · ' : '') + esc(u.by) + (u.pos ? ', ' + esc(u.pos) : '') + ' · ' + esc(dateLabel(u.at)) + (u.receipt ? ' · <a target="_blank" rel="noopener" href="' + esc(u.receipt) + '">Receipt</a>' : '') +
-      (u.file ? ' · <a target="_blank" rel="noopener" href="' + esc(u.file) + '">Attached file</a>' : '') + '</div></div></div>';
+      '<div class="src muted">' + (named ? 'As of ' + esc(fuDay(u.asOf)) + ' · ' : '') + esc(u.by) + (u.pos ? ', ' + esc(u.pos) : '') + ' · ' + esc(dateLabel(u.at)) + (u.receipt ? ' · ' + fileLink(u.receipt, 'Receipt', 'Receipt of ' + u.office, 'Sent through the portal, figures as of ' + fuDay(u.asOf)) : '') +
+      (u.file ? ' · ' + fileLink(u.file, 'Attached file', 'File attached by ' + u.office, 'Sent through the portal, figures as of ' + fuDay(u.asOf)) : '') + '</div></div></div>';
   }).join('') + '</div>';
 }
 function fuSentBind(el) {
@@ -15952,13 +16379,8 @@ ROUTES[WR_PAGE] = async (el, args) => {
   const want = String(args[0] || '').toUpperCase();
   const status = ['APPROVED', 'REJECTED', 'ALL'].indexOf(want) >= 0 ? want : 'PENDING';
   const arrive = status === 'PENDING' ? wrTakeArrival() : (WR.arrive = null);
-  el.innerHTML =
-    '<div class="page-head"><div class="grow"><div class="label">' + esc(S.me.office) + '</div><h1 class="h1">Waterway <em>Registration</em></h1>' +
-    '<p>Requests for new waterways and extensions sent by the offices. Approve or reject them here.</p></div>' +
-    '<div class="row wrap"><a class="btn ghost" href="#/daily">' + ic('image') + 'Daily photos</a><a class="btn ghost" href="#/admin">' + ic('shield') + 'Admin console</a></div></div>' +
-    '<div id="wrBody"></div>';
+  el.innerHTML = '<div class="wr-fit" id="wrBody"></div>';
   const body = $('#wrBody', el);
-  skelSoon(body, '<div class="card"><div class="skel" style="height:320px"></div></div>');
   onCleanup(wrLeave);
   return adminRequests(body, status, arrive);
 };
@@ -16403,16 +16825,20 @@ async function viewMemo(a) {
 async function adminRequests(body, status, arrive) {
   const filters = [['PENDING', 'Waiting'], ['APPROVED', 'Approved'], ['REJECTED', 'Rejected'], ['ALL', 'All']];
   const to = st => go('/' + WR_PAGE + (st === 'PENDING' ? '' : '/' + st));
+  /* the row at the top: the title, the tabs, and (under Waiting) the tools. On a phone, where there is no side menu, two links too. */
+  const head = tools => '<div class="page-head wr-head"><h1 class="h1">Waterway <em>Registration</em></h1><div class="chips wr-tabs">' +
+    filters.map(f => '<button class="chip' + (status === f[0] ? ' on' : '') + '" data-s="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>' +
+    '<div class="wr-links"><a class="btn ghost sm" href="#/daily">' + ic('image') + 'Daily photos</a><a class="btn ghost sm" href="#/admin">' + ic('shield') + 'Admin console</a></div>' +
+    (tools ? '<div class="wr-tools">' + tools + '</div>' : '') + '</div>';
   if (status === 'PENDING') {
-    const chips = '<div class="filters"><div class="chips">' + filters.map(f => '<button class="chip' + (status === f[0] ? ' on' : '') + '" data-s="' + f[0] + '">' + f[1] + '</button>').join('') + '</div></div>';
-    await aqWorkspace(body, chips, arrive);
-    $$('.chip', body).forEach(c => { c.onclick = () => to(c.dataset.s); });
+    aqWorkspace(body, head, arrive);
+    $$('.wr-tabs .chip', body).forEach(c => { c.onclick = () => to(c.dataset.s); });
     return;
   }
   /* Under "Waiting", the requests still in the Registration Portal's own list come second.
      They load by themselves, so this app's own list never waits for the other server. */
   const waiting = status === 'PENDING';
-  body.innerHTML = '<div class="filters"><div class="chips">' + filters.map(f => '<button class="chip' + (status === f[0] ? ' on' : '') + '" data-s="' + f[0] + '">' + f[1] + '</button>').join('') + '</div></div>' +
+  body.innerHTML = head('') +
     (waiting ? '<div class="label rp-label">Sent through this portal</div>' : '') +
     '<div class="list" id="aqList"><div class="skel" style="height:' + (waiting ? 110 : 200) + 'px"></div></div>' + (waiting ? '<div id="rpBox" class="rp-box"></div>' : '');
   $$('.chip', body).forEach(c => { c.onclick = () => to(c.dataset.s); });
@@ -17129,7 +17555,7 @@ const AQ = {
   ownError: false, mine: 0          // mine: decisions made here since something last waited (see wrDoneCheck)
 };
 const AQ_UNDO_MS = 5000;
-const AQ_ROWH = { compact: 'Compact', normal: 'Normal', roomy: 'Roomy' };
+const AQ_ROWH = { compact: 'Compact', normal: 'Normal', roomy: 'Tall', xtall: 'Extra tall' };
 function aqPref(k, d) { try { return localStorage.getItem('okb-aq-' + k) || d; } catch (e) { return d; } }
 function aqPrefSet(k, v) { try { localStorage.setItem('okb-aq-' + k, v); } catch (e) { /* private mode */ } }
 AQ.f.sort = aqPref('sort', 'oldest');
@@ -17153,7 +17579,7 @@ function aqFromOwn(r) {
   const first = segs && segs.length ? segs[0][0] : null, lastSeg = segs && segs.length ? segs[segs.length - 1] : null;
   return {
     key: 'own:' + r.id, src: 'own', raw: r, requestId: r.id, ref: String(r.id).split('-').pop().slice(-8).toUpperCase(),
-    name: r.name, region: r.region, abbr: r.abbr, site: r.site, type: r.type, mode: r.mode === 'EXTENSION' ? 'EXTENSION' : 'NEW',
+    name: r.name, region: r.region, abbr: r.abbr, site: r.site, type: titleCase(r.type), mode: r.mode === 'EXTENSION' ? 'EXTENSION' : 'NEW',
     email: r.by, phone: '', office: r.office, appliedMs: ms, appliedLabel: r.submitted ? dateLabel(r.submitted) : '',
     lengthM: r.length || 0, points: r.points || 0, segCount: r.segments || 1, closed: false, areaHa: 0,
     start: first, end: lastSeg ? lastSeg[lastSeg.length - 1] : null, centroid: first, segments: segs, check: { level: 'none', portal: true },
@@ -17292,30 +17718,152 @@ function aqCompute() {
 }
 
 /* ---------- the page ---------- */
-async function aqWorkspace(body, chipsHtml, arrive) {
+/* ---------- the whole screen, the bar between the two halves, the widths of the columns ---------- */
+const aqFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+function aqFullScreen(body) {
+  const b = $('#aqFs', body), de = document.documentElement;
+  if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) return;       // (an iPhone has none)
+  b.hidden = false;
+  const paint = () => {
+    const on = !!aqFsEl();
+    b.innerHTML = ic(on ? 'shrink' : 'expand') + '<span>' + (on ? 'Exit full screen' : 'Full screen') + '</span>';
+  };
+  paint();
+  b.onclick = () => {
+    const no = () => toast('The browser did not allow full screen. Press F11 instead.', '', 3200);
+    try {
+      if (aqFsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      const r = de.requestFullscreen ? de.requestFullscreen({ navigationUI: 'hide' }) : de.webkitRequestFullscreen();
+      if (r && r.catch) r.catch(no);
+    } catch (e) { no(); }
+  };
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => { document.addEventListener(ev, paint); onCleanup(() => document.removeEventListener(ev, paint)); });
+}
+/* The share of the list is remembered on this device; a double-click on the bar puts it back. */
+function aqSplitBar(body) {
+  const bar = $('#aqHs', body), aq = $('.aq', body), lp = $('#aqLp', body);
+  const live = () => getComputedStyle(bar).display !== 'none';
+  const measure = () => { if (AQ.map) { try { AQ.map.invalidateSize({ pan: false }); } catch (e) { /* ignore */ } } };
+  let raf = 0;
+  const set = (h, keep) => {
+    const all = aq.clientHeight;
+    if (!live() || !all) return;
+    const px = Math.round(Math.max(140, Math.min(Math.max(140, all - 180), h)));
+    aq.style.setProperty('--aq-top', px + 'px');
+    if (keep) aqPrefSet('split', (px / all).toFixed(4));
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(measure);
+  };
+  const apply = () => {
+    const f = Number(aqPref('split', '0'));
+    if (f > 0.05 && f < 0.95) set(f * aq.clientHeight);
+    else { aq.style.removeProperty('--aq-top'); setTimeout(measure, 30); }
+  };
+  apply();
+  let from = 0, h0 = 0, on = false;
+  bar.onpointerdown = e => {
+    if (e.button) return;
+    on = true; from = e.clientY; h0 = lp.offsetHeight;
+    bar.setPointerCapture(e.pointerId); bar.classList.add('drag'); document.body.classList.add('aq-rs');
+    e.preventDefault();
+  };
+  bar.onpointermove = e => { if (on) set(h0 + e.clientY - from); };
+  const stop = () => { if (!on) return; on = false; bar.classList.remove('drag'); document.body.classList.remove('aq-rs'); set(lp.offsetHeight, true); };
+  bar.onpointerup = bar.onpointercancel = stop;
+  bar.ondblclick = () => { aqPrefSet('split', '0'); apply(); };
+  bar.onkeydown = e => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); set(lp.offsetHeight + (e.key === 'ArrowUp' ? -24 : 24), true); }
+    if (e.key === 'Home') { e.preventDefault(); bar.ondblclick(); }
+  };
+  addEventListener('resize', apply);
+  onCleanup(() => { removeEventListener('resize', apply); document.body.classList.remove('aq-rs', 'aq-colrz'); });
+}
+/* Drag the right edge of a heading to make its column wider or narrower; a double-click there puts all of them back.
+   The widths are kept by the name of the column, for each look, so a column that steps aside changes nothing. */
+const aqColKey = () => (isSimple() ? 'cols-simple' : 'cols');
+function aqColSaved() { try { const o = JSON.parse(aqPref(aqColKey(), '{}')); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function aqCols(tw) {
+  const t = $('.aq-t', tw);
+  if (!t) return;
+  const heads = () => $$('thead th', t).filter(h => getComputedStyle(h).display !== 'none');
+  const id = h => h.className.split(' ')[0];
+  const put = w => {
+    let g = $('colgroup', t);
+    if (!g) { g = document.createElement('colgroup'); t.insertBefore(g, t.firstChild); }
+    g.innerHTML = w.map(x => '<col style="width:' + x + 'px">').join('');
+    t.style.width = w.reduce((a, b) => a + b, 0) + 'px';
+    t.classList.add('sized');
+  };
+  const free = () => { const g = $('colgroup', t); if (g) g.remove(); t.style.width = ''; t.classList.remove('sized'); };
+  const apply = () => {
+    const kept = aqColSaved();
+    free();
+    if (!Object.keys(kept).length || !t.offsetWidth) return;
+    const hs = heads();
+    put(hs.map(h => kept[id(h)] || Math.round(h.getBoundingClientRect().width)));
+  };
+  $$('thead th', t).forEach(h => {
+    if (id(h) === 'c-n') return;
+    const z = document.createElement('span');
+    z.className = 'aq-rz'; z.title = 'Drag to resize this column. Double-click to reset all columns.';
+    h.appendChild(z);
+    z.onclick = e => e.stopPropagation();
+    z.ondblclick = e => { e.stopPropagation(); aqPrefSet(aqColKey(), '{}'); free(); toast('The columns are back to their own widths.', '', 1800); };
+    z.onpointerdown = e => {
+      if (e.button) return;
+      e.preventDefault(); e.stopPropagation();
+      const hs = heads(), w = hs.map(x => Math.round(x.getBoundingClientRect().width)), i = hs.indexOf(h), x0 = e.clientX, w0 = w[i];
+      let moved = false;
+      z.setPointerCapture(e.pointerId); z.classList.add('drag'); document.body.classList.add('aq-colrz');
+      z.onpointermove = ev => { if (!moved && Math.abs(ev.clientX - x0) < 3) return; moved = true; w[i] = Math.max(34, Math.round(w0 + ev.clientX - x0)); put(w); };
+      z.onpointerup = z.onpointercancel = () => {
+        z.onpointermove = z.onpointerup = z.onpointercancel = null;
+        z.classList.remove('drag'); document.body.classList.remove('aq-colrz');
+        if (!moved) return;
+        const keep = aqColSaved(); hs.forEach((x, k) => { keep[id(x)] = w[k]; });
+        aqPrefSet(aqColKey(), JSON.stringify(keep));
+      };
+    };
+  });
+  apply();
+  if (AQ.colObs) AQ.colObs.disconnect();
+  let last = tw.clientWidth;
+  AQ.colObs = new ResizeObserver(() => { if (Math.abs(tw.clientWidth - last) > 1) { last = tw.clientWidth; apply(); } });
+  AQ.colObs.observe(tw);
+}
+
+/* The layout is the one of the approval page (oplankontrabaha.online/registrationapprovals): the title, the tabs and the
+   tools in one row; the list and its filters; a bar to drag; the decision and the details at the left, the map at the
+   right. On a wide screen the page is exactly as high as the screen and each part scrolls by itself (.wr-fit.fit). */
+function aqWorkspace(body, head, arrive) {
   AQ.body = body;
   AQ.map = null;
   AQ.mine = 0;
-  body.innerHTML = chipsHtml +
-    '<div class="aq aq-' + AQ.rowh + '">' +
-      '<div class="aq-top"><div class="grow"><div class="h3">Waiting for <em>approval</em></div><div class="small muted" id="aqAsOf">Loading the requests…</div></div>' +
-        '<button class="btn ghost sm" id="aqRefresh" type="button" title="Ask both lists again">' + ic('refresh') + '<span>Refresh</span></button>' +
-        '<button class="btn ghost sm" id="aqPdf" type="button" disabled title="A PDF briefer of the ticked requests for the approving authority">' + ic('download') + '<span>Download PDF</span><b class="aq-n" id="aqPdfN">0</b></button>' +
-        '<button class="btn ok sm" id="aqBulk" type="button" disabled title="Approve every ticked request as sent">' + ic('check') + '<span>Approve selected</span><b class="aq-n" id="aqBulkN">0</b></button></div>' +
+  body.classList.add('fit');
+  body.innerHTML = head(
+      '<div class="aq-asof" id="aqAsOf">Loading the requests…</div>' +
+      '<button class="btn ghost sm" id="aqPdf" type="button" disabled title="A PDF briefer of the ticked requests for the approving authority">' + ic('download') + '<span>Download PDF</span><b class="aq-n" id="aqPdfN">0</b></button>' +
+      '<button class="btn ghost sm" id="aqFs" type="button" title="Use the whole screen (Esc leaves it)" hidden>' + ic('expand') + '<span>Full screen</span></button>' +
+      '<button class="btn ghost sm" id="aqRefresh" type="button" title="Ask both lists again">' + ic('refresh') + '<span>Refresh</span></button>') +
+    '<div class="aq aq-' + (AQ_ROWH[AQ.rowh] ? AQ.rowh : 'normal') + '">' +
+      '<section class="aq-lp" id="aqLp">' +
+      '<div class="aq-cap"><div class="h3">Waiting for <em>approval</em></div><span class="aq-count" id="aqCount"></span></div>' +
       '<div id="aqArr"></div>' +
       '<div id="aqLink"></div>' +
       '<div class="aq-bar">' +
-        '<div class="input-wrap aq-q">' + ic('search') + '<input class="input" id="aqQ" placeholder="Search waterway, site, region, e-mail or ref" value="' + esc(AQ.f.q) + '"></div>' +
+        '<div class="input-wrap aq-q">' + ic('search') + '<input class="input" id="aqQ" placeholder="Search waterway, site, region or e-mail" aria-label="Search" value="' + esc(AQ.f.q) + '"></div>' +
         '<select class="input" id="aqRegion" aria-label="Region"></select>' +
         '<select class="input" id="aqType" aria-label="Type"></select>' +
         '<select class="input" id="aqMode" aria-label="Submission"><option value="">New & extensions</option><option value="NEW">New only</option><option value="EXTENSION">Extensions only</option></select>' +
         '<select class="input" id="aqCheck" aria-label="Duplicate check"><option value="">Flagged & clear</option><option value="flag">Flagged only</option><option value="clear">Clear only</option></select>' +
+        '<select class="input" id="aqRowh" aria-label="Row height" title="Height of the rows; the Approve and Reject buttons grow with it">' + Object.keys(AQ_ROWH).map(k => '<option value="' + k + '">Rows: ' + AQ_ROWH[k].toLowerCase() + '</option>').join('') + '</select>' +
         '<select class="input" id="aqSort" aria-label="Order"><option value="oldest">Waiting longest first</option><option value="newest">Newest first</option><option value="flagged">Flagged first</option>' +
           '<option value="region">Region</option><option value="name">Name A–Z</option><option value="longest">Longest line first</option></select>' +
-        '<select class="input" id="aqRowh" aria-label="Row height">' + Object.keys(AQ_ROWH).map(k => '<option value="' + k + '">Rows: ' + AQ_ROWH[k].toLowerCase() + '</option>').join('') + '</select>' +
-        '<button class="btn ghost sm" id="aqClear" type="button">' + ic('x') + '<span>Clear all</span></button></div>' +
-      '<div class="aq-tw" id="aqTw"><div class="skel" style="height:220px"></div></div>' +
-      '<div id="aqAttn"></div>' +
+        '<button class="btn ghost sm" id="aqClear" type="button" hidden>' + ic('x') + '<span>Clear filters</span></button>' +
+        '<button class="btn ghost sm" id="aqPick" type="button">' + ic('check') + '<span>Clear all</span></button>' +
+        '<button class="btn ok sm" id="aqBulk" type="button" disabled title="Approve every ticked request as sent">' + ic('check') + '<span>Approve selected</span><b class="aq-n" id="aqBulkN">0</b></button></div>' +
+      '<div class="aq-tw" id="aqTw"><div class="skel" style="height:160px"></div></div>' +
+      '<div id="aqAttn"></div></section>' +
+      '<div class="aq-hs" id="aqHs" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the list and the panels below" tabindex="0" title="Drag up or down to resize. Double-click to reset."></div>' +
       '<div class="aq-split"><div class="aq-left"><section class="card aq-dec" id="aqDec"></section><section class="card aq-det" id="aqDet"></section></div>' +
         '<section class="card aq-mapc"><div class="card-head">' + tile('layers', 'soft', 'sm') + '<div class="grow"><div class="h3">Map</div></div>' +
         '<div class="aq-legend"><span><i class="sel"></i>Selected request</span><span><i></i>Other waiting</span><span id="aqLegEx" hidden><i class="ex"></i>Already in the main file</span></div></div>' +
@@ -17336,6 +17884,13 @@ async function aqWorkspace(body, chipsHtml, arrive) {
     AQ.rowh = e.target.value; aqPrefSet('rowh', AQ.rowh);
     const w = $('.aq', body); Object.keys(AQ_ROWH).forEach(k => w.classList.toggle('aq-' + k, k === AQ.rowh));
   };
+  $('#aqPick', body).onclick = () => {
+    const all = AQ.view.length && AQ.view.every(i => !AQ.skip.has(i.key));
+    AQ.view.forEach(i => { if (all) AQ.skip.add(i.key); else AQ.skip.delete(i.key); });
+    aqTable(); aqBarButtons();
+  };
+  aqFullScreen(body);
+  aqSplitBar(body);
   $('#aqClear', body).onclick = () => {
     AQ.f = Object.assign(AQ.f, { q: '', region: '', type: '', mode: '', check: '' });
     $('#aqQ', body).value = ''; ['#aqMode', '#aqCheck'].forEach(s => { $(s, body).value = ''; });
@@ -17345,6 +17900,7 @@ async function aqWorkspace(body, chipsHtml, arrive) {
   $('#aqBulk', body).onclick = aqOpenBulk;
   $('#aqPdf', body).onclick = aqOpenPdf;
   aqStack();
+  aqStatus();
   /* keep it fresh: every 2 minutes while nothing is being decided, and a running "updated … ago" */
   AQ.timers.forEach(clearInterval);
   AQ.timers = [
@@ -17364,9 +17920,9 @@ function aqAsOf() {
   if (!el || !AQ.asOf) return;
   const mins = Math.floor((Date.now() - AQ.asOf) / 60000);
   const stamp = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(AQ.asOf));
-  const live = aqLive(), flagged = live.filter(aqFlagged).length;
-  el.innerHTML = '<b>' + rpPlural(live.length, 'request') + '</b> waiting' + (flagged ? ' · <span class="aq-flagtxt">' + flagged + ' flagged</span>' : '') +
-    ' · as of ' + esc(stamp) + ' · updated ' + (mins < 1 ? 'just now' : rpPlural(mins, 'minute') + ' ago') + ' · refreshes every 2 min';
+  el.innerHTML = 'As of <b>' + esc(stamp) + '</b><em>Updated ' + (mins < 1 ? 'just now' : rpPlural(mins, 'minute') + ' ago') + ' · refreshes every 2 min</em>';
+  const live = aqLive(), flagged = live.filter(aqFlagged).length, n = $('#aqCount', AQ.body);
+  if (n) n.innerHTML = (AQ.view.length === live.length ? rpPlural(live.length, 'request') : 'Showing ' + AQ.view.length + ' of ' + live.length) + (flagged ? ' · <span class="aq-flagtxt">' + flagged + ' flagged</span>' : '');
 }
 
 function aqRender(quiet) {
@@ -17388,10 +17944,9 @@ function aqRender(quiet) {
   aqTable();
   aqAttn();
   aqBarButtons();
-  aqDetail();
+  aqDetail(quiet);
   aqMapDraw(!quiet);
   wrBadge();
-  { const n = aqLive().length; setStatus('Registration: waterway requests.', [['Waiting', String(n), n ? 'warn' : '']]); }
   wrDoneCheck();
 }
 
@@ -17401,6 +17956,23 @@ function aqBarButtons() {
   if (!b) return;
   $('#aqBulkN', AQ.body).textContent = n; $('#aqPdfN', AQ.body).textContent = n;
   b.disabled = !n; p.disabled = !n;
+  const pick = $('#aqPick', AQ.body), all = AQ.view.length && n === AQ.view.length;
+  pick.disabled = !AQ.view.length;
+  pick.title = all ? 'Take the tick off every request in the list' : 'Tick every request in the list';
+  $('span', pick).textContent = all ? 'Clear all' : 'Select all';
+  const f = AQ.f;
+  $('#aqClear', AQ.body).hidden = !(f.q || f.region || f.type || f.mode || f.check);
+  aqStatus();
+}
+/* Simple view: the figures in the bar at the bottom */
+function aqStatus() {
+  const live = aqLive(), n = live.length;
+  if (!AQ.asOf) { setStatus('Loading the requests…'); return; }
+  const days = live.reduce((m, i) => Math.max(m, aqDays(i) || 0), 0), flagged = live.filter(aqFlagged).length;
+  setStatus(n ? rpPlural(n, 'request') + ' waiting for approval. Click a row, then Approve or Reject.' : 'Nothing is waiting for approval.', [
+    ['Waiting', String(n)], ['Longest wait', rpPlural(days, 'day'), days >= 14 ? 'warn' : ''],
+    ['Total length', fmtNum(live.reduce((t, i) => t + (i.closed ? 0 : i.lengthM || 0), 0) / 1000, 1) + ' km'],
+    ['Regions', String(new Set(live.map(i => i.abbr || i.region)).size)], ['Flagged', String(flagged), flagged ? 'warn' : ''], ['Selected', String(aqPicked().length)]]);
 }
 
 /* Nothing else waits, and decisions made here are in their 5 seconds or being saved. */
@@ -17423,7 +17995,7 @@ function aqTable() {
     const c2 = $('#aqClear2', tw); if (c2) c2.onclick = () => $('#aqClear', AQ.body).click();
     return;
   }
-  const all = v.every(i => !AQ.skip.has(i.key));
+  const was = $('.aq-tbl', tw), wasTop = was ? was.scrollTop : 0;
   const chk = it => {
     const c = it.check || {};
     return it.src === 'own' ? '<span class="aq-chk none">Not run</span>'
@@ -17435,24 +18007,25 @@ function aqTable() {
     '<button class="btn ok sm aq-dd" type="button" data-a="menu" data-k="' + esc(it.key) + '" aria-label="More ways to approve">' + ic('chevd') + '</button>' +
     '<button class="btn no sm" type="button" data-a="reject" data-k="' + esc(it.key) + '" title="Reject" aria-haspopup="menu">' + ic('x') + '<span>Reject</span></button></div>';
   tw.innerHTML =
-    '<div class="aq-tbl"><table class="aq-t"><thead><tr><th class="c-n"></th><th class="c-s"><input type="checkbox" id="aqAll" aria-label="Tick all"' + (all ? ' checked' : '') + '></th>' +
-      '<th>Ref</th><th class="c-name">Name of waterway</th><th>Region</th><th>Site</th><th>Type</th><th>Submission</th><th>Date &amp; time applied</th><th class="r">Waiting</th>' +
-      '<th class="r">Length</th><th>Duplicate check</th><th>Via</th><th class="c-dec">Decision</th></tr></thead><tbody>' +
+    '<div class="aq-tbl"><table class="aq-t"><thead><tr><th class="c-n"></th><th class="c-s" title="Ticked requests go into the PDF and into Approve selected">Select</th>' +
+      '<th class="c-ref">Ref</th><th class="c-name">Name of waterway</th><th class="c-reg">Region</th><th class="c-site">Site</th><th class="c-type">Type</th><th class="c-sub">Submission</th><th class="c-when">Date &amp; time applied</th><th class="c-wait r">Waiting</th>' +
+      '<th class="c-len r">Length</th><th class="c-chk">Duplicate check</th><th class="c-via" title="The Registration Portal sends one to the approver. A request sent through this portal has none.">Approval email</th><th class="c-dec">Decision</th></tr></thead><tbody>' +
     v.map((it, i) => '<tr data-k="' + esc(it.key) + '" class="' + (it.key === AQ.sel ? 'on' : '') + (aqFlagged(it) ? ' flag' : '') + '">' +
       '<td class="c-n">' + (i + 1) + '</td><td class="c-s"><input type="checkbox" data-pick="' + esc(it.key) + '" aria-label="Tick ' + esc(it.name) + '"' + (AQ.skip.has(it.key) ? '' : ' checked') + '></td>' +
-      '<td class="mono">' + esc(it.ref) + '</td><td class="c-name"><b>' + esc(it.name) + '</b></td><td title="' + esc(it.region) + '">' + esc(it.abbr ? regionShort(it.abbr) : it.region) + '</td><td>' + esc(it.site) + '</td>' +
-      '<td>' + esc(it.type || '—') + '</td><td>' + aqModeLabel(it) + '</td><td>' + esc(aqApplied(it)) + '</td>' +
-      '<td class="r"><span class="aq-wait ' + aqTone(it) + '">' + esc(aqWaitShort(it)) + '</span></td><td class="r">' + aqLen(it) + '</td><td>' + chk(it) + '</td>' +
-      '<td title="' + (it.src === 'rp' ? 'Registration Portal' + (it.emailed ? ' · approval e-mail sent' : '') : 'OKB Portal') + '">' + (it.src === 'rp' ? 'Reg. Portal' : 'OKB Portal') + '</td><td class="c-dec">' + btns(it) + '</td></tr>').join('') +
+      '<td class="mono c-ref">' + esc(it.ref) + '</td><td class="c-name"><b>' + esc(it.name) + '</b></td><td class="c-reg" title="' + esc(it.region) + '">' + esc(it.abbr ? regionShort(it.abbr) : it.region) + '</td><td class="c-site">' + esc(it.site) + '</td>' +
+      '<td class="c-type">' + esc(it.type || '—') + '</td><td class="c-sub' + (it.mode === 'EXTENSION' ? ' ext' : '') + '">' + aqModeLabel(it) + '</td><td class="c-when">' + esc(aqApplied(it).replace(/, (\d+:)/, ' $1')) + '</td>' +
+      '<td class="c-wait r"><span class="aq-wait ' + aqTone(it) + '">' + esc(aqWaitShort(it)) + '</span></td><td class="c-len r">' + aqLen(it) + '</td><td class="c-chk">' + chk(it) + '</td>' +
+      '<td class="c-via"' + (it.src === 'rp' ? '>' + (it.emailed ? 'Sent' : 'Not yet') : ' title="Sent through this portal, which sends no approval e-mail">—') + '</td><td class="c-dec">' + btns(it) + '</td></tr>').join('') +
     '</tbody></table></div>' +
     '<div class="aq-cards">' + v.map((it, i) => '<div class="aq-card' + (it.key === AQ.sel ? ' on' : '') + '" data-k="' + esc(it.key) + '">' +
       '<label class="aq-cs"><input type="checkbox" data-pick="' + esc(it.key) + '"' + (AQ.skip.has(it.key) ? '' : ' checked') + '><i>' + (i + 1) + '</i></label>' +
       '<div class="grow"><b>' + esc(it.name) + '</b><div class="small muted">' + esc(it.site) + ' · ' + esc(it.abbr || it.region) + ' · ' + esc(it.type || '') + ' · ' + aqModeLabel(it) + ' · ' + aqLen(it) + '</div>' +
       '<div class="row wrap mt-8"><span class="aq-wait ' + aqTone(it) + '">' + esc(aqWaitLong(it)) + '</span>' + chk(it) + '</div>' + btns(it) + '</div></div>').join('') + '</div>';
-  $('#aqAll', tw).onchange = e => { v.forEach(it => { if (e.target.checked) AQ.skip.delete(it.key); else AQ.skip.add(it.key); }); aqTable(); aqBarButtons(); };
+  if (wasTop) $('.aq-tbl', tw).scrollTop = wasTop;           // drawn again: the list stays where it was scrolled to
+  aqCols(tw);
   $$('[data-pick]', tw).forEach(c => {
     c.onclick = e => e.stopPropagation();
-    c.onchange = () => { if (c.checked) AQ.skip.delete(c.dataset.pick); else AQ.skip.add(c.dataset.pick); aqBarButtons(); const a = $('#aqAll', tw); if (a) a.checked = AQ.view.every(i => !AQ.skip.has(i.key)); };
+    c.onchange = () => { if (c.checked) AQ.skip.delete(c.dataset.pick); else AQ.skip.add(c.dataset.pick); aqBarButtons(); };
   });
   $$('tr[data-k], .aq-card[data-k]', tw).forEach(r => { r.onclick = e => { if (e.target.closest('button,input,label')) return; aqSelect(r.dataset.k, { fly: true }); }; });
   $$('[data-a]', tw).forEach(b => {
@@ -17510,10 +18083,14 @@ async function aqNeedSegs(it) {
   return it;
 }
 
-function aqDetail() {
+function aqDetail(quiet) {
   const dec = $('#aqDec', AQ.body), det = $('#aqDet', AQ.body);
   if (!dec) return;
   const it = aqCur();
+  /* the list was read again while remarks or a new name are being typed: what is typed stays */
+  if (quiet && it && dec.dataset.k === it.key && (($('#aqRem', dec) || {}).value || $('#aqRename.open', dec) || dec.contains(document.activeElement))) return;
+  if (!it || dec.dataset.k !== it.key) { const l = $('.aq-left', AQ.body); if (l) l.scrollTop = 0; }
+  dec.dataset.k = it ? it.key : '';
   if (!it) {
     dec.innerHTML = '<div class="card-head">' + tile('check', 'soft', 'sm') + '<div class="grow"><div class="h3">Decision</div></div></div><div class="empty small">Choose a request in the list to see it here.</div>';
     det.innerHTML = '';
@@ -17521,14 +18098,17 @@ function aqDetail() {
   }
   const n = AQ.view.indexOf(it) + 1;
   const ext = it.mode === 'EXTENSION';
-  dec.innerHTML = '<div class="card-head">' + tile(ext ? 'spline' : 'route', aqFlagged(it) ? 'orange' : 'navy', 'sm') + '<div class="grow"><div class="label">Decision</div>' +
-      '<div class="h3 aq-title">' + (n ? '#' + n + ' ' : '') + esc(it.name) + '</div>' +
+  const title = '<div class="h3 aq-title">' + (n ? '#' + n + ' ' : '') + esc(it.name) + '</div>' +
       '<div class="small muted">' + esc(it.site) + ' · ' + esc(it.region) + ' · ' + (ext ? 'Extension' : 'New registration') + ' · ' + esc(aqWaitLong(it).toLowerCase()) +
-      (it.src === 'own' ? ' · sent through this portal by ' + esc(it.office || it.email) : '') + '</div></div></div>' +
-    '<div class="aq-ids"><span>Ref <b class="mono">' + esc(it.ref) + '</b></span><button class="btn ghost xs" type="button" data-copy="ref">' + ic('copy') + 'Copy</button>' +
-      (it.email ? '<span class="aq-mail">' + esc(it.email) + '</span>' + (it.email.indexOf('@') > 0 ? '<a class="btn ghost xs" href="' + esc(aqMailto(it)) + '" title="A new message in your mail app with the details and the duplicate check filled in">' + ic('mail') + 'Write e-mail</a>' : '') +
-        '<button class="btn ghost xs" type="button" data-copy="email">' + ic('copy') + 'Copy e-mail</button>' : '') +
-      (it.phone ? '<a href="tel:' + esc(String(it.phone).replace(/[^\d+]/g, '')) + '">' + esc(it.phone) + '</a><button class="btn ghost xs" type="button" data-copy="phone">' + ic('copy') + 'Copy phone</button>' : '') + '</div>' +
+      (it.src === 'own' ? ' · sent through this portal by ' + esc(it.office || it.email) : '') + '</div>';
+  const mailBtn = it.email && it.email.indexOf('@') > 0 ? '<a class="btn ghost xs mail" href="' + esc(aqMailto(it)) + '" title="A new message in your mail app with the details and the duplicate check filled in">' + ic('mail') + 'Write e-mail</a>' : '';
+  const copyBtn = (what, words) => '<button class="btn ghost xs" type="button" data-copy="' + what + '">' + ic('copy') + words + '</button>';
+  const tel = it.phone ? '<a href="tel:' + esc(String(it.phone).replace(/[^\d+]/g, '')) + '">' + esc(it.phone) + '</a>' : '';
+  dec.innerHTML = (isSimple() ? '<div class="card-head"><div class="h3">Decision</div></div><div class="aq-t1">' + title + '</div>'
+      : '<div class="card-head">' + tile(ext ? 'spline' : 'route', aqFlagged(it) ? 'orange' : 'navy', 'sm') + '<div class="grow"><div class="label">Decision</div>' + title + '</div></div>') +
+    '<div class="aq-ids"><span>Ref <b class="mono">' + esc(it.ref) + '</b></span>' + copyBtn('ref', 'Copy') +
+      (it.email ? '<span class="sep">|</span><span class="aq-mail">' + esc(it.email) + '</span>' + mailBtn + copyBtn('email', 'Copy e-mail') : '') +
+      (tel ? '<span class="sep">|</span>' + tel + copyBtn('phone', 'Copy phone') : '') + '</div>' +
     (it.src === 'rp' ? rpCheckPanel(it) : '<div class="callout">' + ic('info') + '<div class="small">Sent through the OKB Portal. The automated duplicate check runs only on Registration Portal requests; look at the map before deciding.' +
       (it.newSite ? ' <b>New site:</b> approving adds ' + esc(it.site) + ' to SiteVsRegion.' : '') + '</div></div>') +
     '<div class="aq-decide"><div class="h4">Decide on this request</div><div class="tiny muted">Held for 5 seconds before it is saved, so you can still undo. ' +
@@ -17553,7 +18133,7 @@ function aqDetail() {
     row('Proponent (region)', esc(it.region)) + row('Site', esc(it.site) + (it.newSite ? ' <span class="pill wait">New site</span>' : '')) +
     (it.city ? row('Place', esc(it.city + (it.province ? ', ' + it.province : ''))) : '') +
     (it.office ? row('Office', esc(it.office)) : '') +
-    row('Submitted by', esc(it.email || '—')) + (it.phone ? row('Phone number', esc(it.phone)) : '') +
+    row('Submitted by', esc(it.email || '—') + (it.email ? mailBtn + copyBtn('email', 'Copy') : '')) + (tel ? row('Phone number', tel + copyBtn('phone', 'Copy')) : '') +
     row('Date & time applied', esc(aqApplied(it))) + row('Waiting', esc(aqWaitLong(it))) +
     row(it.closed ? 'Area' : 'Length', aqLen(it) + (it.closed ? ' · perimeter ' + fmtNum(it.lengthM / 1000, 2) + ' km' : '')) +
     row('Points / segments', fmtNum(it.points || 0, 0) + ' / ' + fmtNum(it.segCount || 0, 0)) +
@@ -17562,7 +18142,7 @@ function aqDetail() {
     row('Duplicate check', esc(aqCheckShort(it))) + (it.remarks ? row('Remarks from the office', esc(it.remarks)) : '') +
     row('Reference', '<b class="mono">' + esc(it.ref) + '</b>' + (it.src === 'rp' ? ' <span class="muted">(row ' + it.row + ' of RegisteredWaterways)</span>' : ' <span class="muted">(OKB Portal request)</span>')) +
     '</tbody></table>';
-  $$('[data-copy]', dec).forEach(b => { b.onclick = () => { const w = b.dataset.copy; aqCopy(w === 'ref' ? it.ref : w === 'email' ? it.email : it.phone, w === 'ref' ? 'Reference' : w === 'email' ? 'E-mail' : 'Phone number', b); }; });
+  $$('[data-copy]', dec).concat($$('[data-copy]', det)).forEach(b => { b.onclick = () => { const w = b.dataset.copy; aqCopy(w === 'ref' ? it.ref : w === 'email' ? it.email : it.phone, w === 'ref' ? 'Reference' : w === 'email' ? 'E-mail' : 'Phone number', b); }; });
   $('#aqApprove', dec).onclick = () => aqDecide('approve');
   $('#aqReject', dec).onclick = e => aqReject(e.currentTarget);
   $('#aqApproveMenu', dec).onclick = e => aqMenu(e.currentTarget);
@@ -17675,6 +18255,7 @@ async function aqMapDraw(fly, both) {
   if (!el) return;
   if (!AQ.map || !document.body.contains(AQ.map.getContainer())) {
     try { AQ.map = await makeMap(el, { maxZoom: 21 }); } catch (e) { return; }
+    if (AQ.map.zoomControl) AQ.map.zoomControl.setPosition('bottomright');
     AQ.layer = L.featureGroup().addTo(AQ.map);
   }
   const map = AQ.map, grp = AQ.layer;
@@ -17708,6 +18289,7 @@ async function aqMapDraw(fly, both) {
       if (s.length < 2) return;
       L.polyline(s, { color: '#fff', weight: 10, opacity: .9, interactive: false }).addTo(focus);
       L.polyline(s, { color: '#D62828', weight: 5.5, interactive: false }).addTo(focus);
+      L.polyline(s, { color: '#fff', weight: 2, opacity: .95, dashArray: '2 14', interactive: false }).addTo(focus);
     });
     const end = (p, c, t) => { if (p) L.circleMarker(p, { radius: 7, color: '#fff', weight: 2, fillColor: c, fillOpacity: 1 }).bindTooltip(t).addTo(focus); };
     end(cur.start, '#1E7A46', 'Start (A)');

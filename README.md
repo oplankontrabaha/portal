@@ -14,6 +14,28 @@ The app uses **the same data** as your current tools: the OKB SSOT, the OKB Phot
 
 ---
 
+## What is new on 31 December 2026 (5 PM): Registration on one screen, files from the right
+
+Only `index.html` changed. The server stays at 1.10.0.
+
+**Registration, laid out like the approvals page.** Asked for on 31 Dec, 4:37 PM, with a picture of both pages: "i prefer the view in https://oplankontrabaha.online/registrationapprovals/ in the unified app, adjust settings. the one in [...] is more fit and clean".
+
+- On a computer the page is exactly as high as the screen. The list, the decision with its details, and the map each scroll by themselves (`.wr-fit.fit`, from 1001 px wide and 600 px high; smaller windows and phones scroll as before).
+- One row holds the title, the tabs, "As of", Download PDF, Full screen and Refresh; one row holds the filters, Select all / Clear all and Approve selected.
+- The bar between the list and the panels can be dragged (double-click: back). So can the right edge of a column heading. Both are remembered on the device.
+- Simple view has the approvals page's grid: grid lines, 42 px rows, buttons as high as the row, yellow for an extension, the figures in the bar at the bottom. Modern view has the same layout in its own colours.
+- Where the list is narrow, Approval email, Ref, Type, Length and Submission step aside in that order; the Decision buttons stay in view.
+- "Clear all" now takes the ticks off, as on the approvals page. The filters have their own "Clear filters", shown only while one is on.
+- Fixed on the way: what is typed in Remarks was lost when the list refreshed itself every 2 minutes; the list went back to its top at the same moment; "DRAINAGE" and "Drainage" were two types in the filter.
+
+**A file opens from the right.** Asked for on 31 Dec, 4:38 PM: "When opening the links of the reference files, I want the file to more pop up from the right side so they don't open in a new tab."
+
+- The files in OKB Fund (history of the figures, the latest report, receipts, attached files) glide in from the right (`FileDrawer`, `fileLink()`). Another file clicked beside it takes its place. X, Esc or a click on an empty part of the page puts it away; its left edge can be dragged.
+- Google's own preview shows the file, so it must be shared by link (the fund folders are). "New tab" and Ctrl/Command-click still open it in Google Drive.
+- To use it elsewhere: `fileLink(url, words, name, line under the name)`.
+
+**Checked**: `rq_test.py` (137: 7 screen sizes, both looks, phone), `fd_test.py` (35), and the older checks.
+
 ## What is new on 31 December 2026: the OKB Fund tab
 
 `index.html` and the server changed (server 1.10.0, Apps Script version 22, deployed 31 Dec 2026, 4:21 PM). New server file: `Fund.gs`.
