@@ -5,6 +5,7 @@ One app for every Oplan Kontra Baha report. Regional Offices and District Engine
 - **Output & Sketch**: report the volume dredged and paint the cleaned stretches on the map.
 - **Photo Desk**: upload field photos. The date and location come from the camera, or the office enters the date and pins the spot. **Let the System Identify** finds the waterway from the location inside the photos.
 - **Register Waterway**: trace a new waterway or an extension, in one line or in several separate segments (click the last point again to end a segment, then click where the next one starts). It goes to an administrator for approval.
+- **OKB Fund**: see what was released to the office and update how it is used: the stage of what is left, the amounts obligated and paid.
 - Open the **24/7 Flood Report**, which is linked for now and not yet merged into the app.
 
 **Administrators** (the OKB Secretariat, the **OKB Task Force** and the **Bureau of Equipment**) see every region and can enter targets, correct or delete entries, see the photos uploaded each day, and approve registrations. They also see, and can decide on, the requests that still wait in the **Registration Portal**. Those requests have their own tab, **Registration**, which opens first after an administrator signs in while requests are waiting. Every waterway's page says when it was registered, who applied and who approved.
@@ -12,6 +13,37 @@ One app for every Oplan Kontra Baha report. Regional Offices and District Engine
 The app uses **the same data** as your current tools: the OKB SSOT, the OKB Photo Uploading List and the Philippine Geographic Database.
 
 ---
+
+## What is new on 31 December 2026: the OKB Fund tab
+
+`index.html` and the server changed (server 1.10.0, Apps Script version 22, deployed 31 Dec 2026, 4:21 PM). New server file: `Fund.gs`.
+
+Asked for on 31 Dec: "one thing i want to add to this app is a tab where they can see the obligations released to them and where they can update stages of use of the fund. and update the used funds etc" (3:38 PM) and "for the ncr view this means i should. see the contents of https://okbdisbursements.boerecords.online/?uploader=1" (3:53 PM).
+
+**Who sees what** (`#/funds`, in the menu after Register Waterway; on Home a button for offices)
+
+| Account | Sees | Updates |
+|---|---|---|
+| DEO | Its own fund | Its own |
+| Regional Office | Its region: offices, SARO releases, submissions, changes over time, notes, as on the fund site | Its own and those of its DEOs |
+| Central office | All regions, then one region | Any office |
+| View-only | As the central office | Nothing |
+
+**One list of figures.** Nothing is kept twice. The figures are read from the OKB Fund Utilization Database, the Google Sheet behind okbdisbursements.boerecords.online; the releases (date, SAA number, amount) from the Finance Service log that site shows.
+
+**An update never writes in the database by itself.** The portal hands a change request to the database's inbox folder in Drive, the way its own rules ask. The database's script picks it up within 5 minutes and adds a new entry beside the old one, with its document, reason and audit trail. Until then the tab shows the new figures as being recorded. Each update makes a PDF receipt in the region's folder; one PDF, JPG or PNG of up to 10 MB may be attached.
+
+**What it refuses**: a paid amount above the obligated one, an obligated amount above the release, no change at all, and an office outside the account's reach. The released amount cannot be changed there. Lowering an amount needs a reason.
+
+**The stage asked for is that of the money that is left.** The database marks a fund as "Obligated or paid" as soon as anything is obligated, so that stage says nothing about the rest.
+
+**For whoever changes it**
+
+- Server: `apiFund_`, `apiFundRegion_`, `apiFundHistory_`, `apiFundUpdate_`. The registry sheet gets a tab "Fund Updates" with the first update. An update is not counted as the region's Tuesday or Friday report.
+- Run `checkFund` in the editor to see that everything can be read (it changes nothing), and `checkFundInbox` to see that the database still picks up requests (it sends an empty one).
+- The page shows the tab only when the server is 1.10.0 or later.
+
+**Checked**: `fund.js` (21, the portal's server beside the database's own script), `fund_test.py` (72: DEO, region, all regions, view-only, the form, refusals, phone, unfolded Duo, laptop, Simple view), and the older checks.
 
 ## What is new on 28 December 2026 (night): Reject asks for the reason
 

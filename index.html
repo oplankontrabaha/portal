@@ -3290,6 +3290,195 @@ html.clock-l .topbar,html.clock-l .gate-top,html.clock-l .pv{--safe-r:0px;--safe
 html.clock-l .topbar{padding-right:26px}
 html.clock-l .side{--safe-l:0px;padding-top:calc(14px + max(0px,calc(var(--clock-h) - var(--hdr-h))))}
 html.clock-l .app{--drop:0px;--safe-l:0px}
+/* ---------- OKB FUND (31 Dec 2026): what was released, what is obligated and paid, and the stage of the rest ---------- */
+.fu-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fu-kpis .kpi .num{font-size:clamp(28px,3vw,40px);white-space:nowrap}
+.fu-kpis .kpi .num i{font-style:normal;font-size:.62em;margin-right:2px;opacity:.8}
+.fu-kpis .navy .num small,.fu-kpis .orange .num small{color:rgba(255,255,255,.85)}
+.fu-kpis .kpi .sub{font-variant-numeric:tabular-nums}
+.fu-cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:16px;align-items:start}
+.fu-line{container-type:inline-size}
+.fu-line .card-head .btn{flex:0 0 auto}
+/* one bar, in the colours of the fund website: paid (green), obligated but not paid (blue), not obligated yet (orange, the ground of the bar) */
+.fu-bar{display:flex;gap:2px;height:22px;border-radius:99px;background:#F0A060;overflow:hidden}
+.fu-bar i{display:block;height:100%;width:0;transition:width 1.1s var(--ease)}
+.fu-bar .p{background:#1E9E5A;box-shadow:2px 0 0 #fff}
+.fu-bar .o{background:#1450A8;box-shadow:2px 0 0 #fff}
+.fu-bar i[data-fw='0.00']{display:none}
+.fu-bar.sm{height:9px}
+.view.quiet .fu-bar i{transition:none}
+.fu-leg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.fu-leg div{font-size:12.5px;color:var(--muted);line-height:1.35}
+.fu-leg b{display:block;font-size:15px;color:var(--navy-900);font-variant-numeric:tabular-nums}
+.fu-leg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:#F0A060;vertical-align:-1px}
+.fu-leg .p span::before{background:#1E9E5A}.fu-leg .o span::before{background:#1450A8}
+/* the stages, from planning to paid: a tile each, joined by a line that fills up to where the money is */
+.fu-track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:2px 0 4px;position:relative}
+.fu-st{position:relative;text-align:center;padding:0 3px;font-size:12px;color:var(--soft);line-height:1.25}
+.fu-st::before{content:'';position:absolute;top:20px;height:4px;left:-50%;right:50%;background:#E3EAF6;z-index:0}
+.fu-st:first-child::before{display:none}
+.fu-st.done::before,.fu-st.now::before{background:linear-gradient(90deg,#3B82F6,#0D47A1)}
+.fu-st.part::before,.fu-st.full::before{background:#E3EAF6}
+.fu-st.full::before{background:linear-gradient(90deg,#3B82F6,#0D47A1)}
+.fu-dot{position:relative;z-index:1;width:44px;height:44px;margin:0 auto 8px;border-radius:14px;display:grid;place-items:center;background:#EEF3FB;color:#7F8FAA;transition:transform .4s var(--ease)}
+.fu-dot svg{width:22px;height:22px}
+.fu-st.done .fu-dot,.fu-st.full .fu-dot{background:linear-gradient(145deg,#2167CF,#0A2A66);color:#fff;box-shadow:0 8px 18px rgba(13,71,161,.24)}
+.fu-st.now .fu-dot{background:linear-gradient(145deg,#FF9156,#E1521A);color:#fff;box-shadow:0 0 0 5px rgba(242,101,34,.16),0 8px 18px rgba(242,101,34,.34);transform:scale(1.08)}
+/* obligated and paid in part: the ring around the tile shows the share */
+.fu-st.part .fu-dot{background:#fff;color:var(--navy)}
+.fu-st.part .fu-dot::before{content:'';position:absolute;inset:0;border-radius:14px;padding:4px;background:conic-gradient(var(--c,#1450A8) calc(var(--v)*1%),#DCE5F3 0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.fu-st.paid{--c:#1E9E5A}.fu-st.paid.full .fu-dot{background:linear-gradient(145deg,#34B874,#15803D)}
+.fu-st b{display:block;font-size:12.5px;color:var(--navy-900);font-weight:700}
+.fu-st:not(.done):not(.now):not(.part):not(.full) b{color:var(--soft);font-weight:600}
+.fu-st small{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.fu-st.now small{color:#C2410C;font-weight:700}
+.fu-say{display:flex;gap:10px;align-items:center;margin-top:14px;padding:11px 14px;border-radius:14px;background:#F3F7FE;border:1px solid #D9E5F8;font-size:14px}
+.fu-say .tile{width:32px;height:32px;border-radius:10px}
+.fu-say.ask{background:var(--orange-50);border-color:#F9CDB2}
+.fu-say.ok{background:var(--ok-50);border-color:#BFE8CD}
+.fu-say .btn{flex:0 0 auto}
+.fu-rem{margin-top:12px;font-size:13.5px;color:#33435C;white-space:pre-line;overflow-wrap:anywhere}
+.fu-rem b{color:var(--navy-900)}
+.fu-wait{display:inline-flex;align-items:center;gap:7px}
+.fu-wait::before{content:'';width:9px;height:9px;border-radius:50%;background:#D97706;animation:fuWait 1.6s ease-in-out infinite}
+@keyframes fuWait{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+/* the releases */
+.fu-rel{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.fu-rel .grow b{display:block;font-size:14px;overflow-wrap:anywhere}
+.fu-rel small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+.fu-rel>b{font-variant-numeric:tabular-nums;font-size:14.5px;white-space:nowrap;color:var(--navy-900)}
+.fu-rel.back>b{color:#B42318}
+.fu-sum{display:flex;justify-content:space-between;gap:12px;padding:12px 0 0;font-size:14px}
+.fu-sum b{font-variant-numeric:tabular-nums;font-size:16px}
+/* the history of a line */
+.fu-h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.fu-h:last-child{border-bottom:0}
+.fu-h .hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.fu-h .hd b{font-size:14px}
+.fu-h .amt{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:13.5px;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.fu-h .amt b{color:var(--navy-900)}
+.fu-h .up{color:#137A3A;font-weight:700}.fu-h .dn{color:#B42318;font-weight:700}
+.fu-h .st{font-size:13px;color:#3B4A62;margin-top:5px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.fu-h .st.open{-webkit-line-clamp:unset}
+.fu-h .src{font-size:12.5px;margin-top:4px;overflow-wrap:anywhere}
+/* the list of offices */
+.fu-grid td .fu-bar{min-width:84px}
+.fu-grid td.st .pill{max-width:210px;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:24px}
+.fu-pc{display:flex;align-items:center;gap:9px;justify-content:flex-end}
+.fu-pc b{min-width:46px;text-align:right}
+/* the form */
+.fu-form .g2{gap:0 14px}
+.fu-money{position:relative}
+.fu-money>i{position:absolute;left:15px;top:0;height:48px;line-height:48px;font-style:normal;font-weight:700;color:var(--muted);pointer-events:none}
+.fu-money .input{padding-left:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.fu-hint{display:flex;gap:4px 10px;flex-wrap:wrap;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.fu-hint .up{color:#137A3A;font-weight:700}.fu-hint .dn{color:#B42318;font-weight:700}
+.fu-hint button{padding:0;font-size:12.5px}
+.fu-now{background:#F6F9FE;border:1px solid var(--line-2);border-radius:16px;padding:14px;margin-bottom:16px}
+.fu-now .fu-leg{margin:10px 0 0}
+.fu-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fu-pick button{display:flex;align-items:center;gap:9px;text-align:left;min-height:54px;padding:7px 10px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:600 13px/1.25 var(--font);color:var(--navy-900);cursor:pointer;transition:border-color .3s var(--ease),box-shadow .3s var(--ease),background .3s var(--ease)}
+.fu-pick button .tile{width:32px;height:32px;border-radius:10px;transition:background .3s}
+.fu-pick button:hover{border-color:#B9CBEA}
+.fu-pick button.on{border-color:var(--orange);background:var(--orange-50);box-shadow:0 0 0 3px rgba(242,101,34,.14)}
+.fu-pick.bad button{border-color:#F1B5B5}
+.fu-fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--ease),opacity .4s var(--ease)}
+.fu-fold>div{overflow:hidden;min-height:0;margin:0 -4px;padding:0 4px}
+.fu-fold.shut{grid-template-rows:0fr;opacity:0;pointer-events:none}
+.fu-err{color:var(--bad);font-size:13px;font-weight:600;min-height:0}
+.fu-err:empty{display:none}
+@container (max-width:640px){
+  .fu-track{grid-template-columns:1fr;gap:0}
+  .fu-st{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:5px 0}
+  .fu-st::before{top:-14px;height:28px;width:4px;left:20px;right:auto}
+  .fu-st.done::before,.fu-st.now::before,.fu-st.full::before{background:#1A5FC7}
+  .fu-dot{width:38px;height:38px;border-radius:12px;margin:0 3px}
+  .fu-st.part .fu-dot::before{border-radius:12px}
+  .fu-st b{font-size:14px}
+  .fu-st small{margin:0;font-size:13px;text-align:right}
+}
+@media(max-width:1180px){.fu-cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1080px){.fu-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fu-kpis .kpi:first-child{grid-column:auto}}
+@media(max-width:560px){
+  .fu-leg{grid-template-columns:minmax(0,1fr);gap:7px}.fu-leg div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:13px}.fu-leg b{display:inline;font-size:14px}
+  .fu-pick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fu-line .card-head{flex-wrap:wrap}
+  .fu-line .card-head>.btn{width:100%}
+  .fu-say{flex-wrap:wrap}.fu-say .btn{width:100%}
+}
+body.classic .fu-bar{height:14px;border-radius:0}
+body.classic .fu-bar.sm{height:9px}
+
+body.classic .fu-leg b{color:#000;font-size:12px} body.classic .fu-leg div{color:#333;font-size:11px}
+body.classic .fu-dot{width:22px;height:22px;border-radius:0;margin:0 auto 4px;box-shadow:none!important;background:#E4E4E4;color:#555;transform:none!important}
+body.classic .fu-dot svg{width:13px;height:13px}
+body.classic .fu-st::before{top:10px;height:2px}
+body.classic .fu-st.done .fu-dot,body.classic .fu-st.full .fu-dot{background:#3A6EA5;color:#fff} body.classic .fu-st.now .fu-dot{background:#E07B39;color:#fff}
+body.classic .fu-st.part .fu-dot::before{border-radius:0;padding:3px}
+body.classic .fu-st b{font-size:11px;color:#000} body.classic .fu-st small{font-size:11px}
+body.classic .fu-say{border-radius:0;border:1px solid #A0A0A0;background:#F8F8F8;padding:6px 8px;font-size:12px} body.classic .fu-say.ask{background:#FFFFE1}
+body.classic .fu-now{border-radius:0;border:1px solid #A0A0A0;background:#F8F8F8;padding:8px}
+body.classic .fu-pick button{border-radius:0;min-height:26px;padding:3px 8px;border:1px solid #A0A0A0;box-shadow:none;font:12px Tahoma,Arial,sans-serif;color:#000}
+body.classic .fu-pick button.on{background:#CDE3FF;border-color:#3A6EA5}
+body.classic .fu-money>i{height:26px;line-height:26px;left:7px} body.classic .fu-money .input{padding-left:20px}
+body.classic .fu-rel,body.classic .fu-h{padding:5px 0;border-color:#D0D0D0} body.classic .fu-rel>b{font-size:12px;color:#000}
+/* the sections of a region, as on the fund website */
+.fu-tabs{position:relative;display:flex;gap:4px;padding:5px;margin:2px 0 16px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1);overflow-x:auto;scrollbar-width:none}
+.fu-tabs::-webkit-scrollbar{display:none}
+.fu-tabs button{position:relative;z-index:1;flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:13px;background:none;color:var(--muted);font:700 14px var(--font);white-space:nowrap;cursor:pointer;transition:color .35s var(--ease)}
+.fu-tabs button .ico{width:17px;height:17px}
+.fu-tabs button:hover{color:var(--navy-900)}
+.fu-tabs button.on{color:#fff}
+.fu-ink{position:absolute;top:5px;height:42px;border-radius:13px;background:linear-gradient(145deg,#1A5FC7,#0A2A66);box-shadow:0 8px 18px rgba(13,71,161,.28);transition:left .5s var(--ease),width .5s var(--ease)}
+.fu-page{animation:viewIn .5s var(--ease) both}
+.view.quiet .fu-page{animation:none}
+.fu-key,.fu-key2{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.fu-key span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:#F0A060}
+.fu-key .p::before{background:#1E9E5A}.fu-key .o::before{background:#1450A8}
+.fu-chips{margin-bottom:12px}.fu-chips .chip i{font-style:normal;opacity:.7;margin-left:6px}
+.fu-grid td.rem{min-width:280px}
+.fu-page .grid-wrap{max-height:none}
+.fu-cut{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.4;color:#3B4A62}
+.fu-stats{margin-bottom:16px}.fu-stats .num{white-space:nowrap}.fu-stats .num small{white-space:normal;font-family:var(--font);font-weight:600;font-size:12.5px;letter-spacing:0;line-height:1.3}
+.fu-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.fu-d{font-weight:700;font-size:12.5px;white-space:nowrap}.fu-d.up{color:#137A3A}.fu-d.dn{color:#B42318}
+.fu-c{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#EEF3FB;color:#7F8FAA;position:relative;vertical-align:middle}
+.fu-c .ico{width:15px;height:15px}
+.fu-c.ok{background:linear-gradient(145deg,#27AE66,#15803D);color:#fff}
+.fu-c.late{background:#fff;color:#33435C;box-shadow:inset 0 0 0 1.5px #C9D6EC}
+.fu-c.late::after{content:'';position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#F28A33;border:2px solid #fff}
+.fu-c.miss{background:var(--bad-50);color:#B42318}
+.fu-key2 .fu-c{width:22px;height:22px;border-radius:7px;margin-right:7px}.fu-key2 .fu-c .ico{width:12px;height:12px}
+.fu-key2>span{display:inline-flex;align-items:center}
+.fu-dues{display:flex;flex-wrap:wrap;gap:12px 10px;margin:4px 0 16px}
+.fu-dues>div{width:52px;text-align:center}.fu-dues .fu-c{width:40px;height:40px;border-radius:13px}.fu-dues .fu-c .ico{width:19px;height:19px}
+.fu-dues small{display:block;font-size:11.5px;color:var(--muted);line-height:1.25;margin-top:6px}
+.fu-mx .c{text-align:center}.fu-mx td.nm.rg{min-width:84px}
+.xgrid.fu-rep td.nm{font-weight:600;overflow-wrap:anywhere}
+a.fu-rel{color:inherit}a.fu-rel:hover b{color:var(--navy)}
+.fu-weeks{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 12px}
+.fu-weeks::-webkit-scrollbar{display:none}
+.fu-weeks button{flex:0 0 auto;text-align:left;padding:10px 16px;border-radius:15px;border:1px solid var(--line);background:#fff;box-shadow:var(--sh-1);cursor:pointer;color:var(--navy-900);transition:background .35s var(--ease),color .35s var(--ease)}
+.fu-weeks b{display:block;font-size:14px}.fu-weeks small{font-size:12px;color:var(--muted)}
+.fu-weeks button.on{background:linear-gradient(145deg,#1A5FC7,#0A2A66);color:#fff;border-color:transparent}.fu-weeks button.on small{color:rgba(255,255,255,.82)}
+.fu-chart{position:relative;min-height:220px}
+.fu-chart svg{display:block;max-width:100%;touch-action:pan-y;outline:0;border-radius:12px}
+.fu-chart svg:focus-visible{box-shadow:0 0 0 3px rgba(13,71,161,.25)}
+.fu-chart text{font:500 11.5px var(--font);fill:#5B6B85}
+.fu-chart text .v{font-weight:700;font-size:13px;fill:#0B1F44}
+.fu-ln{stroke-dasharray:1;stroke-dashoffset:1;animation:fuLn 1.3s var(--ease) forwards}
+@keyframes fuLn{to{stroke-dashoffset:0}}
+.fu-tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-2);padding:9px 12px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.fu-tip>b{display:block;color:var(--navy-900);margin-bottom:3px}.fu-tip strong{color:var(--navy-900);font-size:13.5px}
+.fu-tip i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:7px;vertical-align:3px}
+@media(max-width:1180px){.fu-two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.fu-tabs button{padding:0 13px}.fu-stats .num{font-size:24px}}
+body.classic .fu-tabs{border-radius:0;padding:0;gap:0;border:0;border-bottom:1px solid #A0A0A0;background:none;box-shadow:none}
+body.classic .fu-tabs button{flex:0 0 auto;height:24px;border-radius:0;font:12px Tahoma,Arial,sans-serif;color:#000;border:1px solid #A0A0A0;border-bottom:0;background:#E4E4E4;margin-right:-1px}
+body.classic .fu-tabs button.on{background:#fff;color:#000;font-weight:bold} body.classic .fu-ink{display:none}
+body.classic .fu-weeks button{border-radius:0;box-shadow:none;padding:3px 8px;border-color:#A0A0A0} body.classic .fu-weeks button.on{background:#CDE3FF;color:#000} body.classic .fu-weeks button.on small{color:#333}
+body.classic .fu-c{border-radius:0} body.classic .fu-tip{border-radius:0;box-shadow:none;border-color:#707070}
 </style>
 </head>
 <body>
@@ -3458,6 +3647,10 @@ const IC = {
   brush: '<path d="M14.5 4.5l5 5L10 19l-6 1 1-6z"/><path d="M12.5 6.5l5 5"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
   route: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h5a3.5 3.5 0 0 0 0-7h-3a3.5 3.5 0 0 1 0-7h5"/>',
+  peso: '<circle cx="12" cy="12" r="9.2"/><path d="M9.6 17.2V6.8h3a3 3 0 0 1 0 6h-3"/><path d="M7.4 8.8h8.8M7.4 10.9h8.8" stroke-width="1.5"/>',
+  cart: '<circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M3 4h2.6l2.2 11.2h10L20 7.5H6.4"/>',
+  gavel: '<path d="M13.2 4.2l6.6 6.6-2.9 2.9-6.6-6.6z"/><path d="M12.6 9.4L4.9 17a1.7 1.7 0 0 0 2.4 2.4l7.6-7.7"/><path d="M12.5 21H21"/>',
+  award: '<circle cx="12" cy="8.8" r="5.6"/><path d="M8.6 13.4L7 21l5-2.7 5 2.7-1.6-7.6"/>',
   inbox: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 3h5L16 13h5"/>',
   approve: '<rect x="8.5" y="2.5" width="7" height="4" rx="1.2"/><path d="M8.5 4.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-13a2 2 0 0 0-2-2h-1.5"/><path d="M9 13.6l2.2 2.2 3.9-4"/>',
   activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
@@ -3534,12 +3727,12 @@ function tile(name, kind, size) {
 
 /* ---------------- server calls ---------------- */
 const API_READS = new Set(['ping', 'bootstrap', 'me', 'regionData', 'regionMap', 'waterway', 'places', 'myRequests', 'activity', 'sitePhotos', 'batch',
-  'adminOverview', 'adminRegistrations', 'adminRequests', 'adminRequest', 'adminMemo', 'adminTargets', 'adminDailyPhotos', 'adminRegPortalList', 'adminUsers']);
-const API_ONCE = new Set(['submitWaterwayRequest', 'adminRegPortalDecide']);
+  'adminOverview', 'adminRegistrations', 'adminRequests', 'adminRequest', 'adminMemo', 'adminTargets', 'adminDailyPhotos', 'adminRegPortalList', 'adminUsers', 'fund', 'fundHistory', 'fundRegion']);
+const API_ONCE = new Set(['submitWaterwayRequest', 'adminRegPortalDecide', 'fundUpdate']);
 const API_TIMEOUT = { uploadPhoto: 240000, submitOutput: 240000, regionMap: 200000, adminDecideRequest: 240000,
   submitRegistration: 180000, adminMemo: 120000, submitWaterwayRequest: 120000, regionData: 120000,
   adminTargets: 120000, adminSetTargets: 180000, adminChangeEntry: 120000, adminDailyPhotos: 120000, adminDeletePhoto: 90000, sitePhotos: 150000,
-  batch: 240000,
+  batch: 240000, fund: 120000, fundRegion: 120000, fundUpdate: 200000,
   /* these wait for the Registration Portal's own server */
   adminRegPortalList: 150000, adminRegPortalDecide: 180000, adminRegPortalConnect: 90000 };
 
@@ -3554,7 +3747,7 @@ function api(fn, args) {
         return reject(e);
       }
       /* anything that changed data on the server: the lists read ahead are old now */
-      if (!API_READS.has(fn) && typeof dropPre === 'function') dropPre('saved');
+      if (!API_READS.has(fn) && fn !== 'fundUpdate' && typeof dropPre === 'function') dropPre('saved');      // (a fund update changes no waterway: those lists stay)
       resolve(reply.result);
     };
     if (HAS_GAS) {
@@ -5572,6 +5765,7 @@ async function ahFill(mode, alive) {
   const ms = mode === 'lists' ? 120000 : AH_FRESH, add = j => ahAdd(j, ms), top = j => { j.top = true; ahAdd(j, ms); };
   /* 1 · the lists of the other tabs */
   if (!viewer) { top(ahPre('activity', {}, 25)); top(ahPre('myRequests', {}, 10)); }
+  if (fundOpen()) { top(ahPre('fund', {}, 25)); if (all || S.me.role === 'RO') top(ahPre('fundRegion', { abbr: '' }, 25)); }
   if (admin) {
     top(ahPre('adminOverview', {}, 8));
     top(ahPre('adminTargets', { abbr: S.regionAbbr && S.regionAbbr !== 'ALL' ? S.regionAbbr : '' }, 120));
@@ -11710,7 +11904,7 @@ function isSecretariat() {
 /* the name a person signed in with: the e-mail, or the username of an account the Secretariat made */
 function meName() { return S.me ? (S.me.email || S.me.username || '') : ''; }
 /* the pages a view-only account has */
-const VIEW_ROUTES = ['daily', 'sites', 'home', 'waterways', 'waterway', 'account'];
+const VIEW_ROUTES = ['daily', 'sites', 'home', 'waterways', 'waterway', 'funds', 'account'];
 function navItems() {
   if (isViewer()) {
     return [
@@ -11718,8 +11912,9 @@ function navItems() {
       { id: 'home', label: 'Home', icon: 'home' },
       { id: 'waterways', label: 'Waterways', icon: 'waves' },
       { id: 'sites', label: 'Sites', icon: 'site' },
+      fundOpen() ? { id: 'funds', label: 'OKB Fund', icon: 'peso' } : null,
       { id: 'account', label: 'Account', icon: 'user' }
-    ];
+    ].filter(Boolean);
   }
   const items = [
     { id: 'home', label: 'Home', icon: 'home' },
@@ -11728,9 +11923,10 @@ function navItems() {
     { id: 'output', label: 'Output & Sketch', icon: 'brush' },
     { id: 'photos', label: 'Photo Uploading', icon: 'camera' },
     { id: 'register', label: 'Register Waterway', icon: 'route' },
+    fundOpen() ? { id: 'funds', label: 'OKB Fund', icon: 'peso', tip: 'OKB Fund: what was released, how much is obligated and paid, and the stage of the rest' } : null,
     { id: 'requests', label: 'Requests', icon: 'inbox' },
     { id: 'activity', label: 'Activity', icon: 'activity' }
-  ];
+  ].filter(Boolean);
   if (isAdmin()) {
     /* Daily photos comes first for administrators: it is their start page. (After a sign-in they are first shown
        the waterway registration requests that wait, if any: see landPath.) */
@@ -12024,6 +12220,7 @@ ROUTES.home = async el => {
       : qa('brush', 'orange', 'Submit output', 'Volume and cleaned stretches', '#/output') +
         qa('camera', '', 'Upload photos', 'With date and location', '#/photos') +
         qa('route', '', 'Register a waterway', 'New waterway or extension', '#/register') +
+        (fundOpen() ? qa('peso', 'orange', 'OKB fund', 'Released, obligated and paid', '#/funds') : '') +
         (externalLinks()[0] ? '<a class="qa" target="_blank" rel="noopener" href="' + esc(externalLinks()[0].href) + '">' + tile('drop', 'orange') + '<div><b>24/7 Flood Report</b><small>Opens the flood report form</small></div></a>' : ''));
   el.innerHTML = '<div class="home-top">' + regionPills() + '<div class="quick quick-top">' + quick + '</div></div>' +
     '<div class="page-head"><div class="grow"><div class="label">' + greeting() + ', ' + esc(me.officeShort) + '</div>' +
@@ -13152,6 +13349,694 @@ function requestCard(r) {
     '<div class="tiny soft">' + esc(r.id) + ' · sent ' + esc(dateLabel(r.submitted)) + (r.reviewed ? ' · reviewed ' + esc(dateLabel(r.reviewed)) : '') + '</div>' +
     (r.reviewRemarks ? '<div class="callout ' + (r.status === 'REJECTED' ? 'bad' : 'ok') + ' mt-8" style="margin-bottom:0">' + ic('info') + '<div>' + esc(r.reviewRemarks) + '</div></div>' : '') +
     '</div></div></div>';
+}
+
+/* =====================================================================
+   OKB FUND (31 Dec 2026)
+   "a tab where they can see the obligations released to them and where they can update stages of use of the fund.
+   and update the used funds etc"
+   ---------------------------------------------------------------------
+   The figures are those of the OKB Fund Utilization Database (the sheet behind okbdisbursements.boerecords.online);
+   the releases are the Finance Service log. Nothing is kept here. A DEO sees its own fund, a Regional Office its own
+   and those of its DEOs, the central office all of them.
+   An update is a new record beside the old one, never a change of it: the portal's server hands it to the database,
+   which records it within 5 minutes. Until then the page shows the new figures as "being recorded".
+   The database calls a fund "obligated" as soon as one peso is. What an office can tell is where the REST of the
+   money is: that is the stage chosen here.
+   ===================================================================== */
+const FU = { draft: {}, tab: 'offices', chip: 'all', week: -1, saro: '' };
+/* n: the number the database gives a stage · s: its short name on the track */
+const FU_STAGES = [
+  { n: 0, icon: 'clock', t: 'Not started', s: 'Not started' },
+  { n: 1, icon: 'edit', t: 'Planning (PPMP, POW, PR)', s: 'Planning' },
+  { n: 2, icon: 'approve', t: 'PR approved, for posting', s: 'PR approved' },
+  { n: 3, icon: 'cart', t: 'Procurement ongoing', s: 'Procurement' },
+  { n: 4, icon: 'gavel', t: 'Bidding scheduled or held', s: 'Bidding' },
+  { n: 5, icon: 'award', t: 'Awarded, Notice of Award', s: 'Awarded' }
+];
+function fundOpen() { return !!S.me && serverAtLeast('1.10.0'); }
+/* pesos, in full and in short: ₱28,704,605.81 · ₱28.70M · ₱875,000 */
+function peso(n) { return '₱' + (Math.round((+n || 0) * 100) / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function pesoS(n) {
+  n = +n || 0;
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  return a >= 999500 ? sg + '₱' + (a / 1e6).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + 'M' : sg + '₱' + Math.round(a).toLocaleString('en-PH');
+}
+function fuPct(x, a) { return a > 0 ? x / a * 100 : 0; }
+/* one decimal, as on the fund website; 100% only when it is all of it (99.98% reads 99.9%), 0% only when it is nothing */
+function fuPctT(x, a) {
+  const p = fuPct(x, a);
+  if (a > 0 && a - x <= 0.005) return '100%';
+  return p <= 0 ? '0%' : Math.min(99.9, Math.max(0.1, Math.round(p * 10) / 10)).toFixed(1) + '%';
+}
+function fuRest(l) { return Math.max(0, Math.round((l.a - l.ob) * 100) / 100); }
+function fuSum(lines) {
+  const t = { a: 0, ob: 0, db: 0, rest: 0, asOf: '', wait: false, n: lines.length, bal: null };
+  lines.forEach(l => { t.a += l.a; t.ob += l.ob; t.db += l.db; t.rest += fuRest(l); if (l.asOf > t.asOf) t.asOf = l.asOf; if (l.wait) t.wait = true; });
+  /* the stage of an office with several lines: the earliest of those with something left; unknown when one is unknown */
+  const left = lines.filter(l => fuRest(l) > 0.005);
+  t.bal = !lines.length ? null : !left.length ? 6 : left.some(l => l.bal === null) ? null : Math.min.apply(null, left.map(l => l.bal));
+  return t;
+}
+function fuLines(offices) { return offices.reduce((a, o) => a.concat(o.lines), []); }
+function fuFind(d, line) { for (const o of d.offices) for (const l of o.lines) if (l.line === line) return { o: o, l: l }; return null; }
+function fuDay(iso) { return iso ? dateLabel(iso) : 'no date'; }
+function fuBar(a, ob, db, small) {
+  const p = Math.min(100, fuPct(db, a)), o = Math.min(100 - p, fuPct(Math.max(0, ob - db), a));
+  return '<div class="fu-bar' + (small ? ' sm' : '') + '" role="img" aria-label="' + fuPctT(ob, a) + ' obligated, ' + fuPctT(db, a) + ' paid"><i class="p" data-fw="' + p.toFixed(2) + '"></i><i class="o" data-fw="' + o.toFixed(2) + '"></i></div>';
+}
+function fuBarsGo(root) {
+  const set = () => $$('.fu-bar>i[data-fw]', root).forEach(i => { i.style.width = i.dataset.fw + '%'; });
+  if (REDUCED || isSimple() || (root.closest && root.closest('.quiet'))) set(); else requestAnimationFrame(() => requestAnimationFrame(set));
+}
+function fuLegend(a, ob, db) {
+  return '<div class="fu-leg"><div class="p"><span>Paid</span><b>' + peso(db) + '</b></div><div class="o"><span>Obligated, not paid yet</span><b>' + peso(Math.max(0, ob - db)) + '</b></div>' +
+    '<div class="r"><span>Not obligated yet</span><b>' + peso(Math.max(0, a - ob)) + '</b></div></div>';
+}
+function fuKpi(kind, icon, label, v, sub) {
+  const m = Math.abs(v) >= 999500;
+  return '<div class="card kpi ' + kind + '"><div class="top">' + tile(icon, kind === 'navy' ? 'orange' : kind === 'orange' ? '' : 'soft', 'sm') + '<div class="label">' + label + '</div></div>' +
+    '<div class="num"><i>₱</i><span data-fc="' + (m ? v / 1e6 : Math.round(v)) + '" data-dp="' + (m ? 2 : 0) + '">0</span>' + (m ? '<small>M</small>' : '') + '</div><div class="sub">' + sub + '</div></div>';
+}
+function fuKpis(t) {
+  return '<div class="kpis fu-kpis stagger">' + fuKpi('navy', 'peso', 'Released', t.a, peso(t.a)) +
+    fuKpi('', 'lock', 'Obligated', t.ob, fuPctT(t.ob, t.a) + ' of what was released') +
+    fuKpi('', 'check', 'Paid', t.db, fuPctT(t.db, t.a) + ' of what was released') +
+    fuKpi('orange', 'clock', 'Not obligated yet', t.rest, t.rest > 0.005 ? fuPctT(t.rest, t.a) + ' still to be used' : 'Nothing left') + '</div>';
+}
+/* The big figures count up, with their two decimals all the way (countUp trims zeros: ₱5.00M must not read ₱5M beside ₱4.61M). */
+function fuCount(root) {
+  $$('[data-fc]', root).forEach(x => {
+    const to = Number(x.dataset.fc), dp = Number(x.dataset.dp), say = v => { x.textContent = v.toLocaleString('en-PH', { minimumFractionDigits: dp, maximumFractionDigits: dp }); };
+    if (isSimple() || REDUCED || x.closest('.quiet')) { say(to); return; }
+    const t0 = performance.now(), dur = 1100;
+    (function step(t) { const k = Math.min(1, Math.max(0, (t - t0) / dur)); say(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
+  });
+}
+
+/* The track of one fund line: planning … awarded for the rest of the money, then how much is obligated and paid. */
+function fuTrack(l) {
+  const rest = fuRest(l), full = l.a > 0 && rest <= 0.005;
+  const st = (cls, icon, name, small, v) => '<div class="fu-st ' + cls + '"' + (v !== undefined ? ' style="--v:' + v.toFixed(1) + '"' : '') + '><span class="fu-dot">' + ic(icon) + '</span><b>' + name + '</b>' + (small ? '<small>' + small + '</small>' : '<small></small>') + '</div>';
+  const share = x => (x <= 0 ? '' : fuPct(x, l.a) >= 99.995 ? 'full' : 'part');
+  return '<div class="fu-track" role="list" aria-label="Stages of use of the fund">' +
+    FU_STAGES.slice(1).map(s => {
+      const k = full ? 'done' : l.bal === null ? '' : s.n < l.bal ? 'done' : s.n === l.bal ? 'now' : '';
+      return st(k, s.icon, s.s, k === 'now' ? pesoS(rest) + ' is here' : '');
+    }).join('') +
+    st(share(l.ob) + ' obl', 'lock', 'Obligated', l.ob > 0 ? pesoS(l.ob) + ' · ' + fuPctT(l.ob, l.a) : '', fuPct(l.ob, l.a)) +
+    st(share(l.db) + ' paid', 'peso', 'Paid', l.db > 0 ? pesoS(l.db) + ' · ' + fuPctT(l.db, l.a) : '', fuPct(l.db, l.a)) + '</div>';
+}
+/* In words, under the track. */
+function fuSay(l, can) {
+  const rest = fuRest(l);
+  if (l.a <= 0) return '';
+  if (rest <= 0.005) return '<div class="fu-say ok">' + tile('check', '', 'sm') + '<div class="grow"><b>Fully obligated.</b> ' + (l.ob - l.db > 0.005 ? pesoS(l.ob - l.db) + ' is still to be paid.' : 'All of it is paid.') + '</div></div>';
+  if (l.bal === null) return '<div class="fu-say ask">' + tile('info', 'orange', 'sm') + '<div class="grow"><b>What stage is the remaining ' + pesoS(rest) + ' at?</b> ' + (can ? 'It has not been reported yet.' : 'The office has not reported it yet.') + '</div>' +
+    (can ? '<button type="button" class="btn accent sm" data-fu-up="' + esc(l.line) + '">Report the stage</button>' : '') + '</div>';
+  const s = FU_STAGES[l.bal];
+  return '<div class="fu-say">' + tile(s.icon, 'orange', 'sm') + '<div class="grow"><b>' + pesoS(rest) + '</b> is not obligated yet: <b>' + esc(s.t) + '</b>' + (l.target ? ', to be obligated by <b>' + esc(dateLabel(l.target)) + '</b>' : '') + '.</div></div>';
+}
+
+ROUTES.funds = async (el, args) => {
+  if (!fundOpen()) { el.innerHTML = '<div class="card"><div class="empty">' + tile('peso', 'soft', 'lg') + '<div class="h3">OKB fund</div><p>This tab opens after the next update of the portal.</p></div></div>'; return; }
+  const here = skelSoon(el, '<div class="kpis fu-kpis">' + '<div class="card"><div class="skel" style="height:92px"></div></div>'.repeat(4) + '</div><div class="card"><div class="skel" style="height:320px"></div></div>');
+  let d;
+  try { d = await cachedApi('fund'); } finally { here(); }
+  const id = args && args[0];
+  if (d.scope === 'OFFICE') {
+    const o = d.offices[0];
+    if (o) fuOffice(el, d, o, false);
+    else el.innerHTML = fuNone('No OKB fund is on record for your office yet.');
+  } else if (id) {
+    const o = d.offices.find(x => x.id === id);
+    if (o) fuOffice(el, d, o, true); else { go('/funds'); return; }
+  } else fuList(el, d);
+  fuWatch(d);
+};
+function fuNone(text) { return '<div class="card"><div class="empty">' + tile('peso', 'soft', 'lg') + '<div class="h3">Nothing here yet</div><p>' + esc(text) + '</p></div></div>'; }
+
+/* While an update is being recorded the page asks again every 45 seconds, and redraws itself when it is in. */
+function fuWatch(d) {
+  if (!fuLines(d.offices).some(l => l.wait)) return;
+  let n = 0;
+  const t = setInterval(async () => {
+    if (document.hidden || MODALS.length || ++n > 14) return;
+    try { const x = await cachedApi('fund', null, 0); if (!sameData(x, d) && currentRoute().name === 'funds' && !MODALS.length) route(true); } catch (e) { /* asked again */ }
+  }, 45000);
+  onCleanup(() => clearInterval(t));
+}
+
+/* ---------------- one office ---------------- */
+function fuOffice(el, d, o, back) {
+  const t = fuSum(o.lines), can = !isViewer();
+  const rel = o.rel.slice().sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)), inLog = Math.round(o.rel.reduce((n, x) => n + x.amt, 0) * 100) / 100;
+  const gap = Math.round((t.a - inLog) * 100) / 100;
+  const cut = o.type === 'DEO' && / DEO$/.test(o.short) ? [o.short.slice(0, -4), 'DEO'] : [o.short.split(' ').slice(0, -1).join(' '), o.short.split(' ').slice(-1)[0]];
+  el.innerHTML = '<div class="page-head"><div class="grow"><div class="label">' + (back ? '<a class="link" href="#/funds">OKB fund</a> · ' + esc(regionShort(o.abbr)) : 'OKB fund · ' + esc(regionShort(o.abbr))) + '</div>' +
+    '<h1 class="h1">' + esc(cut[0]) + ' <em>' + esc(cut[1]) + '</em></h1><p>' + (o.lines.length ? 'Figures as of ' + esc(fuDay(t.asOf)) + '.' : 'No fund line is on record for this office.') + '</p></div>' +
+    (back ? '<a class="btn ghost" href="#/funds">' + ic('back') + 'All offices</a>' : '') + '</div>' +
+    (o.lines.length ? fuKpis(t) : '') +
+    '<div class="fu-cols"><div class="stack stagger">' +
+      (o.lines.length ? o.lines.map(l => fuLineCard(l, o, can)).join('') : fuNone('When the fund of this office is recorded, it shows here.')) +
+      (o.lines.length ? '<div class="card" id="fuHist"><div class="card-head">' + tile('activity', 'soft', 'sm') + '<div class="grow"><div class="h3">History of the <em>figures</em></div>' +
+        '<div class="small muted">Every figure on record and the report it came from.</div></div></div>' +
+        (o.lines.length > 1 ? '<div class="chips" id="fuHWhich" style="margin-bottom:8px">' + o.lines.map((l, i) => '<button type="button" class="chip' + (i ? '' : ' on') + '" data-l="' + esc(l.line) + '">' + esc(l.label || 'Main fund') + '</button>').join('') + '</div>' : '') +
+        '<div id="fuHBody"><div class="skel" style="height:120px"></div></div></div>' : '') +
+    '</div><div class="stack stagger">' +
+      '<div class="card"><div class="card-head">' + tile('inbox', '', 'sm') + '<div class="grow"><div class="h3">Released to <em>' + (back ? 'this office' : 'you') + '</em></div>' +
+      '<div class="small muted">' + (d.log ? 'Finance Service log' + (d.log.asOf ? ' as of ' + esc(d.log.asOf) : '') : 'The release log cannot be read right now') + '</div></div></div>' +
+      (rel.length ? rel.map(x => '<div class="fu-rel' + (x.amt < 0 ? ' back' : '') + '">' + tile(x.amt < 0 ? 'undo' : 'peso', x.amt < 0 ? 'soft' : 'orange', 'sm') + '<div class="grow"><b>' + esc(x.saa || 'No SAA number') + '</b><small>' + esc(dateLabel(x.d)) +
+        (x.amt < 0 ? ' · returned' : '') + (x.note ? '<br>' + esc(x.note) : '') + '</small></div><b>' + (x.amt < 0 ? '−' + peso(-x.amt) : peso(x.amt)) + '</b></div>').join('') : d.log ? '<div class="empty small">No release to this office in the log.</div>' : '') +
+      (o.lines.length && d.log && Math.abs(gap) > 1 ? '<div class="fu-rel">' + tile('info', 'soft', 'sm') + '<div class="grow"><b>' + (gap > 0 ? 'Not in this log' : 'Lower than the log') + '</b><small>' +
+        (gap > 0 ? 'Released outside this SARO, such as the 1st and 2nd releases.' : 'The amount on record is lower than the releases, for example after a negation or realignment.') + '</small></div><b>' + (gap > 0 ? peso(gap) : '−' + peso(-gap)) + '</b></div>' : '') +
+      (o.lines.length ? '<div class="fu-sum"><span>Released, on record</span><b>' + peso(t.a) + '</b></div>' : '') + '</div>' +
+      fuSentCard(d, x => o.lines.some(l => l.line === x.line), false) +
+    '</div></div>';
+  fuCount(el); fuBarsGo(el);
+  $$('[data-fu-up]', el).forEach(b => { b.onclick = () => { const f = fuFind(d, b.dataset.fuUp); if (f) fuForm(f.o, f.l); }; });
+  fuSentBind(el);
+  if (o.lines.length) {
+    const body = $('#fuHBody', el);
+    fuHistory(body, o.lines[0]);
+    $$('#fuHWhich .chip', el).forEach(c => { c.onclick = () => { $$('#fuHWhich .chip', el).forEach(x => x.classList.toggle('on', x === c)); fuHistory(body, o.lines.find(l => l.line === c.dataset.l)); }; });
+  }
+  setStatus('OKB fund of ' + o.short + '.', [['Released', pesoS(t.a)], ['Obligated', pesoS(t.ob)], ['Paid', pesoS(t.db)], ['Not obligated', pesoS(t.rest), t.rest > 0.005 ? 'warn' : '']]);
+}
+function fuLineCard(l, o, can) {
+  return '<div class="card fu-line" data-line="' + esc(l.line) + '"><div class="card-head">' + tile('peso', '', 'sm') + '<div class="grow"><div class="h3">' + (l.label ? esc(l.label) : 'Use of the <em>fund</em>') + '</div>' +
+    '<div class="small muted">' + (l.wait ? '<span class="fu-wait">Being recorded, up to 5 minutes</span>' : 'As of ' + esc(fuDay(l.asOf))) + (l.portal && l.by ? ' · reported by ' + esc(l.by) : '') + '</div></div>' +
+    (can ? '<button type="button" class="btn accent" data-fu-up="' + esc(l.line) + '">' + ic('edit') + 'Update</button>' : '') + '</div>' +
+    fuBar(l.a, l.ob, l.db) + fuLegend(l.a, l.ob, l.db) + fuTrack(l) + fuSay(l, can) +
+    (l.remarks ? '<div class="fu-rem"><b>' + (l.portal ? 'Remarks.' : 'From the last report.') + '</b> ' + esc(l.remarks) + '</div>' : '') + '</div>';
+}
+
+/* The history of a line: read when the office is opened. (v: the entry on record, so a newer entry is a new question
+   and never answered from the copy on hand.) */
+async function fuHistory(box, l) {
+  const seq = (box._seq = (box._seq || 0) + 1);
+  let h;
+  try { h = await cachedApi('fundHistory', { line: l.line, v: l.base }, 600000, { bg: true }); }
+  catch (e) { if (box._seq === seq) box.innerHTML = '<div class="small muted">' + esc(e.message) + '</div>'; return; }
+  if (box._seq !== seq || !document.body.contains(box)) return;
+  const items = h.entries.map((e, i) => {
+    const b = h.entries[i + 1];
+    const ch = (now, was) => { const x = b ? Math.round((now - was) * 100) / 100 : 0; return x ? ' <span class="' + (x > 0 ? 'up">+' : 'dn">−') + pesoS(Math.abs(x)) + '</span>' : ''; };
+    return '<div class="fu-h">' + tile(e.portal ? 'phone' : 'file', e.portal ? 'orange' : 'soft', 'sm') + '<div><div class="hd"><b>As of ' + esc(fuDay(e.asOf)) + '</b>' +
+      (e.portal ? '<span class="pill orange">OKB Portal</span>' : '') + (e.type === 'CORRECTION' ? '<span class="pill navy">Correction</span>' : e.type === 'ADJUSTMENT' ? '<span class="pill navy">Adjustment</span>' : '') + '</div>' +
+      '<div class="amt"><span>Obligated <b>' + peso(e.ob) + '</b>' + (b ? ch(e.ob, b.ob) : '') + '</span><span>Paid <b>' + peso(e.db) + '</b>' + (b ? ch(e.db, b.db) : '') + '</span>' +
+      (b && Math.abs(e.a - b.a) > 0.005 ? '<span>Released <b>' + peso(e.a) + '</b>' + ch(e.a, b.a) + '</span>' : '') + '</div>' +
+      (e.st ? '<div class="st" title="Click to read all of it">' + esc(e.st) + '</div>' : '') +
+      '<div class="src muted">' + (e.doc ? (e.doc.url ? '<a target="_blank" rel="noopener" href="' + esc(e.doc.url) + '">' + esc(e.doc.name) + '</a>' : esc(e.doc.name)) + ' · ' : '') + 'recorded ' + esc(dateLabel(e.at)) + '</div></div></div>';
+  });
+  const some = 4;
+  const draw = all => {
+    box.innerHTML = (all ? items : items.slice(0, some)).join('') + (items.length > some ? '<div class="grid-more"><button type="button" class="btn ghost sm" data-m>' + ic('chevd') + (all ? 'Show fewer' : 'Show all ' + items.length) + '</button></div>' : '') +
+      (items.length ? '' : '<div class="empty small">No figure is on record yet.</div>');
+    $$('.st', box).forEach(x => { x.onclick = () => x.classList.toggle('open'); });
+    const m = $('[data-m]', box);
+    if (m) m.onclick = () => {
+      if (!all) { const from = box.offsetHeight; draw(true); growOpen(box, from, $$('.fu-h', box).slice(some)); return; }
+      const cutAt = $$('.fu-h', box)[some], bar = $('.grid-more', box);
+      growShut(box, cutAt.getBoundingClientRect().top - box.getBoundingClientRect().top + bar.offsetHeight, () => draw(false));
+    };
+  };
+  draw(false);
+}
+
+/* ---------------- all offices (a Regional Office, the central office) ----------------
+   31 Dec 2026, 3:53 PM: "for the ncr view this means i should. see the contents of https://okbdisbursements.boerecords.online".
+   A region has the sections of the fund website, for that region only: its offices, the SARO releases, the submissions
+   (every Tuesday and Friday), the changes over time and the notes on its latest report. All regions: the same, for all. */
+const FU_SITE = 'https://okbdisbursements.boerecords.online/';
+const FU_CHIPS = [
+  ['all', 'All', () => true],
+  ['zero', 'Nothing obligated', t => t.a > 0 && t.ob <= 0],
+  ['low', 'Under 50%', t => t.ob > 0 && fuPct(t.ob, t.a) < 50],
+  ['mid', '50% to 89%', t => fuPct(t.ob, t.a) >= 50 && fuPct(t.ob, t.a) < 90],
+  ['high', '90% or more', t => fuPct(t.ob, t.a) >= 90 && t.rest > 0.005],
+  ['full', 'Fully obligated', t => t.a > 0 && t.rest <= 0.005],
+  ['unpaid', 'Nothing paid yet', t => t.ob > 0 && t.db <= 0]
+];
+function fuStagePill(t) {
+  if (!t.n) return '<span class="soft">—</span>';
+  if (t.bal === 6) return '<span class="pill ok">Fully obligated</span>';
+  if (t.bal === null) return '<span class="pill no">Not reported</span>';
+  return '<span class="pill ' + (t.bal >= 4 ? 'navy' : 'orange') + '" title="' + esc(FU_STAGES[t.bal].t) + '">' + esc(FU_STAGES[t.bal].s) + '</span>';
+}
+function fuDelta(x) { return Math.abs(x) < 0.5 ? '<span class="soft">no change</span>' : '<span class="fu-d ' + (x > 0 ? 'up">▲ +' : 'dn">▼ −') + pesoS(Math.abs(x)) + '</span>'; }
+function fuList(el, d) {
+  const all = d.scope === 'ALL', pick = all ? (S.regionAbbr || 'ALL') : d.abbr, nation = pick === 'ALL';
+  const offices = nation ? d.offices : d.offices.filter(o => norm(o.abbr) === norm(pick));
+  const t = fuSum(fuLines(offices));
+  const tabs = [['offices', nation ? 'Regions' : 'Offices', nation ? 'globe' : 'building'], ['saro', 'SARO releases', 'inbox'], ['subs', 'Submissions', 'calendar'], ['chg', 'Changes over time', 'activity']].concat(nation ? [] : [['notes', 'Notes', 'info']]);
+  if (!tabs.some(x => x[0] === FU.tab)) FU.tab = 'offices';
+  const reg = !nation && ((S.boot && S.boot.regions) || []).find(r => norm(r.abbr) === norm(pick)), name = nation ? 'Nation<em>wide</em>' : reg ? esc(shortRegion(reg)).replace(/^(.*\s)?(\S+)$/, '$1<em>$2</em>') : esc(regionShort(pick));
+  el.innerHTML = (all ? regionPills() : '') + '<div class="page-head"><div class="grow"><div class="label">OKB fund · ' + (nation ? 'all regions' : esc(regionShort(pick))) + '</div><h1 class="h1">' + name + '</h1>' +
+    '<p>As reported by the ' + (nation ? 'regions' : 'region') + (t.asOf ? ', latest as of ' + esc(fuDay(t.asOf)) : '') + '.</p></div>' +
+    '<a class="btn ghost" target="_blank" rel="noopener" href="' + FU_SITE + (nation ? '' : '#drill/' + encodeURIComponent(pick)) + '" title="The whole report, with its PDF">' + ic('ext') + 'Full report</a></div>' +
+    fuKpis(t) +
+    '<div class="fu-tabs" role="tablist">' + tabs.map(x => '<button type="button" role="tab" data-t="' + x[0] + '" aria-selected="false">' + ic(x[2]) + '<span>' + x[1] + '</span></button>').join('') + '<i class="fu-ink"></i></div>' +
+    '<div id="fuTab" role="tabpanel"></div>';
+  const box = $('#fuTab', el), c = { d: d, offices: offices, t: t, nation: nation, pick: pick, all: all };
+  let first = true;
+  const show = id => {
+    FU.tab = id;
+    const bs = $$('.fu-tabs button', el), on = bs.find(b => b.dataset.t === id), ink = $('.fu-ink', el);
+    bs.forEach(b => { b.classList.toggle('on', b === on); b.setAttribute('aria-selected', b === on ? 'true' : 'false'); });
+    if (on && ink) { ink.style.transition = first ? 'none' : ''; ink.style.left = on.offsetLeft + 'px'; ink.style.width = on.offsetWidth + 'px'; if (!first && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }
+    box.innerHTML = '';
+    const page = document.createElement('div');
+    page.className = 'fu-page';
+    box.appendChild(page);
+    ({ offices: fuTabOffices, saro: fuTabSaro, subs: fuTabSubs, chg: fuTabChanges, notes: fuTabNotes }[id] || fuTabOffices)(page, c);
+    first = false;
+  };
+  $$('.fu-tabs button', el).forEach(b => { b.onclick = () => { if (b.dataset.t !== FU.tab) show(b.dataset.t); }; });
+  const again = () => { const on = $('.fu-tabs button.on', el), ink = $('.fu-ink', el); if (on && ink) { ink.style.left = on.offsetLeft + 'px'; ink.style.width = on.offsetWidth + 'px'; } };
+  addEventListener('resize', again); onCleanup(() => removeEventListener('resize', again));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+  show(FU.tab);
+  fuCount(el);
+  setStatus('OKB fund, ' + (nation ? 'all regions' : regionShort(pick)) + '.', [['Released', pesoS(t.a)], ['Obligated', pesoS(t.ob)], ['Paid', pesoS(t.db)], ['Not obligated', pesoS(t.rest), t.rest > 0.005 ? 'warn' : '']]);
+}
+function fuHead(icon, kind, title, sub) { return '<div class="card-head">' + tile(icon, kind, 'sm') + '<div class="grow"><div class="h3">' + title + '</div>' + (sub ? '<div class="small muted">' + sub + '</div>' : '') + '</div></div>'; }
+function fuKey() { return '<div class="fu-key"><span class="p">Paid</span><span class="o">Obligated, not paid yet</span><span class="r">Not obligated yet</span></div>'; }
+
+/* Offices of the region (or the regions) */
+function fuTabOffices(el, c) {
+  const d = c.d, nation = c.nation, narrow = window.innerWidth < 760, wide = el.clientWidth >= 1000;
+  const pc = r => '<div class="fu-pc"><div class="grow">' + fuBar(r.t.a, r.t.ob, r.t.db, true) + '</div><b>' + (r.t.a > 0 ? fuPctT(r.t.ob, r.t.a) : '—') + '</b></div>';
+  const money = k => r => (r.t.n ? '<span title="' + peso(r.t[k]) + '">' + pesoS(r.t[k]) + '</span>' : '<span class="soft">—</span>');
+  const by = k => r => (r.t.n ? r.t[k] : null);
+  const cols = {
+    share: { key: 'share', label: 'Of the fund', num: true, w: narrow ? '130px' : '150px', sort: r => (r.t.a > 0 ? r.t.ob / r.t.a : null), html: pc },
+    a: { key: 'a', label: 'Released', num: true, sort: by('a'), html: money('a') },
+    ob: { key: 'ob', label: 'Obligated', num: true, sort: by('ob'), html: money('ob') },
+    db: { key: 'db', label: 'Paid', num: true, sort: by('db'), html: money('db') },
+    rest: { key: 'rest', label: 'Not obligated', num: true, sort: by('rest'), html: r => (r.t.n ? '<b title="' + peso(r.t.rest) + '">' + pesoS(r.t.rest) + '</b>' : '<span class="soft">—</span>') },
+    stage: { key: 'stage', label: 'Stage of the rest', cls: 'st', sort: r => (r.t.bal === null ? (r.t.n ? -1 : null) : r.t.bal), html: r => fuStagePill(r.t) },
+    asOf: { key: 'asOf', label: 'As of', cls: 'nw', sort: r => r.t.asOf || null, html: r => (r.t.wait ? '<span class="fu-wait">recording</span>' : r.t.asOf ? esc(dateLabel(r.t.asOf)) : '<span class="soft">—</span>') },
+    rem: { key: 'rem', label: 'Remarks, as reported', cls: 'rem', nosort: true, html: r => { const x = r.o.lines.map(l => (r.o.lines.length > 1 && l.label ? l.label + ': ' : '') + l.remarks).filter(Boolean).join(' · '); return x ? '<div class="fu-cut" title="' + esc(x) + '">' + esc(x) + '</div>' : ''; } }
+  };
+  if (nation) {
+    const regs = {};
+    d.offices.forEach(o => { (regs[o.abbr] = regs[o.abbr] || []).push(o); });
+    const rows = Object.keys(regs).map(k => { const x = fuSum(fuLines(regs[k])), left = regs[k].filter(o => o.lines.length && fuSum(o.lines).rest > 0.005).length; return { abbr: k, t: x, left: left, n: regs[k].filter(o => o.lines.length).length }; });
+    el.innerHTML = '<div class="card" style="margin-bottom:16px">' + fuHead('globe', '', 'By <em>region</em>', 'Click a region to open it, a column name to sort') + fuKey() + '<div id="fuGrid"></div></div>' + fuSentCard(d, () => true, true);
+    const name = { key: 'abbr', label: 'Region', cls: 'nm rg', html: r => esc(r.abbr) + '<small>' + r.n + ' office' + (r.n === 1 ? '' : 's') + ' with a fund</small>' };
+    const left = { key: 'left', label: 'Offices with a balance', num: true, html: r => fmtNum(r.left, 0) };
+    mountGrid($('#fuGrid', el), narrow ? [name, cols.share, cols.rest, cols.a, cols.ob, cols.db, left, cols.asOf] : [name, cols.a, cols.ob, cols.db, cols.rest, cols.share, left, cols.asOf],
+      { cls: 'fit fu-grid', rows: rows, sortKey: 'rest', sortDir: -1, onRow: r => { S.regionAbbr = r.abbr; S.region = null; route(); }, after: fuBarsGo });
+  } else {
+    const rows = c.offices.map(o => ({ o: o, name: o.short, t: fuSum(o.lines) })), use = FU_CHIPS.map(x => [x[0], x[1], rows.filter(r => x[2](r.t))]).filter(x => x[0] === 'all' || x[2].length);
+    if (!use.some(x => x[0] === FU.chip)) FU.chip = 'all';
+    el.innerHTML = '<div class="card" style="margin-bottom:16px">' + fuHead('building', '', 'By <em>office</em>', 'Click an office to open it' + (isViewer() ? '' : ' or update it')) +
+      '<div class="chips fu-chips">' + use.map(x => '<button type="button" class="chip' + (x[0] === FU.chip ? ' on' : '') + '" data-c="' + x[0] + '">' + x[1] + '<i>' + x[2].length + '</i></button>').join('') + '</div>' + fuKey() + '<div id="fuGrid"></div></div>' +
+      fuSentCard(d, x => norm(x.abbr) === norm(c.pick), true);
+    const name = { key: 'name', label: 'Office', cls: 'nm', html: r => esc(r.name) + (!r.o.lines.length ? '<small>no fund on record</small>' : wide ? '<small>' + (r.t.wait ? '<span class="fu-wait">being recorded</span>' : 'as of ' + esc(fuShortDay(r.t.asOf))) + (r.o.lines.length > 1 ? ' · ' + r.o.lines.length + ' fund lines' : '') + '</small>' : r.o.lines.length > 1 ? '<small>' + r.o.lines.length + ' fund lines</small>' : '') };
+    const list = () => use.find(x => x[0] === FU.chip)[2];
+    const g = mountGrid($('#fuGrid', el), narrow ? [name, cols.share, cols.rest, cols.stage, cols.a, cols.ob, cols.db, cols.asOf] : [name, cols.a, cols.ob, cols.db, cols.rest, cols.share, cols.stage].concat(wide ? [cols.rem] : [cols.asOf]),
+      { cls: 'fit fu-grid', rows: list(), sortKey: 'rest', sortDir: -1, onRow: r => go('/funds/' + encodePath(r.o.id)), after: fuBarsGo });
+    $$('.fu-chips .chip', el).forEach(b => { b.onclick = () => { FU.chip = b.dataset.c; $$('.fu-chips .chip', el).forEach(x => x.classList.toggle('on', x === b)); g.setRows(list()); }; });
+  }
+  fuSentBind(el);
+}
+
+/* SARO releases: the Finance Service log beside what the offices have on record */
+function fuTabSaro(el, c) {
+  const d = c.d, list = [];
+  if (!d.log) { el.innerHTML = fuNone('The release log of the Finance Service cannot be read right now.'); return; }
+  c.offices.forEach(o => o.rel.forEach(x => list.push(Object.assign({ o: o }, x))));
+  const net = list.reduce((n, x) => n + x.amt, 0), out = list.filter(x => x.amt > 0), back = list.filter(x => x.amt < 0).reduce((n, x) => n - x.amt, 0);
+  const rows = c.offices.map(o => { const t = fuSum(o.lines), r = o.rel.reduce((n, x) => n + x.amt, 0); return { o: o, name: o.short, abbr: o.abbr, n: o.rel.filter(x => x.amt > 0).length, log: r, rec: t.n ? t.a : null, diff: t.n ? Math.round((t.a - r) * 100) / 100 : null }; }).filter(r => r.n || r.rec !== null);
+  const off = rows.filter(r => r.diff !== null && Math.abs(r.diff) > 1);
+  el.innerHTML = '<div class="stat-row fu-stats">' + statBox('Released, in the log', pesoS(net), '') + statBox('SAA numbers', fmtNum(out.length, 0), '') + statBox('Returned and re-released', pesoS(back), '') + statBox('Offices that differ', fmtNum(off.length, 0), 'of ' + fmtNum(rows.length, 0)) + '</div>' +
+    '<div class="fu-two"><div class="card">' + fuHead('table', '', 'Log and <em>record</em>', 'The Finance Service log beside the amount each office has on record') + '<div id="fuCmp"></div></div>' +
+    '<div class="card">' + fuHead('inbox', 'orange', 'Every <em>release</em>', esc(d.log.saro || 'SARO') + (d.log.asOf ? ' · Finance Service log as of ' + esc(d.log.asOf) : '')) + '<div id="fuRel"></div></div></div>';
+  const nm = r => esc(r.name) + (c.nation ? '<small>' + esc(regionShort(r.abbr)) + '</small>' : '');
+  mountGrid($('#fuCmp', el), [
+    { key: 'name', label: 'Office', cls: 'nm', html: nm },
+    { key: 'log', label: 'In the log', num: true, html: r => '<span title="' + peso(r.log) + '">' + pesoS(r.log) + '</span>' },
+    { key: 'rec', label: 'On record', num: true, html: r => (r.rec === null ? '<span class="soft">—</span>' : '<span title="' + peso(r.rec) + '">' + pesoS(r.rec) + '</span>') },
+    { key: 'diff', label: 'Difference', num: true, sort: r => (r.diff === null ? null : Math.abs(r.diff)), html: r => (r.diff === null ? '<span class="soft">—</span>' : Math.abs(r.diff) <= 1 ? '<span class="pill ok">Same</span>' : '<span class="fu-d ' + (r.diff > 0 ? 'up' : 'dn') + '" title="' + peso(r.diff) + '">' + (r.diff > 0 ? '+' : '−') + pesoS(Math.abs(r.diff)) + '</span>') }
+  ], { cls: 'fit', rows: rows, sortKey: 'diff', sortDir: -1, limit: 20, onRow: r => go('/funds/' + encodePath(r.o.id)) });
+  mountGrid($('#fuRel', el), [
+    { key: 'd', label: 'Date', cls: 'nw', html: r => esc(dateLabel(r.d)) },
+    { key: 'saa', label: 'SAA number', cls: 'nm', html: r => esc(r.saa) + '<small>' + esc(r.o.short) + (r.amt < 0 ? ' · returned' : '') + '</small>' + (r.note ? '<small>' + esc(r.note) + '</small>' : '') },
+    { key: 'amt', label: 'Amount', num: true, html: r => (r.amt < 0 ? '<span class="fu-d dn">−' + peso(-r.amt) + '</span>' : peso(r.amt)) }
+  ], { cls: 'fit', rows: list, sortKey: 'd', sortDir: -1, limit: 20, empty: 'No release in the log.', onRow: r => go('/funds/' + encodePath(r.o.id)) });
+}
+
+/* the three sections below need the second reply of the server */
+async function fuMore(el, c, draw) {
+  const here = skelSoon(el, '<div class="card"><div class="skel" style="height:280px"></div></div>');
+  let r;
+  try { r = await cachedApi('fundRegion', { abbr: c.all && !c.nation ? c.pick : '' }); }
+  catch (e) { here(); el.innerHTML = '<div class="card"><div class="empty">' + tile('alert', 'orange', 'lg') + '<div class="h3">Could not load this part</div><p class="muted">' + esc(e.message) + '</p></div></div>'; return; }
+  here();
+  if (document.body.contains(el)) draw(r);
+}
+function fuIsoAdd(iso, n) { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function fuDow(iso) { return new Date(iso + 'T12:00:00Z').getUTCDay(); }
+function fuShortDay(iso, dow) { return (dow ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][fuDow(iso)] + ', ' : '') + dateLabel(iso).replace(/, \d{4}$/, ''); }
+function fuToday() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }          // the date in the Philippines
+const FU_CH = { e: ['mail', 'E-mail'], c: ['send', 'Messenger'], d: ['globe', 'Live Google Drive file'] };
+
+/* Submissions: every Tuesday and Friday since 2 December 2026, by the website's own rule. A report counts for a due date when it
+   came after the one before and on or before the date itself; a date with nothing that a later report covers is "covered later". */
+function fuDues(today) {
+  const a = [];
+  let d = '2026-12-02', stop = '';
+  for (let i = 0; i < 900; i++, d = fuIsoAdd(d, 1)) {
+    const w = fuDow(d);
+    if (w === 2 || w === 5) { a.push({ d: d, from: a.length ? fuIsoAdd(a[a.length - 1].d, 1) : fuIsoAdd(d, -3), past: d < today, today: d === today }); if (d >= today) { stop = d; break; } }
+  }
+  return a;
+}
+function fuCells(list, dues) {
+  return dues.map(u => {
+    const got = list.filter(m => m.at.slice(0, 10) >= u.from && m.at.slice(0, 10) <= u.d), cov = !got.length && u.past ? list.find(m => m.at.slice(0, 10) > u.d) || null : null;
+    return { u: u, got: got, cov: cov, st: got.length ? 'ok' : cov ? 'late' : u.past ? 'miss' : 'open' };
+  });
+}
+function fuCell(x) {
+  const m = x.got[x.got.length - 1] || x.cov, ch = m ? FU_CH[m.ch] : null;
+  const say = fuShortDay(x.u.d, true) + ': ' + (x.st === 'ok' ? 'sent on time by ' + ch[1] : x.st === 'late' ? 'covered by the report of ' + fuShortDay(m.at.slice(0, 10)) : x.st === 'miss' ? 'nothing was sent' : 'not due yet');
+  return '<span class="fu-c ' + x.st + '" title="' + esc(say) + '" role="img" aria-label="' + esc(say) + '">' + ic(x.st === 'ok' || x.st === 'late' ? ch[0] : x.st === 'miss' ? 'x' : 'clock') + '</span>';
+}
+function fuTabSubs(el, c) {
+  fuMore(el, c, r => {
+    const today = fuToday(), dues = fuDues(today), show = dues.slice(-(window.innerWidth < 760 ? 5 : 9)), next = dues[dues.length - 1];
+    const stale = c.offices.map(o => { const t = fuSum(o.lines); return { o: o, t: t, days: t.asOf ? Math.round((Date.parse(today) - Date.parse(t.asOf)) / 86400000) : null }; }).filter(x => x.t.n && x.t.rest > 0.005 && x.days >= 7).sort((a, b) => b.days - a.days);
+    const key = '<div class="fu-key2"><span><span class="fu-c ok">' + ic('mail') + '</span>Sent on time (e-mail)</span><span><span class="fu-c ok">' + ic('send') + '</span>Messenger</span><span><span class="fu-c ok">' + ic('globe') + '</span>Live Drive file</span><span><span class="fu-c late">' + ic('mail') + '</span>Covered by a later report</span><span><span class="fu-c miss">' + ic('x') + '</span>Nothing sent</span></div>';
+    const staleCard = '<div class="card">' + fuHead('alert', stale.length ? 'orange' : '', 'No update for <em>7 days or more</em>', 'Offices that still have an amount to obligate') +
+      (stale.length ? stale.slice(0, 14).map(x => '<a class="fu-rel" href="#/funds/' + encodePath(x.o.id) + '">' + tile('building', 'soft', 'sm') + '<div class="grow"><b>' + esc(x.o.short) + '</b><small>' + (c.nation ? esc(regionShort(x.o.abbr)) + ' · ' : '') + 'as of ' + esc(dateLabel(x.t.asOf)) + ' · ' + pesoS(x.t.rest) + ' not obligated</small></div><b>' + x.days + ' days</b></a>').join('') + (stale.length > 14 ? '<div class="small muted mt-8">and ' + (stale.length - 14) + ' more</div>' : '')
+        : '<div class="empty small">Every office with a balance has a report from the last 7 days.</div>') + '</div>';
+    if (c.nation) {
+      const rows = ((S.boot && S.boot.regions) || []).map(g => { const list = r.sent[g.abbr] || [], cells = fuCells(list, dues), past = cells.filter(x => x.u.past); return { abbr: g.abbr, name: shortRegion(g), list: list, cells: cells.slice(-show.length), ok: past.filter(x => x.st === 'ok').length, n: past.length, last: list[list.length - 1] || null, now: cells[cells.length - 1] }; });
+      const inNow = rows.filter(x => x.now.got.length).length, lastDue = rows.filter(x => x.cells[x.cells.length - 2] && x.cells[x.cells.length - 2].st === 'ok').length;
+      el.innerHTML = '<div class="stat-row fu-stats">' + statBox('Next due date', fuShortDay(next.d, true), '') + statBox('Already in for it', inNow, 'of ' + rows.length) + statBox('On time for ' + fuShortDay(dues[dues.length - 2].d, true), lastDue, 'of ' + rows.length) + statBox('Offices quiet for 7 days', stale.length, '') + '</div>' +
+        '<div class="card" style="margin-bottom:16px">' + fuHead('calendar', '', 'Reports by <em>due date</em>', 'Every Tuesday and Friday · point at a mark to read it') + key +
+        '<div class="grid-wrap"><table class="xgrid fit fu-mx"><thead><tr><th>Region</th>' + show.map(u => '<th class="c">' + fuShortDay(u.d, true).replace(', ', '<br>') + '</th>').join('') + '<th class="num">On time</th><th>Last report</th></tr></thead><tbody>' +
+        rows.map(x => '<tr class="grow" tabindex="0" data-r="' + esc(x.abbr) + '"><td class="nm rg">' + esc(x.abbr) + '</td>' + x.cells.map(y => '<td class="c">' + fuCell(y) + '</td>').join('') + '<td class="num"><b>' + x.ok + '</b> of ' + x.n + '</td><td class="nw">' + (x.last ? esc(dateLabel(x.last.at)) : '—') + '</td></tr>').join('') + '</tbody></table></div></div>' + staleCard;
+      $$('tr[data-r]', el).forEach(tr => { const open = () => { S.regionAbbr = tr.dataset.r; S.region = null; route(); }; tr.onclick = open; tr.onkeydown = e => { if (e.key === 'Enter') open(); }; });
+      return;
+    }
+    const list = r.sent[c.pick] || [], cells = fuCells(list, dues), past = cells.filter(x => x.u.past), last = list[list.length - 1], now = cells[cells.length - 1];
+    const rep = list.slice().reverse();
+    el.innerHTML = '<div class="stat-row fu-stats">' + statBox('Next due date', fuShortDay(next.d, true), '') + statBox('For that date', now.got.length ? 'Sent' : 'Not yet', '') + statBox('On time', past.filter(x => x.st === 'ok').length, 'of ' + past.length) + statBox('Last report', last ? fuShortDay(last.at.slice(0, 10)) : 'None', '') + '</div>' +
+      '<div class="fu-two"><div class="stack"><div class="card">' + fuHead('calendar', '', 'Reports by <em>due date</em>', 'A regional report is due every Tuesday and Friday') +
+      '<div class="fu-dues">' + cells.slice(-8).map(x => '<div>' + fuCell(x) + '<small>' + fuShortDay(x.u.d, true).replace(', ', '<br>') + '</small></div>').join('') + '</div>' + key + '</div>' + staleCard + '</div>' +
+      '<div class="card">' + fuHead('inbox', 'orange', 'Reports <em>received</em>', fmtNum(list.length, 0) + ' since December 2026, newest first') + '<div id="fuRep"></div></div></div>';
+    mountGrid($('#fuRep', el), [
+      { key: 'at', label: 'Received', cls: 'nw', html: m => esc(dateLabel(m.at)) },
+      { key: 's', label: 'Report', cls: 'nm', html: m => esc(m.s || 'No subject') + '<small>' + FU_CH[m.ch][1] + (m.by ? ' · ' + esc(m.by) : '') + '</small>' }
+    ], { cls: 'fit fu-rep', rows: rep, limit: 12, empty: 'No report was received yet.' });
+  });
+}
+
+/* Changes over time: the figures now (or at the close of a Sunday) beside those of the Sunday before */
+function fuTabChanges(el, c) {
+  fuMore(el, c, r => {
+    if (!r.weeks.length) { el.innerHTML = fuNone('The history starts on Sunday, December 6, 2026.'); return; }
+    const W = r.weeks, n = W.length, nowV = {}, whose = {};
+    c.offices.forEach(o => o.lines.forEach(l => { nowV[l.line] = [l.a, l.ob, l.db]; whose[l.line] = { o: o, l: l }; }));
+    /* the newest first: this week so far (since the last Sunday), then whole weeks */
+    const spans = [{ t: 'This week so far', s: 'since ' + fuShortDay(W[n - 1].end, true), b: W[n - 1].v, e: nowV, from: W[n - 1].end, to: r.days[r.days.length - 1] }];
+    for (let i = n - 1; i > 0; i--) spans.push({ t: fuShortDay(fuIsoAdd(W[i - 1].end, 1)) + ' to ' + fuShortDay(W[i].end), s: 'against ' + fuShortDay(W[i - 1].end, true), b: W[i - 1].v, e: W[i].v, from: W[i - 1].end, to: W[i].end });
+    if (FU.week < 0 || FU.week >= spans.length) FU.week = 0;
+    el.innerHTML = '<div class="fu-weeks">' + spans.map((x, i) => '<button type="button" data-i="' + i + '"><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></button>').join('') + '</div><div id="fuWk"></div>' +
+      '<div class="card mt-16">' + fuHead('chart', '', 'Day by <em>day</em>', 'The totals on record at the end of each day. A report counts on the day it was recorded.') + '<div class="fu-chart" id="fuChart"></div><div id="fuClose" class="mt-12"></div></div>';
+    const tot = v => Object.keys(v).reduce((s, k) => [s[0] + v[k][0], s[1] + v[k][1], s[2] + v[k][2]], [0, 0, 0]);
+    const draw = () => {
+      const x = spans[FU.week], B = tot(x.b), E = tot(x.e), rows = [];
+      Object.keys(x.e).forEach(k => {
+        const e = x.e[k], b = x.b[k] || null, w = whose[k];
+        if (!w) return;
+        const da = e[0] - (b ? b[0] : 0), dob = e[1] - (b ? b[1] : 0), dd = e[2] - (b ? b[2] : 0);
+        if (Math.abs(da) < 0.5 && Math.abs(dob) < 0.5 && Math.abs(dd) < 0.5) return;
+        rows.push({ o: w.o, name: w.o.short + (w.o.lines.length > 1 && w.l.label ? ', ' + w.l.label : ''), abbr: w.o.abbr, e: e, b: b || [0, 0, 0], da: da, dob: dob, dd: dd, fresh: !b });
+      });
+      const down = rows.filter(y => y.dob < -0.5 || y.dd < -0.5).length, lines = Object.keys(x.e).length;
+      $$('.fu-weeks button', el).forEach(b => { const on = +b.dataset.i === FU.week; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      const box = $('#fuWk', el);
+      box.innerHTML = '<div class="stat-row fu-stats">' + statBox('Obligated', pesoS(E[1]), fuDelta(E[1] - B[1])) + statBox('Paid', pesoS(E[2]), fuDelta(E[2] - B[2])) + statBox('Released', pesoS(E[0]), fuDelta(E[0] - B[0])) + statBox('Funds that changed', fmtNum(rows.length, 0), 'of ' + fmtNum(lines, 0) + (down ? ' · ' + down + ' went down' : '')) + '</div>' +
+        '<div class="card">' + fuHead('activity', 'orange', 'What <em>changed</em>', esc(x.t) + ', ' + esc(x.s)) + '<div id="fuChg"></div></div>';
+      const from = (i, k) => y => '<span title="' + peso(y.b[i]) + ' → ' + peso(y.e[i]) + '">' + pesoS(y.e[i]) + '</span><br>' + fuDelta(y[k]);
+      mountGrid($('#fuChg', box), [
+        { key: 'name', label: 'Office', cls: 'nm', html: y => esc(y.name) + (c.nation || y.fresh ? '<small>' + (c.nation ? esc(regionShort(y.abbr)) : '') + (y.fresh ? (c.nation ? ' · ' : '') + 'new line' : '') + '</small>' : '') },
+        { key: 'dob', label: 'Obligated', num: true, html: from(1, 'dob') }, { key: 'dd', label: 'Paid', num: true, html: from(2, 'dd') }, { key: 'da', label: 'Released', num: true, html: from(0, 'da') }
+      ], { cls: 'fit', rows: rows, sortKey: 'dob', sortDir: -1, limit: 20, empty: 'No figure changed in this period.', onRow: y => go('/funds/' + encodePath(y.o.id)) });
+      fuChart($('#fuChart', el), r, x);
+    };
+    $$('.fu-weeks button', el).forEach(b => { b.onclick = () => { FU.week = +b.dataset.i; draw(); }; });
+    /* the same as the chart, in figures: every Sunday, then today */
+    const at = r.days.map((d, i) => i).filter(i => fuDow(r.days[i]) === 0 || i === r.days.length - 1).map(i => ({ d: r.days[i], a: r.trend.a[i], ob: r.trend.ob[i], db: r.trend.db[i] }));
+    mountGrid($('#fuClose', el), [
+      { key: 'd', label: 'End of', cls: 'nw', html: x => esc(fuShortDay(x.d, true)) + (x.d === r.days[r.days.length - 1] ? ' <span class="soft">(latest)</span>' : '') },
+      { key: 'a', label: 'Released', num: true, html: x => pesoS(x.a) }, { key: 'ob', label: 'Obligated', num: true, html: x => pesoS(x.ob) }, { key: 'db', label: 'Paid', num: true, html: x => pesoS(x.db) },
+      { key: 'p', label: 'Obligated of released', num: true, sort: x => x.ob / (x.a || 1), html: x => fuPctT(x.ob, x.a) }
+    ], { cls: 'fit', rows: at, sortKey: 'd', sortDir: -1 });
+    draw();
+    const re = debounce(() => { if (document.body.contains(el)) fuChart($('#fuChart', el), r, spans[FU.week]); }, 160);
+    addEventListener('resize', re); onCleanup(() => removeEventListener('resize', re));
+  });
+}
+/* Three lines on one scale: released (dashed, grey), obligated, paid. The compared period is shaded. */
+function fuChart(box, r, span) {
+  if (!box) return;
+  const w = Math.max(300, box.clientWidth), h = w < 560 ? 220 : 280, right = w < 560 ? 74 : 116, L = 52, T = 14, B = 26, n = r.days.length;
+  const max = Math.max.apply(null, r.trend.a.concat(r.trend.ob, r.trend.db)) || 1, raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k * 4 >= max * 0.98) || 10 * mag, top = Math.max(max, step * Math.ceil(max / step));
+  const X = i => L + (n > 1 ? i / (n - 1) : 0) * (w - L - right), Y = v => T + (1 - v / top) * (h - T - B);
+  const path = a => a.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+  const S3 = [['a', 'Released', '#7C8AA3'], ['ob', 'Obligated', '#1450A8'], ['db', 'Paid', '#1E9E5A']];
+  let g = '';
+  for (let v = 0; v <= top + 1; v += step) g += '<line x1="' + L + '" x2="' + (w - right) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#E6ECF6"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (v ? '₱' + (v >= 1e6 ? fmtNum(v / 1e6, v / 1e6 < 10 ? 1 : 0) + 'M' : fmtNum(v, 0)) : '0') + '</text>';
+  const f = Math.max(0, r.days.indexOf(span.from)), t = Math.max(f, r.days.indexOf(span.to));
+  r.days.forEach((d, i) => { if (fuDow(d) === 0 && (w >= 560 || i % 14 === 0)) g += '<text x="' + X(i) + '" y="' + (h - 7) + '" text-anchor="middle">' + fuShortDay(d) + '</text>'; });
+  /* the names at the ends of the lines, moved apart when two ends are close */
+  const ends = S3.map(x => ({ k: x[0], name: x[1], col: x[2], v: r.trend[x[0]][n - 1], y: Y(r.trend[x[0]][n - 1]) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 30) ends[i].y = ends[i - 1].y + 30;
+  const over = ends[2].y - (h - B); if (over > 0) ends.forEach(e => { e.y -= over; });
+  box.innerHTML = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" tabindex="0" aria-label="Released, obligated and paid from ' + esc(fuShortDay(r.days[0])) + ' to ' + esc(fuShortDay(r.days[n - 1])) + '. The figures are in the table below.">' +
+    '<rect x="' + X(f) + '" y="' + T + '" width="' + Math.max(2, X(t) - X(f)) + '" height="' + (h - T - B) + '" fill="#1450A8" opacity=".07"/>' + g +
+    S3.map(x => '<path d="' + path(r.trend[x[0]]) + '" fill="none" stroke="' + x[2] + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"' + (x[0] === 'a' ? ' stroke-dasharray="5 5"' : ' class="fu-ln" pathLength="1"') + '/>').join('') +
+    ends.map(e => '<circle cx="' + X(n - 1) + '" cy="' + Y(e.v) + '" r="4" fill="' + e.col + '" stroke="#fff" stroke-width="2"/><text class="e" x="' + (X(n - 1) + 10) + '" y="' + (e.y + 1) + '"><tspan class="v">' + pesoS(e.v) + '</tspan><tspan x="' + (X(n - 1) + 10) + '" dy="13">' + e.name + '</tspan></text>').join('') +
+    '<g class="x" visibility="hidden"><line y1="' + T + '" y2="' + (h - B) + '" stroke="#0A2A66" stroke-width="1" opacity=".45"/>' + S3.map(x => '<circle r="4.5" fill="' + x[2] + '" stroke="#fff" stroke-width="2"/>').join('') + '</g></svg><div class="fu-tip" hidden></div>';
+  if (box.closest('.quiet') || box._drawn) $$('.fu-ln', box).forEach(p => p.classList.remove('fu-ln'));
+  box._drawn = true;
+  const svg = $('svg', box), x = $('.x', svg), tip = $('.fu-tip', box);
+  let at = -1;
+  const show = i => {
+    at = Math.max(0, Math.min(n - 1, i));
+    x.setAttribute('visibility', 'visible');
+    const ln = $('line', x); ln.setAttribute('x1', X(at)); ln.setAttribute('x2', X(at));
+    $$('circle', x).forEach((q, j) => { q.setAttribute('cx', X(at)); q.setAttribute('cy', Y(r.trend[S3[j][0]][at])); });
+    tip.hidden = false;
+    tip.innerHTML = '<b>' + esc(fuShortDay(r.days[at], true)) + '</b>' + S3.map(q => '<div><i style="background:' + q[2] + '"></i><strong>' + pesoS(r.trend[q[0]][at]) + '</strong> ' + q[1] + '</div>').join('');
+    const tw = tip.offsetWidth, px = X(at) + 14 + tw > w - 4 ? X(at) - tw - 14 : X(at) + 14;
+    tip.style.left = Math.max(4, px) + 'px'; tip.style.top = T + 6 + 'px';
+  };
+  const hide = () => { x.setAttribute('visibility', 'hidden'); tip.hidden = true; at = -1; };
+  const from = e => { const b = svg.getBoundingClientRect(); show(Math.round((e.clientX - b.left - L) / (w - L - right) * (n - 1))); };
+  svg.addEventListener('pointermove', from); svg.addEventListener('pointerdown', from); svg.addEventListener('pointerleave', hide); svg.addEventListener('blur', hide);
+  svg.addEventListener('focus', () => { if (at < 0) show(n - 1); });
+  svg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); show((at < 0 ? n - 1 : at) + (e.key === 'ArrowLeft' ? -1 : 1)); } });
+}
+
+/* Notes on the latest report of the region */
+function fuTabNotes(el, c) {
+  fuMore(el, c, r => {
+    const w = r.reports[c.pick] || r.reports[Object.keys(r.reports)[0]];
+    if (!w) { el.innerHTML = fuNone('No report of this region is on record yet.'); return; }
+    el.innerHTML = '<div class="card">' + fuHead('file', 'orange', 'The latest <em>report</em>', 'As of ' + esc(dateLabel(w.asOf)) + ' · recorded ' + esc(dateLabel(w.at))) +
+      (w.src ? '<p style="margin:0 0 10px">' + esc(w.src) + '</p>' : '') + (w.doc ? '<div class="small">' + (w.doc.url ? '<a target="_blank" rel="noopener" href="' + esc(w.doc.url) + '">' + esc(w.doc.name) + '</a>' : esc(w.doc.name)) + '</div>' : '') + '</div>' +
+      (w.notes.length ? '<div class="stack mt-16">' + w.notes.map(x => '<div class="card"><div class="row" style="align-items:flex-start;gap:14px">' + tile('info', '', 'sm') + '<div class="grow"><b>' + esc(x.h || 'Note') + '</b><div style="margin-top:4px;color:#33435C">' + esc(x.t) + '</div></div></div></div>').join('') + '</div>'
+        : '<div class="card mt-16"><div class="empty small">The Secretariat left no note on this report.</div></div>');
+  });
+}
+
+/* What the offices sent through the portal, newest first. */
+function fuSentCard(d, want, named) {
+  const list = (d.updates || []).filter(want).slice(0, 12);
+  if (!list.length) return named ? '<div class="card"><div class="card-head">' + tile('send', 'soft', 'sm') + '<div class="grow"><div class="h3">Sent through the <em>portal</em></div></div></div><div class="empty small">No update was sent through the portal yet.</div></div>' : '';
+  const pill = s => (s === 'RECORDED' ? '<span class="pill ok">Recorded</span>' : s === 'SENT' ? '<span class="pill wait"><span class="fu-wait">Being recorded</span></span>' : '<span class="pill bad">Not recorded</span>');
+  return '<div class="card"><div class="card-head">' + tile('send', '', 'sm') + '<div class="grow"><div class="h3">Sent through the <em>portal</em></div><div class="small muted">Each one has a receipt.</div></div></div>' + list.map(u => {
+    const ch = (now, was) => { const x = Math.round((now - was) * 100) / 100; return x ? ' <span class="' + (x > 0 ? 'up">+' : 'dn">−') + pesoS(Math.abs(x)) + '</span>' : ''; };
+    return '<div class="fu-h">' + tile('peso', u.status === 'NOT RECORDED' ? 'soft' : 'orange', 'sm') + '<div><div class="hd"><b>' + (named ? '<a class="link" href="javascript:void(0)" data-fu-go="' + esc(u.line) + '">' + esc(u.office) + '</a>' : 'As of ' + esc(fuDay(u.asOf))) + '</b>' + pill(u.status) + '</div>' +
+      '<div class="amt"><span>Obligated <b>' + peso(u.ob) + '</b>' + ch(u.ob, u.ob0) + '</span><span>Paid <b>' + peso(u.db) + '</b>' + ch(u.db, u.db0) + '</span></div>' +
+      (u.status === 'NOT RECORDED' ? '<div class="small" style="color:var(--bad);margin-top:4px">The database refused it, so the figures did not change. The OKB Secretariat was told.</div>' : '') +
+      '<div class="src muted">' + (named ? 'As of ' + esc(fuDay(u.asOf)) + ' · ' : '') + esc(u.by) + (u.pos ? ', ' + esc(u.pos) : '') + ' · ' + esc(dateLabel(u.at)) + (u.receipt ? ' · <a target="_blank" rel="noopener" href="' + esc(u.receipt) + '">Receipt</a>' : '') +
+      (u.file ? ' · <a target="_blank" rel="noopener" href="' + esc(u.file) + '">Attached file</a>' : '') + '</div></div></div>';
+  }).join('') + '</div>';
+}
+function fuSentBind(el) {
+  $$('[data-fu-go]', el).forEach(a => { a.onclick = async e => { e.preventDefault(); const d = await cachedApi('fund'), f = fuFind(d, a.dataset.fuGo); if (f) go('/funds/' + encodePath(f.o.id)); }; });
+}
+
+/* ---------------- the form ---------------- */
+/* "28704605.8" typed → 28,704,605.8 shown; what stands right of the cursor stays there */
+function fuMoneyBox(input, onChange) {
+  const tidy = s => {
+    s = s.replace(/[^\d.]/g, '');
+    const dot = s.indexOf('.');
+    let whole = dot < 0 ? s : s.slice(0, dot), cents = dot < 0 ? null : s.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+    whole = whole.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return whole + (cents === null ? '' : '.' + cents);
+  };
+  input.addEventListener('input', () => {
+    const v = input.value, at = input.selectionStart === null ? v.length : input.selectionStart, right = v.slice(at).replace(/,/g, '').length;
+    const n = tidy(v);
+    let p = n.length, k = right;
+    while (p > 0 && k > 0) { p--; if (n[p] !== ',') k--; }
+    if (p > 0 && n[p - 1] === ',') p--;                          // before a comma, so Backspace takes the digit and not the comma
+    input.value = n;
+    try { input.setSelectionRange(p, p); } catch (e) { /* not in focus */ }
+    onChange();
+  });
+}
+function fuNum(s) { s = String(s || '').replace(/[₱,\s]/g, ''); return s === '' || !/^\d*\.?\d*$/.test(s) || s === '.' ? null : Math.round(parseFloat(s) * 100) / 100; }
+function fuInput(n) { return (Math.round(n * 100) / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function fuForm(o, line) {
+  let l = line, sending = false;
+  const now = new Date(), today = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+  let who = {};
+  try { who = JSON.parse(localStorage.getItem('okb-fund-who') || '{}') || {}; } catch (e) { who = {}; }
+  const f = FU.draft[l.line] || { ob: l.ob, db: l.db, obT: fuInput(l.ob), dbT: fuInput(l.db), bal: l.bal === 6 ? null : l.bal, target: l.target && l.target >= today ? l.target : '', asOf: today, remarks: '',
+    name: who.name || (S.me.focal || ''), pos: who.pos || (who.name ? '' : S.me.designation || ''), file: null };
+  const others = o.id !== S.me.officeId;
+  const m = openModal({
+    title: 'Update the <em>fund</em>', icon: 'peso', iconKind: 'orange', sticky: true,
+    sub: esc(o.short) + (l.label ? ' · ' + esc(l.label) : '') + ' · ' + peso(l.a) + ' released',
+    body: '<div class="fu-form"><div id="fuNew"></div>' +
+      '<div class="fu-now"><div id="fuPrev"></div></div>' +
+      '<div class="small muted" style="margin:-4px 0 12px">Type the <b>total so far</b>, not only what was added' + (others ? '. You are updating for ' + esc(o.short) + '.' : '.') + '</div>' +
+      '<div class="g2 grid"><div class="field"><label for="fuOb">Obligated so far</label><div class="fu-money"><i>₱</i><input class="input" id="fuOb" inputmode="decimal" autocomplete="off"></div><div class="fu-hint" id="fuObH"></div></div>' +
+      '<div class="field"><label for="fuDb">Paid so far</label><div class="fu-money"><i>₱</i><input class="input" id="fuDb" inputmode="decimal" autocomplete="off"></div><div class="fu-hint" id="fuDbH"></div></div></div>' +
+      '<div class="fu-fold" id="fuFold"><div><div class="field"><span class="flabel" id="fuStL"></span><div class="fu-pick" id="fuPick" role="radiogroup" aria-labelledby="fuStL">' +
+      FU_STAGES.map(s => '<button type="button" role="radio" aria-checked="false" data-n="' + s.n + '">' + tile(s.icon, 'soft', 'sm') + '<span>' + esc(s.t) + '</span></button>').join('') + '</div></div>' +
+      '<div class="field"><label for="fuTg">When will it be obligated? (optional)</label><input class="input" id="fuTg" type="date"></div></div></div>' +
+      '<div class="field"><label for="fuRm" id="fuRmL"></label><textarea class="input" id="fuRm" maxlength="500" rows="2" placeholder="What was bought or paid, or what is holding it"></textarea></div>' +
+      '<div class="g2 grid"><div class="field"><label for="fuNm">Your name</label><input class="input" id="fuNm" maxlength="80" autocomplete="name"></div>' +
+      '<div class="field"><label for="fuPo">Position (optional)</label><input class="input" id="fuPo" maxlength="80" autocomplete="organization-title"></div></div>' +
+      '<div class="g2 grid"><div class="field"><label for="fuAs">Figures as of</label><input class="input" id="fuAs" type="date" max="' + today + '"></div>' +
+      '<div class="field"><span class="flabel">Proof, such as an ORS (optional)</span><div id="fuFile"></div></div></div>' +
+      '<div class="tiny muted">Saved as a new record with your name, beside the older figures. The receipt and the attached file go to the Drive folder of the region, which anyone with its link can open.</div>' +
+      '<div class="fu-err mt-8" id="fuErr" role="alert"></div></div>',
+    actions: [
+      { label: 'Cancel', kind: 'ghost', onClick: () => { delete FU.draft[line.line]; return true; } },
+      { label: 'Save the update', kind: 'accent', icon: 'save', id: 'fuSave', close: false, onClick: () => save() }
+    ],
+    onClose: () => { if (FU.draft[line.line] !== undefined) toast('What you typed is kept until you come back.', '', 2600); }
+  });
+  const q = s => $(s, m.el), ob = q('#fuOb'), db = q('#fuDb');
+  ob.value = f.obT; db.value = f.dbT; q('#fuTg').value = f.target; q('#fuRm').value = f.remarks; q('#fuNm').value = f.name; q('#fuPo').value = f.pos; q('#fuAs').value = f.asOf;
+  const touched = () => { FU.draft[line.line] = f; q('#fuErr').textContent = ''; };
+  const diff = (now_, was, on) => {
+    if (now_ === null) return '<span>On record: ' + peso(was) + '</span>';
+    const x = Math.round((now_ - was) * 100) / 100;
+    return '<span>' + (x ? 'Was ' + peso(was) + ' · <span class="' + (x > 0 ? 'up">+' : 'dn">−') + peso(Math.abs(x)) + '</span>' : 'Same as on record') + '</span>' + on;
+  };
+  const paint = first => {
+    f.ob = fuNum(f.obT); f.db = fuNum(f.dbT);
+    const a = l.a, o1 = f.ob === null ? 0 : f.ob, d1 = f.db === null ? 0 : f.db, rest = Math.round((a - o1) * 100) / 100;
+    const over = o1 > a + 0.005, overP = d1 > o1 + 0.005;
+    ob.classList.toggle('bad', over || f.ob === null && !first); db.classList.toggle('bad', overP || f.db === null && !first);
+    const pv = q('#fuPrev');
+    if (!pv.firstChild) { pv.innerHTML = fuBar(a, o1, d1) + fuLegend(a, o1, d1); fuBarsGo(pv); }
+    else {
+      const p = Math.min(100, fuPct(d1, a)), w = Math.min(100 - p, fuPct(Math.max(0, o1 - d1), a)), bars = $$('.fu-bar i', pv), b = $$('.fu-leg b', pv);
+      bars[0].style.width = p + '%'; bars[1].style.width = w + '%';
+      b[0].textContent = peso(d1); b[1].textContent = peso(Math.max(0, o1 - d1)); b[2].textContent = peso(Math.max(0, rest));
+    }
+    q('#fuObH').innerHTML = over ? '<span class="dn">More than the ' + peso(a) + ' released</span>' : diff(f.ob, l.ob, rest > 0.005 ? '<button type="button" class="link" data-all="ob">All of it is obligated</button>' : '');
+    q('#fuDbH').innerHTML = overP ? '<span class="dn">More than what is obligated</span>' : diff(f.db, l.db, o1 - d1 > 0.005 && !over ? '<button type="button" class="link" data-all="db">All of that is paid</button>' : '');
+    $$('[data-all]', m.el).forEach(b => { b.onclick = () => { if (b.dataset.all === 'ob') { f.obT = fuInput(l.a); ob.value = f.obT; } else { f.dbT = fuInput(f.ob); db.value = f.dbT; } touched(); paint(); }; });
+    const left = rest > 0.005 && !over, fold = q('#fuFold');
+    fold.classList.toggle('shut', !left); fold.inert = !left;
+    if (left) q('#fuStL').innerHTML = 'What stage is the remaining ' + pesoS(rest) + ' at?';
+    $$('#fuPick button', m.el).forEach(b => {
+      const on = +b.dataset.n === f.bal && f.bal !== null;
+      b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+      const tl = $('.tile', b); tl.classList.toggle('soft', !on); tl.classList.toggle('orange', on);
+    });
+    const lower = (f.ob !== null && f.ob < l.ob - 0.005) || (f.db !== null && f.db < l.db - 0.005);
+    q('#fuRmL').innerHTML = lower ? 'Remarks: <span style="color:var(--bad)">say why an amount is lower than before</span>' : 'Remarks (optional)';
+    return { rest: rest, left: left, over: over, overP: overP, lower: lower };
+  };
+  fuMoneyBox(ob, () => { f.obT = ob.value; touched(); paint(); });
+  fuMoneyBox(db, () => { f.dbT = db.value; touched(); paint(); });
+  [ob, db].forEach(x => { x.onfocus = () => { if (x.value === '0.00') x.select(); }; });
+  $$('#fuPick button', m.el).forEach(b => { b.onclick = () => { f.bal = +b.dataset.n; q('#fuPick').classList.remove('bad'); touched(); paint(); }; });
+  [['#fuTg', 'target'], ['#fuRm', 'remarks'], ['#fuNm', 'name'], ['#fuPo', 'pos'], ['#fuAs', 'asOf']].forEach(x => { q(x[0]).oninput = e => { f[x[1]] = e.target.value; e.target.classList.remove('bad'); touched(); }; });
+  const drawFile = () => {
+    const box = q('#fuFile');
+    if (f.file) {
+      box.innerHTML = '<div class="file-chip" style="margin:0"><span class="thumb">' + ic('file') + '</span><div class="grow" style="min-width:0"><b class="small" style="overflow-wrap:anywhere">' + esc(f.file.name) + '</b><div class="tiny muted">' + fileSize(f.file.size) + '</div></div>' +
+        '<button type="button" class="btn ghost sm icon" aria-label="Remove the file">' + ic('trash') + '</button></div>';
+      $('button', box).onclick = () => { f.file = null; touched(); drawFile(); };
+      return;
+    }
+    box.innerHTML = '<label class="btn ghost block" style="height:48px;cursor:pointer">' + ic('upload') + 'PDF, JPG or PNG<input type="file" accept="application/pdf,image/jpeg,image/png" hidden></label>';
+    $('input', box).onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!/pdf|jpe?g|png/i.test(file.type) && !/\.(pdf|jpe?g|png)$/i.test(file.name)) return toast('Use a PDF, JPG or PNG file.', 'bad');
+      if (file.size > 10 * 1048576) return toast('The file is larger than 10 MB.', 'bad');
+      const r = new FileReader();
+      r.onload = () => { f.file = { name: file.name, size: file.size, base64: String(r.result).split(',')[1] }; touched(); drawFile(); };
+      r.onerror = () => toast('The file could not be read.', 'bad');
+      r.readAsDataURL(file);
+    };
+  };
+  drawFile(); paint(true);
+
+  const stop = (sel, text) => { const x = q(sel); q('#fuErr').textContent = text; if (x) { x.classList.add('bad'); if (x.focus && x.tagName !== 'DIV') x.focus(); x.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' }); } return false; };
+  async function save() {
+    if (sending) return false;
+    const p = paint();
+    if (f.ob === null) return stop('#fuOb', 'Type the total obligated so far.');
+    if (p.over) return stop('#fuOb', 'Obligated cannot be more than what was released.');
+    if (f.db === null) return stop('#fuDb', 'Type the total paid so far. Type 0 if nothing is paid yet.');
+    if (p.overP) return stop('#fuDb', 'Paid cannot be more than what is obligated.');
+    if (p.left && f.bal === null) return stop('#fuPick', 'Choose the stage of the remaining ' + pesoS(p.rest) + '.');
+    if (p.left && f.target && f.target < f.asOf) return stop('#fuTg', 'This date must be on or after the date of the figures.');
+    if (p.lower && f.remarks.trim().length < 5) return stop('#fuRm', 'An amount is lower than before. Say why in the remarks.');
+    if (f.name.replace(/[^A-Za-zÀ-ÿ]/g, '').length < 3) return stop('#fuNm', 'Type your name.');
+    if (!f.asOf || f.asOf > today) return stop('#fuAs', 'Choose the date of the figures, today or earlier.');
+    if (l.asOf && f.asOf < l.asOf) return stop('#fuAs', 'The figures on record are already as of ' + dateLabel(l.asOf) + '. Use that date or a later one.');
+    sending = true;
+    const b = q('#fuSave'); if (b) b.disabled = true;
+    const bb = busy('Saving the update…', 'Making the receipt and sending it to the fund database');
+    const ask = { line: l.line, base: l.base, asOf: f.asOf, obligated: String(f.ob), paid: String(f.db), stage: p.left ? f.bal : '', target: p.left ? f.target : '', remarks: f.remarks, name: f.name, position: f.pos };
+    /* the same figures sent again after a lost reply carry the same id: the server keeps one. Other figures are another update. */
+    const sig = JSON.stringify(ask) + (f.file ? f.file.name + f.file.size : '');
+    if (!f.cid || f.sig !== sig) { f.sig = sig; f.cid = 'fu' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+    try {
+      const r = await api('fundUpdate', Object.assign({ file: f.file ? { name: f.file.name, base64: f.file.base64 } : null, cid: f.cid }, ask));
+      try { localStorage.setItem('okb-fund-who', JSON.stringify({ name: f.name.trim(), pos: f.pos.trim() })); } catch (e) { /* private mode */ }
+      delete FU.draft[line.line];
+      const k = preKey('fund');
+      if (r && r.view) { PRE[k] = { d: r.view, at: Date.now() }; savedPut('pre:' + k, r.view); } else await cachedApi('fund', null, 0);
+      bb.close(); m.close();
+      toast('Saved. The fund database records it within 5 minutes.', 'ok', 5200);
+      if (currentRoute().name === 'funds') route(true);
+    } catch (err) {
+      bb.close(); sending = false; if (b) b.disabled = false;
+      if (err.code === 'STALE') {
+        try {
+          const x = fuFind(await cachedApi('fund', null, 0), l.line);
+          if (x) { l = x.l; q('#fuNew').innerHTML = '<div class="callout warn">' + ic('alert') + '<div><b>Newer figures came in while you were typing.</b> On record now: ' + peso(l.ob) + ' obligated and ' + peso(l.db) + ' paid, as of ' + esc(fuDay(l.asOf)) + '. Please check yours and save again.</div></div>'; paint(); }
+        } catch (e) { /* the message below says it */ }
+      }
+      q('#fuErr').textContent = err.message;
+      const top = q('.modal-body'); if (err.code === 'STALE' && top) top.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
+    }
+    return false;
+  }
+  return m;
 }
 
 /* ---------------- ACTIVITY ---------------- */
